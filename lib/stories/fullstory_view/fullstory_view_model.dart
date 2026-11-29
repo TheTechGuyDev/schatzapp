@@ -8,6 +8,9 @@ class FullstoryViewModel extends FlutterFlowModel<FullstoryViewWidget> {
 
   bool isMyStoryReady = false;
 
+  /// Story currently on screen (updated as the player moves).
+  int? currentIndex;
+
   ///  State fields for stateful widgets in this page.
 
   // Stores action output result for [Custom Action - getMyStories] action in fullstory_view widget.

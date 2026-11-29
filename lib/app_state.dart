@@ -613,7 +613,7 @@ class FFAppState extends ChangeNotifier {
     _chatBlocked = value;
   }
 
-  bool _storyDraftCommentsEnabled = false;
+  bool _storyDraftCommentsEnabled = true;
   bool get storyDraftCommentsEnabled => _storyDraftCommentsEnabled;
   set storyDraftCommentsEnabled(bool value) {
     _storyDraftCommentsEnabled = value;

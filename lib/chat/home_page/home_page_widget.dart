@@ -192,6 +192,8 @@ class _HomePageWidgetState extends State<HomePageWidget>
     )..addListener(() => safeSetState(() {}));
 
     _model.textController2 ??= TextEditingController();
+    // Stories tab search: re-filter the story rows as the user types.
+    _model.textController2!.addListener(() => safeSetState(() {}));
     _model.textFieldFocusNode ??= FocusNode();
 
     _model.pinCodeFocusNode ??= FocusNode();
@@ -212,6 +214,13 @@ class _HomePageWidgetState extends State<HomePageWidget>
     _model.dispose();
 
     super.dispose();
+  }
+
+  /// Stories tab search: empty search shows everyone.
+  bool _storyMatchesSearch(String? name) {
+    final q = (_model.textController2?.text ?? '').trim().toLowerCase();
+    if (q.isEmpty) return true;
+    return (name ?? '').toLowerCase().contains(q);
   }
 
   @override
@@ -6027,8 +6036,11 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                               return Visibility(
                                                                 visible:
                                                                     recentStoriesItem
-                                                                            .hasUnviewed ==
-                                                                        true,
+                                                                                .hasUnviewed ==
+                                                                            true &&
+                                                                        _storyMatchesSearch(
+                                                                            recentStoriesItem
+                                                                                .fullName),
                                                                 child: Padding(
                                                                   padding: EdgeInsetsDirectional
                                                                       .fromSTEB(
@@ -6278,8 +6290,11 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                               return Visibility(
                                                                 visible:
                                                                     viewedStoriesItem
-                                                                            .hasUnviewed ==
-                                                                        false,
+                                                                                .hasUnviewed ==
+                                                                            false &&
+                                                                        _storyMatchesSearch(
+                                                                            viewedStoriesItem
+                                                                                .fullName),
                                                                 child: Padding(
                                                                   padding: EdgeInsetsDirectional
                                                                       .fromSTEB(

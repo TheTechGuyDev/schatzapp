@@ -12,6 +12,72 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
 import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:path_provider/path_provider.dart';
+import 'package:video_thumbnail/video_thumbnail.dart';
+
+/// First-frame thumbnails for draft videos, keyed by the video's base64
+/// length + index so each video is decoded only once.
+final Map<String, Future<Uint8List?>> _draftVideoThumbs = {};
+
+Future<Uint8List?> _thumbFor(String base64Video, int index) {
+  final key = '$index:${base64Video.length}';
+  return _draftVideoThumbs.putIfAbsent(key, () async {
+    if (kIsWeb) return null;
+    try {
+      final dir = await getTemporaryDirectory();
+      final f = File('${dir.path}/story_draft_$index.mp4');
+      await f.writeAsBytes(base64Decode(base64Video), flush: true);
+      return await VideoThumbnail.thumbnailData(
+        video: f.path,
+        imageFormat: ImageFormat.JPEG,
+        maxWidth: 720,
+        quality: 80,
+      );
+    } catch (_) {
+      return null;
+    }
+  });
+}
+
+/// Video preview in the draft: first frame with a play badge (never a
+/// blank white/grey box).
+class _DraftVideoPreview extends StatelessWidget {
+  const _DraftVideoPreview({required this.base64Video, required this.index});
+  final String base64Video;
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Container(color: const Color(0xFF111B21)),
+        FutureBuilder<Uint8List?>(
+          future: _thumbFor(base64Video, index),
+          builder: (context, snap) {
+            final data = snap.data;
+            if (data == null || data.isEmpty) return const SizedBox.shrink();
+            return Image.memory(data, fit: BoxFit.cover, gaplessPlayback: true);
+          },
+        ),
+        Center(
+          child: Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: Colors.black.withOpacity(0.45),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.play_arrow_rounded,
+                color: Colors.white, size: 36),
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 class StoryDraftImageRow extends StatefulWidget {
   const StoryDraftImageRow({
@@ -109,13 +175,19 @@ class _StoryDraftImageRowState extends State<StoryDraftImageRow> {
                   itemBuilder: (context, i) {
                     final useEdited = i < edited.length && edited[i].isNotEmpty;
                     final base64Str = useEdited ? edited[i] : originals[i];
-                    final bytes = base64Decode(base64Str);
+                    final mediaTypes = FFAppState().storyDraftMediaTypes;
+                    final isVideo =
+                        i < mediaTypes.length && mediaTypes[i] == 'video';
+                    final bytes =
+                        isVideo ? Uint8List(0) : base64Decode(base64Str);
                     final isInCarousel = i < carousel.length && carousel[i];
 
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 6),
                       child: InkWell(
                         onTap: () {
+                          // The editor is for photos only.
+                          if (isVideo) return;
                           FFAppState().storyDraftEditingIndex = i;
                           widget.onImageTap();
                         },
@@ -135,7 +207,10 @@ class _StoryDraftImageRowState extends State<StoryDraftImageRow> {
                             child: Stack(
                               fit: StackFit.expand,
                               children: [
-                                Image.memory(bytes, fit: BoxFit.cover),
+                                isVideo
+                                    ? _DraftVideoPreview(
+                                        base64Video: base64Str, index: i)
+                                    : Image.memory(bytes, fit: BoxFit.cover),
                                 Positioned(
                                   left: 10,
                                   bottom: 10,
@@ -149,8 +224,12 @@ class _StoryDraftImageRowState extends State<StoryDraftImageRow> {
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        const Icon(Icons.image_outlined,
-                                            color: Colors.white, size: 14),
+                                        Icon(
+                                            isVideo
+                                                ? Icons.videocam_outlined
+                                                : Icons.image_outlined,
+                                            color: Colors.white,
+                                            size: 14),
                                         const SizedBox(width: 4),
                                         Text(
                                           '${i + 1}/${originals.length}',
@@ -178,6 +257,9 @@ class _StoryDraftImageRowState extends State<StoryDraftImageRow> {
                                           color: Colors.white, size: 13),
                                     ),
                                   ),
+                                // Group-into-carousel circle: only useful
+                                // with 2+ stories, hidden for a single one.
+                                if (originals.length > 1)
                                 Positioned(
                                   top: 8,
                                   left: 8,

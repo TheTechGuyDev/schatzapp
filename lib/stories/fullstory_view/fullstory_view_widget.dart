@@ -102,7 +102,9 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                             onExitToPrevious: () async {
                               context.safePop();
                             },
-                            onIndexChanged: (index) async {},
+                            onIndexChanged: (index) async {
+                              safeSetState(() => _model.currentIndex = index);
+                            },
                           ),
                         ),
                         Align(
@@ -368,19 +370,33 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                 child: Column(
                                   mainAxisSize: MainAxisSize.max,
                                   children: [
+                                    // Caption of the story on screen only.
+                                    // Text stories already show their words,
+                                    // so no repeated caption; no caption ->
+                                    // nothing shown.
+                                    if (() {
+                                      final it = FFAppState()
+                                          .myStoryGroup
+                                          .items
+                                          .elementAtOrNull(_model
+                                                  .currentIndex ??
+                                              widget.startIndex!);
+                                      return it != null &&
+                                          it.mediaType != 'text' &&
+                                          it.caption.trim().isNotEmpty;
+                                    }())
                                     Padding(
                                       padding: EdgeInsetsDirectional.fromSTEB(
                                           0.0, 70.0, 0.0, 0.0),
                                       child: AutoSizeText(
-                                        valueOrDefault<String>(
-                                          FFAppState()
-                                              .myStoryGroup
-                                              .items
-                                              .elementAtOrNull(
-                                                  widget.startIndex!)
-                                              ?.caption,
-                                          'Caption',
-                                        ),
+                                        FFAppState()
+                                                .myStoryGroup
+                                                .items
+                                                .elementAtOrNull(_model
+                                                        .currentIndex ??
+                                                    widget.startIndex!)
+                                                ?.caption ??
+                                            '',
                                         textAlign: TextAlign.center,
                                         maxLines: 27,
                                         style: FlutterFlowTheme.of(context)
