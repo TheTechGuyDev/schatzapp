@@ -81,6 +81,8 @@
 
 	<key>NSCameraUsageDescription</key>
     <string>SchatzApp needs camera access for video calls and to scan QR codes for linking devices.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>SchatzApp saves photos and videos you choose to your library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
     <string>In order to upload data, this app requires permission to access the photo library.</string>
 	<key>NSContactsUsageDescription</key>

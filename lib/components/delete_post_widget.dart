@@ -1,4 +1,5 @@
 import '/auth/supabase_auth/auth_util.dart';
+import '/backend/schema/structs/index.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/custom_code/actions/index.dart' as actions;
@@ -11,9 +12,13 @@ class DeletePostWidget extends StatefulWidget {
   const DeletePostWidget({
     super.key,
     this.statusId,
+    this.story,
   });
 
   final String? statusId;
+
+  /// The story on screen (used by Save).
+  final StoryItemStruct? story;
 
   @override
   State<DeletePostWidget> createState() => _DeletePostWidgetState();
@@ -88,7 +93,30 @@ class _DeletePostWidgetState extends State<DeletePostWidget> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
+                          InkWell(
+                            splashColor: Colors.transparent,
+                            focusColor: Colors.transparent,
+                            hoverColor: Colors.transparent,
+                            highlightColor: Colors.transparent,
+                            onTap: () async {
+                              final story = widget.story;
+                              if (story == null) return;
+                              final messenger = ScaffoldMessenger.of(context);
+                              context.safePop();
+                              messenger.showSnackBar(const SnackBar(
+                                  content: Text('Saving...'),
+                                  duration: Duration(seconds: 2)));
+                              final msg = await actions.saveStoryWithWatermark(
+                                story.mediaUrl,
+                                story.mediaType,
+                                story.caption,
+                                story.backgroundColor,
+                              );
+                              messenger
+                                ..hideCurrentSnackBar()
+                                ..showSnackBar(SnackBar(content: Text(msg)));
+                            },
+                            child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
@@ -121,6 +149,7 @@ class _DeletePostWidgetState extends State<DeletePostWidget> {
                               ),
                             ].divide(SizedBox(width: 15.0)),
                           ),
+                          ),
                           InkWell(
                             splashColor: Colors.transparent,
                             focusColor: Colors.transparent,
@@ -151,10 +180,24 @@ class _DeletePostWidgetState extends State<DeletePostWidget> {
                                         },
                                       ) ??
                                       false;
+                              final statusId = widget.statusId ?? '';
+                              if (confirmDialogResponse && statusId.isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                        content: Text(
+                                            'Could not find this status.')));
+                                return;
+                              }
                               if (confirmDialogResponse) {
-                                await actions.deleteStatus(
-                                  widget.statusId!,
-                                );
+                                try {
+                                  await actions.deleteStatus(statusId);
+                                } catch (_) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                          content: Text(
+                                              'Could not delete. Try again.')));
+                                  return;
+                                }
                                 _model.getMyStoriesResult =
                                     await actions.getMyStories(
                                   currentUserUid,
@@ -162,7 +205,8 @@ class _DeletePostWidgetState extends State<DeletePostWidget> {
                                 FFAppState().myStoryGroup =
                                     _model.getMyStoriesResult!;
                                 safeSetState(() {});
-                                context.safePop();
+                                // true tells the story viewer to close too.
+                                Navigator.of(context).pop(true);
                               }
 
                               safeSetState(() {});

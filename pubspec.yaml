@@ -151,6 +151,7 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.0
   mobile_scanner: ^7.5.0
+  ffmpeg_kit_flutter_new_min: ^4.0.0
 
 dependency_overrides:
   font_awesome_flutter: 11.0.0

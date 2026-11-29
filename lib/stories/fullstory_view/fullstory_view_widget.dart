@@ -313,12 +313,34 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                                       padding: MediaQuery
                                                           .viewInsetsOf(
                                                               context),
-                                                      child: DeletePostWidget(),
+                                                      child: DeletePostWidget(
+                                                        statusId: FFAppState()
+                                                            .myStoryGroup
+                                                            .items
+                                                            .elementAtOrNull(_model
+                                                                    .currentIndex ??
+                                                                widget
+                                                                    .startIndex!)
+                                                            ?.id,
+                                                        story: FFAppState()
+                                                            .myStoryGroup
+                                                            .items
+                                                            .elementAtOrNull(_model
+                                                                    .currentIndex ??
+                                                                widget
+                                                                    .startIndex!),
+                                                      ),
                                                     ),
                                                   );
                                                 },
-                                              ).then((value) =>
-                                                  safeSetState(() {}));
+                                              ).then((value) {
+                                                // Deleted: leave the viewer.
+                                                if (value == true) {
+                                                  context.safePop();
+                                                  return;
+                                                }
+                                                safeSetState(() {});
+                                              });
                                             },
                                             child: Icon(
                                               Icons.keyboard_control,
