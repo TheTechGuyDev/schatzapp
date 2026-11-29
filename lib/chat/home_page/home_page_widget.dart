@@ -239,6 +239,14 @@ class _HomePageWidgetState extends State<HomePageWidget>
                       Column(
                         children: [
                           Expanded(
+                            child: Stack(
+                              children: [
+                          Positioned.fill(
+                            // iOS/web: tabs run a little under the floating
+                            // glass nav so its blur has content behind it.
+                            bottom: custom_widgets.useGlassNavBar()
+                                ? 58.0
+                                : 0.0,
                             child: TabBarView(
                               controller: _model.tabBarController1,
                               physics: const NeverScrollableScrollPhysics(),
@@ -983,7 +991,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                               color: FlutterFlowTheme.of(context).primary,
                                                                               image: DecorationImage(
                                                                                 fit: BoxFit.cover,
-                                                                                image: Image.network(
+                                                                                image: cachedNetworkImage(
                                                                                   valueOrDefault<String>(
                                                                                     storyItem.avatarUrl,
                                                                                     'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8YXZhdGFyfGVufDB8fDB8fHww',
@@ -5777,7 +5785,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                           fit: BoxFit
                                                                               .cover,
                                                                           image:
-                                                                              Image.network(
+                                                                              cachedNetworkImage(
                                                                             'https://picsum.photos/seed/156/600',
                                                                           ).image,
                                                                         ),
@@ -6093,7 +6101,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                               decoration: BoxDecoration(
                                                                                 image: DecorationImage(
                                                                                   fit: BoxFit.cover,
-                                                                                  image: Image.network(
+                                                                                  image: cachedNetworkImage(
                                                                                     valueOrDefault<String>(
                                                                                       '${recentStoriesItem.avatarUrl}',
                                                                                       'https://plus.unsplash.com/premium_photo-1689551670902-19b441a6afde?q=80&w=387&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
@@ -6344,7 +6352,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                               decoration: BoxDecoration(
                                                                                 image: DecorationImage(
                                                                                   fit: BoxFit.cover,
-                                                                                  image: Image.network(
+                                                                                  image: cachedNetworkImage(
                                                                                     valueOrDefault<String>(
                                                                                       '${viewedStoriesItem.avatarUrl}',
                                                                                       'https://plus.unsplash.com/premium_photo-1689551670902-19b441a6afde?q=80&w=387&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
@@ -6630,7 +6638,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                             image:
                                                                                 DecorationImage(
                                                                               fit: BoxFit.cover,
-                                                                              image: Image.network(
+                                                                              image: cachedNetworkImage(
                                                                                 valueOrDefault<String>(
                                                                                   '${hiddenListItem.avatarUrl}',
                                                                                   'https://plus.unsplash.com/premium_photo-1689551670902-19b441a6afde?q=80&w=387&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
@@ -6875,7 +6883,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                     decoration: BoxDecoration(
                                                       shape: BoxShape.circle,
                                                     ),
-                                                    child: Image.network(
+                                                    child: cachedNetworkImage(
                                                       valueOrDefault<String>(
                                                         rowProfilesRow
                                                             ?.avatarUrl,
@@ -8545,6 +8553,56 @@ class _HomePageWidgetState extends State<HomePageWidget>
                               ],
                             ),
                           ),
+                          if (custom_widgets.useGlassNavBar())
+                            Positioned(
+                              left: 14.0,
+                              right: 14.0,
+                              bottom: 10.0,
+                              child: custom_widgets.GlassNavBar(
+                                controller: _model.tabBarController1!,
+                                currentUserId: currentUserUid,
+                                items: [
+                                  custom_widgets.GlassNavItem(
+                                    label: FFLocalizations.of(context)
+                                        .getText('b5vbixz0' /* Chats */),
+                                    icon: FaIcon(FaIconData(const IconData(
+                                        /* comment */ 0xf075,
+                                        fontFamily: 'FontAwesomeRegular',
+                                        fontPackage: 'font_awesome_flutter'))),
+                                  ),
+                                  custom_widgets.GlassNavItem(
+                                    label: FFLocalizations.of(context)
+                                        .getText('kankqcjl' /* Calls */),
+                                    icon: const Icon(Icons.call_outlined),
+                                  ),
+                                  custom_widgets.GlassNavItem(
+                                    label: FFLocalizations.of(context)
+                                        .getText('vcge69ha' /* Wallets */),
+                                    icon: FaIcon(FaIconData(const IconData(
+                                        /* wallet */ 0xf555,
+                                        fontFamily: 'FontAwesomeSolid',
+                                        fontPackage: 'font_awesome_flutter'))),
+                                  ),
+                                  custom_widgets.GlassNavItem(
+                                    label: FFLocalizations.of(context)
+                                        .getText('snaoubt0' /* Stories */),
+                                    icon: FaIcon(FaIconData(const IconData(
+                                        /* hornbill */ 0xf592,
+                                        fontFamily: 'FontAwesomeBrands',
+                                        fontPackage: 'font_awesome_flutter'))),
+                                  ),
+                                  custom_widgets.GlassNavItem(
+                                    label: FFLocalizations.of(context)
+                                        .getText('gbmkx8os' /* Profile */),
+                                    icon: const Icon(Icons.person_3_outlined),
+                                  ),
+                                ],
+                              ),
+                            ),
+                              ],
+                            ),
+                          ),
+                          if (!custom_widgets.useGlassNavBar())
                           Align(
                             alignment: Alignment(0.0, 0),
                             child: TabBar(
@@ -8661,6 +8719,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                           ),
                         ],
                       ),
+                      if (!custom_widgets.useGlassNavBar())
                       Align(
                         alignment: AlignmentDirectional(0.0, 1.0),
                         child: Padding(
