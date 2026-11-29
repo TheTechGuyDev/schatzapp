@@ -22,8 +22,10 @@ Future<CallStartResultStruct?> startCall(
   final type = callType == 'video' ? 'video' : 'voice';
   try {
     return await _startCallInner(conversationId, callerId, type);
-  } catch (_) {
-    // Includes calls refused by Private Chat Lock on the server.
+  } catch (e) {
+    // Includes calls refused by Private Chat Lock on the server, and
+    // restricted/suspended accounts: show the server's reason.
+    showServerError(e, delayMs: 300, fallback: 'Call could not start.');
     return null;
   }
 }

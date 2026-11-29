@@ -94,7 +94,7 @@ Future<ui.Image> _watermark(double targetWidth) async {
         ],
       ),
     ),
-    textDirection: TextDirection.ltr,
+    textDirection: ui.TextDirection.ltr,
   )..layout();
 
   final w = pad + logoW + pad * 0.7 + tp.width + pad * 1.2;
@@ -164,7 +164,7 @@ Future<ui.Image> _renderTextStory(String text, String? bg) async {
           color: Colors.white, fontSize: 64, fontWeight: FontWeight.w700),
     ),
     textAlign: TextAlign.center,
-    textDirection: TextDirection.ltr,
+    textDirection: ui.TextDirection.ltr,
   )..layout(maxWidth: w - 160);
   tp.paint(c, Offset((w - tp.width) / 2, (h - tp.height) / 2));
   return rec.endRecording().toImage(w.toInt(), h.toInt());

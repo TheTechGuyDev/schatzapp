@@ -27,8 +27,14 @@ Future<void> executeTopUpViaPayButton(
   final decoded = jsonDecode(result) as Map<String, dynamic>;
 
   if (decoded['success'] == true) {
+    final pending = decoded['pending'] == true;
+    final msg = pending
+        ? (decoded['message'] ??
+                'Top up received. Your wallet will be credited once your payment is confirmed.')
+            .toString()
+        : 'Wallet topped up successfully';
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Wallet topped up successfully')),
+      SnackBar(content: Text(msg)),
     );
     if (context.mounted) {
       Navigator.of(context).pop();

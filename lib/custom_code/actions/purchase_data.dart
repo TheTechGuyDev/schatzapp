@@ -149,7 +149,7 @@ Future<String> purchaseData(
       'newBalance': newBalance,
     });
   } catch (e) {
-    return jsonEncode({'success': false, 'message': e.toString()});
+    return jsonEncode({'success': false, 'message': serverErrorText(e)});
   }
 }
 // Set your action name, define your arguments and return parameter,

@@ -151,6 +151,27 @@ class _HomePageWidgetState extends State<HomePageWidget>
     )
       ..addListener(() => safeSetState(() {}))
       ..addListener(() async {
+        // Wallet tab: re-check KYC status so a verified user never keeps
+        // seeing the start/pending verification preview.
+        if (!_model.tabBarController1!.indexIsChanging &&
+            _model.tabBarController1!.index == 2) {
+          try {
+            final w = await WalletsTable().queryRows(
+              queryFn: (q) => q.eqOrNull('user_id', currentUserUid),
+            );
+            if (w.isNotEmpty && mounted) {
+              final st = w.first.kycStatus ?? _model.kycStatus;
+              if (st != _model.kycStatus || !_model.hasWallet) {
+                safeSetState(() {
+                  _model.kycStatus = st;
+                  _model.hasWallet = true;
+                });
+              }
+            }
+          } catch (_) {}
+        }
+      })
+      ..addListener(() async {
         if (_model.tabBarController1!.indexIsChanging) {
           return;
         }

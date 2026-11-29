@@ -35,7 +35,13 @@ Future<bool> sendTextMessage(
     message['reply_to_is_own'] = replyToIsOwn ?? false;
   }
 
-  return OutboxSync.sendOrQueue(message);
+  try {
+    return await OutboxSync.sendOrQueue(message);
+  } catch (e) {
+    // e.g. restricted/suspended account: show the server's reason.
+    showServerError(e, fallback: 'Message not sent. Try again.');
+    rethrow;
+  }
 }
 // Set your action name, define your arguments and return parameter,
 // and then add the boilerplate code using the `</>` button on the right!

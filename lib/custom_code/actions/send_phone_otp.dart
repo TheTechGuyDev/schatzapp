@@ -15,6 +15,8 @@ Future<bool> sendPhoneOtp(String phone) async {
     await SupaFlow.client.auth.signInWithOtp(phone: phone);
     return true;
   } catch (e) {
+    // Banned/suspended: replace the page's generic error with the reason.
+    if (isBannedAuthError(e)) showServerError(e, delayMs: 300);
     return false;
   }
 }

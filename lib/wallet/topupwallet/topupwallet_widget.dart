@@ -814,7 +814,23 @@ class _TopupwalletWidgetState extends State<TopupwalletWidget> {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text(
-                                      'Wallet topped up successfully',
+                                      // Pending: show the server's message
+                                      // ("credited once your payment is
+                                      // confirmed"); otherwise successful.
+                                      functions.getJsonFieldAsString(
+                                                  _model.topupResult!,
+                                                  '\$.pending') ==
+                                              'true'
+                                          ? (() {
+                                              final m = functions
+                                                  .getJsonFieldAsString(
+                                                      _model.topupResult!,
+                                                      '\$.message');
+                                              return m.trim().isNotEmpty
+                                                  ? m
+                                                  : 'Top up received. Your wallet will be credited once your payment is confirmed.';
+                                            }())
+                                          : 'Wallet topped up successfully',
                                       style: TextStyle(
                                         color: FlutterFlowTheme.of(context)
                                             .primaryText,

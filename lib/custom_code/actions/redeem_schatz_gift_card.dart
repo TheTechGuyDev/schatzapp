@@ -23,7 +23,7 @@ Future<String> redeemSchatzGiftCard(String code) async {
     }
     return jsonEncode({'success': false, 'message': 'Unexpected response'});
   } catch (e) {
-    return jsonEncode({'success': false, 'message': e.toString()});
+    return jsonEncode({'success': false, 'message': serverErrorText(e)});
   }
 }
 // Set your action name, define your arguments and return parameter,

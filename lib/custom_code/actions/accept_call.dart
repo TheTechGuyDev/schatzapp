@@ -57,6 +57,7 @@ Future<AcceptCallResultStruct?> acceptCall(
     );
   } catch (e) {
     debugPrint('acceptCall failed: $e');
+    showServerError(e, delayMs: 300, fallback: 'Could not join the call.');
     return null;
   }
 }

@@ -38,6 +38,8 @@ Future<bool> verifyPhoneOtp(String phone, String token) async {
     // is valid.
     return true;
   } catch (e) {
+    // Banned/suspended: replace the page's generic error with the reason.
+    if (isBannedAuthError(e)) showServerError(e, delayMs: 300);
     return false;
   }
 }

@@ -241,3 +241,5 @@ export '/custom_code/actions/link_web_device.dart' show linkWebDevice;
 export '/custom_code/actions/sort_chat_rows.dart'
     show sortChatRowsWhatsApp, sortChatRowsLocal;
 export '/custom_code/actions/save_story_with_watermark.dart' show saveStoryWithWatermark;
+export '/custom_code/actions/server_error_text.dart'
+    show serverErrorText, showServerError, isBannedAuthError, kAccountSuspendedMessage;

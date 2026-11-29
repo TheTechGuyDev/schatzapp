@@ -31,7 +31,7 @@ Future<String> callReloadly(
 
     return jsonEncode(response.data);
   } catch (e) {
-    return jsonEncode({'error': 'CALL_FAILED', 'message': e.toString()});
+    return jsonEncode({'error': 'CALL_FAILED', 'message': serverErrorText(e)});
   }
 }
 // Set your action name, define your arguments and return parameter,

@@ -43,7 +43,7 @@ class _WalletVerifyFailWidgetState extends State<WalletVerifyFailWidget> {
               'user_id',
               currentUserUid,
             )
-            .order('created_at'),
+            .order('created_at', ascending: false), // newest submission
       );
       _model.hasProofOfAddressIssue = functions.listContainsText(
           _model.walletVerifyFailResult?.firstOrNull?.rejectionReasons

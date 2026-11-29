@@ -55,9 +55,40 @@ class _WalletTransactionsListState extends State<WalletTransactionsList> {
           .eq('user_id', currentUserUid)
           .order('created_at', ascending: false)
           .limit(200);
+      final rows = List<Map<String, dynamic>>.from(data as List);
+
+      // Top-ups still waiting for payment confirmation, or rejected, are
+      // not wallet transactions yet: list them from wallet_topups.
+      try {
+        final topups = await SupaFlow.client
+            .from('wallet_topups')
+            .select('id, amount_schatz, method, reference, status, created_at')
+            .eq('user_id', currentUserUid)
+            .inFilter('status', ['pending', 'rejected'])
+            .order('created_at', ascending: false)
+            .limit(100);
+        for (final t in topups as List) {
+          rows.add({
+            'id': 'topup:${t['id']}',
+            'reference': t['reference'],
+            'type': 'topup',
+            'status': t['status'],
+            'amount': t['amount_schatz'],
+            'currency': 'SFZ',
+            'metadata': {
+              'topupStatus': t['status'],
+              'method': t['method'],
+            },
+            'created_at': t['created_at'],
+          });
+        }
+        rows.sort((a, b) => '${b['created_at'] ?? ''}'
+            .compareTo('${a['created_at'] ?? ''}'));
+      } catch (_) {}
+
       if (!mounted) return;
       setState(() {
-        _rows = List<Map<String, dynamic>>.from(data as List);
+        _rows = rows;
         _loading = false;
         _failed = false;
       });
@@ -242,8 +273,13 @@ class _WalletTransactionsListState extends State<WalletTransactionsList> {
                       final created =
                           DateTime.tryParse((r['created_at'] ?? '').toString())
                               ?.toLocal();
+                      final isTopupRequest =
+                          (r['id'] ?? '').toString().startsWith('topup:');
                       return InkWell(
                         onTap: () {
+                          // Pending/rejected top-ups have no transaction
+                          // details page yet.
+                          if (isTopupRequest) return;
                           context.pushNamed(
                             'TransactionDetails',
                             queryParameters: {
@@ -348,6 +384,10 @@ class _SubtitleState extends State<_Subtitle> {
         text = (t == 'send_money_out' ? 'To ' : 'From ') + text;
         if (text.trim() == 'To' || text.trim() == 'From') text = '';
       }
+    } else if (t == 'topup' && (m['topupStatus'] ?? '') != '') {
+      text = m['topupStatus'] == 'rejected'
+          ? 'Rejected'
+          : 'Pending confirmation';
     } else if (t == 'giftcard_purchase') {
       text = (m['productName'] ?? '').toString();
     } else if (t.startsWith('airtime') || t.startsWith('data')) {
