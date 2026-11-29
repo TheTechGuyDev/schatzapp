@@ -770,6 +770,7 @@ class _NotificationWidgetState extends State<NotificationWidget> {
                                                             data: {
                                                               'private_chat_notifications_enabled':
                                                                   true,
+                                                              'off_notification_enabled': false,
                                                             },
                                                             matchingRows:
                                                                 (rows) => rows
@@ -784,6 +785,7 @@ class _NotificationWidgetState extends State<NotificationWidget> {
                                                             data: {
                                                               'private_chat_notifications_enabled':
                                                                   false,
+                                                              'off_notification_enabled': true,
                                                             },
                                                             matchingRows:
                                                                 (rows) => rows

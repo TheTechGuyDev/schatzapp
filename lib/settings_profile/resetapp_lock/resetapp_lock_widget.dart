@@ -158,7 +158,9 @@ class _ResetappLockWidgetState extends State<ResetappLockWidget> {
                               FlutterFlowTheme.of(context).secondary,
                         ),
                       );
-                      context.safePop();
+                      // true: the Change App Password page moves straight on
+                      // to setting a new password (no leaving the page).
+                      Navigator.of(context).pop(true);
                     } else {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(

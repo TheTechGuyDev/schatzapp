@@ -1077,7 +1077,11 @@ class _GroupProfileDetailsPageWidgetState
                                               mainAxisSize: MainAxisSize.max,
                                               children: [
                                                 if (_model.isAdmin == true)
-                                                  Column(
+                                                  custom_widgets.LockPrivacyGate(
+                                                    // Hidden while Lock Chat Privacy is off,
+                                                    // unless this group is already private.
+                                                    alwaysShow: _model.groupIsPrivate == true,
+                                                    child: Column(
                                                     mainAxisSize:
                                                         MainAxisSize.max,
                                                     children: [
@@ -1206,6 +1210,7 @@ class _GroupProfileDetailsPageWidgetState
                                                                 .alternate,
                                                       ),
                                                     ],
+                                                  ),
                                                   ),
                                                 if (_model.isAdmin == true)
                                                   Column(

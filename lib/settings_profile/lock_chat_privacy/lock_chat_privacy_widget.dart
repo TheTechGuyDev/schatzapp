@@ -6,6 +6,7 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/index.dart';
 import 'package:auto_size_text/auto_size_text.dart';
+import '/custom_code/widgets/index.dart' as custom_widgets;
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -277,12 +278,16 @@ class _LockChatPrivacyWidgetState extends State<LockChatPrivacyWidget> {
                                     ),
                                   ),
                                   Switch.adaptive(
+                                    // Off by default.
                                     value: _model.switchValue1 ??=
-                                        lockChatPrivacyProfilesRow!
-                                            .lockChatPrivacyEnabled!,
+                                        lockChatPrivacyProfilesRow
+                                                ?.lockChatPrivacyEnabled ??
+                                            false,
                                     onChanged: (newValue) async {
                                       safeSetState(() =>
                                           _model.switchValue1 = newValue);
+                                      custom_widgets.LockPrivacyGate.enabled
+                                          .value = newValue;
                                       if (newValue) {
                                         await ProfilesTable().update(
                                           data: {
@@ -492,9 +497,13 @@ class _LockChatPrivacyWidgetState extends State<LockChatPrivacyWidget> {
                                                 ),
                                               ),
                                               Switch.adaptive(
+                                                // Same setting as "Private
+                                                // Chat" on the Notifications
+                                                // page (inverted).
                                                 value: _model.switchValue2 ??=
-                                                    lockChatPrivacyProfilesRow!
-                                                        .offNotificationEnabled!,
+                                                    !(lockChatPrivacyProfilesRow
+                                                            ?.privateChatNotificationsEnabled ??
+                                                        true),
                                                 onChanged: (newValue) async {
                                                   safeSetState(() =>
                                                       _model.switchValue2 =
@@ -505,6 +514,8 @@ class _LockChatPrivacyWidgetState extends State<LockChatPrivacyWidget> {
                                                       data: {
                                                         'off_notification_enabled':
                                                             true,
+                                                        'private_chat_notifications_enabled':
+                                                            false,
                                                       },
                                                       matchingRows: (rows) =>
                                                           rows.eqOrNull(
@@ -518,6 +529,8 @@ class _LockChatPrivacyWidgetState extends State<LockChatPrivacyWidget> {
                                                       data: {
                                                         'off_notification_enabled':
                                                             false,
+                                                        'private_chat_notifications_enabled':
+                                                            true,
                                                       },
                                                       matchingRows: (rows) =>
                                                           rows.eqOrNull(

@@ -241,7 +241,8 @@ class _Profile3dotsMOREOPTIONSWidgetState
                     ),
                   ],
                 ),
-                Column(
+                custom_widgets.LockPrivacyGate(
+                  child: Column(
                   mainAxisSize: MainAxisSize.max,
                   children: [
                     Padding(
@@ -471,6 +472,7 @@ class _Profile3dotsMOREOPTIONSWidgetState
                       color: FlutterFlowTheme.of(context).alternate,
                     ),
                   ],
+                ),
                 ),
                 custom_widgets.ProfileLinksList(
                   width: double.infinity,

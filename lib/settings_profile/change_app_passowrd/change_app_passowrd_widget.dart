@@ -473,7 +473,12 @@ class _ChangeAppPassowrdWidgetState extends State<ChangeAppPassowrdWidget> {
                                         ),
                                       );
                                     },
-                                  );
+                                  ).then((reset) {
+                                    if (reset == true && mounted) {
+                                      context.pushReplacementNamed(
+                                          SetAppPasswordWidget.routeName);
+                                    }
+                                  });
                                 },
                                 child: Text(
                                   FFLocalizations.of(context).getText(
