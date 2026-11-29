@@ -38,6 +38,43 @@ class _EmailVerifyComponentWidgetState
     _model.onUpdate();
   }
 
+  bool _resending = false;
+
+  /// Sends a new email code and tells the user whether it worked.
+  Future<void> _resendEmailCode() async {
+    void say(String t) => ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(t)));
+    if (_resending) return;
+    if (_model.secondsLeft > 0) {
+      say('You can resend in ${_model.secondsLeft}s');
+      return;
+    }
+    final email = (widget.signupEmail ?? '').trim();
+    if (email.isEmpty) {
+      say('No email address to send the code to.');
+      return;
+    }
+    _resending = true;
+    safeSetState(() {});
+    final ok = await actions.sendWalletOtp('email', email);
+    _resending = false;
+    if (!mounted) return;
+    if (!ok) {
+      say('Could not send the code. Check your connection and try again.');
+      safeSetState(() {});
+      return;
+    }
+    say('A new code was sent to $email');
+    _model.secondsLeft = 45;
+    safeSetState(() {});
+    while (mounted && _model.secondsLeft > 0) {
+      await Future.delayed(const Duration(seconds: 1));
+      _model.secondsLeft = _model.secondsLeft - 1;
+      safeSetState(() {});
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -129,7 +166,9 @@ class _EmailVerifyComponentWidgetState
               padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 10.0),
               child: Text(
                 valueOrDefault<String>(
-                  'Resend code in ${functions.formatCountdown(_model.secondsLeft)}',
+                  _model.secondsLeft > 0
+                      ? 'Resend code in ${functions.formatCountdown(_model.secondsLeft)}'
+                      : 'You can resend the code now',
                   'Resend code in 00:45',
                 ),
                 style: FlutterFlowTheme.of(context).bodyMedium.override(
@@ -245,23 +284,7 @@ class _EmailVerifyComponentWidgetState
                 hoverColor: Colors.transparent,
                 highlightColor: Colors.transparent,
                 onTap: () async {
-                  if (_model.secondsLeft == 0) {
-                    await actions.sendWalletOtp(
-                      'email',
-                      widget.signupEmail!,
-                    );
-                    _model.secondsLeft = 45;
-                    safeSetState(() {});
-                    while (_model.secondsLeft > 0) {
-                      await Future.delayed(
-                        Duration(
-                          milliseconds: 1000,
-                        ),
-                      );
-                      _model.secondsLeft = _model.secondsLeft + -1;
-                      safeSetState(() {});
-                    }
-                  }
+                  await _resendEmailCode();
                 },
                 child: Row(
                   mainAxisSize: MainAxisSize.max,
@@ -274,23 +297,7 @@ class _EmailVerifyComponentWidgetState
                         hoverColor: Colors.transparent,
                         highlightColor: Colors.transparent,
                         onTap: () async {
-                          if (_model.secondsLeft == 0) {
-                            await actions.sendWalletOtp(
-                              'email',
-                              widget.signupEmail!,
-                            );
-                            _model.secondsLeft = 45;
-                            safeSetState(() {});
-                            while (_model.secondsLeft > 0) {
-                              await Future.delayed(
-                                Duration(
-                                  milliseconds: 1000,
-                                ),
-                              );
-                              _model.secondsLeft = _model.secondsLeft + -1;
-                              safeSetState(() {});
-                            }
-                          }
+                          await _resendEmailCode();
                         },
                         child: Text(
                           FFLocalizations.of(context).getText(

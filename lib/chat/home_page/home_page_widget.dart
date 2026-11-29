@@ -6896,16 +6896,28 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                     clipBehavior:
                                                         Clip.antiAlias,
                                                     decoration: BoxDecoration(
+                                                      color: const Color(
+                                                          0xFFEFEBF2),
                                                       shape: BoxShape.circle,
                                                     ),
-                                                    child: cachedNetworkImage(
-                                                      valueOrDefault<String>(
-                                                        rowProfilesRow
-                                                            ?.avatarUrl,
-                                                        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTF8fHVzZXIlMjBwcm9maWxlfGVufDB8fDB8fHww',
-                                                      ),
-                                                      fit: BoxFit.cover,
-                                                    ),
+                                                    // No profile photo: default
+                                                    // person icon.
+                                                    child: (rowProfilesRow
+                                                                    ?.avatarUrl ??
+                                                                '')
+                                                            .trim()
+                                                            .isEmpty
+                                                        ? const Icon(
+                                                            Icons.person_rounded,
+                                                            color:
+                                                                Color(0xFF935CCC),
+                                                            size: 46.0,
+                                                          )
+                                                        : cachedNetworkImage(
+                                                            rowProfilesRow!
+                                                                .avatarUrl!,
+                                                            fit: BoxFit.cover,
+                                                          ),
                                                   ),
                                                   Column(
                                                     mainAxisSize:

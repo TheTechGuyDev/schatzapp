@@ -220,17 +220,38 @@ class _GroupsInCommonWidgetState extends State<GroupsInCommonWidget> {
                                                   child: Container(
                                                     width: 45.0,
                                                     height: 45.0,
+                                                    // No group photo: default
+                                                    // group icon (not a stock
+                                                    // person photo).
+                                                    child: (groupsListViewItem
+                                                                    .groupAvatarUrl ??
+                                                                '')
+                                                            .trim()
+                                                            .isEmpty
+                                                        ? const Icon(
+                                                            Icons.groups_rounded,
+                                                            color:
+                                                                Color(0xFF935CCC),
+                                                            size: 26.0,
+                                                          )
+                                                        : null,
                                                     decoration: BoxDecoration(
-                                                      image: DecorationImage(
-                                                        fit: BoxFit.cover,
-                                                        image: cachedNetworkImage(
-                                                          valueOrDefault<
-                                                              String>(
-                                                            '${groupsListViewItem.groupAvatarUrl}',
-                                                            'https://plus.unsplash.com/premium_photo-1705009607118-5216fbbf8820?q=80&w=387&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-                                                          ),
-                                                        ).image,
-                                                      ),
+                                                      color: const Color(
+                                                          0xFFEFEBF2),
+                                                      image: (groupsListViewItem
+                                                                      .groupAvatarUrl ??
+                                                                  '')
+                                                              .trim()
+                                                              .isEmpty
+                                                          ? null
+                                                          : DecorationImage(
+                                                              fit: BoxFit.cover,
+                                                              image:
+                                                                  cachedNetworkImageProvider(
+                                                                groupsListViewItem
+                                                                    .groupAvatarUrl!,
+                                                              ),
+                                                            ),
                                                       borderRadius:
                                                           BorderRadius.circular(
                                                               12.0),

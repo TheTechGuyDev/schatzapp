@@ -372,17 +372,56 @@ class _UsernameChangingPageWidgetState
                             hoverColor: Colors.transparent,
                             highlightColor: Colors.transparent,
                             onTap: () async {
-                              await ProfilesTable().update(
-                                data: {
-                                  'username': functions.stripLeadingAt(
-                                      _model.textController.text),
-                                  'username_changed': true,
-                                },
-                                matchingRows: (rows) => rows.eqOrNull(
-                                  'id',
-                                  currentUserUid,
-                                ),
-                              );
+                              final name = functions
+                                  .stripLeadingAt(_model.textController.text)
+                                  .trim();
+                              void say(String t) =>
+                                  ScaffoldMessenger.of(context)
+                                    ..hideCurrentSnackBar()
+                                    ..showSnackBar(
+                                        SnackBar(content: Text(t)));
+                              if (name.isEmpty) {
+                                say('Enter a username');
+                                return;
+                              }
+                              // Same name (any letter case) already used by
+                              // someone else?
+                              try {
+                                final escaped = name
+                                    .replaceAll(r'\', r'\\')
+                                    .replaceAll('%', r'\%')
+                                    .replaceAll('_', r'\_');
+                                final taken = await SupaFlow.client
+                                    .from('profiles')
+                                    .select('id')
+                                    .ilike('username', escaped)
+                                    .neq('id', currentUserUid)
+                                    .limit(1);
+                                if ((taken as List).isNotEmpty) {
+                                  say('Username already taken');
+                                  return;
+                                }
+                              } catch (_) {}
+                              try {
+                                await ProfilesTable().update(
+                                  data: {
+                                    'username': name,
+                                    'username_changed': true,
+                                  },
+                                  matchingRows: (rows) => rows.eqOrNull(
+                                    'id',
+                                    currentUserUid,
+                                  ),
+                                );
+                              } on PostgrestException catch (e) {
+                                say(e.code == '23505'
+                                    ? 'Username already taken'
+                                    : 'Could not save username. Try again.');
+                                return;
+                              } catch (_) {
+                                say('Could not save username. Try again.');
+                                return;
+                              }
                               context.safePop();
                             },
                             child: Container(
