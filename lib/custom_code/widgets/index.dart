@@ -125,3 +125,4 @@ export 'security_pages.dart'
         TwoStepStatus;
 export 'help_pages.dart'
     show FaqsPage, ContactSupportPage, ReportProblemPage, TermsPage;
+export 'close_account_view.dart' show CloseAccountView;
