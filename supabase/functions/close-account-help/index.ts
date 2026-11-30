@@ -7,9 +7,10 @@
 //   { action: "send", phone, slot, reason }      -> { request_id }
 //   { action: "verify", request_id, code }       -> { ok: true }
 //
-// Secrets (Supabase > Edge Functions > Secrets):
-//   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, and either
-//   TWILIO_MESSAGING_SERVICE_SID (same as Auth > Phone provider) or TWILIO_FROM
+// Secrets (Supabase > Edge Functions > Secrets), the same values as
+// Authentication > Providers > Phone:
+//   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_VERIFY_SERVICE_SID
+// Twilio Verify creates, texts and checks the 6-digit code.
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided automatically.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
@@ -48,22 +49,6 @@ function mask(d: string) {
   return `+${d.slice(0, 3)} ${"*".repeat(Math.max(3, d.length - 7))}${d.slice(-4)}`;
 }
 
-async function sha256(text: string) {
-  const buf = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(text),
-  );
-  return Array.from(new Uint8Array(buf))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
-
-function sixDigits() {
-  const a = new Uint32Array(1);
-  crypto.getRandomValues(a);
-  return String(a[0] % 1_000_000).padStart(6, "0");
-}
-
 async function findTarget(phone: string) {
   // Match on digits only; profiles may store "+234 801..." or "234801...".
   const last = phone.slice(-9);
@@ -86,33 +71,55 @@ async function contactsFor(userId: string) {
   return data as { contact1: string; contact2: string } | null;
 }
 
-async function sendSms(to: string, body: string) {
+// ------------------------------------------------------------ Twilio Verify
+
+function twilio() {
   const sid = Deno.env.get("TWILIO_ACCOUNT_SID");
   const token = Deno.env.get("TWILIO_AUTH_TOKEN");
-  const service = Deno.env.get("TWILIO_MESSAGING_SERVICE_SID");
-  const from = Deno.env.get("TWILIO_FROM");
-  if (!sid || !token || (!service && !from)) {
-    throw new Error("SMS is not set up yet");
-  }
-  const params: Record<string, string> = { To: `+${to}`, Body: body };
-  if (service) params.MessagingServiceSid = service;
-  else params.From = from!;
+  const service = Deno.env.get("TWILIO_VERIFY_SERVICE_SID");
+  if (!sid || !token || !service) throw new Error("SMS is not set up yet");
+  return { auth: "Basic " + btoa(`${sid}:${token}`), service };
+}
+
+async function verifyPost(path: string, params: Record<string, string>) {
+  const t = twilio();
   const res = await fetch(
-    `https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`,
+    `https://verify.twilio.com/v2/Services/${t.service}/${path}`,
     {
       method: "POST",
       headers: {
-        Authorization: "Basic " + btoa(`${sid}:${token}`),
+        Authorization: t.auth,
         "Content-Type": "application/x-www-form-urlencoded",
       },
       body: new URLSearchParams(params),
     },
   );
-  if (!res.ok) {
-    console.error("twilio", res.status, await res.text());
+  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok, status: res.status, data };
+}
+
+async function sendCode(to: string) {
+  const r = await verifyPost("Verifications", { To: `+${to}`, Channel: "sms" });
+  if (!r.ok) {
+    console.error("twilio send", r.status, r.data);
     throw new Error("Could not send the SMS. Try again later.");
   }
 }
+
+async function checkCode(to: string, code: string) {
+  const r = await verifyPost("VerificationCheck", { To: `+${to}`, Code: code });
+  // 404 = no pending code (expired or already used).
+  if (r.status === 404) return "expired";
+  if (!r.ok) {
+    console.error("twilio check", r.status, r.data);
+    throw new Error("Could not check the code. Try again.");
+  }
+  return (r.data as { status?: string }).status === "approved"
+    ? "ok"
+    : "wrong";
+}
+
+// ------------------------------------------------------------------ handler
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -173,27 +180,19 @@ Deno.serve(async (req) => {
         }
       }
 
+      await sendCode(slot === 1 ? c.contact1 : c.contact2);
+
       const id = crypto.randomUUID();
-      const code = sixDigits();
-      const reason = String(body.reason ?? "").slice(0, 120);
       const { error } = await admin.from("account_lock_requests").insert({
         id,
         target_user: target,
         slot,
-        reason,
-        code_hash: await sha256(`${id}:${code}`),
+        reason: String(body.reason ?? "").slice(0, 120),
+        code_hash: "twilio-verify",
         expires_at: new Date(Date.now() + CODE_MINUTES * 60_000).toISOString(),
         requester_ip: ip || null,
       });
       if (error) throw error;
-
-      const to = slot === 1 ? c.contact1 : c.contact2;
-      await sendSms(
-        to,
-        `SchatzApp: someone is asking to lock the account +${phone} because "${reason}". ` +
-          `Only if you know and trust them, give them this code: ${code}. ` +
-          `It expires in ${CODE_MINUTES} minutes.`,
-      );
       return reply({ request_id: id });
     }
 
@@ -204,7 +203,7 @@ Deno.serve(async (req) => {
 
       const { data: r } = await admin
         .from("account_lock_requests")
-        .select("id, target_user, code_hash, attempts, expires_at, used_at")
+        .select("id, target_user, slot, attempts, expires_at, used_at")
         .eq("id", id)
         .maybeSingle();
       if (!r) return fail("Request not found. Send a new code.");
@@ -216,7 +215,16 @@ Deno.serve(async (req) => {
         return fail("Too many wrong tries. Send a new code.", 429);
       }
 
-      if ((await sha256(`${id}:${code}`)) !== r.code_hash) {
+      const c = await contactsFor(r.target_user);
+      if (!c) return fail("This account has no trusted contacts set up");
+      const result = await checkCode(
+        r.slot === 1 ? c.contact1 : c.contact2,
+        code,
+      );
+      if (result === "expired") {
+        return fail("The code has expired. Send a new one.");
+      }
+      if (result === "wrong") {
         await admin
           .from("account_lock_requests")
           .update({ attempts: r.attempts + 1 })
