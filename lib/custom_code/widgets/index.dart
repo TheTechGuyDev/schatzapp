@@ -123,3 +123,5 @@ export 'security_pages.dart'
         ChangePhoneNumberPage,
         TwoStepGate,
         TwoStepStatus;
+export 'help_pages.dart'
+    show FaqsPage, ContactSupportPage, ReportProblemPage, TermsPage;

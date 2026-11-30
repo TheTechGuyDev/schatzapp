@@ -3,6 +3,7 @@ import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:auto_size_text/auto_size_text.dart';
+import '/custom_code/widgets/index.dart' as custom_widgets;
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -214,7 +215,18 @@ class _HelpSupportWidgetState extends State<HelpSupportWidget> {
                                 mainAxisSize: MainAxisSize.max,
                                 children: [
                                   Expanded(
-                                    child: Row(
+                                    child: InkWell(
+                                      splashColor: Colors.transparent,
+                                      highlightColor: Colors.transparent,
+                                      onTap: () async {
+                                        await Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (_) =>
+                                                custom_widgets.FaqsPage(),
+                                          ),
+                                        );
+                                      },
+                                      child: Row(
                                       mainAxisSize: MainAxisSize.max,
                                       children: [
                                         Container(
@@ -382,6 +394,7 @@ class _HelpSupportWidgetState extends State<HelpSupportWidget> {
                                         ),
                                       ],
                                     ),
+                                    ),
                                   ),
                                   SizedBox(
                                     width: 300.0,
@@ -397,7 +410,18 @@ class _HelpSupportWidgetState extends State<HelpSupportWidget> {
                                 mainAxisSize: MainAxisSize.max,
                                 children: [
                                   Expanded(
-                                    child: Row(
+                                    child: InkWell(
+                                      splashColor: Colors.transparent,
+                                      highlightColor: Colors.transparent,
+                                      onTap: () async {
+                                        await Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (_) =>
+                                                custom_widgets.ContactSupportPage(),
+                                          ),
+                                        );
+                                      },
+                                      child: Row(
                                       mainAxisSize: MainAxisSize.max,
                                       children: [
                                         Container(
@@ -545,6 +569,7 @@ class _HelpSupportWidgetState extends State<HelpSupportWidget> {
                                         ),
                                       ],
                                     ),
+                                    ),
                                   ),
                                   SizedBox(
                                     width: 300.0,
@@ -560,7 +585,18 @@ class _HelpSupportWidgetState extends State<HelpSupportWidget> {
                                 mainAxisSize: MainAxisSize.max,
                                 children: [
                                   Expanded(
-                                    child: Row(
+                                    child: InkWell(
+                                      splashColor: Colors.transparent,
+                                      highlightColor: Colors.transparent,
+                                      onTap: () async {
+                                        await Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (_) =>
+                                                custom_widgets.ReportProblemPage(),
+                                          ),
+                                        );
+                                      },
+                                      child: Row(
                                       mainAxisSize: MainAxisSize.max,
                                       children: [
                                         Container(
@@ -719,6 +755,7 @@ class _HelpSupportWidgetState extends State<HelpSupportWidget> {
                                         ),
                                       ],
                                     ),
+                                    ),
                                   ),
                                   SizedBox(
                                     width: 300.0,
@@ -740,8 +777,12 @@ class _HelpSupportWidgetState extends State<HelpSupportWidget> {
                                       hoverColor: Colors.transparent,
                                       highlightColor: Colors.transparent,
                                       onTap: () async {
-                                        await launchURL(
-                                            'https://schatzapp.com/terms');
+                                        await Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (_) =>
+                                                custom_widgets.TermsPage(),
+                                          ),
+                                        );
                                       },
                                       child: Row(
                                         mainAxisSize: MainAxisSize.max,
