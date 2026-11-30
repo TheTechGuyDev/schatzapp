@@ -8,7 +8,8 @@
 //   { action: "verify", request_id, code }       -> { ok: true }
 //
 // Secrets (Supabase > Edge Functions > Secrets):
-//   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM
+//   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, and either
+//   TWILIO_MESSAGING_SERVICE_SID (same as Auth > Phone provider) or TWILIO_FROM
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided automatically.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
@@ -88,8 +89,14 @@ async function contactsFor(userId: string) {
 async function sendSms(to: string, body: string) {
   const sid = Deno.env.get("TWILIO_ACCOUNT_SID");
   const token = Deno.env.get("TWILIO_AUTH_TOKEN");
+  const service = Deno.env.get("TWILIO_MESSAGING_SERVICE_SID");
   const from = Deno.env.get("TWILIO_FROM");
-  if (!sid || !token || !from) throw new Error("SMS is not set up yet");
+  if (!sid || !token || (!service && !from)) {
+    throw new Error("SMS is not set up yet");
+  }
+  const params: Record<string, string> = { To: `+${to}`, Body: body };
+  if (service) params.MessagingServiceSid = service;
+  else params.From = from!;
   const res = await fetch(
     `https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`,
     {
@@ -98,7 +105,7 @@ async function sendSms(to: string, body: string) {
         Authorization: "Basic " + btoa(`${sid}:${token}`),
         "Content-Type": "application/x-www-form-urlencoded",
       },
-      body: new URLSearchParams({ To: `+${to}`, From: from, Body: body }),
+      body: new URLSearchParams(params),
     },
   );
   if (!res.ok) {
