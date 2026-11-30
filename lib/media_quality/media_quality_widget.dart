@@ -51,7 +51,8 @@ class _MediaQualityWidgetState extends State<MediaQualityWidget> {
             key: scaffoldKey,
             backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
             appBar: AppBar(
-              backgroundColor: Color(0xFF935CCC),
+              backgroundColor: Colors.white,
+              surfaceTintColor: Colors.white,
               automaticallyImplyLeading: false,
               leading: FlutterFlowIconButton(
                 borderRadius: 8.0,
@@ -59,11 +60,11 @@ class _MediaQualityWidgetState extends State<MediaQualityWidget> {
                 fillColor: FlutterFlowTheme.of(context).primary,
                 icon: Icon(
                   Icons.arrow_back,
-                  color: FlutterFlowTheme.of(context).info,
+                  color: Color(0xFF111B21),
                   size: 24.0,
                 ),
-                onPressed: () {
-                  print('IconButton pressed ...');
+                onPressed: () async {
+                  context.safePop();
                 },
               ),
               title: Text(
@@ -79,7 +80,7 @@ class _MediaQualityWidgetState extends State<MediaQualityWidget> {
                             .headlineMedium
                             .fontStyle,
                       ),
-                      color: Colors.white,
+                      color: Color(0xFF111B21),
                       fontSize: 22.0,
                       letterSpacing: 0.0,
                       fontWeight: FlutterFlowTheme.of(context)
@@ -91,7 +92,7 @@ class _MediaQualityWidgetState extends State<MediaQualityWidget> {
               ),
               actions: [],
               centerTitle: false,
-              elevation: 2.0,
+              elevation: 0.0,
             ),
             body: SafeArea(
               top: true,

@@ -819,20 +819,18 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                                                             height: 40.0,
                                                             clipBehavior:
                                                                 Clip.antiAlias,
-                                                            decoration:
-                                                                BoxDecoration(
-                                                              shape: BoxShape
-                                                                  .circle,
+                                                            decoration: BoxDecoration(
+                                                              color: Color(0xFFEFEBF2),
+                                                              shape: BoxShape.circle,
                                                             ),
-                                                            child:
-                                                                cachedNetworkImage(
-                                                              valueOrDefault<
-                                                                  String>(
-                                                                '${selectedMembersListItem.memberAvatar}',
-                                                                'https://plus.unsplash.com/premium_photo-1689568126014-06fea9d5d341?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8cHJvZmVzc2lvbmFsJTIwcHJvZmlsZXxlbnwwfHwwfHx8MA%3D%3D',
-                                                              ),
-                                                              fit: BoxFit.cover,
-                                                            ),
+                                                            // No photo: default person icon.
+                                                            child: selectedMembersListItem.memberAvatar.trim().isEmpty
+                                                                ? Icon(Icons.person_rounded,
+                                                                    color: Color(0xFF935CCC), size: 24.0)
+                                                                : cachedNetworkImage(
+                                                                    selectedMembersListItem.memberAvatar,
+                                                                    fit: BoxFit.cover,
+                                                                  ),
                                                           ),
                                                         ),
                                                         Align(
@@ -842,11 +840,7 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                                                           child: Padding(
                                                             padding:
                                                                 EdgeInsetsDirectional
-                                                                    .fromSTEB(
-                                                                        30.0,
-                                                                        3.0,
-                                                                        0.0,
-                                                                        0.0),
+                                                                    .fromSTEB(34.0, 0.0, 0.0, 0.0),
                                                             child: InkWell(
                                                               splashColor: Colors
                                                                   .transparent,
@@ -864,9 +858,14 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                                                                   _model
                                                                       .selectedMembers
                                                                       .toList(),
-                                                                  '',
-                                                                  '',
-                                                                  '',
+                                                                  // Remove this member (was '' and
+                                                                  // added a blank chip instead).
+                                                                  selectedMembersListItem
+                                                                      .memberId,
+                                                                  selectedMembersListItem
+                                                                      .memberName,
+                                                                  selectedMembersListItem
+                                                                      .memberAvatar,
                                                                 );
                                                                 _model.selectedMembers = _model
                                                                     .updatedSelection2!
@@ -879,12 +878,15 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                                                                 safeSetState(
                                                                     () {});
                                                               },
-                                                              child: Icon(
-                                                                Icons.close,
-                                                                color: FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .primary,
-                                                                size: 23.0,
+                                                              child: Container(
+                                                                width: 18.0,
+                                                                height: 18.0,
+                                                                decoration: BoxDecoration(
+                                                                  color: Color(0xFF667781),
+                                                                  shape: BoxShape.circle,
+                                                                  border: Border.all(color: Colors.white, width: 1.5),
+                                                                ),
+                                                                child: Icon(Icons.close, color: Colors.white, size: 12.0),
                                                               ),
                                                             ),
                                                           ),
@@ -898,13 +900,8 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                                                             .fromSTEB(0.0, 5.0,
                                                                 0.0, 0.0),
                                                     child: Text(
-                                                      valueOrDefault<String>(
-                                                        selectedMembersListItem
-                                                            .memberName,
-                                                        'John smith jhhjhghgjkgyj',
-                                                      ),
-                                                      textAlign:
-                                                          TextAlign.center,
+                                                      selectedMembersListItem.memberName,
+                                                      textAlign: TextAlign.center,
                                                       maxLines: 1,
                                                       style:
                                                           FlutterFlowTheme.of(

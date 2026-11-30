@@ -8,6 +8,7 @@ import '/stories/edit_other_user_stories/edit_other_user_stories_widget.dart';
 import '/custom_code/actions/index.dart' as actions;
 import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/flutter_flow/custom_functions.dart' as functions;
+import '/backend/supabase/supabase.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -45,6 +46,57 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
   var hasIconTriggered = false;
   final animationsMap = <String, AnimationInfo>{};
 
+  /// Reactions I gave the story on screen (same data as For You).
+  Set<String> _myReactions = {};
+  String? _reactionsFor;
+  String? _pop;
+
+  String? get _currentStatusId => FFAppState()
+      .friendsStoriesList
+      .elementAtOrNull(widget.groupIndex ?? 0)
+      ?.items
+      .elementAtOrNull(_model.currentStoryItemIndex)
+      ?.id;
+
+  bool get _replyActive =>
+      (_model.textFieldFocusNode?.hasFocus ?? false) ||
+      (_model.textController?.text.trim().isNotEmpty ?? false);
+
+  Future<void> _loadMyReactions() async {
+    final id = _currentStatusId;
+    if (id == null || id.isEmpty) return;
+    _reactionsFor = id;
+    try {
+      final rows = await SupaFlow.client
+          .from('status_reactions')
+          .select('reaction_type')
+          .eq('status_id', id)
+          .eq('user_id', currentUserUid);
+      if (!mounted || _currentStatusId != id) return;
+      setState(() => _myReactions = {
+            for (final r in rows)
+              (r['reaction_type'] == 'thumbs'
+                  ? 'laugh'
+                  : '${r['reaction_type']}')
+          });
+    } catch (_) {}
+  }
+
+  /// Pop animation + highlight right away; the real state reloads after
+  /// the reply is sent (the For You sync skips it at the 2-reaction limit).
+  void _bumpReaction(String type) {
+    setState(() {
+      _pop = type;
+      if (_myReactions.length < 2) _myReactions.add(type);
+    });
+    Future.delayed(const Duration(milliseconds: 240), () {
+      if (mounted) setState(() => _pop = null);
+    });
+    Future.delayed(const Duration(milliseconds: 1500), () {
+      if (mounted) _loadMyReactions();
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -52,6 +104,8 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
 
     _model.textController ??= TextEditingController();
     _model.textFieldFocusNode ??= FocusNode();
+    _model.textFieldFocusNode!.addListener(() => safeSetState(() {}));
+    _model.textController!.addListener(() => safeSetState(() {}));
 
     animationsMap.addAll({
       'textOnActionTriggerAnimation1': AnimationInfo(
@@ -113,6 +167,11 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
 
   @override
   Widget build(BuildContext context) {
+    if (_currentStatusId != null && _currentStatusId != _reactionsFor) {
+      _reactionsFor = _currentStatusId;
+      _myReactions = {};
+      WidgetsBinding.instance.addPostFrameCallback((_) => _loadMyReactions());
+    }
     context.watch<FFAppState>();
 
     return Title(
@@ -769,11 +828,20 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                                   ),
                                                 ),
                                               ),
-                                            Container(
+                                            // Hidden while typing so the comment box widens.
+                                            if (!_replyActive)
+                                            AnimatedScale(
+                                              scale: _pop == 'laugh' ? 1.3 : 1.0,
+                                              duration: Duration(milliseconds: 220),
+                                              curve: Curves.easeOutBack,
+                                              child: AnimatedContainer(
+                                              duration: Duration(milliseconds: 250),
                                               width: 40.0,
                                               height: 40.0,
                                               decoration: BoxDecoration(
-                                                color: Color(0x7FE0E3E7),
+                                                color: _myReactions.contains('laugh')
+                                                    ? Color(0xFFE6D9F5)
+                                                    : Color(0x7FE0E3E7),
                                                 shape: BoxShape.circle,
                                                 border: Border.all(
                                                   color: FlutterFlowTheme.of(
@@ -794,6 +862,7 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                                   highlightColor:
                                                       Colors.transparent,
                                                   onTap: () async {
+                                                    _bumpReaction('laugh');
                                                     await actions
                                                         .sendStoryInteraction(
                                                       currentUserUid,
@@ -878,11 +947,21 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                                         hasTextTriggered1),
                                               ),
                                             ),
-                                            Container(
+                                            ),
+                                            // Hidden while typing so the comment box widens.
+                                            if (!_replyActive)
+                                            AnimatedScale(
+                                              scale: _pop == 'favorite' ? 1.3 : 1.0,
+                                              duration: Duration(milliseconds: 220),
+                                              curve: Curves.easeOutBack,
+                                              child: AnimatedContainer(
+                                              duration: Duration(milliseconds: 250),
                                               width: 40.0,
                                               height: 40.0,
                                               decoration: BoxDecoration(
-                                                color: Color(0x7FE0E3E7),
+                                                color: _myReactions.contains('favorite')
+                                                    ? Color(0xFFE6D9F5)
+                                                    : Color(0x7FE0E3E7),
                                                 shape: BoxShape.circle,
                                                 border: Border.all(
                                                   color: FlutterFlowTheme.of(
@@ -903,6 +982,7 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                                   highlightColor:
                                                       Colors.transparent,
                                                   onTap: () async {
+                                                    _bumpReaction('favorite');
                                                     await actions
                                                         .sendStoryInteraction(
                                                       currentUserUid,
@@ -987,11 +1067,21 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                                         hasTextTriggered2),
                                               ),
                                             ),
-                                            Container(
+                                            ),
+                                            // Hidden while typing so the comment box widens.
+                                            if (!_replyActive)
+                                            AnimatedScale(
+                                              scale: _pop == 'peace' ? 1.3 : 1.0,
+                                              duration: Duration(milliseconds: 220),
+                                              curve: Curves.easeOutBack,
+                                              child: AnimatedContainer(
+                                              duration: Duration(milliseconds: 250),
                                               width: 40.0,
                                               height: 40.0,
                                               decoration: BoxDecoration(
-                                                color: Color(0x7FE0E3E7),
+                                                color: _myReactions.contains('peace')
+                                                    ? Color(0xFFE6D9F5)
+                                                    : Color(0x7FE0E3E7),
                                                 shape: BoxShape.circle,
                                                 border: Border.all(
                                                   color: FlutterFlowTheme.of(
@@ -1012,6 +1102,7 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                                   highlightColor:
                                                       Colors.transparent,
                                                   onTap: () async {
+                                                    _bumpReaction('peace');
                                                     await actions
                                                         .sendStoryInteraction(
                                                       currentUserUid,
@@ -1071,6 +1162,7 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                                     hasBeenTriggered:
                                                         hasIconTriggered),
                                               ),
+                                            ),
                                             ),
                                           ].divide(SizedBox(width: 5.0)),
                                         ),

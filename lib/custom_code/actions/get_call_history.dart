@@ -13,10 +13,31 @@ import 'package:flutter/material.dart' hide RepeatMode;
 Future<List<CallHistoryEntryStruct>> getCallHistory(
   String currentUserId,
 ) async {
+  // Same calls the Calls tab lists: 1:1 calls, plus group/link calls I was
+  // invited to or joined (so the ⋮ menu shows with group-only history).
+  final joinedIds = <String>{};
+  try {
+    final partRows = await SupaFlow.client
+        .from('call_participants')
+        .select('call_id')
+        .eq('user_id', currentUserId)
+        .not('joined_at', 'is', null)
+        .order('joined_at', ascending: false)
+        .limit(100);
+    for (final p in partRows as List) {
+      joinedIds.add(p['call_id'].toString());
+    }
+  } catch (_) {}
+  final orParts = <String>[
+    'caller_id.eq.$currentUserId',
+    'callee_id.eq.$currentUserId',
+    'invited_user_ids.cs.{$currentUserId}',
+    if (joinedIds.isNotEmpty) 'id.in.(${joinedIds.join(',')})',
+  ];
   final callRows = await SupaFlow.client
       .from('calls')
       .select()
-      .or('caller_id.eq.$currentUserId,callee_id.eq.$currentUserId')
+      .or(orParts.join(','))
       .order('started_at', ascending: false)
       .limit(50);
 
