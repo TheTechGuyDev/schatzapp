@@ -145,16 +145,18 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget> {
                                 mainAxisSize: MainAxisSize.max,
                                 children: [
                                   Text(
-                                    dateTimeFormat(
-                                      "relative",
-                                      FFAppState()
-                                          .myStoryGroup
-                                          .items
-                                          .elementAtOrNull(0)!
-                                          .createdAt!,
-                                      locale: FFLocalizations.of(context)
-                                          .languageCode,
-                                    ),
+                                    (FFAppState().myStoryGroup.items.elementAtOrNull(0)?.createdAt == null
+                                        ? 'Posting...'
+                                        : dateTimeFormat(
+                                            "relative",
+                                            FFAppState()
+                                                .myStoryGroup
+                                                .items
+                                                .first
+                                                .createdAt!,
+                                            locale: FFLocalizations.of(context)
+                                                .languageCode,
+                                          )),
                                     style: FlutterFlowTheme.of(context)
                                         .bodyMedium
                                         .override(

@@ -16,6 +16,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path_provider/path_provider.dart';
 import 'package:video_thumbnail/video_thumbnail.dart';
+import 'package:video_player/video_player.dart';
+import 'draft_video_source.dart';
 
 /// First-frame thumbnails for draft videos, keyed by the video's base64
 /// length + index so each video is decoded only once.
@@ -41,40 +43,129 @@ Future<Uint8List?> _thumbFor(String base64Video, int index) {
   });
 }
 
-/// Video preview in the draft: first frame with a play badge (never a
-/// blank white/grey box).
-class _DraftVideoPreview extends StatelessWidget {
+/// Video preview in the draft: shows the first frame, tap to play/pause.
+/// Works on Android/iOS (temp file) and web (Blob URL).
+class _DraftVideoPreview extends StatefulWidget {
   const _DraftVideoPreview({required this.base64Video, required this.index});
   final String base64Video;
   final int index;
 
   @override
+  State<_DraftVideoPreview> createState() => _DraftVideoPreviewState();
+}
+
+class _DraftVideoPreviewState extends State<_DraftVideoPreview> {
+  VideoPlayerController? _ctrl;
+  bool _ready = false;
+  bool _failed = false;
+  late final String _key =
+      '${widget.index}:${widget.base64Video.length}:${widget.base64Video.hashCode}';
+
+  @override
+  void initState() {
+    super.initState();
+    _init();
+  }
+
+  Future<void> _init() async {
+    try {
+      final c = await draftVideoController(
+          base64Decode(widget.base64Video), _key);
+      if (!mounted) {
+        c.dispose();
+        return;
+      }
+      _ctrl = c;
+      await c.initialize();
+      await c.setLooping(true);
+      // Nudging the position makes Safari paint the first frame.
+      await c.seekTo(const Duration(milliseconds: 1));
+      c.addListener(_onTick);
+      if (mounted) setState(() => _ready = true);
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    }
+  }
+
+  void _onTick() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _ctrl?.removeListener(_onTick);
+    _ctrl?.dispose();
+    releaseDraftVideo(_key);
+    super.dispose();
+  }
+
+  void _toggle() {
+    final c = _ctrl;
+    if (c == null || !_ready) return;
+    c.value.isPlaying ? c.pause() : c.play();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Container(color: const Color(0xFF111B21)),
-        FutureBuilder<Uint8List?>(
-          future: _thumbFor(base64Video, index),
-          builder: (context, snap) {
-            final data = snap.data;
-            if (data == null || data.isEmpty) return const SizedBox.shrink();
-            return Image.memory(data, fit: BoxFit.cover, gaplessPlayback: true);
-          },
-        ),
-        Center(
-          child: Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.45),
-              shape: BoxShape.circle,
+    final c = _ctrl;
+    final playing = c != null && c.value.isPlaying;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _toggle,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Container(color: const Color(0xFF111B21)),
+          if (!_ready)
+            FutureBuilder<Uint8List?>(
+              future: _thumbFor(widget.base64Video, widget.index),
+              builder: (context, snap) {
+                final data = snap.data;
+                if (data == null || data.isEmpty) {
+                  return const SizedBox.shrink();
+                }
+                return Image.memory(data,
+                    fit: BoxFit.cover, gaplessPlayback: true);
+              },
             ),
-            child: const Icon(Icons.play_arrow_rounded,
-                color: Colors.white, size: 36),
-          ),
-        ),
-      ],
+          if (_ready && c != null)
+            FittedBox(
+              fit: BoxFit.cover,
+              clipBehavior: Clip.hardEdge,
+              child: SizedBox(
+                width: c.value.size.width > 0 ? c.value.size.width : 1,
+                height: c.value.size.height > 0 ? c.value.size.height : 1,
+                child: VideoPlayer(c),
+              ),
+            ),
+          if (!_ready && !_failed)
+            const Center(
+              child: SizedBox(
+                width: 28,
+                height: 28,
+                child: CircularProgressIndicator(
+                    strokeWidth: 2.5, color: Colors.white),
+              ),
+            )
+          else if (!playing)
+            Center(
+              child: Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.45),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                    _failed
+                        ? Icons.videocam_off_outlined
+                        : Icons.play_arrow_rounded,
+                    color: Colors.white,
+                    size: _failed ? 28 : 36),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

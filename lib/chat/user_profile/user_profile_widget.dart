@@ -2735,11 +2735,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                         ),
                       ],
                     ),
-                    if (responsiveVisibility(
-                      context: context,
-                      phone: false,
-                    ))
-                      Stack(
+                    Stack(
                         alignment: AlignmentDirectional(0.0, -1.0),
                         children: [
                           Align(
@@ -2768,10 +2764,14 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                       ),
                                     );
                                   } else {
-                                    return Container(
-                                      width: 1.0,
-                                      height: 1.0,
-                                      decoration: BoxDecoration(),
+                                    // No photo: show the name's initials.
+                                    return custom_widgets.UserAvatarWidget(
+                                      width: 150.0,
+                                      height: 150.0,
+                                      avatarUrl: '',
+                                      displayName:
+                                          stackProfilesRow?.fullName ?? '',
+                                      radius: 75.0,
                                     );
                                   }
                                 },

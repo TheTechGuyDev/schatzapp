@@ -16,7 +16,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:image/image.dart' as imglib;
-import 'package:flutter/foundation.dart' show compute;
+import 'package:flutter/foundation.dart' show compute, kIsWeb;
 import 'package:path_provider/path_provider.dart';
 import 'package:light_compressor/light_compressor.dart';
 import 'package:video_thumbnail/video_thumbnail.dart';
@@ -109,19 +109,37 @@ final Map<String, Future<String?>> _videoPrep = {};
 String _prepKey(String base64Video) =>
     '${base64Video.length}:${base64Video.hashCode}';
 
+const _maxVideoBytes = 50 * 1024 * 1024; // storage upload limit
+
+final Map<String, String> _prepErrors = {};
+
+// iPhone videos are usually QuickTime (.mov); upload them as what they are.
+bool _isQuickTime(Uint8List b) =>
+    b.length > 12 &&
+    b[4] == 0x66 && b[5] == 0x74 && b[6] == 0x79 && b[7] == 0x70 &&
+    b[8] == 0x71 && b[9] == 0x74;
+
 Future<String?> _uploadVideo(String base64Video, String quality) async {
   final rawBytes = base64Decode(base64Video);
   if (rawBytes.isEmpty) return null;
-  final processed = await _processVideo(rawBytes, 0, quality);
+  final processed = kIsWeb
+      ? <Uint8List?>[rawBytes, null] // browsers cannot re-encode video
+      : await _processVideo(rawBytes, 0, quality);
   final bytes = processed[0] ?? rawBytes;
   final thumb = processed[1];
-  final baseName = '${DateTime.now().millisecondsSinceEpoch}_${_prepKey(base64Video).hashCode.abs()}';
-  final path = 'status_media/$baseName.mp4';
+  if (bytes.length > _maxVideoBytes) {
+    throw Exception(
+        'This video is too large to post (over 50 MB). Trim it and try again.');
+  }
+  final mov = _isQuickTime(bytes);
+  final baseName =
+      '${DateTime.now().millisecondsSinceEpoch}_${_prepKey(base64Video).hashCode.abs()}';
+  final path = 'status_media/$baseName.${mov ? 'mov' : 'mp4'}';
   final bucket = SupaFlow.client.storage.from('chat-media');
   await Future.wait([
     bucket.uploadBinary(path, bytes,
-        fileOptions:
-            const FileOptions(upsert: true, contentType: 'video/mp4')),
+        fileOptions: FileOptions(
+            upsert: true, contentType: mov ? 'video/quicktime' : 'video/mp4')),
     if (thumb != null && thumb.isNotEmpty)
       bucket
           .uploadBinary('status_media/${baseName}_thumb.jpg', thumb,
@@ -139,8 +157,10 @@ Future<void> prepareStoryVideo(String base64Video) async {
   final key = _prepKey(base64Video);
   if (_videoPrep.containsKey(key)) return;
   final quality = await mediaQualityPreference('');
-  _videoPrep[key] = _uploadVideo(base64Video, quality).catchError((_) {
+  _prepErrors.remove(key);
+  _videoPrep[key] = _uploadVideo(base64Video, quality).catchError((e) {
     _videoPrep.remove(key);
+    _prepErrors[key] = serverErrorText(e);
     return null;
   });
 }
@@ -188,6 +208,7 @@ Future<void> postStoryDraft(String userId) async {
 
   unawaited(() async {
     var posted = 0;
+    String? lastError;
     try {
       final quality = await mediaQualityPreference('');
       final maxDim =
@@ -225,7 +246,11 @@ Future<void> postStoryDraft(String userId) async {
             final prepared = await (_videoPrep[key] ??
                 _uploadVideo(originals[i], quality));
             _videoPrep.remove(key);
-            if (prepared == null || prepared.isEmpty) continue;
+            final prepError = _prepErrors.remove(key);
+            if (prepared == null || prepared.isEmpty) {
+              if (prepError != null) lastError = prepError;
+              continue;
+            }
             url = prepared;
           } else {
             final rawBytes = base64Decode(base64Str);
@@ -262,7 +287,8 @@ Future<void> postStoryDraft(String userId) async {
                   .update({'comments_enabled': false}).eq('id', newStatusId);
             } catch (_) {}
           }
-        } catch (_) {
+        } catch (e) {
+          lastError = serverErrorText(e);
           continue;
         }
       }
@@ -271,9 +297,13 @@ Future<void> postStoryDraft(String userId) async {
       FFAppState().myStoryGroup = refreshed;
     } catch (_) {}
     if (hasVideo || posted == 0) {
-      _toast(posted > 0
-          ? 'Story posted'
-          : 'Could not post your story. Check your connection and try again.');
+      _toast(
+        posted > 0
+            ? 'Story posted'
+            : (lastError ??
+                'Could not post your story. Check your connection and try again.'),
+        duration: Duration(seconds: posted > 0 ? 3 : 5),
+      );
     }
   }());
 }

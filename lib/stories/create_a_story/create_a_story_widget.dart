@@ -732,12 +732,15 @@ class _CreateAStoryWidgetState extends State<CreateAStoryWidget>
                               if (_model.isPostingStory == false) {
                                 _model.isPostingStory = true;
                                 safeSetState(() {});
+                                // Posting continues in the background with
+                                // "Posting story..." / "Story posted", so go
+                                // back past the story composer right away.
+                                final nav = Navigator.of(context);
                                 await actions.postStoryDraft(
                                   currentUserUid,
                                 );
-
-                                context
-                                    .pushNamed(ViewYourStoriesWidget.routeName);
+                                if (nav.canPop()) nav.pop();
+                                if (nav.canPop()) nav.pop();
                               }
                             },
                             child: Container(
