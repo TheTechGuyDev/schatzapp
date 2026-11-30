@@ -53,27 +53,28 @@ Future<List<Uint8List?>> _processVideo(
   try {
     final tempDir = await getTemporaryDirectory();
     tempInputFile = File(
-      '${tempDir.path}/story_draft_${DateTime.now().millisecondsSinceEpoch}_$index.mp4',
+      '${tempDir.path}/story_draft_${DateTime.now().microsecondsSinceEpoch}_$index.mp4',
     );
     await tempInputFile.writeAsBytes(rawBytes);
 
-    try {
-      thumb = await VideoThumbnail.thumbnailData(
-        video: tempInputFile.path,
-        imageFormat: ImageFormat.JPEG,
-        maxWidth: 720,
-        quality: 80,
-      );
-    } catch (_) {}
+    // Thumbnail and compression run at the same time.
+    final thumbFuture = VideoThumbnail.thumbnailData(
+      video: tempInputFile.path,
+      imageFormat: ImageFormat.JPEG,
+      maxWidth: 720,
+      quality: 75,
+    ).catchError((_) => null);
 
-    // Original: no re-encoding, the story keeps the source quality.
+    // Original: no re-encoding. Standard/HD: fast hardware encode to a
+    // phone-sized video (WhatsApp-like), which is what makes upload quick.
     if (quality != 'original') {
       final response = await LightCompressor().compressVideo(
         path: tempInputFile.path,
-        videoQuality: quality == 'hd' ? VideoQuality.high : VideoQuality.medium,
+        videoQuality:
+            quality == 'hd' ? VideoQuality.medium : VideoQuality.low,
         isMinBitrateCheckEnabled: false,
         video: Video(
-          videoName: 'story_${DateTime.now().millisecondsSinceEpoch}.mp4',
+          videoName: 'story_${DateTime.now().microsecondsSinceEpoch}.mp4',
         ),
         android: AndroidConfig(isSharedStorage: false, saveAt: SaveAt.Movies),
         ios: IOSConfig(saveInGallery: false),
@@ -81,10 +82,15 @@ Future<List<Uint8List?>> _processVideo(
 
       if (response is OnSuccess) {
         final compressedFile = File(response.destinationPath);
-        outBytes = await compressedFile.readAsBytes();
+        final compressed = await compressedFile.readAsBytes();
+        // Keep whichever is smaller.
+        if (compressed.isNotEmpty && compressed.length < rawBytes.length) {
+          outBytes = compressed;
+        }
         unawaited(compressedFile.delete().catchError((_) => compressedFile));
       }
     }
+    thumb = await thumbFuture;
   } catch (_) {
     outBytes = rawBytes;
   } finally {
@@ -95,124 +101,181 @@ Future<List<Uint8List?>> _processVideo(
   return [outBytes, thumb];
 }
 
+/// Videos are compressed and uploaded as soon as they are added to the
+/// draft (while the user writes a caption), so Post is near-instant.
+/// Key: the draft's base64 video. Value: the uploaded video's public URL.
+final Map<String, Future<String?>> _videoPrep = {};
+
+String _prepKey(String base64Video) =>
+    '${base64Video.length}:${base64Video.hashCode}';
+
+Future<String?> _uploadVideo(String base64Video, String quality) async {
+  final rawBytes = base64Decode(base64Video);
+  if (rawBytes.isEmpty) return null;
+  final processed = await _processVideo(rawBytes, 0, quality);
+  final bytes = processed[0] ?? rawBytes;
+  final thumb = processed[1];
+  final baseName = '${DateTime.now().millisecondsSinceEpoch}_${_prepKey(base64Video).hashCode.abs()}';
+  final path = 'status_media/$baseName.mp4';
+  final bucket = SupaFlow.client.storage.from('chat-media');
+  await Future.wait([
+    bucket.uploadBinary(path, bytes,
+        fileOptions:
+            const FileOptions(upsert: true, contentType: 'video/mp4')),
+    if (thumb != null && thumb.isNotEmpty)
+      bucket
+          .uploadBinary('status_media/${baseName}_thumb.jpg', thumb,
+              fileOptions: const FileOptions(
+                  upsert: true, contentType: 'image/jpeg'))
+          .catchError((_) => ''),
+  ]);
+  return bucket.getPublicUrl(path);
+}
+
+/// Starts compressing + uploading a draft video in the background.
+/// Safe to call more than once for the same video.
+Future<void> prepareStoryVideo(String base64Video) async {
+  if (base64Video.isEmpty) return;
+  final key = _prepKey(base64Video);
+  if (_videoPrep.containsKey(key)) return;
+  final quality = await mediaQualityPreference('');
+  _videoPrep[key] = _uploadVideo(base64Video, quality).catchError((_) {
+    _videoPrep.remove(key);
+    return null;
+  });
+}
+
+void _toast(String text, {Duration duration = const Duration(seconds: 3)}) {
+  final ctx = appNavigatorKey.currentContext;
+  if (ctx == null) return;
+  ScaffoldMessenger.maybeOf(ctx)
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text), duration: duration));
+}
+
+/// Posts the current story draft. Returns at once (the draft is copied and
+/// cleared); uploading continues in the background with a short
+/// "Posting story..." / "Story posted" message, like WhatsApp.
 Future<void> postStoryDraft(String userId) async {
-  try {
-    final quality = await mediaQualityPreference('');
-    final maxDim = quality == 'original' ? 0 : (quality == 'hd' ? 2560 : 1280);
-    final jpegQuality =
-        quality == 'original' ? 100 : (quality == 'hd' ? 92 : 82);
+  final originals = List<String>.from(FFAppState().storyDraftOriginalImages);
+  final edited = List<String>.from(FFAppState().storyDraftEditedImages);
+  final mediaTypes = List<String>.from(FFAppState().storyDraftMediaTypes);
+  final captions = List<String>.from(FFAppState().storyDraftCaptions);
+  final carousel = List<bool>.from(FFAppState().storyDraftCarousel);
+  final taggedUserIds =
+      List<String>.from(FFAppState().pendingStoryTaggedUserIds);
+  final durationHours = FFAppState().storyDraftDurationHours;
+  final commentsEnabled = FFAppState().storyDraftCommentsEnabled;
 
-    final originals = FFAppState().storyDraftOriginalImages;
-    final edited = FFAppState().storyDraftEditedImages;
-    final mediaTypes = FFAppState().storyDraftMediaTypes;
-    final captions = FFAppState().storyDraftCaptions;
-    final carousel = FFAppState().storyDraftCarousel;
-    final taggedUserIds = FFAppState().pendingStoryTaggedUserIds;
-    final durationHours = FFAppState().storyDraftDurationHours;
-    final commentsEnabled = FFAppState().storyDraftCommentsEnabled;
+  // Clear the draft right away so the user can carry on.
+  FFAppState().storyDraftOriginalImages = [];
+  FFAppState().storyDraftEditedImages = [];
+  FFAppState().storyDraftMediaTypes = [];
+  FFAppState().storyDraftCaptions = [];
+  FFAppState().storyDraftCarousel = [];
+  FFAppState().storyDraftEditingIndex = -1;
+  FFAppState().storyDraftDurationHours = 24;
+  FFAppState().storyDraftCommentsEnabled = true;
+  FFAppState().pendingStoryTaggedUserIds = [];
+  FFAppState().pendingStoryImagePaths = [];
+  FFAppState().pendingWebStoryImages = [];
 
-    final carouselCount = originals
-        .asMap()
-        .entries
-        .where((e) => e.key < carousel.length && carousel[e.key])
-        .length;
-    final batchId = carouselCount >= 2 ? const Uuid().v4() : '';
+  if (originals.isEmpty) return;
+  final hasVideo = mediaTypes.contains('video');
+  if (hasVideo) {
+    _toast('Posting story...', duration: const Duration(seconds: 2));
+  }
 
-    for (var i = 0; i < originals.length; i++) {
-      try {
-        final useEdited = i < edited.length && edited[i].isNotEmpty;
-        final base64Str = useEdited ? edited[i] : originals[i];
-        if (base64Str.isEmpty) continue;
+  unawaited(() async {
+    var posted = 0;
+    try {
+      final quality = await mediaQualityPreference('');
+      final maxDim =
+          quality == 'original' ? 0 : (quality == 'hd' ? 2560 : 1280);
+      final jpegQuality =
+          quality == 'original' ? 100 : (quality == 'hd' ? 92 : 82);
 
-        final rawBytes = base64Decode(base64Str);
-        if (rawBytes.isEmpty) continue;
+      final carouselCount = originals
+          .asMap()
+          .entries
+          .where((e) => e.key < carousel.length && carousel[e.key])
+          .length;
+      final batchId = carouselCount >= 2 ? const Uuid().v4() : '';
 
-        final mediaType = i < mediaTypes.length ? mediaTypes[i] : 'image';
-        final caption = i < captions.length ? captions[i] : '';
-        final isInCarousel = i < carousel.length && carousel[i];
-
-        Uint8List bytesToUpload = rawBytes;
-        Uint8List? videoThumb;
-        var ext = 'png';
-        if (mediaType != 'video') {
-          bytesToUpload = await compute(
-              _compressForUpload, <dynamic>[rawBytes, maxDim, jpegQuality]);
-          ext = 'jpg';
-        } else {
-          final processed = await _processVideo(rawBytes, i, quality);
-          bytesToUpload = processed[0] ?? rawBytes;
-          videoThumb = processed[1];
-          ext = 'mp4';
+      // Kick off every video now (no-op for ones already preparing).
+      for (var i = 0; i < originals.length; i++) {
+        if (i < mediaTypes.length && mediaTypes[i] == 'video') {
+          await prepareStoryVideo(originals[i]);
         }
+      }
 
-        final baseName = '${DateTime.now().millisecondsSinceEpoch}_$i';
-        final fileName = '$baseName.$ext';
-        final path = 'status_media/$fileName';
+      for (var i = 0; i < originals.length; i++) {
+        try {
+          final useEdited = i < edited.length && edited[i].isNotEmpty;
+          final base64Str = useEdited ? edited[i] : originals[i];
+          if (base64Str.isEmpty) continue;
 
-        await SupaFlow.client.storage.from('chat-media').uploadBinary(
-              path,
-              bytesToUpload,
-              fileOptions: const FileOptions(upsert: true),
-            );
-        final url =
-            SupaFlow.client.storage.from('chat-media').getPublicUrl(path);
+          final mediaType = i < mediaTypes.length ? mediaTypes[i] : 'image';
+          final caption = i < captions.length ? captions[i] : '';
+          final isInCarousel = i < carousel.length && carousel[i];
 
-        // First frame, stored as "<same name>_thumb.jpg" next to the video.
-        if (videoThumb != null && videoThumb.isNotEmpty) {
-          try {
+          String url;
+          if (mediaType == 'video') {
+            final key = _prepKey(originals[i]);
+            final prepared = await (_videoPrep[key] ??
+                _uploadVideo(originals[i], quality));
+            _videoPrep.remove(key);
+            if (prepared == null || prepared.isEmpty) continue;
+            url = prepared;
+          } else {
+            final rawBytes = base64Decode(base64Str);
+            if (rawBytes.isEmpty) continue;
+            final bytes = await compute(
+                _compressForUpload, <dynamic>[rawBytes, maxDim, jpegQuality]);
+            final path =
+                'status_media/${DateTime.now().millisecondsSinceEpoch}_$i.jpg';
             await SupaFlow.client.storage.from('chat-media').uploadBinary(
-                  'status_media/${baseName}_thumb.jpg',
-                  videoThumb,
+                  path,
+                  bytes,
                   fileOptions: const FileOptions(
                       upsert: true, contentType: 'image/jpeg'),
                 );
-          } catch (_) {}
-        }
+            url = SupaFlow.client.storage.from('chat-media').getPublicUrl(path);
+          }
 
-        final newStatusId = await postStory(
-          userId,
-          url,
-          mediaType,
-          caption,
-          '',
-          taggedUserIds,
-          0,
-          durationHours,
-          isInCarousel ? batchId : '',
-        );
-        if (!commentsEnabled && newStatusId.isNotEmpty) {
-          try {
-            await SupaFlow.client
-                .from('statuses')
-                .update({'comments_enabled': false}).eq('id', newStatusId);
-          } catch (_) {}
+          final newStatusId = await postStory(
+            userId,
+            url,
+            mediaType,
+            caption,
+            '',
+            taggedUserIds,
+            0,
+            durationHours,
+            isInCarousel ? batchId : '',
+          );
+          posted++;
+          if (!commentsEnabled && newStatusId.isNotEmpty) {
+            try {
+              await SupaFlow.client
+                  .from('statuses')
+                  .update({'comments_enabled': false}).eq('id', newStatusId);
+            } catch (_) {}
+          }
+        } catch (_) {
+          continue;
         }
-      } catch (_) {
-        continue;
       }
-    }
 
-    unawaited(
-      getMyStories(userId).then((refreshed) {
-        FFAppState().myStoryGroup = refreshed;
-      }),
-    );
-  } catch (_) {
-  } finally {
-    FFAppState().storyDraftOriginalImages = [];
-    FFAppState().storyDraftEditedImages = [];
-    FFAppState().storyDraftMediaTypes = [];
-    FFAppState().storyDraftCaptions = [];
-    FFAppState().storyDraftCarousel = [];
-    FFAppState().storyDraftEditingIndex = -1;
-    FFAppState().storyDraftDurationHours = 24;
-    FFAppState().storyDraftCommentsEnabled = true;
-    FFAppState().pendingStoryTaggedUserIds = [];
-    FFAppState().pendingStoryImagePaths = [];
-    FFAppState().pendingWebStoryImages = [];
-  }
+      final refreshed = await getMyStories(userId);
+      FFAppState().myStoryGroup = refreshed;
+    } catch (_) {}
+    if (hasVideo || posted == 0) {
+      _toast(posted > 0
+          ? 'Story posted'
+          : 'Could not post your story. Check your connection and try again.');
+    }
+  }());
 }
-// Set your action name, define your arguments and return parameter,
-// and then add the boilerplate code using the `</>` button on the right!
 // Set your action name, define your arguments and return parameter,
 // and then add the boilerplate code using the `</>` button on the right!

@@ -10,6 +10,8 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
+import 'dart:async' show unawaited;
+
 import 'dart:io';
 import 'dart:convert';
 
@@ -49,6 +51,12 @@ Future<void> initStoryDraftFromPending() async {
     '',
   );
   FFAppState().storyDraftMediaTypes = mediaTypes;
+
+  // Start compressing/uploading videos now, while the user edits the
+  // draft, so Post is near-instant.
+  for (var i = 0; i < originals.length && i < mediaTypes.length; i++) {
+    if (mediaTypes[i] == 'video') unawaited(prepareStoryVideo(originals[i]));
+  }
   FFAppState().storyDraftCaptions = List<String>.filled(
     originals.length,
     '',

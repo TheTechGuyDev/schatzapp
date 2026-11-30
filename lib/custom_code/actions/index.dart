@@ -73,7 +73,8 @@ export '/custom_code/actions/share_story_to_contact.dart'
     show shareStoryToContact;
 export '/custom_code/actions/init_story_draft_from_pending.dart'
     show initStoryDraftFromPending;
-export '/custom_code/actions/post_story_draft.dart' show postStoryDraft;
+export '/custom_code/actions/post_story_draft.dart'
+    show postStoryDraft, prepareStoryVideo;
 export '/custom_code/actions/go_to_home_replacing.dart' show goToHomeReplacing;
 export '/custom_code/actions/send_pending_web_chat_images.dart'
     show sendPendingWebChatImages;
