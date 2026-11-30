@@ -667,6 +667,9 @@ class _GroupChatThreadState extends State<GroupChatThread> {
       final m = MessagesRow(r);
       if (m.isDeleted == true) continue;
       if (m.deletedForUserIds.contains(widget.currentUserId)) continue;
+      // Disappearing messages: hide once expired (also cleaned up server-side).
+      final exp = DateTime.tryParse('${r['expires_at'] ?? ''}');
+      if (exp != null && exp.isBefore(DateTime.now())) continue;
       rows.add(m);
     }
     for (final o in OfflineStore.outbox(widget.conversationId)) {

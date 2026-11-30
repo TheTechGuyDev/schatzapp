@@ -5,6 +5,7 @@ import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:auto_size_text/auto_size_text.dart';
+import '/custom_code/widgets/index.dart' as custom_widgets;
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -1639,7 +1640,23 @@ class _NotificationWidgetState extends State<NotificationWidget> {
                                 Padding(
                                   padding: EdgeInsetsDirectional.fromSTEB(
                                       0.0, 10.0, 0.0, 20.0),
-                                  child: Container(
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(20.0),
+                                    onTap: () async {
+                                      await showModalBottomSheet(
+                                        isScrollControlled: true,
+                                        backgroundColor: Colors.transparent,
+                                        context: context,
+                                        builder: (context) => Padding(
+                                          padding:
+                                              MediaQuery.viewInsetsOf(context),
+                                          child: custom_widgets
+                                              .DoNotDisturbSheet(),
+                                        ),
+                                      );
+                                      safeSetState(() {});
+                                    },
+                                    child: Container(
                                     width: double.infinity,
                                     height: 65.0,
                                     decoration: BoxDecoration(
@@ -1792,6 +1809,7 @@ class _NotificationWidgetState extends State<NotificationWidget> {
                                         ],
                                       ),
                                     ),
+                                  ),
                                   ),
                                 ),
                               ],

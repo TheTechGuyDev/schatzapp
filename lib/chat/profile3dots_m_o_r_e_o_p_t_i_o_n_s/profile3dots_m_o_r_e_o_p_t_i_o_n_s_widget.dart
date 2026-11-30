@@ -109,7 +109,19 @@ class _Profile3dotsMOREOPTIONSWidgetState
                     Padding(
                       padding:
                           EdgeInsetsDirectional.fromSTEB(5.0, 0.0, 0.0, 5.0),
-                      child: Row(
+                      child: InkWell(
+                        onTap: () async {
+                          final id = widget.conversationId ?? '';
+                          if (id.isEmpty) return;
+                          await showModalBottomSheet(
+                            isScrollControlled: true,
+                            backgroundColor: Colors.transparent,
+                            context: context,
+                            builder: (context) => custom_widgets
+                                .DisappearingMessagesSheet(conversationId: id),
+                          );
+                        },
+                        child: Row(
                         mainAxisSize: MainAxisSize.max,
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -202,10 +214,8 @@ class _Profile3dotsMOREOPTIONSWidgetState
                           Row(
                             mainAxisSize: MainAxisSize.max,
                             children: [
-                              Text(
-                                FFLocalizations.of(context).getText(
-                                  '7r84a1rl' /* Off */,
-                                ),
+                              custom_widgets.DisappearingLabel(
+                                conversationId: widget.conversationId ?? '',
                                 style: FlutterFlowTheme.of(context)
                                     .bodyMedium
                                     .override(
@@ -233,6 +243,7 @@ class _Profile3dotsMOREOPTIONSWidgetState
                             ].divide(SizedBox(width: 3.0)),
                           ),
                         ],
+                      ),
                       ),
                     ),
                     Divider(
