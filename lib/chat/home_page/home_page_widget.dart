@@ -1,3 +1,4 @@
+import 'dart:async';
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/schema/structs/index.dart';
 import '/backend/supabase/supabase.dart';
@@ -53,6 +54,8 @@ class _HomePageWidgetState extends State<HomePageWidget>
 
     // On page load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
+      // Two-step verification PIN after a sign-in on this phone.
+      unawaited(custom_widgets.TwoStepGate.check(context));
       await actions.showGlobalCallBanner();
       await actions.syncDeviceContacts(
         currentUserUid,

@@ -11,6 +11,7 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '/auth/supabase_auth/auth_util.dart';
 
 Future<bool> verifyPhoneOtp(String phone, String token) async {
@@ -22,6 +23,13 @@ Future<bool> verifyPhoneOtp(String phone, String token) async {
     );
 
     if (response.session == null) return false;
+
+    // New sign-in on this phone: ask the two-step PIN again on Home.
+    try {
+      final uid = response.session!.user.id;
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('two_step_ok_$uid');
+    } catch (_) {}
 
     // Wait for FlutterFlow's own auth state to catch up with the new
     // session before returning, avoids navigating to a gated route

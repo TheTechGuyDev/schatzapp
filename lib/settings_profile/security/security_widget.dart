@@ -6,6 +6,7 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/index.dart';
 import 'package:auto_size_text/auto_size_text.dart';
+import '/custom_code/widgets/index.dart' as custom_widgets;
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -474,7 +475,19 @@ class _SecurityWidgetState extends State<SecurityWidget> {
                                     mainAxisSize: MainAxisSize.max,
                                     children: [
                                       Expanded(
-                                        child: Row(
+                                        child: InkWell(
+                                          splashColor: Colors.transparent,
+                                          highlightColor: Colors.transparent,
+                                          onTap: () async {
+                                            await Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (_) => custom_widgets
+                                                    .TwoStepVerificationPage(),
+                                              ),
+                                            );
+                                            safeSetState(() {});
+                                          },
+                                          child: Row(
                                           mainAxisSize: MainAxisSize.max,
                                           children: [
                                             Container(
@@ -638,6 +651,7 @@ class _SecurityWidgetState extends State<SecurityWidget> {
                                             ),
                                           ],
                                         ),
+                                        ),
                                       ),
                                       SizedBox(
                                         width: 300.0,
@@ -653,7 +667,19 @@ class _SecurityWidgetState extends State<SecurityWidget> {
                                     mainAxisSize: MainAxisSize.max,
                                     children: [
                                       Expanded(
-                                        child: Row(
+                                        child: InkWell(
+                                          splashColor: Colors.transparent,
+                                          highlightColor: Colors.transparent,
+                                          onTap: () async {
+                                            await Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (_) => custom_widgets
+                                                    .ChangePhoneNumberPage(),
+                                              ),
+                                            );
+                                            safeSetState(() {});
+                                          },
+                                          child: Row(
                                           mainAxisSize: MainAxisSize.max,
                                           children: [
                                             Container(
@@ -807,6 +833,7 @@ class _SecurityWidgetState extends State<SecurityWidget> {
                                               ),
                                             ),
                                           ],
+                                        ),
                                         ),
                                       ),
                                       SizedBox(

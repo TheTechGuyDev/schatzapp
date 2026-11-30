@@ -116,3 +116,10 @@ export 'lock_privacy_gate.dart' show LockPrivacyGate;
 export 'do_not_disturb_sheet.dart' show DoNotDisturbSheet;
 export 'disappearing_messages_sheet.dart'
     show DisappearingMessagesSheet, DisappearingLabel;
+export 'security_pages.dart'
+    show
+        SchatzSimplePage,
+        TwoStepVerificationPage,
+        ChangePhoneNumberPage,
+        TwoStepGate,
+        TwoStepStatus;
