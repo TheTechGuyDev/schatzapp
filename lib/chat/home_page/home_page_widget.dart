@@ -148,6 +148,8 @@ class _HomePageWidgetState extends State<HomePageWidget>
     });
 
     custom_widgets.homeTabRequest.addListener(_onHomeTabRequest);
+    // In-app reminders for scheduled calls in any of my chats.
+    custom_widgets.ScheduledCallReminder.start();
     WidgetsBinding.instance.addPostFrameCallback(
         (_) => custom_widgets.homeTabRequest.value = null);
     _model.tabBarController1 = TabController(
@@ -219,8 +221,6 @@ class _HomePageWidgetState extends State<HomePageWidget>
     )..addListener(() => safeSetState(() {}));
 
     _model.textController2 ??= TextEditingController();
-    // Stories tab search: re-filter the story rows as the user types.
-    _model.textController2!.addListener(() => safeSetState(() {}));
     _model.textFieldFocusNode ??= FocusNode();
 
     _model.pinCodeFocusNode ??= FocusNode();
@@ -252,12 +252,6 @@ class _HomePageWidgetState extends State<HomePageWidget>
     super.dispose();
   }
 
-  /// Stories tab search: empty search shows everyone.
-  bool _storyMatchesSearch(String? name) {
-    final q = (_model.textController2?.text ?? '').trim().toLowerCase();
-    if (q.isEmpty) return true;
-    return (name ?? '').toLowerCase().contains(q);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -5676,7 +5670,13 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                   2.0,
                                                                   2.0,
                                                                   20.0),
-                                                      child: Container(
+                                                      child: InkWell(
+                                                  borderRadius:
+                                                      BorderRadius.circular(22),
+                                                  onTap: () => custom_widgets
+                                                      .StoriesSearchPage.open(
+                                                          context),
+                                                  child: Container(
                                                         width: double.infinity,
                                                         height: 45.0,
                                                         decoration:
@@ -5766,7 +5766,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                             ),
                                                           ],
                                                         ),
-                                                      ),
+                                                      )),
                                                     ),
                                                     InkWell(
                                                       splashColor:
@@ -6073,10 +6073,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                 visible:
                                                                     recentStoriesItem
                                                                                 .hasUnviewed ==
-                                                                            true &&
-                                                                        _storyMatchesSearch(
-                                                                            recentStoriesItem
-                                                                                .fullName),
+                                                                            true,
                                                                 child: Padding(
                                                                   padding: EdgeInsetsDirectional
                                                                       .fromSTEB(
@@ -6327,10 +6324,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                 visible:
                                                                     viewedStoriesItem
                                                                                 .hasUnviewed ==
-                                                                            false &&
-                                                                        _storyMatchesSearch(
-                                                                            viewedStoriesItem
-                                                                                .fullName),
+                                                                            false,
                                                                 child: Padding(
                                                                   padding: EdgeInsetsDirectional
                                                                       .fromSTEB(

@@ -31,6 +31,7 @@ class _DeletingAccountFinalWidgetState
     _model = createModel(context, () => DeletingAccountFinalModel());
 
     _model.textController ??= TextEditingController();
+    _model.textController!.addListener(() => safeSetState(() {}));
     _model.textFieldFocusNode ??= FocusNode();
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
@@ -41,6 +42,21 @@ class _DeletingAccountFinalWidgetState
     _model.maybeDispose();
 
     super.dispose();
+  }
+
+  /// The confirmation word must be typed exactly like this.
+  static const _confirmWord = 'SchatzApp';
+  bool _triedDelete = false;
+
+  bool get _typedRight =>
+      (_model.textController?.text.trim() ?? '') == _confirmWord;
+
+  /// Red as soon as the text can no longer become "SchatzApp", or after
+  /// tapping Delete with anything else in the box.
+  bool get _showError {
+    final t = _model.textController?.text.trim() ?? '';
+    if (t.isEmpty) return _triedDelete;
+    return !_confirmWord.startsWith(t) || (_triedDelete && !_typedRight);
   }
 
   @override
@@ -242,7 +258,9 @@ class _DeletingAccountFinalWidgetState
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(30.0),
                   border: Border.all(
-                    color: FlutterFlowTheme.of(context).primary,
+                    color: _showError
+                        ? FlutterFlowTheme.of(context).error
+                        : FlutterFlowTheme.of(context).primary,
                     width: 2.0,
                   ),
                 ),
@@ -359,6 +377,19 @@ class _DeletingAccountFinalWidgetState
                   ),
                 ),
               ),
+              if (_showError)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, left: 12),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      'Type SchatzApp exactly as shown (capital S and A).',
+                      style: TextStyle(
+                          color: FlutterFlowTheme.of(context).error,
+                          fontSize: 13),
+                    ),
+                  ),
+                ),
               Padding(
                 padding: EdgeInsetsDirectional.fromSTEB(0.0, 40.0, 0.0, 40.0),
                 child: Row(
@@ -407,22 +438,32 @@ class _DeletingAccountFinalWidgetState
                       ),
                     ),
                     Expanded(
-                      child: Container(
-                        height: 55.0,
-                        decoration: BoxDecoration(
-                          color: FlutterFlowTheme.of(context).error,
-                          borderRadius: BorderRadius.circular(30.0),
-                          border: Border.all(
-                            color: FlutterFlowTheme.of(context).tertiary,
-                          ),
-                        ),
-                        alignment: AlignmentDirectional(0.0, 0.0),
-                        child: Text(
-                          FFLocalizations.of(context).getText(
-                            '4reutbsv' /* Delete */,
-                          ),
-                          style:
-                              FlutterFlowTheme.of(context).bodyMedium.override(
+                      child: InkWell(
+                          borderRadius: BorderRadius.circular(30),
+                          onTap: () async {
+                            if (!_typedRight) {
+                              safeSetState(() => _triedDelete = true);
+                              return;
+                            }
+                            Navigator.of(context).pop(true);
+                          },
+                          child: Container(
+                            height: 55.0,
+                            decoration: BoxDecoration(
+                              color: FlutterFlowTheme.of(context).error,
+                              borderRadius: BorderRadius.circular(30.0),
+                              border: Border.all(
+                                color: FlutterFlowTheme.of(context).tertiary,
+                              ),
+                            ),
+                            alignment: AlignmentDirectional(0.0, 0.0),
+                            child: Text(
+                              FFLocalizations.of(context).getText(
+                                '4reutbsv' /* Delete */,
+                              ),
+                              style: FlutterFlowTheme.of(context)
+                                  .bodyMedium
+                                  .override(
                                     font: GoogleFonts.plusJakartaSans(
                                       fontWeight: FontWeight.w600,
                                       fontStyle: FlutterFlowTheme.of(context)
@@ -437,8 +478,8 @@ class _DeletingAccountFinalWidgetState
                                         .bodyMedium
                                         .fontStyle,
                                   ),
-                        ),
-                      ),
+                            ),
+                          )),
                     ),
                   ].divide(SizedBox(width: 20.0)),
                 ),

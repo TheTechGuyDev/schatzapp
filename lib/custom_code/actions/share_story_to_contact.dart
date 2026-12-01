@@ -14,20 +14,31 @@ Future<void> shareStoryToContact(
   String currentUserId,
   String contactId,
   String storyMediaUrl,
-  String storyMediaType,
-) async {
+  String storyMediaType, {
+  String caption = '',
+}) async {
   final conversationId =
       await findOrCreateConversation(currentUserId, contactId);
 
-  final messageType = storyMediaType == 'video' ? 'video' : 'image';
+  // Text stories have no media: send their words. Voice stories go as voice
+  // notes, photos and videos as media.
+  final hasMedia = storyMediaUrl.trim().isNotEmpty;
+  final messageType = !hasMedia
+      ? 'text'
+      : storyMediaType == 'video'
+          ? 'video'
+          : storyMediaType == 'voice'
+              ? 'voice'
+              : 'image';
+  final text = caption.trim();
 
   await SupaFlow.client.from('messages').insert({
     'conversation_id': conversationId,
     'sender_id': currentUserId,
     'message_type': messageType,
-    'media_url': storyMediaUrl,
-    'content': 'Shared a status',
+    if (hasMedia) 'media_url': storyMediaUrl,
+    'content': hasMedia
+        ? (text.isEmpty ? 'Shared a status' : text)
+        : (text.isEmpty ? 'Shared a status' : 'Status: $text'),
   });
 }
-// Set your action name, define your arguments and return parameter,
-// and then add the boilerplate code using the `</>` button on the right!

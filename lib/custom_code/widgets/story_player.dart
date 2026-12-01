@@ -41,6 +41,10 @@ class StoryPlayer extends StatefulWidget {
   final bool isOwnStory;
   final Future Function(int index)? onIndexChanged;
 
+  /// Set to true by the page while the user writes a comment or has the
+  /// ⋮ menu open: the story pauses on the current post until it is false.
+  static final ValueNotifier<bool> hold = ValueNotifier<bool>(false);
+
   @override
   State<StoryPlayer> createState() => _StoryPlayerState();
 }
@@ -53,6 +57,10 @@ class _StoryPlayerState extends State<StoryPlayer>
   AudioPlayer? _audioController;
   bool _paused = false;
   bool _videoFailed = false;
+  bool _fingerDown = false;
+  bool _ready = false;
+  DateTime? _downAt;
+  Offset? _downPos;
 
   static const _imageDuration = Duration(seconds: 5);
   static const _voiceFallbackDuration = Duration(seconds: 5);
@@ -72,14 +80,57 @@ class _StoryPlayerState extends State<StoryPlayer>
       ..addStatusListener((status) {
         if (status == AnimationStatus.completed) _advance();
       });
-    if (widget.items.isNotEmpty) {
-      _loadCurrent();
-      widget.onIndexChanged?.call(_index);
+    StoryPlayer.hold.addListener(_onHold);
+    if (widget.items.isNotEmpty) _start();
+  }
+
+  /// Opens on the first post this viewer has not seen yet (WhatsApp style).
+  /// If everything was seen, starts from the beginning.
+  Future<void> _start() async {
+    if (!widget.isOwnStory &&
+        widget.startIndex == 0 &&
+        widget.items.length > 1 &&
+        widget.viewerId.isNotEmpty) {
+      try {
+        final ids = widget.items.map((e) => e.id).toList();
+        final rows = await SupaFlow.client
+            .from('status_views')
+            .select('status_id')
+            .eq('viewer_id', widget.viewerId)
+            .inFilter('status_id', ids)
+            .timeout(const Duration(seconds: 4));
+        final seen = {for (final r in rows as List) '${r['status_id']}'};
+        final firstUnseen =
+            widget.items.indexWhere((e) => !seen.contains(e.id));
+        if (firstUnseen > 0) _index = firstUnseen;
+      } catch (_) {}
+    }
+    if (!mounted) return;
+    setState(() => _ready = true);
+    _loadCurrent();
+    widget.onIndexChanged?.call(_index);
+  }
+
+  void _onHold() {
+    if (StoryPlayer.hold.value) {
+      _pause();
+    } else if (!_fingerDown) {
+      _resume();
+    }
+  }
+
+  /// Called when a post finished loading: stays paused if the user is
+  /// holding the screen, typing a comment or has the menu open.
+  void _keepPausedIfHeld() {
+    if (_fingerDown || StoryPlayer.hold.value) {
+      _paused = false;
+      _pause();
     }
   }
 
   @override
   void dispose() {
+    StoryPlayer.hold.removeListener(_onHold);
     _controller.dispose();
     _videoController?.dispose();
     _audioController?.dispose();
@@ -105,8 +156,7 @@ class _StoryPlayerState extends State<StoryPlayer>
       // Videos uploaded without "fast start" can take a while to open on a
       // mobile connection, so wait up to 30 seconds and try twice.
       for (var attempt = 0; attempt < 2; attempt++) {
-        final candidate =
-            cachedVideoController(_current.mediaUrl);
+        final candidate = cachedVideoController(_current.mediaUrl);
         _videoController = candidate;
         try {
           await candidate.initialize().timeout(const Duration(seconds: 30));
@@ -124,6 +174,7 @@ class _StoryPlayerState extends State<StoryPlayer>
         _controller.duration = const Duration(seconds: 3);
         setState(() {});
         _controller.forward();
+        _keepPausedIfHeld();
         return;
       }
       final videoDuration = vc.value.duration > _maxVideoDuration
@@ -133,6 +184,7 @@ class _StoryPlayerState extends State<StoryPlayer>
       vc.play();
       setState(() {});
       _controller.forward();
+      _keepPausedIfHeld();
     } else if (_current.mediaType == 'voice' && _current.mediaUrl.isNotEmpty) {
       final ac = AudioPlayer();
       _audioController = ac;
@@ -151,6 +203,7 @@ class _StoryPlayerState extends State<StoryPlayer>
         ac.play();
         setState(() {});
         _controller.forward();
+        _keepPausedIfHeld();
       } catch (_) {
         if (!mounted) return;
         _audioController?.dispose();
@@ -158,11 +211,13 @@ class _StoryPlayerState extends State<StoryPlayer>
         _controller.duration = _voiceFallbackDuration;
         setState(() {});
         _controller.forward();
+        _keepPausedIfHeld();
       }
     } else {
       _controller.duration = _imageDuration;
       setState(() {});
       _controller.forward();
+      _keepPausedIfHeld();
     }
   }
 
@@ -185,6 +240,37 @@ class _StoryPlayerState extends State<StoryPlayer>
       widget.onExitToPrevious();
     }
   }
+
+  /// Press = pause right away. A quick tap then moves on (left side goes
+  /// back); holding just pauses, and letting go resumes the same post.
+  Widget _touchArea({required bool back}) => Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (e) {
+          _fingerDown = true;
+          _downAt = DateTime.now();
+          _downPos = e.position;
+          _pause();
+        },
+        onPointerUp: (e) {
+          _fingerDown = false;
+          final held = _downAt == null
+              ? 999
+              : DateTime.now().difference(_downAt!).inMilliseconds;
+          final moved =
+              _downPos == null ? 0.0 : (e.position - _downPos!).distance;
+          if (held < 250 && moved < 20) {
+            _paused = false;
+            back ? _rewind() : _advance();
+          } else if (!StoryPlayer.hold.value) {
+            _resume();
+          }
+        },
+        onPointerCancel: (_) {
+          _fingerDown = false;
+          if (!StoryPlayer.hold.value) _resume();
+        },
+        child: const SizedBox.expand(),
+      );
 
   void _pause() {
     if (_paused) return;
@@ -255,6 +341,16 @@ class _StoryPlayerState extends State<StoryPlayer>
           alignment: Alignment.center,
           child: const Text('No stories to show',
               style: TextStyle(color: Colors.white70)),
+        ),
+      );
+    }
+    if (!_ready) {
+      return SizedBox(
+        width: widget.width,
+        height: widget.height,
+        child: const ColoredBox(
+          color: Colors.black,
+          child: Center(child: CircularProgressIndicator(color: Colors.white)),
         ),
       );
     }
@@ -403,23 +499,8 @@ class _StoryPlayerState extends State<StoryPlayer>
           Positioned.fill(
             child: Row(
               children: [
-                Expanded(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.translucent,
-                    onTap: _rewind,
-                    onLongPress: _pause,
-                    onLongPressUp: _resume,
-                  ),
-                ),
-                Expanded(
-                  flex: 2,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.translucent,
-                    onTap: _advance,
-                    onLongPress: _pause,
-                    onLongPressUp: _resume,
-                  ),
-                ),
+                Expanded(child: _touchArea(back: true)),
+                Expanded(flex: 2, child: _touchArea(back: false)),
               ],
             ),
           ),

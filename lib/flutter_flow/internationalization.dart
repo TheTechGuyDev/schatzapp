@@ -14742,7 +14742,7 @@ final kTranslationsMap = <Map<String, Map<String, String>>>[
       'zh_Hant': '',
     },
     'wtpvddaj': {
-      'en': 'Cancle',
+      'en': 'Cancel',
       'de': '',
       'fr': '',
       'it': '',

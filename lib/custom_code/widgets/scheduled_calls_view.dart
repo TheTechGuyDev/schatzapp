@@ -11,9 +11,115 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
+import 'dart:async';
 import 'package:intl/intl.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
+import '/auth/supabase_auth/auth_util.dart';
+
+const _kPurple = Color(0xFF935CCC);
+const _kPurpleDark = Color(0xFF6E3FA8);
+const _kInk = Color(0xFF111B21);
+const _kSoft = Color(0xFF667781);
+const _kTint = Color(0xFFF3EEF9);
+
+/// Start a scheduled call from anywhere (list or reminder).
+Future<void> _startScheduled(
+  BuildContext context, {
+  required String scheduleId,
+  required String conversationId,
+  required String callType,
+  required String chatName,
+  required String chatAvatar,
+}) async {
+  final me = currentUserUid;
+  final result = await startCall(conversationId, me, callType);
+  if (result == null) return;
+  unawaited(SupaFlow.client.rpc('start_scheduled_call',
+      params: {'p_id': scheduleId}).then((_) {}, onError: (_) {}));
+  if (!context.mounted) return;
+  context.pushNamed('ActiveCallScreen', queryParameters: {
+    'callId': result.callId ?? '',
+    'conversationId': conversationId,
+    'calleeName': chatName,
+    'calleeAvatar': chatAvatar,
+    'callType': callType,
+    'agoraChannelName': result.agoraChannelName ?? '',
+    'agoraToken': result.agoraToken ?? '',
+    'agoraUid': (result.agoraUid ?? 0).toString(),
+  });
+}
+
+/// In-app reminder: while the app is open, pops up when a scheduled call in
+/// any of my chats is due (push notifications come later).
+class ScheduledCallReminder {
+  static Timer? _timer;
+  static final Set<String> _shown = {};
+
+  static void start() {
+    _timer ??= Timer.periodic(const Duration(seconds: 30), (_) => _check());
+    _check();
+  }
+
+  static Future<void> _check() async {
+    if (currentUserUid.isEmpty) return;
+    try {
+      final rows = await SupaFlow.client.rpc('list_scheduled_calls');
+      final now = DateTime.now();
+      for (final r in rows as List) {
+        final id = '${r['id']}';
+        final at = DateTime.tryParse('${r['scheduled_at']}')?.toLocal();
+        if (at == null || _shown.contains(id)) continue;
+        final diff = at.difference(now);
+        if (diff.inSeconds <= 30 && diff.inMinutes > -10) {
+          _shown.add(id);
+          _show(Map<String, dynamic>.from(r as Map), at);
+        }
+      }
+    } catch (_) {}
+  }
+
+  static void _show(Map<String, dynamic> r, DateTime at) {
+    final ctx = appNavigatorKey.currentContext;
+    if (ctx == null) return;
+    final type = '${r['call_type'] ?? 'voice'}';
+    final title = '${r['title'] ?? ''}'.trim();
+    showDialog(
+      context: ctx,
+      builder: (dctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: Row(children: [
+          Icon(type == 'video' ? Icons.videocam_rounded : Icons.call_rounded,
+              color: _kPurple),
+          const SizedBox(width: 10),
+          const Expanded(child: Text('Scheduled call')),
+        ]),
+        content: Text(
+          '${title.isNotEmpty ? '"$title" ' : 'Your ${type == 'video' ? 'video' : 'voice'} call '}'
+          'is due now (${DateFormat('h:mm a').format(at)}).',
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(dctx), child: const Text('Later')),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+                backgroundColor: _kPurple, foregroundColor: Colors.white),
+            onPressed: () {
+              Navigator.pop(dctx);
+              _startScheduled(ctx,
+                  scheduleId: '${r['id']}',
+                  conversationId: '${r['conversation_id']}',
+                  callType: type,
+                  chatName: title.isNotEmpty ? title : 'Scheduled call',
+                  chatAvatar: '');
+            },
+            child: const Text('Start call'),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class ScheduledCallsView extends StatefulWidget {
   const ScheduledCallsView({
@@ -32,27 +138,47 @@ class ScheduledCallsView extends StatefulWidget {
 }
 
 class _ScheduledCallsViewState extends State<ScheduledCallsView> {
-  static const Color _purple = Color(0xFF935CCC);
-
   bool _loading = true;
   List<Map<String, dynamic>> _items = [];
   // All chats the user is in: {id, name, avatar, isGroup, otherId}
   List<Map<String, dynamic>> _chats = [];
-
-  bool get _dark => Theme.of(context).brightness == Brightness.dark;
-  Color get _ink => _dark ? Colors.white : const Color(0xFF1B1230);
-  Color get _soft => _dark ? Colors.white70 : const Color(0xFF6B6480);
-  Color get _card => _dark ? const Color(0xFF1F1433) : Colors.white;
+  Timer? _tick;
+  RealtimeChannel? _channel;
 
   @override
   void initState() {
     super.initState();
     _load();
+    // Countdowns ("in 12 min") stay live.
+    _tick = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) setState(() {});
+    });
+    // Live: new, cancelled or started calls appear at once.
+    try {
+      _channel = SupaFlow.client
+          .channel('scheduled_calls_${widget.currentUserId}')
+          .onPostgresChanges(
+            event: PostgresChangeEvent.all,
+            schema: 'public',
+            table: 'scheduled_calls',
+            callback: (_) => _loadCalls(),
+          )
+          .subscribe();
+    } catch (_) {}
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    if (_channel != null) SupaFlow.client.removeChannel(_channel!);
+    super.dispose();
   }
 
   void _toast(String t) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(t)));
   }
 
   Future<void> _loadChats() async {
@@ -142,28 +268,25 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
 
   Future<void> _load() async {
     try {
-      try {
-        await _loadChats().timeout(const Duration(seconds: 15));
-      } catch (_) {}
-      final since = DateTime.now()
-          .toUtc()
-          .subtract(const Duration(hours: 2))
-          .toIso8601String();
-      final rows = await SupaFlow.client
-          .from('scheduled_calls')
-          .select()
-          .eq('status', 'scheduled')
-          .gte('scheduled_at', since)
-          .order('scheduled_at', ascending: true);
-      if (mounted) {
-        setState(() {
-          _items = List<Map<String, dynamic>>.from(rows as List);
-          _loading = false;
-        });
-      }
+      await _loadChats().timeout(const Duration(seconds: 15));
+    } catch (_) {}
+    await _loadCalls();
+  }
+
+  Future<void> _loadCalls() async {
+    try {
+      final rows = await SupaFlow.client.rpc('list_scheduled_calls');
+      if (!mounted) return;
+      setState(() {
+        _items = (rows as List)
+            .map((e) => Map<String, dynamic>.from(e as Map))
+            .toList();
+        _loading = false;
+      });
     } catch (e) {
-      if (mounted) setState(() => _loading = false);
-      _toast('Could not load scheduled calls');
+      if (!mounted) return;
+      setState(() => _loading = false);
+      _toast(serverErrorText(e));
     }
   }
 
@@ -174,349 +297,185 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
     return null;
   }
 
-  Future<void> _delete(String id) async {
-    try {
-      await SupaFlow.client.from('scheduled_calls').delete().eq('id', id);
-      _load();
-    } catch (_) {
-      _toast('Could not cancel');
-    }
-  }
-
-  Future<void> _callNow(Map<String, dynamic> item) async {
-    final chat = _chat(item['conversation_id'] as String);
-    final type = (item['call_type'] ?? 'voice').toString();
-    final convoId = item['conversation_id'] as String;
-    final result = await startCall(convoId, widget.currentUserId, type);
-    if (result == null) {
-      _toast('Could not start the call, please try again');
-      return;
-    }
-    if (!mounted) return;
-    context.pushNamed('ActiveCallScreen', queryParameters: {
-      'callId': result.callId ?? '',
-      'conversationId': convoId,
-      'calleeName': (chat?['name'] ?? '').toString(),
-      'calleeAvatar': (chat?['avatar'] ?? '').toString(),
-      'callType': type,
-      'agoraChannelName': result.agoraChannelName ?? '',
-      'agoraToken': result.agoraToken ?? '',
-      'agoraUid': (result.agoraUid ?? 0).toString(),
-    });
-  }
-
-  // ------------------------- schedule sheet -------------------------
-  Future<void> _openSheet() async {
-    String? chatId;
-    String type = 'voice';
-    DateTime? date;
-    TimeOfDay? time;
-    final titleCtrl = TextEditingController();
-    bool saving = false;
-    String? err;
-
-    await showModalBottomSheet(
+  Future<void> _cancel(Map<String, dynamic> item) async {
+    final ok = await showDialog<bool>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        return StatefulBuilder(builder: (ctx, setSheet) {
-          Future<void> save() async {
-            if (chatId == null || date == null || time == null) {
-              _toast('Pick a chat, a date and a time');
-              return;
-            }
-            final when = DateTime(
-                date!.year, date!.month, date!.day, time!.hour, time!.minute);
-            if (when.isBefore(DateTime.now())) {
-              _toast('Pick a time in the future');
-              return;
-            }
-            final uid =
-                SupaFlow.client.auth.currentUser?.id ?? widget.currentUserId;
-            if (uid.isEmpty) {
-              setSheet(
-                  () => err = 'You are not signed in. Please log in again.');
-              return;
-            }
-            setSheet(() {
-              saving = true;
-              err = null;
-            });
-            try {
-              await SupaFlow.client.from('scheduled_calls').insert({
-                'conversation_id': chatId,
-                'creator_id': uid,
-                'title': titleCtrl.text.trim().isEmpty
-                    ? null
-                    : titleCtrl.text.trim(),
-                'call_type': type,
-                'scheduled_at': when.toUtc().toIso8601String(),
-              }).timeout(const Duration(seconds: 15));
-              // Tell the chat members, so they get the reminder in the chat.
-              final label = DateFormat('EEE d MMM, h:mm a').format(when);
-              final t = titleCtrl.text.trim();
-              try {
-                await SupaFlow.client.from('messages').insert({
-                  'conversation_id': chatId,
-                  'sender_id': uid,
-                  'message_type': 'text',
-                  'content':
-                      'Scheduled ${type == 'video' ? 'video' : 'voice'} call${t.isEmpty ? '' : ' ($t)'}: $label',
-                }).timeout(const Duration(seconds: 10));
-              } catch (_) {}
-              if (ctx.mounted) Navigator.pop(ctx);
-              _load();
-            } catch (e) {
-              final m = e.toString();
-              setSheet(() {
-                saving = false;
-                err = m.contains('TimeoutException')
-                    ? 'No response from the server. Check your connection and try again.'
-                    : 'Could not schedule: ${m.length > 160 ? m.substring(0, 160) : m}';
-              });
-            }
-          }
-
-          return Container(
-            padding: EdgeInsets.fromLTRB(
-                20, 14, 20, MediaQuery.of(ctx).viewInsets.bottom + 24),
-            decoration: BoxDecoration(
-              color: _card,
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(24)),
-            ),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                            color: _soft.withOpacity(0.4),
-                            borderRadius: BorderRadius.circular(2))),
-                  ),
-                  const SizedBox(height: 14),
-                  Text('Schedule a call',
-                      style: GoogleFonts.plusJakartaSans(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                          color: _ink)),
-                  const SizedBox(height: 14),
-                  DropdownButtonFormField<String>(
-                    value: chatId,
-                    isExpanded: true,
-                    decoration: InputDecoration(
-                      labelText: 'Chat',
-                      border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14)),
-                    ),
-                    items: _chats
-                        .map((c) => DropdownMenuItem<String>(
-                              value: c['id'] as String,
-                              child: Text(
-                                  '${c['name']}${c['isGroup'] == true ? ' (group)' : ''}',
-                                  overflow: TextOverflow.ellipsis),
-                            ))
-                        .toList(),
-                    onChanged: (v) => setSheet(() => chatId = v),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: titleCtrl,
-                    decoration: InputDecoration(
-                      labelText: 'Title (optional)',
-                      border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14)),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          icon: const Icon(Icons.event_rounded, size: 18),
-                          label: Text(date == null
-                              ? 'Date'
-                              : DateFormat('d MMM yyyy').format(date!)),
-                          onPressed: () async {
-                            final d = await showDatePicker(
-                              context: ctx,
-                              initialDate: date ?? DateTime.now(),
-                              firstDate: DateTime.now(),
-                              lastDate:
-                                  DateTime.now().add(const Duration(days: 365)),
-                            );
-                            if (d != null) setSheet(() => date = d);
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          icon: const Icon(Icons.schedule_rounded, size: 18),
-                          label:
-                              Text(time == null ? 'Time' : time!.format(ctx)),
-                          onPressed: () async {
-                            final t = await showTimePicker(
-                                context: ctx,
-                                initialTime: time ?? TimeOfDay.now());
-                            if (t != null) setSheet(() => time = t);
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      ChoiceChip(
-                        label: const Text('Voice'),
-                        selected: type == 'voice',
-                        onSelected: (_) => setSheet(() => type = 'voice'),
-                      ),
-                      const SizedBox(width: 10),
-                      ChoiceChip(
-                        label: const Text('Video'),
-                        selected: type == 'video',
-                        onSelected: (_) => setSheet(() => type = 'video'),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  if (err != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Text(err!,
-                          style:
-                              const TextStyle(color: Colors.red, fontSize: 13)),
-                    ),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: _purple,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16)),
-                      ),
-                      onPressed: saving ? null : save,
-                      child: Text(saving ? 'Saving...' : 'Schedule',
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 16)),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        });
-      },
+      builder: (c) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Cancel this call?'),
+        content: const Text('Everyone in the chat will stop seeing it.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: const Text('Keep')),
+          TextButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: const Text('Cancel call',
+                  style: TextStyle(color: Color(0xFFDF1609)))),
+        ],
+      ),
     );
-    titleCtrl.dispose();
+    if (ok != true) return;
+    final before = List<Map<String, dynamic>>.from(_items);
+    setState(() => _items.removeWhere((e) => e['id'] == item['id']));
+    try {
+      await SupaFlow.client
+          .rpc('cancel_scheduled_call', params: {'p_id': item['id']});
+    } catch (e) {
+      if (mounted) setState(() => _items = before);
+      _toast(serverErrorText(e));
+    }
   }
 
-  // ------------------------- list -------------------------
-  Widget _tile(Map<String, dynamic> item) {
-    final chat = _chat(item['conversation_id'] as String);
-    final name = (chat?['name'] ?? 'Chat').toString();
-    final avatar = (chat?['avatar'] ?? '').toString();
-    final when = DateTime.parse(item['scheduled_at'] as String).toLocal();
-    final isVideo = (item['call_type'] ?? 'voice') == 'video';
-    final title = (item['title'] ?? '').toString();
-    final mine = item['creator_id'] == widget.currentUserId;
-    final due = when.difference(DateTime.now()).inMinutes <= 15;
-    final initial = name.isNotEmpty ? name[0].toUpperCase() : '?';
+  Future<void> _start(Map<String, dynamic> item) async {
+    final chat = _chat('${item['conversation_id']}');
+    await _startScheduled(
+      context,
+      scheduleId: '${item['id']}',
+      conversationId: '${item['conversation_id']}',
+      callType: '${item['call_type'] ?? 'voice'}',
+      chatName: '${chat?['name'] ?? ''}',
+      chatAvatar: '${chat?['avatar'] ?? ''}',
+    );
+  }
 
+  // ------------------------------------------------------------ helpers
+
+  String _countdown(DateTime at) {
+    final d = at.difference(DateTime.now());
+    if (d.inMinutes <= 0 && d.inMinutes > -60) return 'Now';
+    if (d.isNegative) return 'Missed';
+    if (d.inMinutes < 60) return 'in ${d.inMinutes} min';
+    if (d.inHours < 24) {
+      final m = d.inMinutes % 60;
+      return 'in ${d.inHours} h${m > 0 ? ' $m min' : ''}';
+    }
+    return 'in ${d.inDays} day${d.inDays == 1 ? '' : 's'}';
+  }
+
+  String _dayLabel(DateTime at) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final day = DateTime(at.year, at.month, at.day);
+    final diff = day.difference(today).inDays;
+    if (diff == 0) return 'Today';
+    if (diff == 1) return 'Tomorrow';
+    if (diff < 7) return DateFormat('EEEE').format(at);
+    return DateFormat('EEE d MMM yyyy').format(at);
+  }
+
+  Widget _avatar(String url, bool isGroup, {double size = 28}) {
+    return CircleAvatar(
+      radius: size / 2,
+      backgroundColor: _kTint,
+      backgroundImage: url.isNotEmpty ? cachedNetworkImageProvider(url) : null,
+      child: url.isEmpty
+          ? Icon(isGroup ? Icons.groups_rounded : Icons.person_rounded,
+              color: _kPurple, size: size * 0.6)
+          : null,
+    );
+  }
+
+  // --------------------------------------------------------------- UI
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: _card,
-        borderRadius: BorderRadius.circular(18),
-        border: due ? Border.all(color: _purple, width: 1.4) : null,
-        boxShadow: _dark
-            ? null
-            : [
-                BoxShadow(
-                    color: _purple.withOpacity(0.1),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4))
-              ],
-      ),
-      child: Row(
+      width: widget.width,
+      height: widget.height,
+      color: const Color(0xFFF8F6FB),
+      child: Column(
         children: [
-          ClipOval(
-            child: SizedBox(
-              width: 48,
-              height: 48,
-              child: (avatar.toLowerCase().startsWith('http') &&
-                      !avatar.toLowerCase().contains('unsplash.com'))
-                  ? cachedNetworkImage(avatar,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => _initialBox(initial))
-                  : _initialBox(initial),
-            ),
-          ),
-          const SizedBox(width: 12),
+          _header(),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+            child: _loading
+                ? const Center(
+                    child: CircularProgressIndicator(color: _kPurple))
+                : RefreshIndicator(
+                    color: _kPurple,
+                    onRefresh: _load,
+                    child: _items.isEmpty ? _empty() : _list(),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _header() {
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.fromLTRB(8, 6, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              IconButton(
+                icon: const Icon(Icons.arrow_back_rounded,
+                    color: _kInk, size: 28),
+                onPressed: () => Navigator.of(context).maybePop(),
+              ),
+              Expanded(
+                child: Text('Scheduled calls',
                     style: GoogleFonts.plusJakartaSans(
-                        fontSize: 15,
+                        fontSize: 22,
                         fontWeight: FontWeight.w700,
-                        color: _ink)),
-                if (title.isNotEmpty)
-                  Text(title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.plusJakartaSans(
-                          fontSize: 13, color: _soft)),
-                const SizedBox(height: 2),
-                Row(
+                        color: _kInk)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.only(left: 8),
+            child: InkWell(
+              onTap: _openSheet,
+              borderRadius: BorderRadius.circular(22),
+              child: Ink(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [_kPurple, _kPurpleDark],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                child: Row(
                   children: [
-                    Icon(isVideo ? Icons.videocam_rounded : Icons.call_rounded,
-                        size: 14, color: _purple),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(
-                        DateFormat('EEE d MMM, h:mm a').format(when),
-                        style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                            color: _soft),
+                    Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.18),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Icon(Icons.event_available_rounded,
+                          color: Colors.white, size: 26),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Schedule a call',
+                              style: GoogleFonts.plusJakartaSans(
+                                  color: Colors.white,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 2),
+                          Text('Pick a chat, a day and a time',
+                              style: GoogleFonts.plusJakartaSans(
+                                  color: Colors.white.withOpacity(0.85),
+                                  fontSize: 13)),
+                        ],
                       ),
                     ),
+                    const Icon(Icons.add_circle_rounded,
+                        color: Colors.white, size: 30),
                   ],
                 ),
-              ],
-            ),
-          ),
-          if (mine)
-            IconButton(
-              icon: Icon(Icons.close_rounded, color: _soft),
-              onPressed: () => _delete(item['id'] as String),
-            ),
-          GestureDetector(
-            onTap: () => _callNow(item),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-              decoration: BoxDecoration(
-                  color: _purple, borderRadius: BorderRadius.circular(14)),
-              child: Text(due ? 'Call now' : 'Call',
-                  style: GoogleFonts.plusJakartaSans(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13)),
+              ),
             ),
           ),
         ],
@@ -524,62 +483,642 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
     );
   }
 
-  Widget _initialBox(String initial) => Container(
-        color: const Color(0xFFEFEBF2),
-        alignment: Alignment.center,
-        child: const Icon(Icons.person_outline, color: _purple, size: 26),
+  Widget _empty() {
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      children: [
+        const SizedBox(height: 70),
+        Center(
+          child: Container(
+            width: 96,
+            height: 96,
+            decoration:
+                const BoxDecoration(color: _kTint, shape: BoxShape.circle),
+            child: const Icon(Icons.calendar_month_rounded,
+                color: _kPurple, size: 46),
+          ),
+        ),
+        const SizedBox(height: 18),
+        Center(
+          child: Text('No upcoming calls',
+              style: GoogleFonts.plusJakartaSans(
+                  fontSize: 18, fontWeight: FontWeight.w700, color: _kInk)),
+        ),
+        const SizedBox(height: 6),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 40),
+          child: Text(
+            'Calls you or your chats schedule show up here, and you get a reminder when it\'s time.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: _kSoft, fontSize: 14, height: 1.4),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _list() {
+    final children = <Widget>[];
+    String? lastDay;
+    for (final item in _items) {
+      final at = DateTime.tryParse('${item['scheduled_at']}')?.toLocal();
+      if (at == null) continue;
+      final day = _dayLabel(at);
+      if (day != lastDay) {
+        lastDay = day;
+        children.add(Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+          child: Text(day.toUpperCase(),
+              style: const TextStyle(
+                  color: _kSoft,
+                  fontSize: 12.5,
+                  letterSpacing: 0.8,
+                  fontWeight: FontWeight.w700)),
+        ));
+      }
+      children.add(_card(item, at));
+    }
+    children.add(const SizedBox(height: 24));
+    return ListView(
+        physics: const AlwaysScrollableScrollPhysics(), children: children);
+  }
+
+  Widget _card(Map<String, dynamic> item, DateTime at) {
+    final chat = _chat('${item['conversation_id']}');
+    final isGroup = chat?['isGroup'] == true;
+    final chatName = '${chat?['name'] ?? 'Chat'}';
+    final type = '${item['call_type'] ?? 'voice'}';
+    final title = '${item['title'] ?? ''}'.trim();
+    final mine = '${item['creator_id']}' == widget.currentUserId;
+    final creator = '${item['creator_name'] ?? ''}';
+    final mins = at.difference(DateTime.now()).inMinutes;
+    final dueSoon = mins <= 10 && mins > -60;
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+            color: dueSoon ? _kPurple : const Color(0xFFECE7F3),
+            width: dueSoon ? 1.6 : 1),
+        boxShadow: [
+          BoxShadow(
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 12,
+              offset: const Offset(0, 4)),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 58,
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                decoration: BoxDecoration(
+                  color: _kTint,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Column(
+                  children: [
+                    Text(DateFormat('MMM').format(at).toUpperCase(),
+                        style: const TextStyle(
+                            color: _kPurple,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700)),
+                    Text(DateFormat('d').format(at),
+                        style: GoogleFonts.plusJakartaSans(
+                            color: _kInk,
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title.isNotEmpty
+                          ? title
+                          : '${type == 'video' ? 'Video' : 'Voice'} call',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.plusJakartaSans(
+                          color: _kInk,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        _avatar('${chat?['avatar'] ?? ''}', isGroup, size: 22),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(chatName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  color: _kSoft, fontSize: 13.5)),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        Icon(
+                            type == 'video'
+                                ? Icons.videocam_rounded
+                                : Icons.call_rounded,
+                            size: 16,
+                            color: _kPurple),
+                        const SizedBox(width: 4),
+                        Text(DateFormat('h:mm a').format(at),
+                            style: const TextStyle(
+                                color: _kInk,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600)),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: dueSoon
+                                ? const Color(0xFFE8F8EE)
+                                : const Color(0xFFF2F2F5),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(_countdown(at),
+                              style: TextStyle(
+                                  color: dueSoon
+                                      ? const Color(0xFF1E9E52)
+                                      : _kSoft,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600)),
+                        ),
+                      ],
+                    ),
+                    if (!mine && creator.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text('Scheduled by $creator',
+                          style:
+                              const TextStyle(color: _kSoft, fontSize: 12.5)),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              if (mine)
+                Expanded(
+                  child: SizedBox(
+                    height: 44,
+                    child: OutlinedButton(
+                      onPressed: () => _cancel(item),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: Color(0xFFE3DCEC)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30)),
+                      ),
+                      child: const Text('Cancel',
+                          style: TextStyle(
+                              color: Color(0xFFDF1609),
+                              fontWeight: FontWeight.w600)),
+                    ),
+                  ),
+                ),
+              if (mine) const SizedBox(width: 10),
+              Expanded(
+                flex: mine ? 1 : 2,
+                child: SizedBox(
+                  height: 44,
+                  child: ElevatedButton.icon(
+                    onPressed: () => _start(item),
+                    icon: Icon(
+                        type == 'video'
+                            ? Icons.videocam_rounded
+                            : Icons.call_rounded,
+                        size: 18),
+                    label: Text(dueSoon ? 'Start now' : 'Start early',
+                        style: const TextStyle(fontWeight: FontWeight.w700)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: dueSoon ? _kPurple : _kTint,
+                      foregroundColor: dueSoon ? Colors.white : _kPurple,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30)),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ------------------------------------------------------ schedule sheet
+
+  Future<void> _openSheet() async {
+    if (_chats.isEmpty) {
+      try {
+        await _loadChats().timeout(const Duration(seconds: 15));
+      } catch (_) {}
+    }
+    if (!mounted) return;
+    final created = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _ScheduleSheet(chats: _chats, avatar: _avatar),
+    );
+    if (created == true) {
+      _toast('Call scheduled. Everyone in the chat can see it.');
+      _loadCalls();
+    }
+  }
+}
+
+class _ScheduleSheet extends StatefulWidget {
+  const _ScheduleSheet({required this.chats, required this.avatar});
+  final List<Map<String, dynamic>> chats;
+  final Widget Function(String url, bool isGroup, {double size}) avatar;
+
+  @override
+  State<_ScheduleSheet> createState() => _ScheduleSheetState();
+}
+
+class _ScheduleSheetState extends State<_ScheduleSheet> {
+  final _title = TextEditingController();
+  final _search = TextEditingController();
+  String? _chatId;
+  String _type = 'voice';
+  late DateTime _date;
+  late TimeOfDay _time;
+  int _dayChoice = 0; // 0 today, 1 tomorrow, 2 picked
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    final soon = DateTime.now().add(const Duration(minutes: 30));
+    final rounded = DateTime(
+        soon.year, soon.month, soon.day, soon.hour, (soon.minute ~/ 15) * 15);
+    _date = DateTime(rounded.year, rounded.month, rounded.day);
+    _time = TimeOfDay(hour: rounded.hour, minute: rounded.minute);
+    _dayChoice = _isToday(_date) ? 0 : 1;
+    _search.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _search.dispose();
+    super.dispose();
+  }
+
+  bool _isToday(DateTime d) {
+    final n = DateTime.now();
+    return d.year == n.year && d.month == n.month && d.day == n.day;
+  }
+
+  DateTime get _when =>
+      DateTime(_date.year, _date.month, _date.day, _time.hour, _time.minute);
+
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final d = await showDatePicker(
+      context: context,
+      initialDate: _date,
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: now.add(const Duration(days: 365)),
+    );
+    if (d != null) {
+      setState(() {
+        _date = d;
+        _dayChoice = _isToday(d)
+            ? 0
+            : (d.difference(DateTime(now.year, now.month, now.day)).inDays == 1
+                ? 1
+                : 2);
+      });
+    }
+  }
+
+  Future<void> _pickTime() async {
+    final t = await showTimePicker(context: context, initialTime: _time);
+    if (t != null) setState(() => _time = t);
+  }
+
+  Future<void> _save() async {
+    if (_chatId == null) {
+      setState(() => _error = 'Choose who to call');
+      return;
+    }
+    if (_when.isBefore(DateTime.now())) {
+      setState(() => _error = 'Pick a time in the future');
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await SupaFlow.client.rpc('schedule_call', params: {
+        'p_conversation_id': _chatId,
+        'p_title': _title.text.trim(),
+        'p_call_type': _type,
+        'p_scheduled_at': _when.toUtc().toIso8601String(),
+        'p_label': DateFormat('EEE d MMM, h:mm a').format(_when),
+      }).timeout(const Duration(seconds: 15));
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = serverErrorText(e);
+      });
+    }
+  }
+
+  Widget _chip(String label, bool on, VoidCallback onTap, {IconData? icon}) =>
+      Expanded(
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(30),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            height: 44,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: on ? _kPurple : Colors.white,
+              borderRadius: BorderRadius.circular(30),
+              border:
+                  Border.all(color: on ? _kPurple : const Color(0xFFE3DCEC)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, size: 18, color: on ? Colors.white : _kPurple),
+                  const SizedBox(width: 6),
+                ],
+                Flexible(
+                  child: Text(label,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          color: on ? Colors.white : _kInk,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+  Widget _label(String t) => Padding(
+        padding: const EdgeInsets.only(top: 18, bottom: 8),
+        child: Text(t,
+            style: const TextStyle(
+                color: _kInk, fontSize: 15, fontWeight: FontWeight.w700)),
       );
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: widget.width,
-      height: widget.height,
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
-            child: SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: _purple,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16)),
-                ),
-                icon: const Icon(Icons.add_rounded, color: Colors.white),
-                label: const Text('Schedule a call',
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 15)),
-                onPressed: _loading ? null : _openSheet,
+    final q = _search.text.trim().toLowerCase();
+    final chats = widget.chats
+        .where((c) => q.isEmpty || '${c['name']}'.toLowerCase().contains(q))
+        .toList();
+    final now = DateTime.now();
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+
+    return Container(
+      constraints:
+          BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.92),
+      padding: EdgeInsets.fromLTRB(
+          20, 10, 20, MediaQuery.of(context).viewInsets.bottom + 20),
+      decoration: const BoxDecoration(
+        color: Color(0xFFF8F6FB),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                    color: const Color(0xFFD5CFDD),
+                    borderRadius: BorderRadius.circular(2)),
               ),
             ),
-          ),
-          Expanded(
-            child: _loading
-                ? const Center(child: CircularProgressIndicator())
-                : _items.isEmpty
-                    ? Center(
-                        child: Text('No scheduled calls',
-                            style: GoogleFonts.plusJakartaSans(
-                                fontSize: 15, color: _soft)))
-                    : RefreshIndicator(
-                        onRefresh: _load,
-                        child: ListView.builder(
-                          itemCount: _items.length,
-                          itemBuilder: (_, i) => _tile(_items[i]),
-                        ),
-                      ),
-          ),
-        ],
+            const SizedBox(height: 14),
+            Text('Schedule a call',
+                style: GoogleFonts.plusJakartaSans(
+                    fontSize: 21, fontWeight: FontWeight.w800, color: _kInk)),
+            _label('Who to call'),
+            TextField(
+              controller: _search,
+              decoration: InputDecoration(
+                hintText: 'Search chats',
+                prefixIcon: const Icon(Icons.search, color: _kSoft),
+                filled: true,
+                fillColor: Colors.white,
+                contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(30),
+                    borderSide: const BorderSide(color: Color(0xFFE3DCEC))),
+                enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(30),
+                    borderSide: const BorderSide(color: Color(0xFFE3DCEC))),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Container(
+              constraints: const BoxConstraints(maxHeight: 210),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: chats.isEmpty
+                  ? const Padding(
+                      padding: EdgeInsets.all(18),
+                      child: Text('No chats found',
+                          style: TextStyle(color: _kSoft)),
+                    )
+                  : ListView.builder(
+                      shrinkWrap: true,
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      itemCount: chats.length,
+                      itemBuilder: (_, i) {
+                        final c = chats[i];
+                        final on = c['id'] == _chatId;
+                        return ListTile(
+                          dense: true,
+                          onTap: () => setState(() {
+                            _chatId = c['id'] as String;
+                            _error = null;
+                          }),
+                          leading: widget.avatar(
+                              '${c['avatar'] ?? ''}', c['isGroup'] == true,
+                              size: 36),
+                          title: Text('${c['name']}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  fontSize: 15,
+                                  color: _kInk,
+                                  fontWeight:
+                                      on ? FontWeight.w700 : FontWeight.w500)),
+                          subtitle: c['isGroup'] == true
+                              ? const Text('Group',
+                                  style: TextStyle(color: _kSoft))
+                              : null,
+                          trailing: Icon(
+                            on
+                                ? Icons.check_circle_rounded
+                                : Icons.radio_button_unchecked,
+                            color: on ? _kPurple : const Color(0xFFC9C2D3),
+                          ),
+                        );
+                      },
+                    ),
+            ),
+            _label('Call type'),
+            Row(children: [
+              _chip('Voice', _type == 'voice',
+                  () => setState(() => _type = 'voice'),
+                  icon: Icons.call_rounded),
+              const SizedBox(width: 10),
+              _chip('Video', _type == 'video',
+                  () => setState(() => _type = 'video'),
+                  icon: Icons.videocam_rounded),
+            ]),
+            _label('Day'),
+            Row(children: [
+              _chip('Today', _dayChoice == 0, () {
+                setState(() {
+                  _dayChoice = 0;
+                  _date = DateTime(now.year, now.month, now.day);
+                });
+              }),
+              const SizedBox(width: 8),
+              _chip('Tomorrow', _dayChoice == 1, () {
+                setState(() {
+                  _dayChoice = 1;
+                  _date = tomorrow;
+                });
+              }),
+              const SizedBox(width: 8),
+              _chip(
+                  _dayChoice == 2
+                      ? DateFormat('d MMM').format(_date)
+                      : 'Pick date',
+                  _dayChoice == 2,
+                  _pickDate,
+                  icon: Icons.calendar_today_rounded),
+            ]),
+            _label('Time'),
+            InkWell(
+              onTap: _pickTime,
+              borderRadius: BorderRadius.circular(30),
+              child: Container(
+                height: 50,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(color: const Color(0xFFE3DCEC)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.schedule_rounded, color: _kPurple),
+                    const SizedBox(width: 10),
+                    Text(_time.format(context),
+                        style: const TextStyle(
+                            color: _kInk,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600)),
+                    const Spacer(),
+                    const Text('Change',
+                        style: TextStyle(
+                            color: _kPurple, fontWeight: FontWeight.w600)),
+                  ],
+                ),
+              ),
+            ),
+            _label('Title (optional)'),
+            TextField(
+              controller: _title,
+              maxLength: 80,
+              decoration: InputDecoration(
+                hintText: 'e.g. Weekly catch-up',
+                counterText: '',
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(30),
+                    borderSide: const BorderSide(color: Color(0xFFE3DCEC))),
+                enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(30),
+                    borderSide: const BorderSide(color: Color(0xFFE3DCEC))),
+              ),
+            ),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(_error!,
+                    style: const TextStyle(
+                        color: Color(0xFFDF1609), fontSize: 13.5)),
+              ),
+            const SizedBox(height: 18),
+            Text(
+              '${DateFormat('EEEE d MMMM').format(_when)} at ${_time.format(context)}',
+              style: const TextStyle(color: _kSoft, fontSize: 13.5),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              height: 54,
+              child: ElevatedButton(
+                onPressed: _saving ? null : _save,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: _kPurple,
+                  disabledBackgroundColor: _kPurple.withOpacity(0.5),
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30)),
+                ),
+                child: _saving
+                    ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2.5, color: Colors.white))
+                    : const Text('Schedule call',
+                        style: TextStyle(
+                            fontSize: 16.5, fontWeight: FontWeight.w700)),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
-// Set your widget name, define your parameter, and then add the
-// boilerplate code using the `</>` button on the right!
 // Set your widget name, define your parameter, and then add the
 // boilerplate code using the `</>` button on the right!

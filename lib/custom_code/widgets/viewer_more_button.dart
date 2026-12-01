@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -191,8 +192,13 @@ class _ViewerMoreButtonState extends State<ViewerMoreButton> {
         padding: EdgeInsets.zero,
         tooltip: 'Message',
         onPressed: _openChat,
-        icon: const Icon(Icons.chat_bubble_outline_rounded,
-            color: Color(0xFF111B21), size: 25),
+        // Same chat icon as the Chats tab.
+        icon: const FaIcon(
+            FaIconData(IconData(0xf075,
+                fontFamily: 'FontAwesomeRegular',
+                fontPackage: 'font_awesome_flutter')),
+            color: Color(0xFF111B21),
+            size: 23),
       ),
     );
   }

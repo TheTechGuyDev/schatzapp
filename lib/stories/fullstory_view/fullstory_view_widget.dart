@@ -59,6 +59,7 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
 
   @override
   void dispose() {
+    custom_widgets.StoryPlayer.hold.value = false;
     _model.dispose();
 
     super.dispose();
@@ -214,8 +215,8 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                                     FFAppState()
                                                         .myStoryGroup
                                                         .items
-                                                        .elementAtOrNull(widget
-                                                            .startIndex!)!
+                                                        .elementAtOrNull(
+                                                            widget.startIndex!)!
                                                         .createdAt!,
                                                     locale: FFLocalizations.of(
                                                             context)
@@ -294,6 +295,8 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                             hoverColor: Colors.transparent,
                                             highlightColor: Colors.transparent,
                                             onTap: () async {
+                                              custom_widgets.StoryPlayer.hold
+                                                  .value = true;
                                               await showModalBottomSheet(
                                                 isScrollControlled: true,
                                                 backgroundColor:
@@ -341,6 +344,8 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                                 }
                                                 safeSetState(() {});
                                               });
+                                              custom_widgets.StoryPlayer.hold
+                                                  .value = false;
                                             },
                                             child: Icon(
                                               Icons.keyboard_control,
@@ -400,51 +405,53 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                       final it = FFAppState()
                                           .myStoryGroup
                                           .items
-                                          .elementAtOrNull(_model
-                                                  .currentIndex ??
-                                              widget.startIndex!);
+                                          .elementAtOrNull(
+                                              _model.currentIndex ??
+                                                  widget.startIndex!);
                                       return it != null &&
                                           it.mediaType != 'text' &&
                                           it.caption.trim().isNotEmpty;
                                     }())
-                                    Padding(
-                                      padding: EdgeInsetsDirectional.fromSTEB(
-                                          0.0, 70.0, 0.0, 0.0),
-                                      child: AutoSizeText(
-                                        FFAppState()
-                                                .myStoryGroup
-                                                .items
-                                                .elementAtOrNull(_model
-                                                        .currentIndex ??
-                                                    widget.startIndex!)
-                                                ?.caption ??
-                                            '',
-                                        textAlign: TextAlign.center,
-                                        maxLines: 27,
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .override(
-                                              font: GoogleFonts.plusJakartaSans(
+                                      Padding(
+                                        padding: EdgeInsetsDirectional.fromSTEB(
+                                            0.0, 70.0, 0.0, 0.0),
+                                        child: AutoSizeText(
+                                          FFAppState()
+                                                  .myStoryGroup
+                                                  .items
+                                                  .elementAtOrNull(
+                                                      _model.currentIndex ??
+                                                          widget.startIndex!)
+                                                  ?.caption ??
+                                              '',
+                                          textAlign: TextAlign.center,
+                                          maxLines: 27,
+                                          style: FlutterFlowTheme.of(context)
+                                              .bodyMedium
+                                              .override(
+                                                font:
+                                                    GoogleFonts.plusJakartaSans(
+                                                  fontWeight: FontWeight.w500,
+                                                  fontStyle:
+                                                      FlutterFlowTheme.of(
+                                                              context)
+                                                          .bodyMedium
+                                                          .fontStyle,
+                                                ),
+                                                color:
+                                                    FlutterFlowTheme.of(context)
+                                                        .secondaryBackground,
+                                                fontSize: 17.0,
+                                                letterSpacing: 0.0,
                                                 fontWeight: FontWeight.w500,
                                                 fontStyle:
                                                     FlutterFlowTheme.of(context)
                                                         .bodyMedium
                                                         .fontStyle,
                                               ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .secondaryBackground,
-                                              fontSize: 17.0,
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.w500,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodyMedium
-                                                      .fontStyle,
-                                            ),
-                                        overflow: TextOverflow.visible,
+                                          overflow: TextOverflow.visible,
+                                        ),
                                       ),
-                                    ),
                                     Align(
                                       alignment: AlignmentDirectional(0.0, 1.0),
                                       child: Padding(
@@ -484,6 +491,8 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                                   highlightColor:
                                                       Colors.transparent,
                                                   onTap: () async {
+                                                    custom_widgets.StoryPlayer
+                                                        .hold.value = true;
                                                     await showModalBottomSheet(
                                                       isScrollControlled: true,
                                                       backgroundColor:
@@ -520,6 +529,8 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                                       },
                                                     ).then((value) =>
                                                         safeSetState(() {}));
+                                                    custom_widgets.StoryPlayer
+                                                        .hold.value = false;
                                                   },
                                                   child: Icon(
                                                     Icons.remove_red_eye,
@@ -538,6 +549,8 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                               highlightColor:
                                                   Colors.transparent,
                                               onTap: () async {
+                                                custom_widgets.StoryPlayer.hold
+                                                    .value = true;
                                                 await showModalBottomSheet(
                                                   isScrollControlled: true,
                                                   backgroundColor:
@@ -581,6 +594,8 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                                   },
                                                 ).then((value) =>
                                                     safeSetState(() {}));
+                                                custom_widgets.StoryPlayer.hold
+                                                    .value = false;
                                               },
                                               child: Container(
                                                 width: 40.0,

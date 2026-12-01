@@ -21,6 +21,7 @@ class ShareToContact extends StatefulWidget {
     required this.currentUserId,
     required this.storyMediaUrl,
     required this.storyMediaType,
+    this.storyCaption = '',
     required this.onDone,
   });
 
@@ -29,6 +30,7 @@ class ShareToContact extends StatefulWidget {
   final String currentUserId;
   final String storyMediaUrl;
   final String storyMediaType;
+  final String storyCaption;
   final Future Function() onDone;
 
   @override
@@ -99,6 +101,7 @@ class _ShareToContactState extends State<ShareToContact> {
         contactId,
         widget.storyMediaUrl,
         widget.storyMediaType,
+        caption: widget.storyCaption,
       );
       if (!mounted) return;
       setState(() {

@@ -35,6 +35,8 @@ class ViewYourStoriesWidget extends StatefulWidget {
 }
 
 class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget> {
+  bool _viewersExpanded = false;
+
   late ViewYourStoriesModel _model;
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
@@ -145,7 +147,12 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget> {
                                 mainAxisSize: MainAxisSize.max,
                                 children: [
                                   Text(
-                                    (FFAppState().myStoryGroup.items.elementAtOrNull(0)?.createdAt == null
+                                    (FFAppState()
+                                                .myStoryGroup
+                                                .items
+                                                .elementAtOrNull(0)
+                                                ?.createdAt ==
+                                            null
                                         ? 'Posting...'
                                         : dateTimeFormat(
                                             "relative",
@@ -293,423 +300,487 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget> {
                     child: Column(
                       mainAxisSize: MainAxisSize.max,
                       children: [
-                        SingleChildScrollView(
-                          primary: false,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              Padding(
-                                padding: EdgeInsetsDirectional.fromSTEB(
-                                    0.0, 5.0, 0.0, 5.0),
-                                child: Builder(
-                                  builder: (context) {
-                                    final myStory = FFAppState()
-                                        .myStoryGroup
-                                        .items
-                                        .toList();
-
-                                    return Container(
-                                      width: double.infinity,
-                                      height: 300.0,
-                                      child: CarouselSlider.builder(
-                                        itemCount: myStory.length,
-                                        itemBuilder:
-                                            (context, myStoryIndex, _) {
-                                          final myStoryItem =
-                                              myStory[myStoryIndex];
-                                          return Column(
-                                            mainAxisSize: MainAxisSize.max,
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              Expanded(
-                                                child: Stack(
-                                                  children: [
-                                                    Container(
-                                                      decoration:
-                                                          BoxDecoration(),
-                                                      child: InkWell(
-                                                        splashColor:
-                                                            Colors.transparent,
-                                                        focusColor:
-                                                            Colors.transparent,
-                                                        hoverColor:
-                                                            Colors.transparent,
-                                                        highlightColor:
-                                                            Colors.transparent,
-                                                        onTap: () async {
-                                                          context.pushNamed(
-                                                            FullstoryViewWidget
-                                                                .routeName,
-                                                            queryParameters: {
-                                                              'startIndex':
-                                                                  serializeParam(
-                                                                _model
-                                                                    .carouselCurrentIndex,
-                                                                ParamType.int,
-                                                              ),
-                                                            }.withoutNulls,
-                                                          );
-                                                        },
-                                                        child: Container(
-                                                          width: 220.0,
-                                                          height: 300.0,
-                                                          child: custom_widgets
-                                                              .StoryPreviewCard(
-                                                            width: 220.0,
-                                                            height: 300.0,
-                                                            item: myStoryItem,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                    Align(
-                                                      alignment:
-                                                          AlignmentDirectional(
-                                                              0.0, 1.0),
-                                                      child: Padding(
-                                                        padding: EdgeInsets.all(
-                                                            10.0),
-                                                        child: Row(
-                                                          mainAxisSize:
-                                                              MainAxisSize.min,
-                                                          mainAxisAlignment:
-                                                              MainAxisAlignment
-                                                                  .center,
-                                                          children: [
-                                                            Icon(
-                                                              Icons
-                                                                  .remove_red_eye,
-                                                              color: FlutterFlowTheme
-                                                                      .of(context)
-                                                                  .secondaryBackground,
-                                                              size: 20.0,
-                                                            ),
-                                                            Text(
-                                                              valueOrDefault<
-                                                                  String>(
-                                                                formatNumber(
-                                                                  myStoryItem
-                                                                      .viewCount,
-                                                                  formatType:
-                                                                      FormatType
-                                                                          .decimal,
-                                                                  decimalType:
-                                                                      DecimalType
-                                                                          .automatic,
-                                                                ),
-                                                                '0',
-                                                              ),
-                                                              style: FlutterFlowTheme
-                                                                      .of(context)
-                                                                  .bodyMedium
-                                                                  .override(
-                                                                    font: GoogleFonts
-                                                                        .plusJakartaSans(
-                                                                      fontWeight:
-                                                                          FontWeight
-                                                                              .bold,
-                                                                      fontStyle: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .bodyMedium
-                                                                          .fontStyle,
-                                                                    ),
-                                                                    color: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .secondaryBackground,
-                                                                    fontSize:
-                                                                        18.0,
-                                                                    letterSpacing:
-                                                                        0.0,
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .bold,
-                                                                    fontStyle: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .bodyMedium
-                                                                        .fontStyle,
-                                                                  ),
-                                                            ),
-                                                          ].divide(SizedBox(
-                                                              width: 5.0)),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ].divide(SizedBox(height: 5.0)),
-                                          );
-                                        },
-                                        carouselController:
-                                            _model.carouselController ??=
-                                                CarouselSliderController(),
-                                        options: CarouselOptions(
-                                          initialPage: max(
-                                              0, min(0, myStory.length - 1)),
-                                          viewportFraction: 0.5,
-                                          disableCenter: true,
-                                          enlargeCenterPage: true,
-                                          enlargeFactor: 0.3,
-                                          enableInfiniteScroll: false,
-                                          scrollDirection: Axis.horizontal,
-                                          autoPlay: false,
-                                          onPageChanged: (index, _) async {
-                                            _model.carouselCurrentIndex = index;
-                                            _model.currentStoryIndex =
-                                                _model.carouselCurrentIndex;
-                                            safeSetState(() {});
-                                            _model.currentStatusViewersResult =
-                                                await actions.getStatusViewers(
-                                              FFAppState()
+                        AnimatedSize(
+                            duration: const Duration(milliseconds: 250),
+                            curve: Curves.easeOutCubic,
+                            child: _viewersExpanded
+                                ? const SizedBox(width: double.infinity)
+                                : SingleChildScrollView(
+                                    primary: false,
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.start,
+                                      children: [
+                                        Padding(
+                                          padding:
+                                              EdgeInsetsDirectional.fromSTEB(
+                                                  0.0, 5.0, 0.0, 5.0),
+                                          child: Builder(
+                                            builder: (context) {
+                                              final myStory = FFAppState()
                                                   .myStoryGroup
                                                   .items
-                                                  .elementAtOrNull(
-                                                      _model.currentStoryIndex)!
-                                                  .id,
-                                            );
-                                            _model.statusViewers = _model
-                                                .currentStatusViewersResult!
-                                                .toList()
-                                                .cast<StatusViewerStruct>();
-                                            safeSetState(() {});
+                                                  .toList();
 
-                                            safeSetState(() {});
-                                          },
+                                              return Container(
+                                                width: double.infinity,
+                                                height: 300.0,
+                                                child: CarouselSlider.builder(
+                                                  itemCount: myStory.length,
+                                                  itemBuilder: (context,
+                                                      myStoryIndex, _) {
+                                                    final myStoryItem =
+                                                        myStory[myStoryIndex];
+                                                    return Column(
+                                                      mainAxisSize:
+                                                          MainAxisSize.max,
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .center,
+                                                      children: [
+                                                        Expanded(
+                                                          child: Stack(
+                                                            children: [
+                                                              Container(
+                                                                decoration:
+                                                                    BoxDecoration(),
+                                                                child: InkWell(
+                                                                  splashColor:
+                                                                      Colors
+                                                                          .transparent,
+                                                                  focusColor: Colors
+                                                                      .transparent,
+                                                                  hoverColor: Colors
+                                                                      .transparent,
+                                                                  highlightColor:
+                                                                      Colors
+                                                                          .transparent,
+                                                                  onTap:
+                                                                      () async {
+                                                                    context
+                                                                        .pushNamed(
+                                                                      FullstoryViewWidget
+                                                                          .routeName,
+                                                                      queryParameters:
+                                                                          {
+                                                                        'startIndex':
+                                                                            serializeParam(
+                                                                          _model
+                                                                              .carouselCurrentIndex,
+                                                                          ParamType
+                                                                              .int,
+                                                                        ),
+                                                                      }.withoutNulls,
+                                                                    );
+                                                                  },
+                                                                  child:
+                                                                      Container(
+                                                                    width:
+                                                                        220.0,
+                                                                    height:
+                                                                        300.0,
+                                                                    child: custom_widgets
+                                                                        .StoryPreviewCard(
+                                                                      width:
+                                                                          220.0,
+                                                                      height:
+                                                                          300.0,
+                                                                      item:
+                                                                          myStoryItem,
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              Align(
+                                                                alignment:
+                                                                    AlignmentDirectional(
+                                                                        0.0,
+                                                                        1.0),
+                                                                child: Padding(
+                                                                  padding:
+                                                                      EdgeInsets
+                                                                          .all(
+                                                                              10.0),
+                                                                  child: Row(
+                                                                    mainAxisSize:
+                                                                        MainAxisSize
+                                                                            .min,
+                                                                    mainAxisAlignment:
+                                                                        MainAxisAlignment
+                                                                            .center,
+                                                                    children: [
+                                                                      Icon(
+                                                                        Icons
+                                                                            .remove_red_eye,
+                                                                        color: FlutterFlowTheme.of(context)
+                                                                            .secondaryBackground,
+                                                                        size:
+                                                                            20.0,
+                                                                      ),
+                                                                      Text(
+                                                                        valueOrDefault<
+                                                                            String>(
+                                                                          formatNumber(
+                                                                            myStoryItem.viewCount,
+                                                                            formatType:
+                                                                                FormatType.decimal,
+                                                                            decimalType:
+                                                                                DecimalType.automatic,
+                                                                          ),
+                                                                          '0',
+                                                                        ),
+                                                                        style: FlutterFlowTheme.of(context)
+                                                                            .bodyMedium
+                                                                            .override(
+                                                                              font: GoogleFonts.plusJakartaSans(
+                                                                                fontWeight: FontWeight.bold,
+                                                                                fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                              ),
+                                                                              color: FlutterFlowTheme.of(context).secondaryBackground,
+                                                                              fontSize: 18.0,
+                                                                              letterSpacing: 0.0,
+                                                                              fontWeight: FontWeight.bold,
+                                                                              fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                            ),
+                                                                      ),
+                                                                    ].divide(SizedBox(
+                                                                        width:
+                                                                            5.0)),
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                      ].divide(SizedBox(
+                                                          height: 5.0)),
+                                                    );
+                                                  },
+                                                  carouselController: _model
+                                                          .carouselController ??=
+                                                      CarouselSliderController(),
+                                                  options: CarouselOptions(
+                                                    initialPage: max(
+                                                        0,
+                                                        min(
+                                                            0,
+                                                            myStory.length -
+                                                                1)),
+                                                    viewportFraction: 0.5,
+                                                    disableCenter: true,
+                                                    enlargeCenterPage: true,
+                                                    enlargeFactor: 0.3,
+                                                    enableInfiniteScroll: false,
+                                                    scrollDirection:
+                                                        Axis.horizontal,
+                                                    autoPlay: false,
+                                                    onPageChanged:
+                                                        (index, _) async {
+                                                      _model.carouselCurrentIndex =
+                                                          index;
+                                                      _model.currentStoryIndex =
+                                                          _model
+                                                              .carouselCurrentIndex;
+                                                      safeSetState(() {});
+                                                      _model.currentStatusViewersResult =
+                                                          await actions
+                                                              .getStatusViewers(
+                                                        FFAppState()
+                                                            .myStoryGroup
+                                                            .items
+                                                            .elementAtOrNull(_model
+                                                                .currentStoryIndex)!
+                                                            .id,
+                                                      );
+                                                      _model.statusViewers = _model
+                                                          .currentStatusViewersResult!
+                                                          .toList()
+                                                          .cast<
+                                                              StatusViewerStruct>();
+                                                      safeSetState(() {});
+
+                                                      safeSetState(() {});
+                                                    },
+                                                  ),
+                                                ),
+                                              );
+                                            },
+                                          ),
                                         ),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                                      ],
+                                    ),
+                                  )),
                         Expanded(
                           child: Align(
                             alignment: AlignmentDirectional(0.0, 1.0),
                             child: Padding(
                               padding: EdgeInsetsDirectional.fromSTEB(
                                   0.0, 20.0, 0.0, 0.0),
-                              child: Material(
-                                color: Colors.transparent,
-                                elevation: 5.0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.only(
-                                    topLeft: Radius.circular(30.0),
-                                    topRight: Radius.circular(30.0),
-                                    bottomLeft: Radius.circular(30.0),
-                                    bottomRight: Radius.circular(30.0),
-                                  ),
-                                ),
-                                child: Container(
-                                  width: double.infinity,
-                                  height: 445.0,
-                                  decoration: BoxDecoration(
-                                    color: FlutterFlowTheme.of(context)
-                                        .secondaryBackground,
-                                    borderRadius: BorderRadius.only(
-                                      topLeft: Radius.circular(30.0),
-                                      topRight: Radius.circular(30.0),
-                                      bottomLeft: Radius.circular(30.0),
-                                      bottomRight: Radius.circular(30.0),
+                              child: NotificationListener<ScrollNotification>(
+                                  onNotification: (n) {
+                                    if (n.metrics.axis != Axis.vertical) {
+                                      return false;
+                                    }
+                                    if (n is ScrollUpdateNotification &&
+                                        n.metrics.pixels > 8 &&
+                                        !_viewersExpanded) {
+                                      safeSetState(
+                                          () => _viewersExpanded = true);
+                                    } else if (n is OverscrollNotification &&
+                                        n.overscroll < 0 &&
+                                        _viewersExpanded) {
+                                      safeSetState(
+                                          () => _viewersExpanded = false);
+                                    }
+                                    return false;
+                                  },
+                                  child: Material(
+                                    color: Colors.transparent,
+                                    elevation: 5.0,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.only(
+                                        topLeft: Radius.circular(30.0),
+                                        topRight: Radius.circular(30.0),
+                                        bottomLeft: Radius.circular(30.0),
+                                        bottomRight: Radius.circular(30.0),
+                                      ),
                                     ),
-                                    border: Border.all(
-                                      color: FlutterFlowTheme.of(context)
-                                          .alternate,
-                                    ),
-                                  ),
-                                  child: Padding(
-                                    padding: EdgeInsetsDirectional.fromSTEB(
-                                        16.0, 10.0, 16.0, 0.0),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.max,
-                                      children: [
-                                        SizedBox(
-                                          width: 40.0,
-                                          child: Divider(
-                                            thickness: 1.0,
-                                            color: FlutterFlowTheme.of(context)
-                                                .alternate,
-                                          ),
+                                    child: AnimatedContainer(
+                                      duration:
+                                          const Duration(milliseconds: 250),
+                                      curve: Curves.easeOutCubic,
+                                      width: double.infinity,
+                                      height: _viewersExpanded
+                                          ? MediaQuery.sizeOf(context).height
+                                          : 445.0,
+                                      decoration: BoxDecoration(
+                                        color: FlutterFlowTheme.of(context)
+                                            .secondaryBackground,
+                                        borderRadius: BorderRadius.only(
+                                          topLeft: Radius.circular(30.0),
+                                          topRight: Radius.circular(30.0),
+                                          bottomLeft: Radius.circular(30.0),
+                                          bottomRight: Radius.circular(30.0),
                                         ),
-                                        Row(
+                                        border: Border.all(
+                                          color: FlutterFlowTheme.of(context)
+                                              .alternate,
+                                        ),
+                                      ),
+                                      child: Padding(
+                                        padding: EdgeInsetsDirectional.fromSTEB(
+                                            16.0, 10.0, 16.0, 0.0),
+                                        child: Column(
                                           mainAxisSize: MainAxisSize.max,
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
                                           children: [
+                                            SizedBox(
+                                              width: 40.0,
+                                              child: Divider(
+                                                thickness: 1.0,
+                                                color:
+                                                    FlutterFlowTheme.of(context)
+                                                        .alternate,
+                                              ),
+                                            ),
                                             Row(
                                               mainAxisSize: MainAxisSize.max,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
                                               children: [
-                                                Padding(
-                                                  padding: EdgeInsetsDirectional
-                                                      .fromSTEB(
-                                                          0.0, 0.0, 5.0, 0.0),
-                                                  child: Icon(
-                                                    Icons.visibility,
-                                                    color: Color(0xFF935CCC),
-                                                    size: 20.0,
-                                                  ),
-                                                ),
-                                                Text(
-                                                  valueOrDefault<String>(
-                                                    formatNumber(
-                                                      _model
-                                                          .statusViewers.length,
-                                                      formatType:
-                                                          FormatType.decimal,
-                                                      decimalType:
-                                                          DecimalType.automatic,
-                                                    ),
-                                                    '0',
-                                                  ),
-                                                  style: FlutterFlowTheme.of(
-                                                          context)
-                                                      .bodyMedium
-                                                      .override(
-                                                        font: GoogleFonts
-                                                            .plusJakartaSans(
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                          fontStyle:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .bodyMedium
-                                                                  .fontStyle,
-                                                        ),
-                                                        letterSpacing: 0.0,
-                                                        fontWeight:
-                                                            FontWeight.bold,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .fontStyle,
-                                                      ),
-                                                ),
-                                                Text(
-                                                  FFLocalizations.of(context)
-                                                      .getText(
-                                                    'vxq0grd1' /* people viewed your story */,
-                                                  ),
-                                                  style: FlutterFlowTheme.of(
-                                                          context)
-                                                      .bodyMedium
-                                                      .override(
-                                                        font: GoogleFonts
-                                                            .plusJakartaSans(
-                                                          fontWeight:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .bodyMedium
-                                                                  .fontWeight,
-                                                          fontStyle:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .bodyMedium
-                                                                  .fontStyle,
-                                                        ),
-                                                        fontSize: 12.0,
-                                                        letterSpacing: 0.0,
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .fontStyle,
-                                                      ),
-                                                ),
-                                              ].divide(SizedBox(width: 5.0)),
-                                            ),
-                                            Container(
-                                              width: 85.0,
-                                              height: 35.0,
-                                              decoration: BoxDecoration(
-                                                color: Color(0x38935CCC),
-                                                borderRadius:
-                                                    BorderRadius.circular(20.0),
-                                              ),
-                                              child: InkWell(
-                                                splashColor: Colors.transparent,
-                                                focusColor: Colors.transparent,
-                                                hoverColor: Colors.transparent,
-                                                highlightColor:
-                                                    Colors.transparent,
-                                                onTap: () async {
-                                                  await showModalBottomSheet(
-                                                    isScrollControlled: true,
-                                                    backgroundColor:
-                                                        Colors.transparent,
-                                                    enableDrag: false,
-                                                    context: context,
-                                                    builder: (context) {
-                                                      return GestureDetector(
-                                                        onTap: () {
-                                                          FocusScope.of(context)
-                                                              .unfocus();
-                                                          FocusManager.instance
-                                                              .primaryFocus
-                                                              ?.unfocus();
-                                                        },
-                                                        child: Padding(
-                                                          padding: MediaQuery
-                                                              .viewInsetsOf(
-                                                                  context),
-                                                          child:
-                                                              ShareToContactWidget(
-                                                            storyMediaUrl: functions
-                                                                .getMyStoryMediaUrlAt(
-                                                                    FFAppState()
-                                                                        .myStoryGroup
-                                                                        .items
-                                                                        .toList(),
-                                                                    _model
-                                                                        .carouselCurrentIndex),
-                                                            storyMediaType: functions
-                                                                .getMyStoryMediaTypeAt(
-                                                                    FFAppState()
-                                                                        .myStoryGroup
-                                                                        .items
-                                                                        .toList(),
-                                                                    _model
-                                                                        .carouselCurrentIndex),
-                                                          ),
-                                                        ),
-                                                      );
-                                                    },
-                                                  ).then((value) =>
-                                                      safeSetState(() {}));
-                                                },
-                                                child: Row(
+                                                Row(
                                                   mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.center,
+                                                      MainAxisSize.max,
                                                   children: [
-                                                    FaIcon(
-                                                      FaIconData(const IconData(
-                                                          /* share */ 0xf064,
-                                                          fontFamily:
-                                                              'FontAwesomeSolid',
-                                                          fontPackage:
-                                                              'font_awesome_flutter')),
-                                                      color: Color(0xFF935CCC),
-                                                      size: 14.0,
+                                                    Padding(
+                                                      padding:
+                                                          EdgeInsetsDirectional
+                                                              .fromSTEB(
+                                                                  0.0,
+                                                                  0.0,
+                                                                  5.0,
+                                                                  0.0),
+                                                      child: Icon(
+                                                        Icons.visibility,
+                                                        color:
+                                                            Color(0xFF935CCC),
+                                                        size: 20.0,
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      valueOrDefault<String>(
+                                                        formatNumber(
+                                                          _model.statusViewers
+                                                              .length,
+                                                          formatType: FormatType
+                                                              .decimal,
+                                                          decimalType:
+                                                              DecimalType
+                                                                  .automatic,
+                                                        ),
+                                                        '0',
+                                                      ),
+                                                      style: FlutterFlowTheme
+                                                              .of(context)
+                                                          .bodyMedium
+                                                          .override(
+                                                            font: GoogleFonts
+                                                                .plusJakartaSans(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold,
+                                                              fontStyle:
+                                                                  FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .bodyMedium
+                                                                      .fontStyle,
+                                                            ),
+                                                            letterSpacing: 0.0,
+                                                            fontWeight:
+                                                                FontWeight.bold,
+                                                            fontStyle:
+                                                                FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .bodyMedium
+                                                                    .fontStyle,
+                                                          ),
                                                     ),
                                                     Text(
                                                       FFLocalizations.of(
                                                               context)
                                                           .getText(
-                                                        'fs0qf4q7' /* Share */,
+                                                        'vxq0grd1' /* people viewed your story */,
                                                       ),
                                                       style:
                                                           FlutterFlowTheme.of(
                                                                   context)
+                                                              .bodyMedium
+                                                              .override(
+                                                                font: GoogleFonts
+                                                                    .plusJakartaSans(
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .bodyMedium
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .bodyMedium
+                                                                      .fontStyle,
+                                                                ),
+                                                                fontSize: 12.0,
+                                                                letterSpacing:
+                                                                    0.0,
+                                                                fontWeight: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .bodyMedium
+                                                                    .fontWeight,
+                                                                fontStyle: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .bodyMedium
+                                                                    .fontStyle,
+                                                              ),
+                                                    ),
+                                                  ].divide(
+                                                      SizedBox(width: 5.0)),
+                                                ),
+                                                Container(
+                                                  width: 85.0,
+                                                  height: 35.0,
+                                                  decoration: BoxDecoration(
+                                                    color: Color(0x38935CCC),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            20.0),
+                                                  ),
+                                                  child: InkWell(
+                                                    splashColor:
+                                                        Colors.transparent,
+                                                    focusColor:
+                                                        Colors.transparent,
+                                                    hoverColor:
+                                                        Colors.transparent,
+                                                    highlightColor:
+                                                        Colors.transparent,
+                                                    onTap: () async {
+                                                      await showModalBottomSheet(
+                                                        isScrollControlled:
+                                                            true,
+                                                        backgroundColor:
+                                                            Colors.transparent,
+                                                        enableDrag: false,
+                                                        context: context,
+                                                        builder: (context) {
+                                                          return GestureDetector(
+                                                            onTap: () {
+                                                              FocusScope.of(
+                                                                      context)
+                                                                  .unfocus();
+                                                              FocusManager
+                                                                  .instance
+                                                                  .primaryFocus
+                                                                  ?.unfocus();
+                                                            },
+                                                            child: Padding(
+                                                              padding: MediaQuery
+                                                                  .viewInsetsOf(
+                                                                      context),
+                                                              child:
+                                                                  ShareToContactWidget(
+                                                                storyMediaUrl: functions.getMyStoryMediaUrlAt(
+                                                                    FFAppState()
+                                                                        .myStoryGroup
+                                                                        .items
+                                                                        .toList(),
+                                                                    _model
+                                                                        .carouselCurrentIndex),
+                                                                storyMediaType: functions.getMyStoryMediaTypeAt(
+                                                                    FFAppState()
+                                                                        .myStoryGroup
+                                                                        .items
+                                                                        .toList(),
+                                                                    _model
+                                                                        .carouselCurrentIndex),
+                                                                storyCaption: FFAppState()
+                                                                    .myStoryGroup
+                                                                    .items
+                                                                    .elementAtOrNull(
+                                                                        _model
+                                                                            .carouselCurrentIndex)
+                                                                    ?.caption,
+                                                              ),
+                                                            ),
+                                                          );
+                                                        },
+                                                      ).then((value) =>
+                                                          safeSetState(() {}));
+                                                    },
+                                                    child: Row(
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .center,
+                                                      children: [
+                                                        FaIcon(
+                                                          FaIconData(const IconData(
+                                                              /* share */ 0xf064,
+                                                              fontFamily:
+                                                                  'FontAwesomeSolid',
+                                                              fontPackage:
+                                                                  'font_awesome_flutter')),
+                                                          color:
+                                                              Color(0xFF935CCC),
+                                                          size: 14.0,
+                                                        ),
+                                                        Text(
+                                                          FFLocalizations.of(
+                                                                  context)
+                                                              .getText(
+                                                            'fs0qf4q7' /* Share */,
+                                                          ),
+                                                          style: FlutterFlowTheme
+                                                                  .of(context)
                                                               .bodyMedium
                                                               .override(
                                                                 font: GoogleFonts
@@ -737,163 +808,159 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget> {
                                                                     .bodyMedium
                                                                     .fontStyle,
                                                               ),
+                                                        ),
+                                                      ].divide(
+                                                          SizedBox(width: 5.0)),
                                                     ),
-                                                  ].divide(
-                                                      SizedBox(width: 5.0)),
+                                                  ),
                                                 ),
-                                              ),
+                                              ],
                                             ),
-                                          ],
-                                        ),
-                                        Container(
-                                          width: double.infinity,
-                                          height: 40.0,
-                                          decoration: BoxDecoration(
-                                            color: Color(0x20935CCC),
-                                            borderRadius:
-                                                BorderRadius.circular(10.0),
-                                          ),
-                                          child: Padding(
-                                            padding:
-                                                EdgeInsetsDirectional.fromSTEB(
-                                                    10.0, 2.0, 10.0, 2.0),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.max,
-                                              children: [
-                                                Icon(
-                                                  Icons.search,
-                                                  color: Color(0xFF935CCC),
-                                                  size: 20.0,
-                                                ),
-                                                Expanded(
-                                                  child: Container(
-                                                    width: 200.0,
-                                                    child: TextFormField(
-                                                      controller:
-                                                          _model.textController,
-                                                      focusNode: _model
-                                                          .textFieldFocusNode,
-                                                      autofocus: false,
-                                                      enabled: true,
-                                                      obscureText: false,
-                                                      decoration:
-                                                          InputDecoration(
-                                                        isDense: true,
-                                                        labelStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelMedium
-                                                                .override(
-                                                                  font: GoogleFonts
-                                                                      .plusJakartaSans(
-                                                                    fontWeight: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .labelMedium
-                                                                        .fontWeight,
-                                                                    fontStyle: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .labelMedium
-                                                                        .fontStyle,
-                                                                  ),
-                                                                  letterSpacing:
-                                                                      0.0,
-                                                                  fontWeight: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .labelMedium
-                                                                      .fontWeight,
-                                                                  fontStyle: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .labelMedium
-                                                                      .fontStyle,
-                                                                ),
-                                                        hintText:
-                                                            FFLocalizations.of(
-                                                                    context)
-                                                                .getText(
-                                                          'k4z1zgsc' /* Search viewer... */,
-                                                        ),
-                                                        hintStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelMedium
-                                                                .override(
-                                                                  font: GoogleFonts
-                                                                      .plusJakartaSans(
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .w300,
-                                                                    fontStyle: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .labelMedium
-                                                                        .fontStyle,
-                                                                  ),
-                                                                  color: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .primaryText,
-                                                                  letterSpacing:
-                                                                      0.0,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w300,
-                                                                  fontStyle: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .labelMedium
-                                                                      .fontStyle,
-                                                                ),
-                                                        enabledBorder:
-                                                            OutlineInputBorder(
-                                                          borderSide:
-                                                              BorderSide(
-                                                            color: Color(
-                                                                0x00000000),
-                                                            width: 1.0,
+                                            Container(
+                                              width: double.infinity,
+                                              height: 40.0,
+                                              decoration: BoxDecoration(
+                                                color: Color(0x20935CCC),
+                                                borderRadius:
+                                                    BorderRadius.circular(10.0),
+                                              ),
+                                              child: Padding(
+                                                padding: EdgeInsetsDirectional
+                                                    .fromSTEB(
+                                                        10.0, 2.0, 10.0, 2.0),
+                                                child: Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.max,
+                                                  children: [
+                                                    Icon(
+                                                      Icons.search,
+                                                      color: Color(0xFF935CCC),
+                                                      size: 20.0,
+                                                    ),
+                                                    Expanded(
+                                                      child: Container(
+                                                        width: 200.0,
+                                                        child: TextFormField(
+                                                          controller: _model
+                                                              .textController,
+                                                          focusNode: _model
+                                                              .textFieldFocusNode,
+                                                          autofocus: false,
+                                                          enabled: true,
+                                                          obscureText: false,
+                                                          decoration:
+                                                              InputDecoration(
+                                                            isDense: true,
+                                                            labelStyle:
+                                                                FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .labelMedium
+                                                                    .override(
+                                                                      font: GoogleFonts
+                                                                          .plusJakartaSans(
+                                                                        fontWeight: FlutterFlowTheme.of(context)
+                                                                            .labelMedium
+                                                                            .fontWeight,
+                                                                        fontStyle: FlutterFlowTheme.of(context)
+                                                                            .labelMedium
+                                                                            .fontStyle,
+                                                                      ),
+                                                                      letterSpacing:
+                                                                          0.0,
+                                                                      fontWeight: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .labelMedium
+                                                                          .fontWeight,
+                                                                      fontStyle: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .labelMedium
+                                                                          .fontStyle,
+                                                                    ),
+                                                            hintText:
+                                                                FFLocalizations.of(
+                                                                        context)
+                                                                    .getText(
+                                                              'k4z1zgsc' /* Search viewer... */,
+                                                            ),
+                                                            hintStyle:
+                                                                FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .labelMedium
+                                                                    .override(
+                                                                      font: GoogleFonts
+                                                                          .plusJakartaSans(
+                                                                        fontWeight:
+                                                                            FontWeight.w300,
+                                                                        fontStyle: FlutterFlowTheme.of(context)
+                                                                            .labelMedium
+                                                                            .fontStyle,
+                                                                      ),
+                                                                      color: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .primaryText,
+                                                                      letterSpacing:
+                                                                          0.0,
+                                                                      fontWeight:
+                                                                          FontWeight
+                                                                              .w300,
+                                                                      fontStyle: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .labelMedium
+                                                                          .fontStyle,
+                                                                    ),
+                                                            enabledBorder:
+                                                                OutlineInputBorder(
+                                                              borderSide:
+                                                                  BorderSide(
+                                                                color: Color(
+                                                                    0x00000000),
+                                                                width: 1.0,
+                                                              ),
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .only(),
+                                                            ),
+                                                            focusedBorder:
+                                                                OutlineInputBorder(
+                                                              borderSide:
+                                                                  BorderSide(
+                                                                color: Color(
+                                                                    0x00000000),
+                                                                width: 1.0,
+                                                              ),
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .only(),
+                                                            ),
+                                                            errorBorder:
+                                                                OutlineInputBorder(
+                                                              borderSide:
+                                                                  BorderSide(
+                                                                color: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .error,
+                                                                width: 1.0,
+                                                              ),
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .only(),
+                                                            ),
+                                                            focusedErrorBorder:
+                                                                OutlineInputBorder(
+                                                              borderSide:
+                                                                  BorderSide(
+                                                                color: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .error,
+                                                                width: 1.0,
+                                                              ),
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .only(),
+                                                            ),
                                                           ),
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .only(),
-                                                        ),
-                                                        focusedBorder:
-                                                            OutlineInputBorder(
-                                                          borderSide:
-                                                              BorderSide(
-                                                            color: Color(
-                                                                0x00000000),
-                                                            width: 1.0,
-                                                          ),
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .only(),
-                                                        ),
-                                                        errorBorder:
-                                                            OutlineInputBorder(
-                                                          borderSide:
-                                                              BorderSide(
-                                                            color: FlutterFlowTheme
-                                                                    .of(context)
-                                                                .error,
-                                                            width: 1.0,
-                                                          ),
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .only(),
-                                                        ),
-                                                        focusedErrorBorder:
-                                                            OutlineInputBorder(
-                                                          borderSide:
-                                                              BorderSide(
-                                                            color: FlutterFlowTheme
-                                                                    .of(context)
-                                                                .error,
-                                                            width: 1.0,
-                                                          ),
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .only(),
-                                                        ),
-                                                      ),
-                                                      style:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
+                                                          style: FlutterFlowTheme
+                                                                  .of(context)
                                                               .bodyMedium
                                                               .override(
                                                                 font: GoogleFonts
@@ -921,51 +988,47 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget> {
                                                                     .bodyMedium
                                                                     .fontStyle,
                                                               ),
-                                                      cursorColor:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .primaryText,
-                                                      enableInteractiveSelection:
-                                                          true,
-                                                      validator: _model
-                                                          .textControllerValidator
-                                                          .asValidator(context),
+                                                          cursorColor:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .primaryText,
+                                                          enableInteractiveSelection:
+                                                              true,
+                                                          validator: _model
+                                                              .textControllerValidator
+                                                              .asValidator(
+                                                                  context),
+                                                        ),
+                                                      ),
                                                     ),
-                                                  ),
+                                                  ],
                                                 ),
-                                              ],
+                                              ),
                                             ),
-                                          ),
-                                        ),
-                                        Padding(
-                                          padding:
-                                              EdgeInsetsDirectional.fromSTEB(
-                                                  0.0, 0.0, 0.0, 5.0),
-                                          child: Builder(
-                                            builder: (context) {
-                                              final viewedBy =
-                                                  _model.statusViewers.toList();
+                                            Expanded(
+                                                child: Padding(
+                                              padding: EdgeInsetsDirectional
+                                                  .fromSTEB(0.0, 0.0, 0.0, 5.0),
+                                              child: Builder(
+                                                builder: (context) {
+                                                  final viewedBy = _model
+                                                      .statusViewers
+                                                      .toList();
 
-                                              return ListView.separated(
-                                                padding: EdgeInsets.zero,
-                                                shrinkWrap: true,
-                                                scrollDirection: Axis.vertical,
-                                                itemCount: viewedBy.length,
-                                                separatorBuilder: (_, __) =>
-                                                    SizedBox(height: 10.0),
-                                                itemBuilder:
-                                                    (context, viewedByIndex) {
-                                                  final viewedByItem =
-                                                      viewedBy[viewedByIndex];
-                                                  return Row(
-                                                    mainAxisSize:
-                                                        MainAxisSize.max,
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .spaceBetween,
-                                                    children: [
-                                                      Expanded(
-                                                        child: Row(
+                                                  return ListView.separated(
+                                                    padding: EdgeInsets.zero,
+                                                    shrinkWrap: true,
+                                                    scrollDirection:
+                                                        Axis.vertical,
+                                                    itemCount: viewedBy.length,
+                                                    separatorBuilder: (_, __) =>
+                                                        SizedBox(height: 10.0),
+                                                    itemBuilder: (context,
+                                                        viewedByIndex) {
+                                                      final viewedByItem =
+                                                          viewedBy[
+                                                              viewedByIndex];
+                                                      return Row(
                                                         mainAxisSize:
                                                             MainAxisSize.max,
                                                         mainAxisAlignment:
@@ -973,178 +1036,165 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget> {
                                                                 .spaceBetween,
                                                         children: [
                                                           Expanded(
-                                                            child: Padding(
-                                                              padding:
-                                                                  EdgeInsetsDirectional
-                                                                      .fromSTEB(
-                                                                          10.0,
-                                                                          0.0,
-                                                                          0.0,
-                                                                          0.0),
-                                                              child: Row(
-                                                                mainAxisSize:
-                                                                    MainAxisSize
-                                                                        .max,
-                                                                children: [
-                                                                  Stack(
-                                                                    alignment:
-                                                                        AlignmentDirectional(
-                                                                            1.0,
-                                                                            1.0),
-                                                                    children: [
-                                                                      Container(
-                                                                        width:
-                                                                            45.0,
-                                                                        height:
-                                                                            45.0,
-                                                                        clipBehavior:
-                                                                            Clip.antiAlias,
-                                                                        decoration:
-                                                                            BoxDecoration(
-                                                                          shape:
-                                                                              BoxShape.circle,
+                                                            child: Row(
+                                                              mainAxisSize:
+                                                                  MainAxisSize
+                                                                      .max,
+                                                              mainAxisAlignment:
+                                                                  MainAxisAlignment
+                                                                      .spaceBetween,
+                                                              children: [
+                                                                Expanded(
+                                                                  child:
+                                                                      Padding(
+                                                                    padding: EdgeInsetsDirectional
+                                                                        .fromSTEB(
+                                                                            10.0,
+                                                                            0.0,
+                                                                            0.0,
+                                                                            0.0),
+                                                                    child: Row(
+                                                                      mainAxisSize:
+                                                                          MainAxisSize
+                                                                              .max,
+                                                                      children: [
+                                                                        Stack(
+                                                                          alignment: AlignmentDirectional(
+                                                                              1.0,
+                                                                              1.0),
+                                                                          children: [
+                                                                            Container(
+                                                                              width: 45.0,
+                                                                              height: 45.0,
+                                                                              clipBehavior: Clip.antiAlias,
+                                                                              decoration: BoxDecoration(
+                                                                                shape: BoxShape.circle,
+                                                                              ),
+                                                                              child: Image.network(
+                                                                                valueOrDefault<String>(
+                                                                                  '${viewedByItem.avatarUrl}',
+                                                                                  'https://plus.unsplash.com/premium_photo-1689551670902-19b441a6afde?q=80&w=387&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+                                                                                ),
+                                                                                fit: BoxFit.cover,
+                                                                              ),
+                                                                            ),
+                                                                            Container(
+                                                                              width: 13.0,
+                                                                              height: 13.0,
+                                                                              decoration: BoxDecoration(
+                                                                                color: Color(0xFF2FFB4B),
+                                                                                shape: BoxShape.circle,
+                                                                                border: Border.all(
+                                                                                  color: FlutterFlowTheme.of(context).secondaryBackground,
+                                                                                  width: 2.0,
+                                                                                ),
+                                                                              ),
+                                                                            ),
+                                                                          ],
                                                                         ),
-                                                                        child: Image
-                                                                            .network(
-                                                                          valueOrDefault<
-                                                                              String>(
-                                                                            '${viewedByItem.avatarUrl}',
-                                                                            'https://plus.unsplash.com/premium_photo-1689551670902-19b441a6afde?q=80&w=387&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-                                                                          ),
-                                                                          fit: BoxFit
-                                                                              .cover,
-                                                                        ),
-                                                                      ),
-                                                                      Container(
-                                                                        width:
-                                                                            13.0,
-                                                                        height:
-                                                                            13.0,
-                                                                        decoration:
-                                                                            BoxDecoration(
-                                                                          color:
-                                                                              Color(0xFF2FFB4B),
-                                                                          shape:
-                                                                              BoxShape.circle,
-                                                                          border:
-                                                                              Border.all(
-                                                                            color:
-                                                                                FlutterFlowTheme.of(context).secondaryBackground,
-                                                                            width:
-                                                                                2.0,
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                    ],
-                                                                  ),
-                                                                  Expanded(
-                                                                    child:
-                                                                        Padding(
-                                                                      padding: EdgeInsetsDirectional.fromSTEB(
-                                                                          15.0,
-                                                                          0.0,
-                                                                          0.0,
-                                                                          0.0),
-                                                                      child:
-                                                                          Column(
-                                                                        mainAxisSize:
-                                                                            MainAxisSize.max,
-                                                                        crossAxisAlignment:
-                                                                            CrossAxisAlignment.start,
-                                                                        children: [
-                                                                          Padding(
+                                                                        Expanded(
+                                                                          child:
+                                                                              Padding(
                                                                             padding: EdgeInsetsDirectional.fromSTEB(
+                                                                                15.0,
                                                                                 0.0,
                                                                                 0.0,
-                                                                                0.0,
-                                                                                5.0),
+                                                                                0.0),
                                                                             child:
-                                                                                Text(
-                                                                              valueOrDefault<String>(
-                                                                                viewedByItem.fullName,
-                                                                                'Emma Johnson',
-                                                                              ),
-                                                                              style: FlutterFlowTheme.of(context).bodyMedium.override(
-                                                                                    font: GoogleFonts.plusJakartaSans(
-                                                                                      fontWeight: FontWeight.w600,
-                                                                                      fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                                Column(
+                                                                              mainAxisSize: MainAxisSize.max,
+                                                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                                                              children: [
+                                                                                Padding(
+                                                                                  padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 5.0),
+                                                                                  child: Text(
+                                                                                    valueOrDefault<String>(
+                                                                                      viewedByItem.fullName,
+                                                                                      'Emma Johnson',
                                                                                     ),
-                                                                                    letterSpacing: 0.0,
-                                                                                    fontWeight: FontWeight.w600,
-                                                                                    fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                                    style: FlutterFlowTheme.of(context).bodyMedium.override(
+                                                                                          font: GoogleFonts.plusJakartaSans(
+                                                                                            fontWeight: FontWeight.w600,
+                                                                                            fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                                          ),
+                                                                                          letterSpacing: 0.0,
+                                                                                          fontWeight: FontWeight.w600,
+                                                                                          fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                                        ),
                                                                                   ),
+                                                                                ),
+                                                                                Expanded(
+                                                                                  child: Text(
+                                                                                    valueOrDefault<String>(
+                                                                                      'Viewed ${dateTimeFormat(
+                                                                                        "relative",
+                                                                                        viewedByItem.viewedAt,
+                                                                                        locale: FFLocalizations.of(context).languageCode,
+                                                                                      )}',
+                                                                                      ' 5m ago',
+                                                                                    ),
+                                                                                    maxLines: 1,
+                                                                                    style: FlutterFlowTheme.of(context).bodyMedium.override(
+                                                                                          font: GoogleFonts.plusJakartaSans(
+                                                                                            fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
+                                                                                            fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                                          ),
+                                                                                          color: FlutterFlowTheme.of(context).secondaryText,
+                                                                                          fontSize: 12.0,
+                                                                                          letterSpacing: 0.0,
+                                                                                          fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
+                                                                                          fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                                        ),
+                                                                                    overflow: TextOverflow.ellipsis,
+                                                                                  ),
+                                                                                ),
+                                                                              ],
                                                                             ),
                                                                           ),
-                                                                          Expanded(
-                                                                            child:
-                                                                                Text(
-                                                                              valueOrDefault<String>(
-                                                                                'Viewed ${dateTimeFormat(
-                                                                                  "relative",
-                                                                                  viewedByItem.viewedAt,
-                                                                                  locale: FFLocalizations.of(context).languageCode,
-                                                                                )}',
-                                                                                ' 5m ago',
-                                                                              ),
-                                                                              maxLines: 1,
-                                                                              style: FlutterFlowTheme.of(context).bodyMedium.override(
-                                                                                    font: GoogleFonts.plusJakartaSans(
-                                                                                      fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
-                                                                                      fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                                    ),
-                                                                                    color: FlutterFlowTheme.of(context).secondaryText,
-                                                                                    fontSize: 12.0,
-                                                                                    letterSpacing: 0.0,
-                                                                                    fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
-                                                                                    fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                                  ),
-                                                                              overflow: TextOverflow.ellipsis,
-                                                                            ),
-                                                                          ),
-                                                                        ],
-                                                                      ),
+                                                                        ),
+                                                                      ],
                                                                     ),
                                                                   ),
-                                                                ],
-                                                              ),
+                                                                ),
+                                                              ],
                                                             ),
                                                           ),
+                                                          // Reactions + "..." (pending request) or message icon.
+                                                          custom_widgets
+                                                              .ViewerMoreButton(
+                                                            key: ValueKey(
+                                                                '${viewedByItem.viewerId}_${_model.currentStoryIndex}'),
+                                                            viewerId:
+                                                                viewedByItem
+                                                                    .viewerId,
+                                                            statusId: FFAppState()
+                                                                .myStoryGroup
+                                                                .items
+                                                                .elementAtOrNull(
+                                                                    _model
+                                                                        .currentStoryIndex)
+                                                                ?.id,
+                                                            displayName:
+                                                                viewedByItem
+                                                                    .fullName,
+                                                            avatarUrl:
+                                                                viewedByItem
+                                                                    .avatarUrl,
+                                                            width: 40.0,
+                                                            height: 40.0,
+                                                          ),
                                                         ],
-                                                        ),
-                                                      ),
-                                                      // Reactions + "..." (pending request) or message icon.
-                                                      custom_widgets
-                                                          .ViewerMoreButton(
-                                                        key: ValueKey(
-                                                            '${viewedByItem.viewerId}_${_model.currentStoryIndex}'),
-                                                        viewerId: viewedByItem
-                                                            .viewerId,
-                                                        statusId: FFAppState()
-                                                            .myStoryGroup
-                                                            .items
-                                                            .elementAtOrNull(_model
-                                                                .currentStoryIndex)
-                                                            ?.id,
-                                                        displayName:
-                                                            viewedByItem
-                                                                .fullName,
-                                                        avatarUrl: viewedByItem
-                                                            .avatarUrl,
-                                                        width: 40.0,
-                                                        height: 40.0,
-                                                      ),
-                                                    ],
+                                                      );
+                                                    },
                                                   );
                                                 },
-                                              );
-                                            },
-                                          ),
+                                              ),
+                                            )),
+                                          ].divide(SizedBox(height: 10.0)),
                                         ),
-                                      ].divide(SizedBox(height: 10.0)),
+                                      ),
                                     ),
-                                  ),
-                                ),
-                              ),
+                                  )),
                             ),
                           ),
                         ),

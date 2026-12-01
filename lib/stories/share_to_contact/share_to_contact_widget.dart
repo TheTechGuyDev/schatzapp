@@ -10,10 +10,12 @@ class ShareToContactWidget extends StatefulWidget {
     super.key,
     this.storyMediaUrl,
     this.storyMediaType,
+    this.storyCaption,
   });
 
   final String? storyMediaUrl;
   final String? storyMediaType;
+  final String? storyCaption;
 
   @override
   State<ShareToContactWidget> createState() => _ShareToContactWidgetState();
@@ -54,8 +56,9 @@ class _ShareToContactWidgetState extends State<ShareToContactWidget> {
           width: double.infinity,
           height: double.infinity,
           currentUserId: currentUserUid,
-          storyMediaUrl: widget.storyMediaUrl!,
-          storyMediaType: widget.storyMediaType!,
+          storyMediaUrl: widget.storyMediaUrl ?? '',
+          storyMediaType: widget.storyMediaType ?? 'image',
+          storyCaption: widget.storyCaption ?? '',
           onDone: () async {
             context.safePop();
           },

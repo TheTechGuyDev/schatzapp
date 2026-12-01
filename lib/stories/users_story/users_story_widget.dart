@@ -58,6 +58,13 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
       .elementAtOrNull(_model.currentStoryItemIndex)
       ?.id;
 
+  bool _menuOpen = false;
+
+  /// Pause the story while writing a comment or while the ⋮ menu is open.
+  void _syncHold() {
+    custom_widgets.StoryPlayer.hold.value = _replyActive || _menuOpen;
+  }
+
   bool get _replyActive =>
       (_model.textFieldFocusNode?.hasFocus ?? false) ||
       (_model.textController?.text.trim().isNotEmpty ?? false);
@@ -104,8 +111,14 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
 
     _model.textController ??= TextEditingController();
     _model.textFieldFocusNode ??= FocusNode();
-    _model.textFieldFocusNode!.addListener(() => safeSetState(() {}));
-    _model.textController!.addListener(() => safeSetState(() {}));
+    _model.textFieldFocusNode!.addListener(() {
+      _syncHold();
+      safeSetState(() {});
+    });
+    _model.textController!.addListener(() {
+      _syncHold();
+      safeSetState(() {});
+    });
 
     animationsMap.addAll({
       'textOnActionTriggerAnimation1': AnimationInfo(
@@ -160,6 +173,7 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
 
   @override
   void dispose() {
+    custom_widgets.StoryPlayer.hold.value = false;
     _model.dispose();
 
     super.dispose();
@@ -237,8 +251,8 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                 UsersStoryWidget.routeName,
                                 queryParameters: {
                                   'groupIndex': serializeParam(
-                                    functions.previousGroupIndex(
-                                        widget.groupIndex!),
+                                    functions
+                                        .previousGroupIndex(widget.groupIndex!),
                                     ParamType.int,
                                   ),
                                   'currentUserId': serializeParam(
@@ -367,8 +381,8 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                                     "relative",
                                                     FFAppState()
                                                         .friendsStoriesList
-                                                        .elementAtOrNull(widget
-                                                            .groupIndex!)!
+                                                        .elementAtOrNull(
+                                                            widget.groupIndex!)!
                                                         .items
                                                         .elementAtOrNull(0)!
                                                         .createdAt!,
@@ -436,6 +450,8 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                           hoverColor: Colors.transparent,
                                           highlightColor: Colors.transparent,
                                           onTap: () async {
+                                            _menuOpen = true;
+                                            _syncHold();
                                             await showModalBottomSheet(
                                               isScrollControlled: true,
                                               backgroundColor:
@@ -462,6 +478,8 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                               },
                                             ).then(
                                                 (value) => safeSetState(() {}));
+                                            _menuOpen = false;
+                                            _syncHold();
                                           },
                                           child: Container(
                                             decoration: BoxDecoration(
@@ -830,340 +848,364 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                               ),
                                             // Hidden while typing so the comment box widens.
                                             if (!_replyActive)
-                                            AnimatedScale(
-                                              scale: _pop == 'laugh' ? 1.3 : 1.0,
-                                              duration: Duration(milliseconds: 220),
-                                              curve: Curves.easeOutBack,
-                                              child: AnimatedContainer(
-                                              duration: Duration(milliseconds: 250),
-                                              width: 40.0,
-                                              height: 40.0,
-                                              decoration: BoxDecoration(
-                                                color: _myReactions.contains('laugh')
-                                                    ? Color(0xFFE6D9F5)
-                                                    : Color(0x7FE0E3E7),
-                                                shape: BoxShape.circle,
-                                                border: Border.all(
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .alternate,
+                                              AnimatedScale(
+                                                scale:
+                                                    _pop == 'laugh' ? 1.3 : 1.0,
+                                                duration:
+                                                    Duration(milliseconds: 220),
+                                                curve: Curves.easeOutBack,
+                                                child: AnimatedContainer(
+                                                  duration: Duration(
+                                                      milliseconds: 250),
+                                                  width: 40.0,
+                                                  height: 40.0,
+                                                  decoration: BoxDecoration(
+                                                    color: _myReactions
+                                                            .contains('laugh')
+                                                        ? Color(0xFFE6D9F5)
+                                                        : Color(0x7FE0E3E7),
+                                                    shape: BoxShape.circle,
+                                                    border: Border.all(
+                                                      color:
+                                                          FlutterFlowTheme.of(
+                                                                  context)
+                                                              .alternate,
+                                                    ),
+                                                  ),
+                                                  child: Align(
+                                                    alignment:
+                                                        AlignmentDirectional(
+                                                            0.0, 0.0),
+                                                    child: InkWell(
+                                                      splashColor:
+                                                          Colors.transparent,
+                                                      focusColor:
+                                                          Colors.transparent,
+                                                      hoverColor:
+                                                          Colors.transparent,
+                                                      highlightColor:
+                                                          Colors.transparent,
+                                                      onTap: () async {
+                                                        _bumpReaction('laugh');
+                                                        await actions
+                                                            .sendStoryInteraction(
+                                                          currentUserUid,
+                                                          FFAppState()
+                                                              .friendsStoriesList
+                                                              .elementAtOrNull(
+                                                                  widget
+                                                                      .groupIndex!)!
+                                                              .userId,
+                                                          FFAppState()
+                                                              .friendsStoriesList
+                                                              .elementAtOrNull(
+                                                                  widget
+                                                                      .groupIndex!)!
+                                                              .items
+                                                              .elementAtOrNull(
+                                                                  _model
+                                                                      .currentStoryItemIndex)!
+                                                              .id,
+                                                          (FFAppState()
+                                                                  .friendsStoriesList
+                                                                  .elementAtOrNull(
+                                                                      widget
+                                                                          .groupIndex!)
+                                                                  ?.items
+                                                                  .elementAtOrNull(
+                                                                      _model
+                                                                          .currentStoryItemIndex))
+                                                              ?.mediaUrl,
+                                                          (FFAppState()
+                                                                  .friendsStoriesList
+                                                                  .elementAtOrNull(
+                                                                      widget
+                                                                          .groupIndex!)
+                                                                  ?.items
+                                                                  .elementAtOrNull(
+                                                                      _model
+                                                                          .currentStoryItemIndex))
+                                                              ?.mediaType,
+                                                          '😂',
+                                                        );
+                                                      },
+                                                      child: Text(
+                                                        FFLocalizations.of(
+                                                                context)
+                                                            .getText(
+                                                          '8kn59kjt' /* 😂 */,
+                                                        ),
+                                                        style:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .bodyMedium
+                                                                .override(
+                                                                  font: GoogleFonts
+                                                                      .plusJakartaSans(
+                                                                    fontWeight: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .bodyMedium
+                                                                        .fontWeight,
+                                                                    fontStyle: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .bodyMedium
+                                                                        .fontStyle,
+                                                                  ),
+                                                                  fontSize:
+                                                                      24.0,
+                                                                  letterSpacing:
+                                                                      0.0,
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .bodyMedium
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .bodyMedium
+                                                                      .fontStyle,
+                                                                ),
+                                                      ),
+                                                    ).animateOnActionTrigger(
+                                                        animationsMap[
+                                                            'textOnActionTriggerAnimation1']!,
+                                                        hasBeenTriggered:
+                                                            hasTextTriggered1),
+                                                  ),
                                                 ),
                                               ),
-                                              child: Align(
-                                                alignment: AlignmentDirectional(
-                                                    0.0, 0.0),
-                                                child: InkWell(
-                                                  splashColor:
-                                                      Colors.transparent,
-                                                  focusColor:
-                                                      Colors.transparent,
-                                                  hoverColor:
-                                                      Colors.transparent,
-                                                  highlightColor:
-                                                      Colors.transparent,
-                                                  onTap: () async {
-                                                    _bumpReaction('laugh');
-                                                    await actions
-                                                        .sendStoryInteraction(
-                                                      currentUserUid,
-                                                      FFAppState()
-                                                          .friendsStoriesList
-                                                          .elementAtOrNull(
-                                                              widget
-                                                                  .groupIndex!)!
-                                                          .userId,
-                                                      FFAppState()
-                                                          .friendsStoriesList
-                                                          .elementAtOrNull(
-                                                              widget
-                                                                  .groupIndex!)!
-                                                          .items
-                                                          .elementAtOrNull(_model
-                                                              .currentStoryItemIndex)!
-                                                          .id,
-                                                      (FFAppState()
-                                                              .friendsStoriesList
-                                                              .elementAtOrNull(
-                                                                  widget
-                                                                      .groupIndex!)
-                                                              ?.items
-                                                              .elementAtOrNull(
-                                                                  _model
-                                                                      .currentStoryItemIndex))
-                                                          ?.mediaUrl,
-                                                      (FFAppState()
-                                                              .friendsStoriesList
-                                                              .elementAtOrNull(
-                                                                  widget
-                                                                      .groupIndex!)
-                                                              ?.items
-                                                              .elementAtOrNull(
-                                                                  _model
-                                                                      .currentStoryItemIndex))
-                                                          ?.mediaType,
-                                                      '😂',
-                                                    );
-                                                  },
-                                                  child: Text(
-                                                    FFLocalizations.of(context)
-                                                        .getText(
-                                                      '8kn59kjt' /* 😂 */,
-                                                    ),
-                                                    style: FlutterFlowTheme.of(
-                                                            context)
-                                                        .bodyMedium
-                                                        .override(
-                                                          font: GoogleFonts
-                                                              .plusJakartaSans(
-                                                            fontWeight:
-                                                                FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .bodyMedium
-                                                                    .fontWeight,
-                                                            fontStyle:
-                                                                FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .bodyMedium
-                                                                    .fontStyle,
-                                                          ),
-                                                          fontSize: 24.0,
-                                                          letterSpacing: 0.0,
-                                                          fontWeight:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .bodyMedium
-                                                                  .fontWeight,
-                                                          fontStyle:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .bodyMedium
-                                                                  .fontStyle,
-                                                        ),
-                                                  ),
-                                                ).animateOnActionTrigger(
-                                                    animationsMap[
-                                                        'textOnActionTriggerAnimation1']!,
-                                                    hasBeenTriggered:
-                                                        hasTextTriggered1),
-                                              ),
-                                            ),
-                                            ),
                                             // Hidden while typing so the comment box widens.
                                             if (!_replyActive)
-                                            AnimatedScale(
-                                              scale: _pop == 'favorite' ? 1.3 : 1.0,
-                                              duration: Duration(milliseconds: 220),
-                                              curve: Curves.easeOutBack,
-                                              child: AnimatedContainer(
-                                              duration: Duration(milliseconds: 250),
-                                              width: 40.0,
-                                              height: 40.0,
-                                              decoration: BoxDecoration(
-                                                color: _myReactions.contains('favorite')
-                                                    ? Color(0xFFE6D9F5)
-                                                    : Color(0x7FE0E3E7),
-                                                shape: BoxShape.circle,
-                                                border: Border.all(
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .alternate,
+                                              AnimatedScale(
+                                                scale: _pop == 'favorite'
+                                                    ? 1.3
+                                                    : 1.0,
+                                                duration:
+                                                    Duration(milliseconds: 220),
+                                                curve: Curves.easeOutBack,
+                                                child: AnimatedContainer(
+                                                  duration: Duration(
+                                                      milliseconds: 250),
+                                                  width: 40.0,
+                                                  height: 40.0,
+                                                  decoration: BoxDecoration(
+                                                    color:
+                                                        _myReactions.contains(
+                                                                'favorite')
+                                                            ? Color(0xFFE6D9F5)
+                                                            : Color(0x7FE0E3E7),
+                                                    shape: BoxShape.circle,
+                                                    border: Border.all(
+                                                      color:
+                                                          FlutterFlowTheme.of(
+                                                                  context)
+                                                              .alternate,
+                                                    ),
+                                                  ),
+                                                  child: Align(
+                                                    alignment:
+                                                        AlignmentDirectional(
+                                                            0.0, 0.0),
+                                                    child: InkWell(
+                                                      splashColor:
+                                                          Colors.transparent,
+                                                      focusColor:
+                                                          Colors.transparent,
+                                                      hoverColor:
+                                                          Colors.transparent,
+                                                      highlightColor:
+                                                          Colors.transparent,
+                                                      onTap: () async {
+                                                        _bumpReaction(
+                                                            'favorite');
+                                                        await actions
+                                                            .sendStoryInteraction(
+                                                          currentUserUid,
+                                                          FFAppState()
+                                                              .friendsStoriesList
+                                                              .elementAtOrNull(
+                                                                  widget
+                                                                      .groupIndex!)!
+                                                              .userId,
+                                                          FFAppState()
+                                                              .friendsStoriesList
+                                                              .elementAtOrNull(
+                                                                  widget
+                                                                      .groupIndex!)!
+                                                              .items
+                                                              .elementAtOrNull(
+                                                                  _model
+                                                                      .currentStoryItemIndex)!
+                                                              .id,
+                                                          (FFAppState()
+                                                                  .friendsStoriesList
+                                                                  .elementAtOrNull(
+                                                                      widget
+                                                                          .groupIndex!)
+                                                                  ?.items
+                                                                  .elementAtOrNull(
+                                                                      _model
+                                                                          .currentStoryItemIndex))
+                                                              ?.mediaUrl,
+                                                          (FFAppState()
+                                                                  .friendsStoriesList
+                                                                  .elementAtOrNull(
+                                                                      widget
+                                                                          .groupIndex!)
+                                                                  ?.items
+                                                                  .elementAtOrNull(
+                                                                      _model
+                                                                          .currentStoryItemIndex))
+                                                              ?.mediaType,
+                                                          '❤️',
+                                                        );
+                                                      },
+                                                      child: Text(
+                                                        FFLocalizations.of(
+                                                                context)
+                                                            .getText(
+                                                          'vjxl3r1b' /* ❤️ */,
+                                                        ),
+                                                        style:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .bodyMedium
+                                                                .override(
+                                                                  font: GoogleFonts
+                                                                      .plusJakartaSans(
+                                                                    fontWeight: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .bodyMedium
+                                                                        .fontWeight,
+                                                                    fontStyle: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .bodyMedium
+                                                                        .fontStyle,
+                                                                  ),
+                                                                  fontSize:
+                                                                      24.0,
+                                                                  letterSpacing:
+                                                                      0.0,
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .bodyMedium
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .bodyMedium
+                                                                      .fontStyle,
+                                                                ),
+                                                      ),
+                                                    ).animateOnActionTrigger(
+                                                        animationsMap[
+                                                            'textOnActionTriggerAnimation2']!,
+                                                        hasBeenTriggered:
+                                                            hasTextTriggered2),
+                                                  ),
                                                 ),
                                               ),
-                                              child: Align(
-                                                alignment: AlignmentDirectional(
-                                                    0.0, 0.0),
-                                                child: InkWell(
-                                                  splashColor:
-                                                      Colors.transparent,
-                                                  focusColor:
-                                                      Colors.transparent,
-                                                  hoverColor:
-                                                      Colors.transparent,
-                                                  highlightColor:
-                                                      Colors.transparent,
-                                                  onTap: () async {
-                                                    _bumpReaction('favorite');
-                                                    await actions
-                                                        .sendStoryInteraction(
-                                                      currentUserUid,
-                                                      FFAppState()
-                                                          .friendsStoriesList
-                                                          .elementAtOrNull(
-                                                              widget
-                                                                  .groupIndex!)!
-                                                          .userId,
-                                                      FFAppState()
-                                                          .friendsStoriesList
-                                                          .elementAtOrNull(
-                                                              widget
-                                                                  .groupIndex!)!
-                                                          .items
-                                                          .elementAtOrNull(_model
-                                                              .currentStoryItemIndex)!
-                                                          .id,
-                                                      (FFAppState()
-                                                              .friendsStoriesList
-                                                              .elementAtOrNull(
-                                                                  widget
-                                                                      .groupIndex!)
-                                                              ?.items
-                                                              .elementAtOrNull(
-                                                                  _model
-                                                                      .currentStoryItemIndex))
-                                                          ?.mediaUrl,
-                                                      (FFAppState()
-                                                              .friendsStoriesList
-                                                              .elementAtOrNull(
-                                                                  widget
-                                                                      .groupIndex!)
-                                                              ?.items
-                                                              .elementAtOrNull(
-                                                                  _model
-                                                                      .currentStoryItemIndex))
-                                                          ?.mediaType,
-                                                      '❤️',
-                                                    );
-                                                  },
-                                                  child: Text(
-                                                    FFLocalizations.of(context)
-                                                        .getText(
-                                                      'vjxl3r1b' /* ❤️ */,
-                                                    ),
-                                                    style: FlutterFlowTheme.of(
-                                                            context)
-                                                        .bodyMedium
-                                                        .override(
-                                                          font: GoogleFonts
-                                                              .plusJakartaSans(
-                                                            fontWeight:
-                                                                FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .bodyMedium
-                                                                    .fontWeight,
-                                                            fontStyle:
-                                                                FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .bodyMedium
-                                                                    .fontStyle,
-                                                          ),
-                                                          fontSize: 24.0,
-                                                          letterSpacing: 0.0,
-                                                          fontWeight:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .bodyMedium
-                                                                  .fontWeight,
-                                                          fontStyle:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .bodyMedium
-                                                                  .fontStyle,
-                                                        ),
-                                                  ),
-                                                ).animateOnActionTrigger(
-                                                    animationsMap[
-                                                        'textOnActionTriggerAnimation2']!,
-                                                    hasBeenTriggered:
-                                                        hasTextTriggered2),
-                                              ),
-                                            ),
-                                            ),
                                             // Hidden while typing so the comment box widens.
                                             if (!_replyActive)
-                                            AnimatedScale(
-                                              scale: _pop == 'peace' ? 1.3 : 1.0,
-                                              duration: Duration(milliseconds: 220),
-                                              curve: Curves.easeOutBack,
-                                              child: AnimatedContainer(
-                                              duration: Duration(milliseconds: 250),
-                                              width: 40.0,
-                                              height: 40.0,
-                                              decoration: BoxDecoration(
-                                                color: _myReactions.contains('peace')
-                                                    ? Color(0xFFE6D9F5)
-                                                    : Color(0x7FE0E3E7),
-                                                shape: BoxShape.circle,
-                                                border: Border.all(
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .alternate,
+                                              AnimatedScale(
+                                                scale:
+                                                    _pop == 'peace' ? 1.3 : 1.0,
+                                                duration:
+                                                    Duration(milliseconds: 220),
+                                                curve: Curves.easeOutBack,
+                                                child: AnimatedContainer(
+                                                  duration: Duration(
+                                                      milliseconds: 250),
+                                                  width: 40.0,
+                                                  height: 40.0,
+                                                  decoration: BoxDecoration(
+                                                    color: _myReactions
+                                                            .contains('peace')
+                                                        ? Color(0xFFE6D9F5)
+                                                        : Color(0x7FE0E3E7),
+                                                    shape: BoxShape.circle,
+                                                    border: Border.all(
+                                                      color:
+                                                          FlutterFlowTheme.of(
+                                                                  context)
+                                                              .alternate,
+                                                    ),
+                                                  ),
+                                                  child: Align(
+                                                    alignment:
+                                                        AlignmentDirectional(
+                                                            0.0, 0.0),
+                                                    child: InkWell(
+                                                      splashColor:
+                                                          Colors.transparent,
+                                                      focusColor:
+                                                          Colors.transparent,
+                                                      hoverColor:
+                                                          Colors.transparent,
+                                                      highlightColor:
+                                                          Colors.transparent,
+                                                      onTap: () async {
+                                                        _bumpReaction('peace');
+                                                        await actions
+                                                            .sendStoryInteraction(
+                                                          currentUserUid,
+                                                          FFAppState()
+                                                              .friendsStoriesList
+                                                              .elementAtOrNull(
+                                                                  widget
+                                                                      .groupIndex!)!
+                                                              .userId,
+                                                          FFAppState()
+                                                              .friendsStoriesList
+                                                              .elementAtOrNull(
+                                                                  widget
+                                                                      .groupIndex!)!
+                                                              .items
+                                                              .elementAtOrNull(
+                                                                  _model
+                                                                      .currentStoryItemIndex)!
+                                                              .id,
+                                                          (FFAppState()
+                                                                  .friendsStoriesList
+                                                                  .elementAtOrNull(
+                                                                      widget
+                                                                          .groupIndex!)
+                                                                  ?.items
+                                                                  .elementAtOrNull(
+                                                                      _model
+                                                                          .currentStoryItemIndex))
+                                                              ?.mediaUrl,
+                                                          (FFAppState()
+                                                                  .friendsStoriesList
+                                                                  .elementAtOrNull(
+                                                                      widget
+                                                                          .groupIndex!)
+                                                                  ?.items
+                                                                  .elementAtOrNull(
+                                                                      _model
+                                                                          .currentStoryItemIndex))
+                                                              ?.mediaType,
+                                                          '✌️',
+                                                        );
+                                                      },
+                                                      child: FaIcon(
+                                                        FaIconData(const IconData(
+                                                            /* solidHandPeace */ 0xf25b,
+                                                            fontFamily:
+                                                                'FontAwesomeSolid',
+                                                            fontPackage:
+                                                                'font_awesome_flutter')),
+                                                        color: FlutterFlowTheme
+                                                                .of(context)
+                                                            .secondaryBackground,
+                                                        size: 24.0,
+                                                      ),
+                                                    ).animateOnActionTrigger(
+                                                        animationsMap[
+                                                            'iconOnActionTriggerAnimation']!,
+                                                        hasBeenTriggered:
+                                                            hasIconTriggered),
+                                                  ),
                                                 ),
                                               ),
-                                              child: Align(
-                                                alignment: AlignmentDirectional(
-                                                    0.0, 0.0),
-                                                child: InkWell(
-                                                  splashColor:
-                                                      Colors.transparent,
-                                                  focusColor:
-                                                      Colors.transparent,
-                                                  hoverColor:
-                                                      Colors.transparent,
-                                                  highlightColor:
-                                                      Colors.transparent,
-                                                  onTap: () async {
-                                                    _bumpReaction('peace');
-                                                    await actions
-                                                        .sendStoryInteraction(
-                                                      currentUserUid,
-                                                      FFAppState()
-                                                          .friendsStoriesList
-                                                          .elementAtOrNull(
-                                                              widget
-                                                                  .groupIndex!)!
-                                                          .userId,
-                                                      FFAppState()
-                                                          .friendsStoriesList
-                                                          .elementAtOrNull(
-                                                              widget
-                                                                  .groupIndex!)!
-                                                          .items
-                                                          .elementAtOrNull(_model
-                                                              .currentStoryItemIndex)!
-                                                          .id,
-                                                      (FFAppState()
-                                                              .friendsStoriesList
-                                                              .elementAtOrNull(
-                                                                  widget
-                                                                      .groupIndex!)
-                                                              ?.items
-                                                              .elementAtOrNull(
-                                                                  _model
-                                                                      .currentStoryItemIndex))
-                                                          ?.mediaUrl,
-                                                      (FFAppState()
-                                                              .friendsStoriesList
-                                                              .elementAtOrNull(
-                                                                  widget
-                                                                      .groupIndex!)
-                                                              ?.items
-                                                              .elementAtOrNull(
-                                                                  _model
-                                                                      .currentStoryItemIndex))
-                                                          ?.mediaType,
-                                                      '✌️',
-                                                    );
-                                                  },
-                                                  child: FaIcon(
-                                                    FaIconData(const IconData(
-                                                        /* solidHandPeace */ 0xf25b,
-                                                        fontFamily:
-                                                            'FontAwesomeSolid',
-                                                        fontPackage:
-                                                            'font_awesome_flutter')),
-                                                    color: FlutterFlowTheme.of(
-                                                            context)
-                                                        .secondaryBackground,
-                                                    size: 24.0,
-                                                  ),
-                                                ).animateOnActionTrigger(
-                                                    animationsMap[
-                                                        'iconOnActionTriggerAnimation']!,
-                                                    hasBeenTriggered:
-                                                        hasIconTriggered),
-                                              ),
-                                            ),
-                                            ),
                                           ].divide(SizedBox(width: 5.0)),
                                         ),
                                       ),

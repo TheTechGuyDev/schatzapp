@@ -12,6 +12,7 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
 import 'dart:async';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:video_player/video_player.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -43,6 +44,14 @@ Widget _reactionIcon(String type, bool active, Color inactiveColor,
 }
 
 /// Counts and the viewer's own picks for one status post.
+/// Sound for For You videos. Browsers only allow sound after the user has
+/// touched the page, so on web it starts muted and unmutes on first touch.
+final ValueNotifier<bool> _forYouMuted = ValueNotifier<bool>(kIsWeb);
+bool _forYouSoundUnlocked = !kIsWeb;
+
+/// True while a story is open full screen: feed videos pause.
+final ValueNotifier<bool> _forYouPaused = ValueNotifier<bool>(false);
+
 class _ReactionState {
   final Map<String, int> counts = {
     for (final t in actions.kReactionTypes) t: 0
@@ -254,16 +263,19 @@ class _ForYouFeedWidgetState extends State<ForYouFeedWidget> {
 
   void _openStory(StoryGroupStruct group, {int startIndex = 0}) {
     if (group.items.isEmpty) return;
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        fullscreenDialog: true,
-        builder: (_) => _ForYouStoryViewerPage(
-          group: group,
-          viewerId: widget.currentUserId,
-          startIndex: startIndex,
-        ),
-      ),
-    );
+    _forYouPaused.value = true;
+    Navigator.of(context)
+        .push(
+          MaterialPageRoute(
+            fullscreenDialog: true,
+            builder: (_) => _ForYouStoryViewerPage(
+              group: group,
+              viewerId: widget.currentUserId,
+              startIndex: startIndex,
+            ),
+          ),
+        )
+        .whenComplete(() => _forYouPaused.value = false);
   }
 
   String _timeAgoLabel(DateTime? createdAt) {
@@ -277,89 +289,99 @@ class _ForYouFeedWidgetState extends State<ForYouFeedWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: widget.width,
-      height: widget.height,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(5.0, 0.0, 5.0, 0.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.max,
-          children: [
-            Row(
-              mainAxisSize: MainAxisSize.max,
-              children: [
-                Text(
-                  FFLocalizations.of(context).getText(
-                    'xd3garke' /* Stories */,
-                  ),
-                  style: FlutterFlowTheme.of(context).bodyMedium.override(
-                        font: GoogleFonts.poppins(
+    // First touch on the feed unlocks video sound in browsers.
+    return Listener(
+      onPointerDown: (_) {
+        if (!_forYouSoundUnlocked) {
+          _forYouSoundUnlocked = true;
+          _forYouMuted.value = false;
+        }
+      },
+      child: SizedBox(
+        width: widget.width,
+        height: widget.height,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(5.0, 0.0, 5.0, 0.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.max,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.max,
+                children: [
+                  Text(
+                    FFLocalizations.of(context).getText(
+                      'xd3garke' /* Stories */,
+                    ),
+                    style: FlutterFlowTheme.of(context).bodyMedium.override(
+                          font: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w600,
+                            fontStyle: FlutterFlowTheme.of(context)
+                                .bodyMedium
+                                .fontStyle,
+                          ),
+                          color: FlutterFlowTheme.of(context).primaryText,
+                          fontSize: 30.0,
+                          letterSpacing: 0.0,
                           fontWeight: FontWeight.w600,
                           fontStyle:
                               FlutterFlowTheme.of(context).bodyMedium.fontStyle,
                         ),
-                        color: FlutterFlowTheme.of(context).primaryText,
-                        fontSize: 30.0,
-                        letterSpacing: 0.0,
-                        fontWeight: FontWeight.w600,
-                        fontStyle:
-                            FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                      ),
-                ),
-              ],
-            ),
-            Expanded(
-              child: _loading && _feed.isEmpty
-                  ? const Center(child: CircularProgressIndicator())
-                  : _feed.isEmpty
-                      ? RefreshIndicator(
-                          onRefresh: () => _loadFeed(showSpinner: false),
-                          child: ListView(
-                            children: [
-                              SizedBox(
-                                height: 200,
-                                child: Center(
-                                  child: Text(
-                                    'No stories yet',
-                                    style:
-                                        FlutterFlowTheme.of(context).bodyMedium,
+                  ),
+                ],
+              ),
+              Expanded(
+                child: _loading && _feed.isEmpty
+                    ? const Center(child: CircularProgressIndicator())
+                    : _feed.isEmpty
+                        ? RefreshIndicator(
+                            onRefresh: () => _loadFeed(showSpinner: false),
+                            child: ListView(
+                              children: [
+                                SizedBox(
+                                  height: 200,
+                                  child: Center(
+                                    child: Text(
+                                      'No stories yet',
+                                      style: FlutterFlowTheme.of(context)
+                                          .bodyMedium,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
+                          )
+                        : RefreshIndicator(
+                            onRefresh: () => _loadFeed(showSpinner: false),
+                            child: ListView.builder(
+                              key: _listViewKey,
+                              controller: _scrollController,
+                              padding: EdgeInsets.zero,
+                              itemCount: _feed.length,
+                              itemBuilder: (context, index) {
+                                final group = _feed[index];
+                                final key = _itemKeys.putIfAbsent(
+                                    index, () => GlobalKey());
+                                return Padding(
+                                  key: key,
+                                  padding: const EdgeInsetsDirectional.fromSTEB(
+                                      0.0, 0.0, 0.0, 20.0),
+                                  child: _ForYouCard(
+                                    group: group,
+                                    viewerId: widget.currentUserId,
+                                    isActiveVideo: _activeVideoIndex == index,
+                                    timeAgoLabel: _timeAgoLabel(group.items
+                                        .elementAtOrNull(0)
+                                        ?.createdAt),
+                                    onOpen: (startIndex) => _openStory(group,
+                                        startIndex: startIndex),
+                                  ),
+                                );
+                              },
+                            ),
                           ),
-                        )
-                      : RefreshIndicator(
-                          onRefresh: () => _loadFeed(showSpinner: false),
-                          child: ListView.builder(
-                            key: _listViewKey,
-                            controller: _scrollController,
-                            padding: EdgeInsets.zero,
-                            itemCount: _feed.length,
-                            itemBuilder: (context, index) {
-                              final group = _feed[index];
-                              final key = _itemKeys.putIfAbsent(
-                                  index, () => GlobalKey());
-                              return Padding(
-                                key: key,
-                                padding: const EdgeInsetsDirectional.fromSTEB(
-                                    0.0, 0.0, 0.0, 20.0),
-                                child: _ForYouCard(
-                                  group: group,
-                                  viewerId: widget.currentUserId,
-                                  isActiveVideo: _activeVideoIndex == index,
-                                  timeAgoLabel: _timeAgoLabel(group.items
-                                      .elementAtOrNull(0)
-                                      ?.createdAt),
-                                  onOpen: (startIndex) =>
-                                      _openStory(group, startIndex: startIndex),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -399,8 +421,26 @@ class _ForYouCardState extends State<_ForYouCard> {
   @override
   void initState() {
     super.initState();
+    _forYouMuted.addListener(_applySound);
+    _forYouPaused.addListener(_applyPause);
     _loadReactions();
     if (widget.isActiveVideo) _activateVideo();
+  }
+
+  void _applySound() {
+    _videoController?.setVolume(_forYouMuted.value ? 0.0 : 1.0);
+    if (mounted) setState(() {});
+  }
+
+  void _applyPause() {
+    final vc = _videoController;
+    if (vc == null) return;
+    _forYouPaused.value ? vc.pause() : vc.play();
+  }
+
+  void _toggleSound() {
+    _forYouSoundUnlocked = true;
+    _forYouMuted.value = !_forYouMuted.value;
   }
 
   @override
@@ -426,6 +466,8 @@ class _ForYouCardState extends State<_ForYouCard> {
 
   @override
   void dispose() {
+    _forYouMuted.removeListener(_applySound);
+    _forYouPaused.removeListener(_applyPause);
     _disposeVideo();
     _pageController.dispose();
     super.dispose();
@@ -488,9 +530,9 @@ class _ForYouCardState extends State<_ForYouCard> {
           vc.dispose();
           return;
         }
-        await vc.setVolume(0.0);
+        await vc.setVolume(_forYouMuted.value ? 0.0 : 1.0);
         await vc.setLooping(true);
-        vc.play();
+        if (!_forYouPaused.value) vc.play();
         setState(() => _videoController = vc);
         return;
       } catch (_) {
@@ -559,6 +601,37 @@ class _ForYouCardState extends State<_ForYouCard> {
                               _buildMedia(context, items[i]),
                         )
                       : _buildMedia(context, item),
+                  // Tap anywhere on the post to open it big (also over
+                  // videos, whose web player would otherwise eat the tap).
+                  Positioned.fill(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.translucent,
+                      onTap: () => widget.onOpen(_currentIndex),
+                    ),
+                  ),
+                  if (item?.mediaType == 'video' && _videoController != null)
+                    Positioned(
+                      right: 12,
+                      bottom: 12,
+                      child: GestureDetector(
+                        onTap: _toggleSound,
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: Colors.black.withOpacity(0.45),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            _forYouMuted.value
+                                ? Icons.volume_off_rounded
+                                : Icons.volume_up_rounded,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                        ),
+                      ),
+                    ),
                   Positioned(
                     top: 15,
                     left: 15,
@@ -1023,7 +1096,8 @@ class _ForYouStoryViewerPageState extends State<_ForYouStoryViewerPage> {
                       color: Colors.white24,
                       image: widget.group.avatarUrl.isNotEmpty
                           ? DecorationImage(
-                              image: cachedNetworkImageProvider(widget.group.avatarUrl),
+                              image: cachedNetworkImageProvider(
+                                  widget.group.avatarUrl),
                               fit: BoxFit.cover,
                             )
                           : null,
