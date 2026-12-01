@@ -46,7 +46,9 @@ class _CreateAStoryWidgetState extends State<CreateAStoryWidget>
     super.initState();
     _model = createModel(context, () => CreateAStoryModel());
 
-    _model.switchValue = FFAppState().storyDraftCommentsEnabled;
+    // Comments are allowed by default every time a story is composed.
+    FFAppState().storyDraftCommentsEnabled = true;
+    _model.switchValue = true;
     animationsMap.addAll({
       'progressBarOnActionTriggerAnimation': AnimationInfo(
         trigger: AnimationTrigger.onActionTrigger,
@@ -558,6 +560,10 @@ class _CreateAStoryWidgetState extends State<CreateAStoryWidget>
                                   ),
                                 ],
                               ),
+                            ),
+                            Divider(
+                              thickness: 1.0,
+                              color: FlutterFlowTheme.of(context).alternate,
                             ),
                             InkWell(
                               splashColor: Colors.transparent,

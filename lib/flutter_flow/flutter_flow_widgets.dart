@@ -2,6 +2,9 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 
+/// Every button in SchatzApp uses the same fully rounded (pill) shape.
+const BorderRadius kAppButtonRadius = BorderRadius.all(Radius.circular(30));
+
 class FFButtonOptions {
   const FFButtonOptions({
     this.textAlign,
@@ -148,12 +151,12 @@ class _FFButtonWidgetState extends State<FFButtonWidget> {
             widget.options.hoverBorderSide != null) {
           return RoundedRectangleBorder(
             borderRadius:
-                widget.options.borderRadius ?? BorderRadius.circular(8),
+                kAppButtonRadius,
             side: widget.options.hoverBorderSide!,
           );
         }
         return RoundedRectangleBorder(
-          borderRadius: widget.options.borderRadius ?? BorderRadius.circular(8),
+          borderRadius: kAppButtonRadius,
           side: widget.options.borderSide ?? BorderSide.none,
         );
       }),
@@ -226,7 +229,7 @@ class _FFButtonWidgetState extends State<FFButtonWidget> {
               widget.options.borderSide ?? BorderSide.none,
             ),
             borderRadius:
-                widget.options.borderRadius ?? BorderRadius.circular(8),
+                kAppButtonRadius,
           ),
           child: IconButton(
             splashRadius: 1.0,

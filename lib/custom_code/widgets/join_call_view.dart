@@ -239,7 +239,7 @@ class _JoinCallViewState extends State<JoinCallView> {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 28, vertical: 12),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14))),
+                        borderRadius: BorderRadius.circular(30))),
                 onPressed: () {
                   _started = false;
                   _start();

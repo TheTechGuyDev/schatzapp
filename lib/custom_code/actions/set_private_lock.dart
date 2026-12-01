@@ -19,6 +19,7 @@ Future<bool> setPrivateLock(
       'p_conversation_id': conversationId,
       'p_locked': locked,
     });
+    rememberPrivateLock(conversationId, locked);
     return true;
   } catch (_) {
     return false;

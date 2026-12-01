@@ -147,10 +147,13 @@ class _HomePageWidgetState extends State<HomePageWidget>
       }
     });
 
+    custom_widgets.homeTabRequest.addListener(_onHomeTabRequest);
+    WidgetsBinding.instance.addPostFrameCallback(
+        (_) => custom_widgets.homeTabRequest.value = null);
     _model.tabBarController1 = TabController(
       vsync: this,
       length: 5,
-      initialIndex: 0,
+      initialIndex: (custom_widgets.homeTabRequest.value ?? 0).clamp(0, 4),
     )
       ..addListener(() => safeSetState(() {}))
       ..addListener(() async {
@@ -233,8 +236,17 @@ class _HomePageWidgetState extends State<HomePageWidget>
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
 
+  void _onHomeTabRequest() {
+    final i = custom_widgets.homeTabRequest.value;
+    if (i == null || !mounted) return;
+    custom_widgets.homeTabRequest.value = null;
+    final c = _model.tabBarController1;
+    if (c != null && c.index != i) c.animateTo(i.clamp(0, 4));
+  }
+
   @override
   void dispose() {
+    custom_widgets.homeTabRequest.removeListener(_onHomeTabRequest);
     _model.dispose();
 
     super.dispose();
@@ -8333,7 +8345,13 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                             mainAxisSize: MainAxisSize.max,
                                             children: [
                                               Expanded(
-                                                child: Row(
+                                                child: InkWell(
+                                                  borderRadius:
+                                                      BorderRadius.circular(12),
+                                                  onTap: () =>
+                                                      custom_widgets.InviteFriendsSheet.show(
+                                                          context),
+                                                  child: Row(
                                                   mainAxisSize:
                                                       MainAxisSize.max,
                                                   mainAxisAlignment:
@@ -8444,7 +8462,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                       size: 24.0,
                                                     ),
                                                   ],
-                                                ),
+                                                )),
                                               ),
                                               Divider(
                                                 thickness: 1.0,

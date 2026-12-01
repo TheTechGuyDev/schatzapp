@@ -168,7 +168,7 @@ class _BatchEditImagePageState extends State<BatchEditImagePage> {
                     side: const BorderSide(color: Color(0xFFE05C6E)),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
+                        borderRadius: BorderRadius.circular(30)),
                   ),
                   child: const Text('Discard',
                       style: TextStyle(
@@ -453,7 +453,7 @@ class _BatchEditorPageState extends State<_BatchEditorPage> {
                     side: const BorderSide(color: Color(0xFFE05C6E)),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
+                        borderRadius: BorderRadius.circular(30)),
                   ),
                   child: const Text('Remove',
                       style: TextStyle(

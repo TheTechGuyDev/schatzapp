@@ -168,7 +168,7 @@ class _DocumentPreviewScreenState extends State<DocumentPreviewScreen> {
                 foregroundColor: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                    borderRadius: BorderRadius.circular(30)),
               ),
             ),
           ],

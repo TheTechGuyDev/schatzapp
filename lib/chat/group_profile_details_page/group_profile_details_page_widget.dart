@@ -481,11 +481,14 @@ class _GroupProfileDetailsPageWidgetState
                                                       MainAxisAlignment.center,
                                                   children: [
                                                     Text(
-                                                      'Created by ${valueOrDefault<String>(
-                                                        rowProfilesRow
-                                                            ?.fullName,
-                                                        'John Smith',
-                                                      )}',
+                                                      rowProfilesRow?.id ==
+                                                              currentUserUid
+                                                          ? 'Created by you'
+                                                          : 'Created by ${valueOrDefault<String>(
+                                                              rowProfilesRow
+                                                                  ?.fullName,
+                                                              'a member',
+                                                            )}',
                                                       style:
                                                           FlutterFlowTheme.of(
                                                                   context)
@@ -2473,8 +2476,7 @@ class _GroupProfileDetailsPageWidgetState
                                           ),
                                         ),
                                       ),
-                                      Expanded(
-                                        child: Padding(
+                                      Padding(
                                           padding:
                                               EdgeInsetsDirectional.fromSTEB(
                                                   0.0, 15.0, 0.0, 40.0),
@@ -2493,7 +2495,7 @@ class _GroupProfileDetailsPageWidgetState
                                             child: Padding(
                                               padding: EdgeInsets.all(20.0),
                                               child: Column(
-                                                mainAxisSize: MainAxisSize.max,
+                                                mainAxisSize: MainAxisSize.min,
                                                 children: [
                                                   InkWell(
                                                     splashColor:
@@ -2782,7 +2784,6 @@ class _GroupProfileDetailsPageWidgetState
                                             ),
                                           ),
                                         ),
-                                      ),
                                     ],
                                   ),
                                 ),

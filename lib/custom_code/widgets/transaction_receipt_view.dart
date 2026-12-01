@@ -652,7 +652,7 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
                     side: BorderSide(color: _green),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                        borderRadius: BorderRadius.circular(30)),
                   ),
                 ),
               ),
@@ -674,7 +674,7 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                        borderRadius: BorderRadius.circular(30)),
                   ),
                 ),
               ),
@@ -845,7 +845,7 @@ class _FriendPickerSheetState extends State<_FriendPickerSheet> {
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                        borderRadius: BorderRadius.circular(30)),
                   ),
                   child: Text(_selected.isEmpty
                       ? 'Select friends'

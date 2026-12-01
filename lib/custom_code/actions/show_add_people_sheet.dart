@@ -393,7 +393,7 @@ class _AddPeopleSheetState extends State<_AddPeopleSheet> {
                       disabledBackgroundColor: _purple.withOpacity(0.35),
                       disabledForegroundColor: Colors.white70,
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14)),
+                          borderRadius: BorderRadius.circular(30)),
                     ),
                     child: Text(_busy ? 'Adding...' : 'Add to call'),
                   ),

@@ -134,7 +134,7 @@ export '/custom_code/actions/toggle_reaction.dart'
 export '/custom_code/actions/get_reaction_summary.dart' show getReactionSummary;
 export '/custom_code/actions/set_single_story_for_viewing.dart'
     show setSingleStoryForViewing;
-export '/custom_code/actions/delete_calls.dart' show deleteCalls;
+export '/custom_code/actions/delete_calls.dart' show deleteCalls, hiddenCallIds;
 export '/custom_code/actions/call_reloadly.dart' show callReloadly;
 export '/custom_code/actions/detect_reloadly_operator.dart'
     show detectReloadlyOperator;
@@ -205,7 +205,8 @@ export '/custom_code/actions/lookup_contact_preview.dart'
 export '/custom_code/actions/get_mutual_phone.dart' show getMutualPhone;
 export '/custom_code/actions/init_offline_store.dart' show initOfflineStore;
 export '/custom_code/actions/send_text_message.dart' show sendTextMessage;
-export '/custom_code/actions/is_private_locked.dart' show isPrivateLocked;
+export '/custom_code/actions/is_private_locked.dart'
+    show isPrivateLocked, rememberPrivateLock, privateLockByPeer, peerByConversation;
 export '/custom_code/actions/send_bimp.dart' show sendBimp;
 export '/custom_code/actions/remove_private_group.dart' show removePrivateGroup;
 export '/custom_code/actions/show_call_link_sheet.dart' show showCallLinkSheet;

@@ -357,7 +357,7 @@ class _PeopleSheetState extends State<_PeopleSheet> {
                     side: const BorderSide(color: _red),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
+                        borderRadius: BorderRadius.circular(30)),
                   ),
                 ),
               ),

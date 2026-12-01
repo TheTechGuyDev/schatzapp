@@ -168,7 +168,7 @@ class _LinkWithCodeViewState extends State<LinkWithCodeView> {
                 backgroundColor: _purple,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
+                    borderRadius: BorderRadius.circular(30)),
               ),
               child: _busy
                   ? const SizedBox(

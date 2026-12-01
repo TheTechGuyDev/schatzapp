@@ -13,6 +13,8 @@ import 'package:flutter/material.dart' hide RepeatMode;
 
 import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
+import 'package:go_router/go_router.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 /// True where the floating glass nav is used: iPhone/iPad and the web.
 /// Android keeps the original bottom TabBar.
@@ -20,6 +22,10 @@ bool useGlassNavBar() =>
     kIsWeb || defaultTargetPlatform == TargetPlatform.iOS;
 
 /// One tab in [GlassNavBar].
+/// Lets other screens (e.g. the chat drawer) ask Home to open a tab:
+/// 0 Chats, 1 Calls, 2 Wallets, 3 Stories, 4 Profile.
+final ValueNotifier<int?> homeTabRequest = ValueNotifier<int?>(null);
+
 class GlassNavItem {
   const GlassNavItem({required this.icon, required this.label});
   final Widget icon;
@@ -226,3 +232,70 @@ class _GlassTab extends StatelessWidget {
 }
 // Set your widget name, define your parameter, and then add the
 // boilerplate code using the `</>` button on the right!
+
+
+/// Bottom nav for the chat drawer: same look as Home's nav bar.
+/// Tapping an item goes back to Home on that tab.
+class DrawerNavBar extends StatefulWidget {
+  const DrawerNavBar({super.key, required this.currentUserId});
+  final String currentUserId;
+
+  @override
+  State<DrawerNavBar> createState() => _DrawerNavBarState();
+}
+
+class _DrawerNavBarState extends State<DrawerNavBar>
+    with SingleTickerProviderStateMixin {
+  late final TabController _ctrl =
+      TabController(length: 5, vsync: this, initialIndex: 0);
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  void _go(int i) {
+    homeTabRequest.value = i;
+    final nav = Navigator.of(context);
+    nav.pop(); // close the drawer
+    GoRouter.of(context).goNamed('HomePage');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const fa = 'font_awesome_flutter';
+    final items = [
+      GlassNavItem(
+          label: 'Chats',
+          icon: const FaIcon(FaIconData(IconData(0xf075,
+              fontFamily: 'FontAwesomeRegular', fontPackage: fa)))),
+      const GlassNavItem(label: 'Calls', icon: Icon(Icons.call_outlined)),
+      GlassNavItem(
+          label: 'Wallets',
+          icon: const FaIcon(FaIconData(IconData(0xf555,
+              fontFamily: 'FontAwesomeSolid', fontPackage: fa)))),
+      GlassNavItem(
+          label: 'Stories',
+          icon: const FaIcon(FaIconData(IconData(0xf592,
+              fontFamily: 'FontAwesomeBrands', fontPackage: fa)))),
+      const GlassNavItem(
+          label: 'Profile', icon: Icon(Icons.person_3_outlined)),
+    ];
+    return GlassNavBar(
+      controller: _ctrl,
+      items: items,
+      currentUserId: widget.currentUserId,
+      height: 62,
+      onTap: (i) {
+        if (i == 0) {
+          Navigator.of(context).pop();
+          GoRouter.of(context).goNamed('HomePage');
+          homeTabRequest.value = 0;
+          return;
+        }
+        _go(i);
+      },
+    );
+  }
+}

@@ -42,6 +42,11 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => UserProfileModel());
+    final cachedLock = actions.privateLockByPeer[widget.otherUserId ?? ''];
+    if (cachedLock != null) {
+      _model.isPrivateLocked = cachedLock;
+      _model.lockKnown = true;
+    }
 
     // On page load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
@@ -56,6 +61,16 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
         widget.otherUserId!,
       );
       _model.profileStats = _model.profileStatsResult;
+      safeSetState(() {});
+      // Lock state first, so nothing private flashes on screen.
+      final convId = _model.profileStats?.conversationId ?? '';
+      if (convId.isNotEmpty) {
+        actions.peerByConversation[convId] = widget.otherUserId ?? '';
+        _model.isPrivateLocked = await actions.isPrivateLocked(convId);
+        actions.privateLockByPeer[widget.otherUserId ?? ''] =
+            _model.isPrivateLocked;
+      }
+      _model.lockKnown = true;
       safeSetState(() {});
       _model.myLockResult = await actions.isMyPrivateLock(
         _model.profileStats!.conversationId,
@@ -554,10 +569,9 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                         padding: EdgeInsetsDirectional.fromSTEB(
                                             30.0, 15.0, 30.0, 15.0),
                                         child: Text(
-                                          valueOrDefault<String>(
-                                            stackProfilesRow?.aboutText,
-                                            'Stay positive, work hard, makeit happen',
-                                          ),
+                                          // A hidden bio comes back empty from
+                                          // the server: show nothing then.
+                                          stackProfilesRow?.aboutText ?? "",
                                           maxLines: 1,
                                           style: FlutterFlowTheme.of(context)
                                               .bodyMedium
@@ -590,7 +604,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                               ),
                                         ),
                                       ),
-                                      if (_model.isPrivateLocked == false)
+                                      if (_model.lockKnown && _model.isPrivateLocked == false)
                                         Expanded(
                                           child: Padding(
                                             padding:
@@ -750,9 +764,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                         ),
                                                       ),
                                                     ),
-                                                    if (_model
-                                                            .isPrivateLocked ==
-                                                        false)
+                                                    if (_model.lockKnown && _model.isPrivateLocked == false)
                                                       InkWell(
                                                         splashColor:
                                                             Colors.transparent,
@@ -951,9 +963,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                           ),
                                                         ),
                                                       ),
-                                                    if (_model
-                                                            .isPrivateLocked ==
-                                                        false)
+                                                    if (_model.lockKnown && _model.isPrivateLocked == false)
                                                       InkWell(
                                                         splashColor:
                                                             Colors.transparent,
@@ -1326,8 +1336,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                             child: Column(
                                               mainAxisSize: MainAxisSize.max,
                                               children: [
-                                                if (_model.isPrivateLocked ==
-                                                    true)
+                                                if (_model.lockKnown && _model.isPrivateLocked == true)
                                                   Column(
                                                     mainAxisSize:
                                                         MainAxisSize.max,

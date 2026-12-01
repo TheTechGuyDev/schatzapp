@@ -892,8 +892,7 @@ class _AddLinkPageWidgetState extends State<AddLinkPageWidget> {
                             0.0, 10.0, 0.0, 40.0),
                         child: Container(
                           width: double.infinity,
-                          height: 45.0,
-                          decoration: BoxDecoration(
+                                                    decoration: BoxDecoration(
                             borderRadius: BorderRadius.only(),
                           ),
                           child: custom_widgets.ProfileLinksList(
@@ -917,6 +916,7 @@ class _AddLinkPageWidgetState extends State<AddLinkPageWidget> {
                               _model.textController2.text,
                             );
                             if (_model.saveResult == 'ok') {
+                                custom_widgets.ProfileLinksList.refresh.value++;
                               context.safePop();
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(

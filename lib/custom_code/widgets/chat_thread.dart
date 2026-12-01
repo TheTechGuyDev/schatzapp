@@ -1612,7 +1612,7 @@ class _ChatThreadState extends State<ChatThread> {
           side: BorderSide(color: color),
           padding: const EdgeInsets.symmetric(vertical: 12),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         ),
         child: Text(label,
             style: TextStyle(color: color, fontWeight: FontWeight.w600)),
@@ -2462,37 +2462,44 @@ class _ReactionPickerBarState extends State<_ReactionPickerBar>
   Widget build(BuildContext context) {
     final emojis = _showingMore ? _moreEmojis : _quickEmojis;
 
-    return ScaleTransition(
-      scale: CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
-      alignment: widget.alignEnd ? Alignment.bottomRight : Alignment.bottomLeft,
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 280),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(28),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.15),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            for (var i = 0; i < emojis.length; i++) _emojiButton(emojis[i], i),
-            if (!_showingMore)
-              InkWell(
-                borderRadius: BorderRadius.circular(24),
-                onTap: () => setState(() => _showingMore = true),
-                child: const Padding(
-                  padding: EdgeInsets.all(4),
-                  child: Icon(Icons.add, size: 22, color: Colors.black54),
-                ),
+    // Material ancestor: without it Flutter draws yellow debug
+    // underlines under the emoji text inside the overlay.
+    return Material(
+      type: MaterialType.transparency,
+      child: ScaleTransition(
+        scale: CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
+        alignment:
+            widget.alignEnd ? Alignment.bottomRight : Alignment.bottomLeft,
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 340),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.15),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
               ),
-          ],
+            ],
+          ),
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              for (var i = 0; i < emojis.length; i++)
+                _emojiButton(emojis[i], i),
+              if (!_showingMore)
+                InkWell(
+                  borderRadius: BorderRadius.circular(24),
+                  onTap: () => setState(() => _showingMore = true),
+                  child: const Padding(
+                    padding: EdgeInsets.all(4),
+                    child: Icon(Icons.add, size: 22, color: Colors.black54),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -3778,10 +3785,10 @@ class _MultiForwardSheetState extends State<_MultiForwardSheet> {
                           return ListTile(
                             leading: CircleAvatar(
                               radius: 22,
-                              backgroundImage:
-                                  (f['avatarUrl'] as String).isNotEmpty
-                                      ? cachedNetworkImageProvider(f['avatarUrl'])
-                                      : null,
+                              backgroundImage: (f['avatarUrl'] as String)
+                                      .isNotEmpty
+                                  ? cachedNetworkImageProvider(f['avatarUrl'])
+                                  : null,
                             ),
                             title: Text(f['fullName']),
                             trailing: Checkbox(
@@ -4023,10 +4030,10 @@ class _ShareSheetState extends State<_ShareSheet> {
                           return ListTile(
                             leading: CircleAvatar(
                               radius: 22,
-                              backgroundImage:
-                                  (f['avatarUrl'] as String).isNotEmpty
-                                      ? cachedNetworkImageProvider(f['avatarUrl'])
-                                      : null,
+                              backgroundImage: (f['avatarUrl'] as String)
+                                      .isNotEmpty
+                                  ? cachedNetworkImageProvider(f['avatarUrl'])
+                                  : null,
                             ),
                             title: Text(f['fullName']),
                             trailing: Checkbox(
@@ -4806,7 +4813,8 @@ class _PhoneNumberActionSheetState extends State<_PhoneNumberActionSheet> {
                 color: theme.primary.withOpacity(0.85),
               ),
               child: hasAvatar
-                  ? cachedNetworkImage(widget.targetAvatarUrl, fit: BoxFit.cover)
+                  ? cachedNetworkImage(widget.targetAvatarUrl,
+                      fit: BoxFit.cover)
                   : const Icon(Icons.person, color: Colors.white, size: 44),
             ),
             const SizedBox(height: 14),

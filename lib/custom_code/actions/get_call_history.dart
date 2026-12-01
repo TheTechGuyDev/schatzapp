@@ -39,7 +39,9 @@ Future<List<CallHistoryEntryStruct>> getCallHistory(
       .select()
       .or(orParts.join(','))
       .order('started_at', ascending: false)
-      .limit(50);
+      .limit(80);
+  final hidden = await hiddenCallIds();
+  callRows.removeWhere((r) => hidden.contains(r['id'].toString()));
 
   if (callRows.isEmpty) {
     return [];

@@ -425,7 +425,7 @@ class _CallLinkSheetState extends State<_CallLinkSheet> {
                       backgroundColor: _purple,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14)),
+                          borderRadius: BorderRadius.circular(30)),
                     ),
                     child: const Text('Join call'),
                   ),

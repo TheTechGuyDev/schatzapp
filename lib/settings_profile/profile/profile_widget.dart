@@ -34,6 +34,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => ProfileModel());
+    custom_widgets.MyBio.load().then((_) => safeSetState(() {}));
 
     // On page load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
@@ -574,8 +575,8 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                                                   child: Text(
                                                                     valueOrDefault<
                                                                         String>(
-                                                                      profileProfilesRow
-                                                                          ?.aboutText,
+                                                                      custom_widgets.MyBio.pick(
+                                                                          profileProfilesRow?.aboutText),
                                                                       'About',
                                                                     ),
                                                                     maxLines: 2,

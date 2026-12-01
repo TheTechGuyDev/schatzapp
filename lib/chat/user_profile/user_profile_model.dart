@@ -18,6 +18,9 @@ class UserProfileModel extends FlutterFlowModel<UserProfileWidget> {
 
   bool isPrivateLocked = false;
 
+  /// True once the lock state is known (from cache or the server).
+  bool lockKnown = false;
+
   bool myLock = false;
 
   bool saveGallery = true;

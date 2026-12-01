@@ -8,6 +8,7 @@ import 'package:easy_debounce/easy_debounce.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '/custom_code/widgets/index.dart' as custom_widgets;
 import 'bio_changing_page_model.dart';
 export 'bio_changing_page_model.dart';
 
@@ -30,6 +31,7 @@ class _BioChangingPageWidgetState extends State<BioChangingPageWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => BioChangingPageModel());
+    custom_widgets.MyBio.load();
 
     _model.textFieldFocusNode ??= FocusNode();
 
@@ -187,8 +189,9 @@ class _BioChangingPageWidgetState extends State<BioChangingPageWidget> {
                                           controller: _model.textController ??=
                                               TextEditingController(
                                             text: valueOrDefault<String>(
-                                              bioChangingPageProfilesRow
-                                                  ?.aboutText,
+                                              custom_widgets.MyBio.pick(
+                                                  bioChangingPageProfilesRow
+                                                      ?.aboutText),
                                               'Life is better when you\'re connected. 🌎',
                                             ),
                                           ),
@@ -383,6 +386,8 @@ class _BioChangingPageWidgetState extends State<BioChangingPageWidget> {
                                   currentUserUid,
                                 ),
                               );
+                              custom_widgets.MyBio.value.value =
+                                  _model.textController.text;
                               context.safePop();
                             },
                             child: Container(

@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -282,8 +283,13 @@ class _GroupMembersListState extends State<GroupMembersList> {
                   IconButton(
                     visualDensity: VisualDensity.compact,
                     onPressed: () => _onChat(uid, name, avatar, isContact),
-                    icon: Icon(Icons.chat_bubble_outline,
-                        size: 22, color: isContact ? _purple : Colors.black26),
+                    // Same chat icon as the Chats tab.
+                    icon: FaIcon(
+                        const FaIconData(IconData(0xf075,
+                            fontFamily: 'FontAwesomeRegular',
+                            fontPackage: 'font_awesome_flutter')),
+                        size: 21,
+                        color: isContact ? _purple : Colors.black26),
                   ),
                 if (canManage)
                   IconButton(

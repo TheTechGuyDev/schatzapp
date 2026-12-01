@@ -63,6 +63,10 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => ChatpageModel());
+    if ((widget.conversationId ?? '').isNotEmpty) {
+      actions.peerByConversation[widget.conversationId!] =
+          widget.otherUserId ?? '';
+    }
 
     // On page load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
@@ -186,57 +190,7 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                     Padding(
                       padding: EdgeInsetsDirectional.fromSTEB(
                           20.0, 15.0, 20.0, 25.0),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment:
-                            (FFMainAxisAlignment.center).flutterValue,
-                        children: [
-                          InkWell(
-                            splashColor: Colors.transparent,
-                            focusColor: Colors.transparent,
-                            hoverColor: Colors.transparent,
-                            highlightColor: Colors.transparent,
-                            onTap: () async {
-                              context.goNamed(
-                                HomePageWidget.routeName,
-                                extra: <String, dynamic>{
-                                  '__transition_info__': TransitionInfo(
-                                    hasTransition: true,
-                                    transitionType: PageTransitionType.fade,
-                                    duration: Duration(milliseconds: 0),
-                                  ),
-                                },
-                              );
-                            },
-                            child: FaIcon(
-                              FaIconData(const IconData(/* comment */ 0xf075,
-                                  fontFamily: 'FontAwesomeRegular',
-                                  fontPackage: 'font_awesome_flutter')),
-                              color: FlutterFlowTheme.of(context).primary,
-                              size: 28.0,
-                            ),
-                          ),
-                          Icon(
-                            Icons.call_outlined,
-                            color: FlutterFlowTheme.of(context).secondaryText,
-                            size: 28.0,
-                          ),
-                          FaIcon(
-                            FaIconData(const IconData(/* wallet */ 0xf555,
-                                fontFamily: 'FontAwesomeSolid',
-                                fontPackage: 'font_awesome_flutter')),
-                            color: FlutterFlowTheme.of(context).secondaryText,
-                            size: 28.0,
-                          ),
-                          FaIcon(
-                            FaIconData(const IconData(/* hornbill */ 0xf592,
-                                fontFamily: 'FontAwesomeBrands',
-                                fontPackage: 'font_awesome_flutter')),
-                            color: FlutterFlowTheme.of(context).secondaryText,
-                            size: 28.0,
-                          ),
-                        ].divide(SizedBox(width: 38.0)),
-                      ),
+                      child: custom_widgets.DrawerNavBar(currentUserId: currentUserUid),
                     ),
                   ],
                 ),
@@ -900,7 +854,7 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                                           5.0,
                                                                           0.0),
                                                               child: Container(
-                                                                width: 308.1,
+                                                                width: double.infinity,
                                                                 height: 57.0,
                                                                 decoration:
                                                                     BoxDecoration(

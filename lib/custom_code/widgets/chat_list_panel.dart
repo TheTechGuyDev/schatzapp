@@ -706,10 +706,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
                                           if (sentStatus != null) sentStatus,
                                           if (sentStatus != null && isPinned)
                                             const SizedBox(width: 6),
-                                          if (isPinned)
-                                            const Icon(Icons.push_pin,
-                                                size: 15,
-                                                color: Colors.black45),
+                                          if (isPinned) const _PinMark(),
                                         ],
                                       ),
                                     ),
@@ -719,12 +716,6 @@ class _ChatListPanelState extends State<ChatListPanel> {
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          if (isPinned) ...[
-                                            const Icon(Icons.push_pin,
-                                                size: 15,
-                                                color: Colors.black45),
-                                            const SizedBox(width: 6),
-                                          ],
                                           Container(
                                             padding: const EdgeInsets.symmetric(
                                                 horizontal: 7, vertical: 2),
@@ -738,6 +729,10 @@ class _ChatListPanelState extends State<ChatListPanel> {
                                                     color: Colors.white,
                                                     fontSize: 12)),
                                           ),
+                                          if (isPinned) ...[
+                                            const SizedBox(width: 6),
+                                            const _PinMark(),
+                                          ],
                                         ],
                                       ),
                                     ),
@@ -927,3 +922,15 @@ class _ChatListPanelState extends State<ChatListPanel> {
 // boilerplate code using the `</>` button on the right!
 // Set your widget name, define your parameter, and then add the
 // boilerplate code using the `</>` button on the right!
+
+
+/// Same pin mark on every chat row (always the right-most item).
+class _PinMark extends StatelessWidget {
+  const _PinMark();
+  @override
+  Widget build(BuildContext context) => const SizedBox(
+        width: 16,
+        height: 16,
+        child: Icon(Icons.push_pin, size: 15, color: Color(0xFF8696A0)),
+      );
+}

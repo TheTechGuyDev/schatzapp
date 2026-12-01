@@ -15,6 +15,7 @@ Future<List<StatusViewerStruct>> getStatusViewers(String statusId) async {
       .from('status_views')
       .select('viewer_id, viewed_at, profiles(full_name, avatar_url)')
       .eq('status_id', statusId)
+      .eq('hidden', false) // Ghost Mode viewers stay invisible
       .order('viewed_at', ascending: false);
 
   return rows.map((row) {

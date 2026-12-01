@@ -34,7 +34,8 @@ Future<StoryGroupStruct> getMyStories(String currentUserId) async {
     final viewRows = await SupaFlow.client
         .from('status_views')
         .select('status_id')
-        .inFilter('status_id', statusIds);
+        .inFilter('status_id', statusIds)
+        .eq('hidden', false);
     for (final row in viewRows) {
       final id = row['status_id'] as String;
       viewCounts[id] = (viewCounts[id] ?? 0) + 1;
