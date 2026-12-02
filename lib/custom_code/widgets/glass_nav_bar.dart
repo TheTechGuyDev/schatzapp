@@ -281,8 +281,7 @@ class _DrawerNavBarState extends State<DrawerNavBar>
       const GlassNavItem(label: 'Calls', icon: Icon(Icons.call_outlined)),
       GlassNavItem(
           label: 'Wallets',
-          icon: const FaIcon(FaIconData(IconData(0xf555,
-              fontFamily: 'FontAwesomeSolid', fontPackage: fa)))),
+          icon: const Icon(Icons.account_balance_wallet_outlined)),
       GlassNavItem(
           label: 'Stories',
           icon: const FaIcon(FaIconData(IconData(0xf592,

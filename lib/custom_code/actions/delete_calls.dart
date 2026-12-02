@@ -30,3 +30,52 @@ Future<Set<String>> hiddenCallIds() async {
 }
 // Set your action name, define your arguments and return parameter,
 // and then add the boilerplate code using the `</>` button on the right!
+
+
+/// Removes calls I deleted. A group call can be saved as several rows (for
+/// example when people join), so every row of the same group call (same
+/// group, started within 2 minutes) is removed too, including rows that
+/// were added after the call was deleted.
+Future<void> removeHiddenCalls(List rows) async {
+  if (rows.isEmpty) return;
+  final hidden = await hiddenCallIds();
+  if (hidden.isEmpty) return;
+  final hiddenGroups = <String, List<DateTime>>{};
+  void note(dynamic r) {
+    if (r['is_group'] != true) return;
+    final conv = (r['conversation_id'] ?? '').toString();
+    final at = DateTime.tryParse((r['started_at'] ?? '').toString());
+    if (conv.isEmpty || at == null) return;
+    hiddenGroups.putIfAbsent(conv, () => []).add(at);
+  }
+
+  for (final r in rows) {
+    if (hidden.contains(r['id'].toString())) note(r);
+  }
+  // Hidden group calls that are not in this page of results.
+  final missing = hidden
+      .where((id) => !rows.any((r) => r['id'].toString() == id))
+      .take(200)
+      .toList();
+  if (missing.isNotEmpty) {
+    try {
+      final extra = await SupaFlow.client
+          .from('calls')
+          .select('id, is_group, conversation_id, started_at')
+          .inFilter('id', missing)
+          .eq('is_group', true);
+      for (final r in extra as List) {
+        note(r);
+      }
+    } catch (_) {}
+  }
+
+  rows.removeWhere((r) {
+    if (hidden.contains(r['id'].toString())) return true;
+    if (r['is_group'] != true) return false;
+    final times = hiddenGroups[(r['conversation_id'] ?? '').toString()];
+    final at = DateTime.tryParse((r['started_at'] ?? '').toString());
+    if (times == null || at == null) return false;
+    return times.any((t) => t.difference(at).inSeconds.abs() <= 120);
+  });
+}

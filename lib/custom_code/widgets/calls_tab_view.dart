@@ -135,9 +135,7 @@ class _CallsTabViewState extends State<CallsTabView> {
           .or(orParts.join(','))
           .order('started_at', ascending: false)
           .limit(80);
-      final hidden = await hiddenCallIds();
-      (callRows as List)
-          .removeWhere((r) => hidden.contains(r['id'].toString()));
+      await removeHiddenCalls(callRows as List);
 
       final contactRows = await SupaFlow.client
           .from('contacts_directory')

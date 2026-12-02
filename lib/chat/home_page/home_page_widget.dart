@@ -156,6 +156,8 @@ class _HomePageWidgetState extends State<HomePageWidget>
     custom_widgets.WalletSession.signedOut.addListener(_onWalletSession);
     // In-app reminders for scheduled calls in any of my chats.
     custom_widgets.ScheduledCallReminder.start();
+    // One phone at a time: sign out here if another phone logged in.
+    custom_widgets.ActiveDeviceGuard.start();
     WidgetsBinding.instance.addPostFrameCallback(
         (_) => custom_widgets.homeTabRequest.value = null);
     _model.tabBarController1 = TabController(
@@ -5064,6 +5066,15 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                         ].divide(SizedBox(height: 5.0)),
                                                                                       ),
                                                                                     ),
+                                                                                    Text(
+                                                                                      custom_widgets.tr('Welcome back'),
+                                                                                      textAlign: TextAlign.center,
+                                                                                      style: GoogleFonts.plusJakartaSans(
+                                                                                        fontSize: 24.0,
+                                                                                        fontWeight: FontWeight.w700,
+                                                                                        color: FlutterFlowTheme.of(context).primaryText,
+                                                                                      ),
+                                                                                    ),
                                                                                     Align(
                                                                                       alignment: AlignmentDirectional(0.0, -1.0),
                                                                                       child: Text(
@@ -8180,13 +8191,8 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                           label: FFLocalizations.of(context)
                                               .getText(
                                                   'vcge69ha' /* Wallets */),
-                                          icon: FaIcon(FaIconData(
-                                              const IconData(
-                                                  /* wallet */ 0xf555,
-                                                  fontFamily:
-                                                      'FontAwesomeSolid',
-                                                  fontPackage:
-                                                      'font_awesome_flutter'))),
+                                          icon: const Icon(Icons
+                                              .account_balance_wallet_outlined),
                                         ),
                                         custom_widgets.GlassNavItem(
                                           label: FFLocalizations.of(context)
@@ -8281,12 +8287,8 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                     text: FFLocalizations.of(context).getText(
                                       'vcge69ha' /* Wallets */,
                                     ),
-                                    icon: FaIcon(
-                                      FaIconData(const IconData(
-                                          /* wallet */ 0xf555,
-                                          fontFamily: 'FontAwesomeSolid',
-                                          fontPackage: 'font_awesome_flutter')),
-                                    ),
+                                    icon: const Icon(
+                                        Icons.account_balance_wallet_outlined),
                                   ),
                                   Tab(
                                     text: FFLocalizations.of(context).getText(

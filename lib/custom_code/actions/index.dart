@@ -134,7 +134,7 @@ export '/custom_code/actions/toggle_reaction.dart'
 export '/custom_code/actions/get_reaction_summary.dart' show getReactionSummary;
 export '/custom_code/actions/set_single_story_for_viewing.dart'
     show setSingleStoryForViewing;
-export '/custom_code/actions/delete_calls.dart' show deleteCalls, hiddenCallIds;
+export '/custom_code/actions/delete_calls.dart' show deleteCalls, hiddenCallIds, removeHiddenCalls;
 export '/custom_code/actions/call_reloadly.dart' show callReloadly;
 export '/custom_code/actions/detect_reloadly_operator.dart'
     show detectReloadlyOperator;

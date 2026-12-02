@@ -197,10 +197,8 @@ class _WebResponsiveViewWidgetState extends State<WebResponsiveViewWidget> {
                               mainAxisSize: MainAxisSize.min,
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                FaIcon(
-                                  FaIconData(const IconData(/* wallet */ 0xf555,
-                                      fontFamily: 'FontAwesomeSolid',
-                                      fontPackage: 'font_awesome_flutter')),
+                                Icon(
+                                  Icons.account_balance_wallet_outlined,
                                   color: FlutterFlowTheme.of(context)
                                       .secondaryText,
                                   size: 25.0,

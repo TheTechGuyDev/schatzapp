@@ -7,6 +7,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/custom_code/actions/index.dart'; // Imports other custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import '/custom_code/widgets/active_device_guard.dart';
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -23,6 +24,9 @@ Future<bool> verifyPhoneOtp(String phone, String token) async {
     );
 
     if (response.session == null) return false;
+
+    // This phone becomes the active one; any other phone is signed out.
+    await ActiveDeviceGuard.claim();
 
     // New sign-in on this phone: ask the two-step PIN again on Home.
     try {
