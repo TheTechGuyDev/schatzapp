@@ -388,7 +388,7 @@ class _CallSearchWidgetState extends State<CallSearchWidget> {
                                                         valueOrDefault<String>(
                                                           callHistoryItemItem
                                                               .otherPartyName,
-                                                          'Emma Johnson',
+                                                          'SchatzApp user',
                                                         ),
                                                         style:
                                                             FlutterFlowTheme.of(
@@ -927,7 +927,7 @@ class _CallSearchWidgetState extends State<CallSearchWidget> {
                                                       valueOrDefault<String>(
                                                         listViewConversationParticipantsDirectoryRow
                                                             .fullName,
-                                                        'Emma Johnson',
+                                                        'SchatzApp user',
                                                       ),
                                                       style: FlutterFlowTheme
                                                               .of(context)

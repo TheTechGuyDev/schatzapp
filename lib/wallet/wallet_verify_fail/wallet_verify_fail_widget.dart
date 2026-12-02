@@ -46,16 +46,13 @@ class _WalletVerifyFailWidgetState extends State<WalletVerifyFailWidget> {
             .order('created_at', ascending: false), // newest submission
       );
       _model.hasProofOfAddressIssue = functions.listContainsText(
-          _model.walletVerifyFailResult?.firstOrNull?.rejectionReasons
-              .toList(),
+          _model.walletVerifyFailResult?.firstOrNull?.rejectionReasons.toList(),
           'proof_of_address');
       _model.hasIdReuploadIssue = functions.listContainsText(
-          _model.walletVerifyFailResult?.firstOrNull?.rejectionReasons
-              .toList(),
+          _model.walletVerifyFailResult?.firstOrNull?.rejectionReasons.toList(),
           'id_reupload');
       _model.hasAgeMismatchIssue = functions.listContainsText(
-          _model.walletVerifyFailResult?.firstOrNull?.rejectionReasons
-              .toList(),
+          _model.walletVerifyFailResult?.firstOrNull?.rejectionReasons.toList(),
           'age_mismatch');
       safeSetState(() {});
     });

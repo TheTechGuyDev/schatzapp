@@ -63,6 +63,8 @@ class ScheduledCallReminder {
 
   static Future<void> _check() async {
     if (currentUserUid.isEmpty) return;
+    // Backup sender for scheduled messages that are due.
+    unawaited(ChatExtras.flushDue());
     try {
       final rows = await SupaFlow.client.rpc('list_scheduled_calls');
       final now = DateTime.now();

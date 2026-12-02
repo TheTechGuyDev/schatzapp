@@ -94,7 +94,7 @@ class _GroupsInCommonWidgetState extends State<GroupsInCommonWidget> {
                 child: Text(
                   valueOrDefault<String>(
                     widget.otherUserName,
-                    'John Smith',
+                    'SchatzApp user',
                   ),
                   style: FlutterFlowTheme.of(context).headlineMedium.override(
                         font: GoogleFonts.plusJakartaSans(
@@ -229,9 +229,10 @@ class _GroupsInCommonWidgetState extends State<GroupsInCommonWidget> {
                                                             .trim()
                                                             .isEmpty
                                                         ? const Icon(
-                                                            Icons.groups_rounded,
-                                                            color:
-                                                                Color(0xFF935CCC),
+                                                            Icons
+                                                                .groups_rounded,
+                                                            color: Color(
+                                                                0xFF935CCC),
                                                             size: 26.0,
                                                           )
                                                         : null,

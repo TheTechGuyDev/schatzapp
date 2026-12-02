@@ -1,0 +1,577 @@
+// Automatic FlutterFlow imports
+import '/backend/schema/structs/index.dart';
+import '/flutter_flow/ff_builtin_enums.dart';
+import '/backend/supabase/supabase.dart';
+import '/flutter_flow/flutter_flow_theme.dart';
+import '/flutter_flow/flutter_flow_util.dart';
+import '/custom_code/widgets/index.dart'; // Imports other custom widgets
+import '/custom_code/actions/index.dart'; // Imports custom actions
+import '/flutter_flow/custom_functions.dart'; // Imports custom functions
+import 'package:flutter/material.dart' hide RepeatMode;
+// Begin custom widget code
+// DO NOT REMOVE OR MODIFY THE CODE ABOVE!
+
+import 'dart:convert';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter_contacts/flutter_contacts.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:intl/intl.dart';
+import 'package:share_plus/share_plus.dart';
+import '/auth/supabase_auth/auth_util.dart';
+
+const _cxPurple = Color(0xFF935CCC);
+const _cxInk = Color(0xFF111B21);
+const _cxSoft = Color(0xFF667781);
+const _cxLine = Color(0xFFECE7F3);
+
+void _cxSay(BuildContext context, String t) {
+  final ctx = appNavigatorKey.currentContext ?? context;
+  ScaffoldMessenger.of(ctx)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(t)));
+}
+
+/// Extra chat actions: share location, share a contact, schedule a message,
+/// clear chat, export chat, share a contact's profile.
+class ChatExtras {
+  // ------------------------------------------------------------ location
+  static Future<void> shareLocation(
+      BuildContext context, String conversationId) async {
+    try {
+      if (!kIsWeb && !await Geolocator.isLocationServiceEnabled()) {
+        _cxSay(context, 'Turn on location on your phone first');
+        return;
+      }
+      var perm = await Geolocator.checkPermission();
+      if (perm == LocationPermission.denied) {
+        perm = await Geolocator.requestPermission();
+      }
+      if (perm == LocationPermission.denied ||
+          perm == LocationPermission.deniedForever) {
+        _cxSay(context, 'Allow location access to share where you are');
+        return;
+      }
+      _cxSay(context, 'Getting your location...');
+      final pos = await Geolocator.getCurrentPosition(
+        locationSettings:
+            const LocationSettings(accuracy: LocationAccuracy.high),
+      ).timeout(const Duration(seconds: 20));
+      final lat = pos.latitude.toStringAsFixed(6);
+      final lng = pos.longitude.toStringAsFixed(6);
+      final ok = await sendTextMessage(
+        conversationId,
+        currentUserUid,
+        '📍 My location\nhttps://maps.google.com/?q=$lat,$lng',
+        null,
+        null,
+        null,
+      );
+      if (ok) _cxSay(context, 'Location shared');
+    } catch (e) {
+      _cxSay(context, 'Could not get your location. Please try again.');
+    }
+  }
+
+  // ------------------------------------------------------- share contact
+  static Future<void> shareContact(
+      BuildContext context, String conversationId) async {
+    final picked = await showModalBottomSheet<Map<String, String>>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => const _ContactPickerSheet(),
+    );
+    if (picked == null) return;
+    final name = picked['name'] ?? '';
+    final phone = picked['phone'] ?? '';
+    final ok = await sendTextMessage(
+      conversationId,
+      currentUserUid,
+      '👤 Contact\n$name${phone.isNotEmpty ? '\n$phone' : ''}',
+      null,
+      null,
+      null,
+    );
+    if (ok) _cxSay(context, 'Contact shared');
+  }
+
+  // --------------------------------------------------- schedule message
+  static Future<void> scheduleMessage(
+      BuildContext context, String conversationId) async {
+    final done = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _ScheduleMessageSheet(conversationId: conversationId),
+    );
+    if (done == true) {
+      _cxSay(context, 'Message scheduled. It will be sent automatically.');
+    }
+  }
+
+  /// Sends any of my scheduled messages that are due (backup for the
+  /// server timer). Called by Home every minute while the app is open.
+  static Future<void> flushDue() async {
+    try {
+      await SupaFlow.client.rpc('send_due_scheduled_messages');
+    } catch (_) {}
+  }
+
+  // ---------------------------------------------------------- clear chat
+  static Future<void> clearChat(
+      BuildContext context, String conversationId) async {
+    // Same "clear for me" used on the contact profile.
+    await clearChatHistory(context, conversationId, currentUserUid);
+  }
+
+  // --------------------------------------------------------- export chat
+  static Future<void> exportChat(
+      BuildContext context, String conversationId, String chatName) async {
+    _cxSay(context, 'Preparing chat export...');
+    try {
+      final rows = await SupaFlow.client
+          .from('messages')
+          .select(
+              'sender_id, content, message_type, media_url, created_at, deleted_for_user_ids')
+          .eq('conversation_id', conversationId)
+          .order('created_at', ascending: true)
+          .limit(10000);
+      // Skip messages I cleared or deleted for myself.
+      final list = (rows as List).cast<Map>().where((r) {
+        final d = r['deleted_for_user_ids'];
+        return !(d is List && d.map((e) => '$e').contains(currentUserUid));
+      }).toList();
+      final ids = {for (final r in list) '${r['sender_id']}'}..remove('');
+      final names = <String, String>{};
+      if (ids.isNotEmpty) {
+        final ps = await SupaFlow.client
+            .from('profiles_public')
+            .select('id, full_name, username')
+            .inFilter('id', ids.toList());
+        for (final p in ps as List) {
+          final n = '${p['full_name'] ?? ''}'.trim();
+          names['${p['id']}'] =
+              n.isNotEmpty ? n : '${p['username'] ?? 'Member'}';
+        }
+      }
+      names[currentUserUid] = 'You';
+      final df = DateFormat('dd/MM/yyyy, HH:mm');
+      final b = StringBuffer('SchatzApp chat with $chatName\n\n');
+      for (final r in list) {
+        final t = DateTime.tryParse('${r['created_at']}')?.toLocal();
+        final who = names['${r['sender_id']}'] ?? 'Member';
+        final type = '${r['message_type'] ?? 'text'}';
+        final text = type == 'text'
+            ? '${r['content'] ?? ''}'
+            : '<$type> ${r['media_url'] ?? r['content'] ?? ''}';
+        b.writeln('${t == null ? '' : df.format(t)} - $who: $text');
+      }
+      final safe = chatName.replaceAll(RegExp(r'[^A-Za-z0-9 _-]'), '').trim();
+      final file = XFile.fromData(
+        utf8.encode(b.toString()),
+        mimeType: 'text/plain',
+        name: 'SchatzApp Chat with ${safe.isEmpty ? 'contact' : safe}.txt',
+      );
+      await Share.shareXFiles([file], subject: 'SchatzApp chat with $chatName');
+    } catch (e) {
+      _cxSay(context, 'Could not export the chat: ${serverErrorText(e)}');
+    }
+  }
+
+  // ------------------------------------------------ share contact profile
+  static Future<void> shareProfile(BuildContext context, String userId) async {
+    try {
+      final p = await SupaFlow.client
+          .from('profiles_public')
+          .select('full_name, username')
+          .eq('id', userId)
+          .maybeSingle();
+      final name = '${p?['full_name'] ?? 'A SchatzApp user'}';
+      final user = '${p?['username'] ?? ''}'.trim();
+      final link = user.isNotEmpty
+          ? 'https://schatzapp.com/?u=${Uri.encodeComponent(user)}'
+          : 'https://schatzapp.com/';
+      await Share.share(
+          '$name is on SchatzApp${user.isNotEmpty ? ' (@$user)' : ''}. Chat with them here: $link',
+          subject: '$name on SchatzApp');
+    } catch (e) {
+      _cxSay(context, serverErrorText(e));
+    }
+  }
+}
+
+// ======================================================= contact picker
+
+class _ContactPickerSheet extends StatefulWidget {
+  const _ContactPickerSheet();
+  @override
+  State<_ContactPickerSheet> createState() => _ContactPickerSheetState();
+}
+
+class _ContactPickerSheetState extends State<_ContactPickerSheet> {
+  final _search = TextEditingController();
+  List<Map<String, String>> _contacts = [];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _search.addListener(() => setState(() {}));
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final rows = await SupaFlow.client
+          .from('contacts')
+          .select('saved_name, phone_number')
+          .eq('owner_id', currentUserUid)
+          .order('saved_name');
+      _contacts = [
+        for (final r in rows as List)
+          {
+            'name': '${r['saved_name'] ?? ''}'.trim(),
+            'phone': '${r['phone_number'] ?? ''}'.trim(),
+          }
+      ]..removeWhere((c) => c['name']!.isEmpty && c['phone']!.isEmpty);
+    } catch (_) {}
+    if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _fromDevice() async {
+    try {
+      final c = await FlutterContacts.native
+          .showPicker(properties: {ContactProperty.phone});
+      if (c == null || !mounted) return;
+      final phone = c.phones.isNotEmpty ? c.phones.first.number : '';
+      Navigator.pop(context, {
+        'name': c.displayName ?? 'Contact',
+        'phone': phone,
+      });
+    } catch (_) {
+      _cxSay(context, 'Could not open your phone contacts');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final q = _search.text.trim().toLowerCase();
+    final list = _contacts
+        .where((c) =>
+            q.isEmpty ||
+            c['name']!.toLowerCase().contains(q) ||
+            c['phone']!.contains(q))
+        .toList();
+    return Container(
+      height: MediaQuery.sizeOf(context).height * 0.75,
+      padding: EdgeInsets.fromLTRB(
+          16, 10, 16, MediaQuery.of(context).viewInsets.bottom + 12),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+      child: Column(
+        children: [
+          Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                  color: const Color(0xFFDADADA),
+                  borderRadius: BorderRadius.circular(2))),
+          const SizedBox(height: 12),
+          const Text('Share a contact',
+              style: TextStyle(
+                  color: _cxInk, fontSize: 18, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _search,
+            decoration: InputDecoration(
+              hintText: 'Search name or number',
+              prefixIcon: const Icon(Icons.search, color: _cxSoft),
+              filled: true,
+              fillColor: const Color(0xFFF2F0F5),
+              contentPadding: const EdgeInsets.symmetric(vertical: 10),
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(26),
+                  borderSide: BorderSide.none),
+            ),
+          ),
+          if (!kIsWeb) ...[
+            const SizedBox(height: 8),
+            ListTile(
+              onTap: _fromDevice,
+              leading: const CircleAvatar(
+                  backgroundColor: Color(0xFFF3EEF9),
+                  child: Icon(Icons.contact_phone_outlined, color: _cxPurple)),
+              title: const Text('Pick from phone contacts',
+                  style: TextStyle(fontWeight: FontWeight.w600)),
+            ),
+          ],
+          const Divider(height: 1, color: _cxLine),
+          Expanded(
+            child: _loading
+                ? const Center(
+                    child: CircularProgressIndicator(color: _cxPurple))
+                : list.isEmpty
+                    ? const Center(
+                        child: Text('No saved contacts',
+                            style: TextStyle(color: _cxSoft)))
+                    : ListView.builder(
+                        itemCount: list.length,
+                        itemBuilder: (_, i) {
+                          final c = list[i];
+                          final name =
+                              c['name']!.isNotEmpty ? c['name']! : c['phone']!;
+                          return ListTile(
+                            onTap: () => Navigator.pop(context, {
+                              'name': name,
+                              'phone': c['phone']!,
+                            }),
+                            leading: CircleAvatar(
+                              backgroundColor: const Color(0xFFF3EEF9),
+                              child: Text(
+                                  name.isNotEmpty ? name[0].toUpperCase() : '?',
+                                  style: const TextStyle(
+                                      color: _cxPurple,
+                                      fontWeight: FontWeight.w700)),
+                            ),
+                            title: Text(name),
+                            subtitle: c['phone']!.isNotEmpty
+                                ? Text(c['phone']!)
+                                : null,
+                          );
+                        },
+                      ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ==================================================== schedule message
+
+class _ScheduleMessageSheet extends StatefulWidget {
+  const _ScheduleMessageSheet({required this.conversationId});
+  final String conversationId;
+  @override
+  State<_ScheduleMessageSheet> createState() => _ScheduleMessageSheetState();
+}
+
+class _ScheduleMessageSheetState extends State<_ScheduleMessageSheet> {
+  final _text = TextEditingController();
+  late DateTime _date;
+  late TimeOfDay _time;
+  bool _saving = false;
+  String? _error;
+  List<Map<String, dynamic>> _pending = [];
+
+  @override
+  void initState() {
+    super.initState();
+    final soon = DateTime.now().add(const Duration(hours: 1));
+    _date = DateTime(soon.year, soon.month, soon.day);
+    _time = TimeOfDay(hour: soon.hour, minute: 0);
+    _loadPending();
+  }
+
+  Future<void> _loadPending() async {
+    try {
+      final rows = await SupaFlow.client
+          .from('scheduled_messages')
+          .select('id, content, send_at')
+          .eq('conversation_id', widget.conversationId)
+          .eq('sender_id', currentUserUid)
+          .eq('status', 'scheduled')
+          .order('send_at');
+      if (mounted) {
+        setState(() => _pending = (rows as List)
+            .map((e) => Map<String, dynamic>.from(e as Map))
+            .toList());
+      }
+    } catch (_) {}
+  }
+
+  DateTime get _when =>
+      DateTime(_date.year, _date.month, _date.day, _time.hour, _time.minute);
+
+  Future<void> _save() async {
+    if (_text.text.trim().isEmpty) {
+      setState(() => _error = 'Write the message');
+      return;
+    }
+    if (_when.isBefore(DateTime.now().add(const Duration(minutes: 1)))) {
+      setState(() => _error = 'Pick a time at least a minute from now');
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await SupaFlow.client.rpc('schedule_message', params: {
+        'p_conversation_id': widget.conversationId,
+        'p_content': _text.text.trim(),
+        'p_send_at': _when.toUtc().toIso8601String(),
+      });
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _error = serverErrorText(e);
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final df = DateFormat('EEE d MMM');
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+          20, 10, 20, MediaQuery.of(context).viewInsets.bottom + 20),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                      color: const Color(0xFFDADADA),
+                      borderRadius: BorderRadius.circular(2))),
+            ),
+            const SizedBox(height: 12),
+            const Text('Schedule a message',
+                style: TextStyle(
+                    color: _cxInk, fontSize: 19, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 14),
+            TextField(
+              controller: _text,
+              minLines: 2,
+              maxLines: 5,
+              decoration: InputDecoration(
+                hintText: 'Write your message',
+                filled: true,
+                fillColor: const Color(0xFFF6F3F9),
+                border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(20),
+                    borderSide: BorderSide.none),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () async {
+                      final now = DateTime.now();
+                      final d = await showDatePicker(
+                        context: context,
+                        initialDate: _date,
+                        firstDate: DateTime(now.year, now.month, now.day),
+                        lastDate: now.add(const Duration(days: 365)),
+                      );
+                      if (d != null) setState(() => _date = d);
+                    },
+                    icon: const Icon(Icons.calendar_today_rounded,
+                        size: 18, color: _cxPurple),
+                    label: Text(df.format(_date),
+                        style: const TextStyle(color: _cxInk)),
+                    style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                        side: const BorderSide(color: _cxLine)),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () async {
+                      final t = await showTimePicker(
+                          context: context, initialTime: _time);
+                      if (t != null) setState(() => _time = t);
+                    },
+                    icon: const Icon(Icons.schedule_rounded,
+                        size: 18, color: _cxPurple),
+                    label: Text(_time.format(context),
+                        style: const TextStyle(color: _cxInk)),
+                    style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                        side: const BorderSide(color: _cxLine)),
+                  ),
+                ),
+              ],
+            ),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Text(_error!,
+                    style: const TextStyle(color: Color(0xFFDF1609))),
+              ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: ElevatedButton(
+                onPressed: _saving ? null : _save,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: _cxPurple,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                ),
+                child: _saving
+                    ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2.5, color: Colors.white))
+                    : const Text('Schedule',
+                        style: TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w700)),
+              ),
+            ),
+            if (_pending.isNotEmpty) ...[
+              const SizedBox(height: 18),
+              const Text('Scheduled in this chat',
+                  style: TextStyle(
+                      color: _cxSoft,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700)),
+              for (final p in _pending)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading:
+                      const Icon(Icons.schedule_send_rounded, color: _cxPurple),
+                  title: Text('${p['content']}',
+                      maxLines: 1, overflow: TextOverflow.ellipsis),
+                  subtitle: Text(DateFormat('EEE d MMM, h:mm a')
+                      .format(DateTime.parse('${p['send_at']}').toLocal())),
+                  trailing: IconButton(
+                    tooltip: 'Cancel',
+                    icon: const Icon(Icons.close_rounded,
+                        color: Color(0xFFDF1609)),
+                    onPressed: () async {
+                      try {
+                        await SupaFlow.client.rpc('cancel_scheduled_message',
+                            params: {'p_id': p['id']});
+                      } catch (_) {}
+                      _loadPending();
+                    },
+                  ),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+// Set your widget name, define your parameter, and then add the
+// boilerplate code using the `</>` button on the right!

@@ -819,17 +819,29 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                                                             height: 40.0,
                                                             clipBehavior:
                                                                 Clip.antiAlias,
-                                                            decoration: BoxDecoration(
-                                                              color: Color(0xFFEFEBF2),
-                                                              shape: BoxShape.circle,
+                                                            decoration:
+                                                                BoxDecoration(
+                                                              color: Color(
+                                                                  0xFFEFEBF2),
+                                                              shape: BoxShape
+                                                                  .circle,
                                                             ),
                                                             // No photo: default person icon.
-                                                            child: selectedMembersListItem.memberAvatar.trim().isEmpty
-                                                                ? Icon(Icons.person_rounded,
-                                                                    color: Color(0xFF935CCC), size: 24.0)
+                                                            child: selectedMembersListItem
+                                                                    .memberAvatar
+                                                                    .trim()
+                                                                    .isEmpty
+                                                                ? Icon(
+                                                                    Icons
+                                                                        .person_rounded,
+                                                                    color: Color(
+                                                                        0xFF935CCC),
+                                                                    size: 24.0)
                                                                 : cachedNetworkImage(
-                                                                    selectedMembersListItem.memberAvatar,
-                                                                    fit: BoxFit.cover,
+                                                                    selectedMembersListItem
+                                                                        .memberAvatar,
+                                                                    fit: BoxFit
+                                                                        .cover,
                                                                   ),
                                                           ),
                                                         ),
@@ -840,7 +852,11 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                                                           child: Padding(
                                                             padding:
                                                                 EdgeInsetsDirectional
-                                                                    .fromSTEB(34.0, 0.0, 0.0, 0.0),
+                                                                    .fromSTEB(
+                                                                        34.0,
+                                                                        0.0,
+                                                                        0.0,
+                                                                        0.0),
                                                             child: InkWell(
                                                               splashColor: Colors
                                                                   .transparent,
@@ -881,12 +897,23 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                                                               child: Container(
                                                                 width: 18.0,
                                                                 height: 18.0,
-                                                                decoration: BoxDecoration(
-                                                                  color: Color(0xFF667781),
-                                                                  shape: BoxShape.circle,
-                                                                  border: Border.all(color: Colors.white, width: 1.5),
+                                                                decoration:
+                                                                    BoxDecoration(
+                                                                  color: Color(
+                                                                      0xFF667781),
+                                                                  shape: BoxShape
+                                                                      .circle,
+                                                                  border: Border.all(
+                                                                      color: Colors
+                                                                          .white,
+                                                                      width:
+                                                                          1.5),
                                                                 ),
-                                                                child: Icon(Icons.close, color: Colors.white, size: 12.0),
+                                                                child: Icon(
+                                                                    Icons.close,
+                                                                    color: Colors
+                                                                        .white,
+                                                                    size: 12.0),
                                                               ),
                                                             ),
                                                           ),
@@ -900,8 +927,10 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                                                             .fromSTEB(0.0, 5.0,
                                                                 0.0, 0.0),
                                                     child: Text(
-                                                      selectedMembersListItem.memberName,
-                                                      textAlign: TextAlign.center,
+                                                      selectedMembersListItem
+                                                          .memberName,
+                                                      textAlign:
+                                                          TextAlign.center,
                                                       maxLines: 1,
                                                       style:
                                                           FlutterFlowTheme.of(
@@ -1124,7 +1153,7 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                                                       valueOrDefault<String>(
                                                         columnContactsDirectoryRow
                                                             .savedName,
-                                                        'Emma Johnson',
+                                                        'SchatzApp user',
                                                       ),
                                                       style: FlutterFlowTheme
                                                               .of(context)

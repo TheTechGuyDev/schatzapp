@@ -680,7 +680,7 @@ class _ForYouCardState extends State<_ForYouCard> {
                                 child: Text(
                                   valueOrDefault<String>(
                                     widget.group.fullName,
-                                    'Emma Johnson',
+                                    'SchatzApp user',
                                   ),
                                   style: FlutterFlowTheme.of(context)
                                       .bodyMedium

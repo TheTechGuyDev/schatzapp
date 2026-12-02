@@ -1,3 +1,4 @@
+import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
@@ -10,9 +11,13 @@ class Profile3dotsWidget extends StatefulWidget {
   const Profile3dotsWidget({
     super.key,
     this.contactName,
+    this.otherUserId,
+    this.conversationId,
   });
 
   final String? contactName;
+  final String? otherUserId;
+  final String? conversationId;
 
   @override
   State<Profile3dotsWidget> createState() => _Profile3dotsWidgetState();
@@ -70,40 +75,51 @@ class _Profile3dotsWidgetState extends State<Profile3dotsWidget> {
                       mainAxisSize: MainAxisSize.max,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.max,
-                          children: [
-                            Icon(
-                              Icons.share_outlined,
-                              color: Color(0xFF935CCC),
-                              size: 24.0,
-                            ),
-                            Padding(
-                              padding: EdgeInsetsDirectional.fromSTEB(
-                                  20.0, 0.0, 0.0, 0.0),
-                              child: Text(
-                                FFLocalizations.of(context).getText(
-                                  'out36hsh' /* Share Contact */,
+                        InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            onTap: () async {
+                              final host =
+                                  appNavigatorKey.currentContext ?? context;
+                              Navigator.of(context).maybePop();
+                              await custom_widgets.ChatExtras.shareProfile(
+                                  host, widget.otherUserId ?? '');
+                            },
+                            child: Row(
+                              mainAxisSize: MainAxisSize.max,
+                              children: [
+                                Icon(
+                                  Icons.share_outlined,
+                                  color: Color(0xFF935CCC),
+                                  size: 24.0,
                                 ),
-                                style: FlutterFlowTheme.of(context)
-                                    .bodyMedium
-                                    .override(
-                                      font: GoogleFonts.plusJakartaSans(
-                                        fontWeight: FontWeight.w600,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontStyle,
-                                      ),
-                                      letterSpacing: 0.0,
-                                      fontWeight: FontWeight.w600,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontStyle,
+                                Padding(
+                                  padding: EdgeInsetsDirectional.fromSTEB(
+                                      20.0, 0.0, 0.0, 0.0),
+                                  child: Text(
+                                    FFLocalizations.of(context).getText(
+                                      'out36hsh' /* Share Contact */,
                                     ),
-                              ),
-                            ),
-                          ],
-                        ),
+                                    style: FlutterFlowTheme.of(context)
+                                        .bodyMedium
+                                        .override(
+                                          font: GoogleFonts.plusJakartaSans(
+                                            fontWeight: FontWeight.w600,
+                                            fontStyle:
+                                                FlutterFlowTheme.of(context)
+                                                    .bodyMedium
+                                                    .fontStyle,
+                                          ),
+                                          letterSpacing: 0.0,
+                                          fontWeight: FontWeight.w600,
+                                          fontStyle:
+                                              FlutterFlowTheme.of(context)
+                                                  .bodyMedium
+                                                  .fontStyle,
+                                        ),
+                                  ),
+                                ),
+                              ],
+                            )),
                       ],
                     ),
                   ),
@@ -134,7 +150,7 @@ class _Profile3dotsWidgetState extends State<Profile3dotsWidget> {
                         child: Text(
                           valueOrDefault<String>(
                             'Block ${widget.contactName}',
-                            'John Smith',
+                            'SchatzApp user',
                           ),
                           style:
                               FlutterFlowTheme.of(context).bodyMedium.override(
@@ -182,7 +198,7 @@ class _Profile3dotsWidgetState extends State<Profile3dotsWidget> {
                         child: Text(
                           valueOrDefault<String>(
                             'Report ${widget.contactName}',
-                            'John Smith',
+                            'SchatzApp user',
                           ),
                           style:
                               FlutterFlowTheme.of(context).bodyMedium.override(
@@ -216,25 +232,34 @@ class _Profile3dotsWidgetState extends State<Profile3dotsWidget> {
               children: [
                 Padding(
                   padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 10.0),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.max,
-                    children: [
-                      FaIcon(
-                        FaIconData(const IconData(/* broom */ 0xf51a,
-                            fontFamily: 'FontAwesomeSolid',
-                            fontPackage: 'font_awesome_flutter')),
-                        color: Color(0xFF935CCC),
-                        size: 22.0,
-                      ),
-                      Padding(
-                        padding:
-                            EdgeInsetsDirectional.fromSTEB(20.0, 0.0, 0.0, 0.0),
-                        child: Text(
-                          FFLocalizations.of(context).getText(
-                            'tko9w658' /* Clear Chat */,
+                  child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () async {
+                        final host = appNavigatorKey.currentContext ?? context;
+                        Navigator.of(context).maybePop();
+                        await custom_widgets.ChatExtras.clearChat(
+                            host, widget.conversationId ?? '');
+                      },
+                      child: Row(
+                        mainAxisSize: MainAxisSize.max,
+                        children: [
+                          FaIcon(
+                            FaIconData(const IconData(/* broom */ 0xf51a,
+                                fontFamily: 'FontAwesomeSolid',
+                                fontPackage: 'font_awesome_flutter')),
+                            color: Color(0xFF935CCC),
+                            size: 22.0,
                           ),
-                          style:
-                              FlutterFlowTheme.of(context).bodyMedium.override(
+                          Padding(
+                            padding: EdgeInsetsDirectional.fromSTEB(
+                                20.0, 0.0, 0.0, 0.0),
+                            child: Text(
+                              FFLocalizations.of(context).getText(
+                                'tko9w658' /* Clear Chat */,
+                              ),
+                              style: FlutterFlowTheme.of(context)
+                                  .bodyMedium
+                                  .override(
                                     font: GoogleFonts.plusJakartaSans(
                                       fontWeight: FontWeight.w600,
                                       fontStyle: FlutterFlowTheme.of(context)
@@ -247,10 +272,10 @@ class _Profile3dotsWidgetState extends State<Profile3dotsWidget> {
                                         .bodyMedium
                                         .fontStyle,
                                   ),
-                        ),
-                      ),
-                    ],
-                  ),
+                            ),
+                          ),
+                        ],
+                      )),
                 ),
                 Divider(
                   thickness: 1.0,
@@ -264,25 +289,36 @@ class _Profile3dotsWidgetState extends State<Profile3dotsWidget> {
               children: [
                 Padding(
                   padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 20.0),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.max,
-                    children: [
-                      FaIcon(
-                        FaIconData(const IconData(/* fileExport */ 0xf56e,
-                            fontFamily: 'FontAwesomeSolid',
-                            fontPackage: 'font_awesome_flutter')),
-                        color: FlutterFlowTheme.of(context).primary,
-                        size: 22.0,
-                      ),
-                      Padding(
-                        padding:
-                            EdgeInsetsDirectional.fromSTEB(18.0, 0.0, 0.0, 0.0),
-                        child: Text(
-                          FFLocalizations.of(context).getText(
-                            'ndbcz9bs' /* Export Chat */,
+                  child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () async {
+                        final host = appNavigatorKey.currentContext ?? context;
+                        Navigator.of(context).maybePop();
+                        await custom_widgets.ChatExtras.exportChat(
+                            host,
+                            widget.conversationId ?? '',
+                            widget.contactName ?? 'contact');
+                      },
+                      child: Row(
+                        mainAxisSize: MainAxisSize.max,
+                        children: [
+                          FaIcon(
+                            FaIconData(const IconData(/* fileExport */ 0xf56e,
+                                fontFamily: 'FontAwesomeSolid',
+                                fontPackage: 'font_awesome_flutter')),
+                            color: FlutterFlowTheme.of(context).primary,
+                            size: 22.0,
                           ),
-                          style:
-                              FlutterFlowTheme.of(context).bodyMedium.override(
+                          Padding(
+                            padding: EdgeInsetsDirectional.fromSTEB(
+                                18.0, 0.0, 0.0, 0.0),
+                            child: Text(
+                              FFLocalizations.of(context).getText(
+                                'ndbcz9bs' /* Export Chat */,
+                              ),
+                              style: FlutterFlowTheme.of(context)
+                                  .bodyMedium
+                                  .override(
                                     font: GoogleFonts.plusJakartaSans(
                                       fontWeight: FontWeight.w600,
                                       fontStyle: FlutterFlowTheme.of(context)
@@ -295,10 +331,10 @@ class _Profile3dotsWidgetState extends State<Profile3dotsWidget> {
                                         .bodyMedium
                                         .fontStyle,
                                   ),
-                        ),
-                      ),
-                    ],
-                  ),
+                            ),
+                          ),
+                        ],
+                      )),
                 ),
               ],
             ),

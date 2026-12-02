@@ -294,8 +294,7 @@ class _SavedcontactWidgetState extends State<SavedcontactWidget>
                                     children: [
                                       Builder(
                                         builder: (context) {
-                                          if (widget.matchedAvatarUrl !=
-                                                  null &&
+                                          if (widget.matchedAvatarUrl != null &&
                                               widget.matchedAvatarUrl != '') {
                                             return Container(
                                               width: 70.0,

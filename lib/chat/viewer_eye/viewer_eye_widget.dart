@@ -517,7 +517,7 @@ class _ViewerEyeWidgetState extends State<ViewerEyeWidget> {
                                                                 String>(
                                                               statusViewerItem
                                                                   .fullName,
-                                                              'Emma Johnson',
+                                                              'SchatzApp user',
                                                             ),
                                                             style: FlutterFlowTheme
                                                                     .of(context)

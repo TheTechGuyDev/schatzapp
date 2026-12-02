@@ -266,6 +266,9 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                     padding: MediaQuery.viewInsetsOf(context),
                                     child: Profile3dotsWidget(
                                       contactName: _model.resolvedName,
+                                      otherUserId: widget.otherUserId,
+                                      conversationId:
+                                          _model.profileStats?.conversationId,
                                     ),
                                   ),
                                 );
@@ -604,7 +607,8 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                               ),
                                         ),
                                       ),
-                                      if (_model.lockKnown && _model.isPrivateLocked == false)
+                                      if (_model.lockKnown &&
+                                          _model.isPrivateLocked == false)
                                         Expanded(
                                           child: Padding(
                                             padding:
@@ -764,7 +768,9 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                         ),
                                                       ),
                                                     ),
-                                                    if (_model.lockKnown && _model.isPrivateLocked == false)
+                                                    if (_model.lockKnown &&
+                                                        _model.isPrivateLocked ==
+                                                            false)
                                                       InkWell(
                                                         splashColor:
                                                             Colors.transparent,
@@ -779,8 +785,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                               await actions
                                                                   .findOrCreateConversation(
                                                             currentUserUid,
-                                                            widget
-                                                                .otherUserId!,
+                                                            widget.otherUserId!,
                                                           );
                                                           _model.profileVoiceCallResult =
                                                               await actions
@@ -963,7 +968,9 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                           ),
                                                         ),
                                                       ),
-                                                    if (_model.lockKnown && _model.isPrivateLocked == false)
+                                                    if (_model.lockKnown &&
+                                                        _model.isPrivateLocked ==
+                                                            false)
                                                       InkWell(
                                                         splashColor:
                                                             Colors.transparent,
@@ -978,8 +985,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                               await actions
                                                                   .findOrCreateConversation(
                                                             currentUserUid,
-                                                            widget
-                                                                .otherUserId!,
+                                                            widget.otherUserId!,
                                                           );
                                                           _model.profileVideoCallResult =
                                                               await actions
@@ -1336,7 +1342,9 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                             child: Column(
                                               mainAxisSize: MainAxisSize.max,
                                               children: [
-                                                if (_model.lockKnown && _model.isPrivateLocked == true)
+                                                if (_model.lockKnown &&
+                                                    _model.isPrivateLocked ==
+                                                        true)
                                                   Column(
                                                     mainAxisSize:
                                                         MainAxisSize.max,
@@ -2745,75 +2753,75 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                       ],
                     ),
                     Stack(
-                        alignment: AlignmentDirectional(0.0, -1.0),
-                        children: [
-                          Align(
-                            alignment: AlignmentDirectional(-0.01, -1.0),
-                            child: Container(
-                              width: 150.0,
-                              height: 150.0,
-                              decoration: BoxDecoration(
-                                color: FlutterFlowTheme.of(context)
-                                    .secondaryBackground,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Builder(
-                                builder: (context) {
-                                  if (stackProfilesRow?.avatarUrl != null &&
-                                      stackProfilesRow?.avatarUrl != '') {
-                                    return Container(
+                      alignment: AlignmentDirectional(0.0, -1.0),
+                      children: [
+                        Align(
+                          alignment: AlignmentDirectional(-0.01, -1.0),
+                          child: Container(
+                            width: 150.0,
+                            height: 150.0,
+                            decoration: BoxDecoration(
+                              color: FlutterFlowTheme.of(context)
+                                  .secondaryBackground,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Builder(
+                              builder: (context) {
+                                if (stackProfilesRow?.avatarUrl != null &&
+                                    stackProfilesRow?.avatarUrl != '') {
+                                  return Container(
+                                    width: 150.0,
+                                    height: 150.0,
+                                    child: custom_widgets.UserAvatarWidget(
                                       width: 150.0,
                                       height: 150.0,
-                                      child: custom_widgets.UserAvatarWidget(
-                                        width: 150.0,
-                                        height: 150.0,
-                                        avatarUrl: stackProfilesRow?.avatarUrl,
-                                        displayName: stackProfilesRow!.fullName,
-                                        radius: 75.0,
-                                      ),
-                                    );
-                                  } else {
-                                    // No photo: show the name's initials.
-                                    return custom_widgets.UserAvatarWidget(
-                                      width: 150.0,
-                                      height: 150.0,
-                                      avatarUrl: '',
-                                      displayName:
-                                          stackProfilesRow?.fullName ?? '',
+                                      avatarUrl: stackProfilesRow?.avatarUrl,
+                                      displayName: stackProfilesRow!.fullName,
                                       radius: 75.0,
-                                    );
-                                  }
-                                },
+                                    ),
+                                  );
+                                } else {
+                                  // No photo: show the name's initials.
+                                  return custom_widgets.UserAvatarWidget(
+                                    width: 150.0,
+                                    height: 150.0,
+                                    avatarUrl: '',
+                                    displayName:
+                                        stackProfilesRow?.fullName ?? '',
+                                    radius: 75.0,
+                                  );
+                                }
+                              },
+                            ),
+                          ),
+                        ),
+                        if (stackProfilesRow?.isOnline == true)
+                          Padding(
+                            padding: EdgeInsetsDirectional.fromSTEB(
+                                120.0, 110.0, 0.0, 0.0),
+                            child: Container(
+                              width: 25.0,
+                              height: 25.0,
+                              decoration: BoxDecoration(
+                                color: Color(0xFF2FFB4B),
+                                boxShadow: [
+                                  BoxShadow(
+                                    blurRadius: 0.0,
+                                    color: FlutterFlowTheme.of(context)
+                                        .secondaryBackground,
+                                    offset: Offset(
+                                      0.0,
+                                      0.0,
+                                    ),
+                                    spreadRadius: 3.0,
+                                  )
+                                ],
+                                shape: BoxShape.circle,
                               ),
                             ),
                           ),
-                          if (stackProfilesRow?.isOnline == true)
-                            Padding(
-                              padding: EdgeInsetsDirectional.fromSTEB(
-                                  120.0, 110.0, 0.0, 0.0),
-                              child: Container(
-                                width: 25.0,
-                                height: 25.0,
-                                decoration: BoxDecoration(
-                                  color: Color(0xFF2FFB4B),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      blurRadius: 0.0,
-                                      color: FlutterFlowTheme.of(context)
-                                          .secondaryBackground,
-                                      offset: Offset(
-                                        0.0,
-                                        0.0,
-                                      ),
-                                      spreadRadius: 3.0,
-                                    )
-                                  ],
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
+                      ],
+                    ),
                   ],
                 );
               },

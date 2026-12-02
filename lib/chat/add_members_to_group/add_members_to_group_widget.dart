@@ -753,7 +753,7 @@ class _AddMembersToGroupWidgetState extends State<AddMembersToGroupWidget> {
                                                                 String>(
                                                               columnContactsDirectoryRow
                                                                   .savedName,
-                                                              'Emma Johnson',
+                                                              'SchatzApp user',
                                                             ),
                                                             maxLines: 1,
                                                             style: FlutterFlowTheme

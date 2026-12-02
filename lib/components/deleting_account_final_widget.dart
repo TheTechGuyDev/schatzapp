@@ -4,6 +4,9 @@ import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '/backend/supabase/supabase.dart';
+import '/auth/supabase_auth/auth_util.dart';
+import '/custom_code/actions/index.dart' show serverErrorText;
 import 'deleting_account_final_model.dart';
 export 'deleting_account_final_model.dart';
 
@@ -47,6 +50,50 @@ class _DeletingAccountFinalWidgetState
   /// The confirmation word must be typed exactly like this.
   static const _confirmWord = 'SchatzApp';
   bool _triedDelete = false;
+
+  bool _deleting = false;
+
+  /// Deletes the account on the server, then signs out and goes back to
+  /// the login screen.
+  Future<void> _deleteAccount() async {
+    if (_deleting) return;
+    safeSetState(() => _deleting = true);
+    try {
+      final res = await SupaFlow.client.functions
+          .invoke('delete-account', body: {'confirm': 'SchatzApp'});
+      final data = res.data;
+      if (data is Map && data['error'] != null) {
+        throw Exception(data['error']);
+      }
+      final router = GoRouter.of(context);
+      router.prepareAuthEvent();
+      await authManager.signOut();
+      router.clearRedirectLocation();
+      if (mounted) Navigator.of(context).pop();
+      final ctx = appNavigatorKey.currentContext;
+      if (ctx != null) {
+        ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(
+            content: Text('Your SchatzApp account has been deleted.')));
+        GoRouter.of(ctx).goNamed('PhoneLogin');
+      }
+    } catch (e) {
+      if (!mounted) return;
+      safeSetState(() => _deleting = false);
+      await showDialog(
+        context: context,
+        builder: (c) => AlertDialog(
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: const Text('Could not delete account'),
+          content: Text(serverErrorText(e)),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(c), child: const Text('OK')),
+          ],
+        ),
+      );
+    }
+  }
 
   bool get _typedRight =>
       (_model.textController?.text.trim() ?? '') == _confirmWord;
@@ -445,7 +492,7 @@ class _DeletingAccountFinalWidgetState
                               safeSetState(() => _triedDelete = true);
                               return;
                             }
-                            Navigator.of(context).pop(true);
+                            await _deleteAccount();
                           },
                           child: Container(
                             height: 55.0,
@@ -457,28 +504,36 @@ class _DeletingAccountFinalWidgetState
                               ),
                             ),
                             alignment: AlignmentDirectional(0.0, 0.0),
-                            child: Text(
-                              FFLocalizations.of(context).getText(
-                                '4reutbsv' /* Delete */,
-                              ),
-                              style: FlutterFlowTheme.of(context)
-                                  .bodyMedium
-                                  .override(
-                                    font: GoogleFonts.plusJakartaSans(
-                                      fontWeight: FontWeight.w600,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontStyle,
+                            child: _deleting
+                                ? const SizedBox(
+                                    width: 22,
+                                    height: 22,
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2.5, color: Colors.white))
+                                : Text(
+                                    FFLocalizations.of(context).getText(
+                                      '4reutbsv' /* Delete */,
                                     ),
-                                    color: FlutterFlowTheme.of(context)
-                                        .primaryBackground,
-                                    letterSpacing: 0.0,
-                                    fontWeight: FontWeight.w600,
-                                    fontStyle: FlutterFlowTheme.of(context)
+                                    style: FlutterFlowTheme.of(context)
                                         .bodyMedium
-                                        .fontStyle,
+                                        .override(
+                                          font: GoogleFonts.plusJakartaSans(
+                                            fontWeight: FontWeight.w600,
+                                            fontStyle:
+                                                FlutterFlowTheme.of(context)
+                                                    .bodyMedium
+                                                    .fontStyle,
+                                          ),
+                                          color: FlutterFlowTheme.of(context)
+                                              .primaryBackground,
+                                          letterSpacing: 0.0,
+                                          fontWeight: FontWeight.w600,
+                                          fontStyle:
+                                              FlutterFlowTheme.of(context)
+                                                  .bodyMedium
+                                                  .fontStyle,
+                                        ),
                                   ),
-                            ),
                           )),
                     ),
                   ].divide(SizedBox(width: 20.0)),

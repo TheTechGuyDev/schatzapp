@@ -133,3 +133,7 @@ export 'close_account_view.dart' show CloseAccountView;
 export 'invite_friends_sheet.dart' show InviteFriendsSheet;
 export 'privacy_ghost_toggles.dart' show PrivacyGhostToggles, MyBio;
 export 'stories_search_page.dart' show StoriesSearchPage;
+export 'wallet_pin_sign_in.dart' show walletPinSignIn;
+export 'wallet_pages.dart'
+    show WalletDonationView, WalletStatementView, WalletHelpView, WalletLimitsView;
+export 'chat_extras.dart' show ChatExtras;

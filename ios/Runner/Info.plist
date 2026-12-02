@@ -114,5 +114,9 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
 
+	<key>NSMicrophoneUsageDescription</key>
+	<string>SchatzApp uses the microphone for voice notes and calls.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>SchatzApp uses your location only when you choose to share it in a chat.</string>
 </dict>
 </plist>

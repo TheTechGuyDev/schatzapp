@@ -381,7 +381,7 @@ class _LisOfBlockedUsersWidgetState extends State<LisOfBlockedUsersWidget> {
                                                       valueOrDefault<String>(
                                                         blockedUsersItem
                                                             .fullName,
-                                                        'Emma Johnson',
+                                                        'SchatzApp user',
                                                       ),
                                                       style: FlutterFlowTheme
                                                               .of(context)

@@ -65,8 +65,8 @@ class _GiftcardpurchaseWidgetState extends State<GiftcardpurchaseWidget> {
           .toList()
           .cast<double>();
       _model.quantity = 1;
-      _model.productCountryCode = functions.getJsonFieldAsString(
-          widget.productJson!, '\$.countryCode');
+      _model.productCountryCode =
+          functions.getJsonFieldAsString(widget.productJson!, '\$.countryCode');
       safeSetState(() {});
     });
 

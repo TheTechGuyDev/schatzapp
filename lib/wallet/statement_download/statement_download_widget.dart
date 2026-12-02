@@ -1,3 +1,4 @@
+import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -68,9 +69,7 @@ class _StatementDownloadWidgetState extends State<StatementDownloadWidget> {
                 },
               ),
               title: Text(
-                FFLocalizations.of(context).getText(
-                  '61u31hu9' /* Page Title */,
-                ),
+                'Statement',
                 style: FlutterFlowTheme.of(context).headlineMedium.override(
                       font: GoogleFonts.plusJakartaSans(
                         fontWeight: FlutterFlowTheme.of(context)
@@ -96,10 +95,7 @@ class _StatementDownloadWidgetState extends State<StatementDownloadWidget> {
             ),
             body: SafeArea(
               top: true,
-              child: Column(
-                mainAxisSize: MainAxisSize.max,
-                children: [],
-              ),
+              child: custom_widgets.WalletStatementView(),
             ),
           ),
         ));
