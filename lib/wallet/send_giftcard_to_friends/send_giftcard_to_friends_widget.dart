@@ -1,3 +1,4 @@
+import 'dart:async';
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/supabase/supabase.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
@@ -33,6 +34,49 @@ class _SendGiftcardToFriendsWidgetState
     extends State<SendGiftcardToFriendsWidget> {
   late SendGiftcardToFriendsModel _model;
 
+  // Recipient check: a valid email, or a phone number that belongs to a
+  // SchatzApp user (with or without the leading 0).
+  Timer? _lookupTimer;
+  bool _looking = false;
+  String _foundId = '';
+  String _foundName = '';
+  String _foundAvatar = '';
+  String _foundPhone = '';
+
+  bool get _isEmail => functions.isValidEmail(_model.textController.text);
+  bool get _recipientOk => _isEmail || _foundId.isNotEmpty;
+
+  void _onRecipientChanged(String text) {
+    _lookupTimer?.cancel();
+    setState(() {
+      _foundId = '';
+      _foundName = '';
+      _foundAvatar = '';
+      _foundPhone = '';
+      _model.selectedContactUserId = '';
+    });
+    final digits = text.replaceAll(RegExp(r'[^0-9]'), '');
+    if (_isEmail || digits.length < 10) return;
+    _lookupTimer = Timer(const Duration(milliseconds: 450), () async {
+      if (!mounted) return;
+      setState(() => _looking = true);
+      final r = await actions.lookupContactPreview(
+          currentUserUid, text.trim(), 'phone', null);
+      if (!mounted || _model.textController.text != text) return;
+      setState(() {
+        _looking = false;
+        if (r.success && r.contactUserId.isNotEmpty &&
+            r.contactUserId != currentUserUid) {
+          _foundId = r.contactUserId;
+          _foundName = r.savedName.isNotEmpty ? r.savedName : r.matchedFullName;
+          _foundAvatar = r.matchedAvatarUrl;
+          _foundPhone = digits.length == 10 ? '0$digits' : digits;
+          _model.selectedContactUserId = _foundId;
+        }
+      });
+    });
+  }
+
   @override
   void setState(VoidCallback callback) {
     super.setState(callback);
@@ -52,6 +96,7 @@ class _SendGiftcardToFriendsWidgetState
 
   @override
   void dispose() {
+    _lookupTimer?.cancel();
     _model.maybeDispose();
 
     super.dispose();
@@ -113,6 +158,8 @@ class _SendGiftcardToFriendsWidgetState
                     hoverColor: Colors.transparent,
                     highlightColor: Colors.transparent,
                     onTap: () async {
+                      // Only a valid email or a SchatzApp user can receive.
+                      if (!_recipientOk) return;
                       FFAppState().walletPinBuffer = '';
                       safeSetState(() {});
                       FFAppState().walletPinResult = false;
@@ -128,7 +175,9 @@ class _SendGiftcardToFriendsWidgetState
                             child: ReviewPurchaseWidget(
                               brandName: 'Schatz Giftcard',
                               selectedAmount: widget.schatzAmount,
-                              recipientEmail: _model.textController.text,
+                              recipientEmail: _isEmail
+                                  ? _model.textController.text
+                                  : _foundPhone,
                               onRecheck: () async {
                                 Navigator.pop(context);
                               },
@@ -176,7 +225,9 @@ class _SendGiftcardToFriendsWidgetState
                                       await actions.purchaseSchatzGiftCard(
                                     widget.schatzAmount!,
                                     'recipient',
-                                    _model.textController.text,
+                                    _isEmail
+                                        ? _model.textController.text.trim()
+                                        : _foundPhone,
                                     _model.selectedContactUserId,
                                   );
                                   if (functions.getJsonFieldAsString(
@@ -232,7 +283,9 @@ class _SendGiftcardToFriendsWidgetState
                       width: 40.0,
                       height: 40.0,
                       decoration: BoxDecoration(
-                        color: FlutterFlowTheme.of(context).primary,
+                        color: FlutterFlowTheme.of(context)
+                            .primary
+                            .withOpacity(_recipientOk ? 1.0 : 0.35),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
@@ -280,6 +333,7 @@ class _SendGiftcardToFriendsWidgetState
                     child: TextFormField(
                       controller: _model.textController,
                       focusNode: _model.textFieldFocusNode,
+                      onChanged: _onRecipientChanged,
                       autofocus: false,
                       enabled: true,
                       textInputAction: TextInputAction.done,
@@ -386,249 +440,87 @@ class _SendGiftcardToFriendsWidgetState
                   ),
                 ),
               ),
-              FutureBuilder<List<ContactsRow>>(
-                future: ContactsTable().queryRows(
-                  queryFn: (q) => q
-                      .eqOrNull(
-                        'owner_id',
-                        currentUserUid,
-                      )
-                      .not(
-                        'contact_user_id',
-                        'is',
-                        null,
-                      )
-                      .orGroupOrNull(orFilterGroup([
-                        orFilterLeaf(
-                            'saved_name',
-                            'eq',
-                            _model.textController.text != ''
-                                ? _model.textController.text
-                                : ''),
-                        orFilterLeaf(
-                            'phone_number',
-                            'eq',
-                            _model.textController.text != ''
-                                ? _model.textController.text
-                                : ''),
-                      ], isAnd: false)),
+              if (_looking)
+                const Padding(
+                  padding: EdgeInsets.only(top: 16),
+                  child: Center(
+                    child: SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  ),
                 ),
-                builder: (context, snapshot) {
-                  // Customize what your widget looks like when it's loading.
-                  if (!snapshot.hasData) {
-                    return Center(
-                      child: SizedBox(
-                        width: 50.0,
-                        height: 50.0,
-                        child: CircularProgressIndicator(
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            FlutterFlowTheme.of(context).primary,
-                          ),
-                        ),
-                      ),
-                    );
-                  }
-                  List<ContactsRow> contactListViewContactsRowList =
-                      snapshot.data!;
-
-                  return ListView.builder(
-                    padding: EdgeInsets.zero,
-                    shrinkWrap: true,
-                    scrollDirection: Axis.vertical,
-                    itemCount: contactListViewContactsRowList.length,
-                    itemBuilder: (context, contactListViewIndex) {
-                      final contactListViewContactsRow =
-                          contactListViewContactsRowList[contactListViewIndex];
-                      return Padding(
-                        padding:
-                            EdgeInsetsDirectional.fromSTEB(0.0, 10.0, 0.0, 0.0),
-                        child: InkWell(
-                          splashColor: Colors.transparent,
-                          focusColor: Colors.transparent,
-                          hoverColor: Colors.transparent,
-                          highlightColor: Colors.transparent,
-                          onTap: () async {
-                            _model.selectedContactUserId =
-                                contactListViewContactsRow.contactUserId;
-                            safeSetState(() {});
-                          },
-                          child: Container(
-                            width: double.infinity,
-                            height: 73.0,
-                            decoration: BoxDecoration(
-                              color: FlutterFlowTheme.of(context).alternate,
-                              borderRadius: BorderRadius.circular(10.0),
-                              border: Border.all(
-                                color: Color(0xFFD0BFF2),
-                              ),
-                            ),
-                            child: Padding(
-                              padding: EdgeInsetsDirectional.fromSTEB(
-                                  15.0, 0.0, 10.0, 0.0),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.max,
-                                mainAxisAlignment:
-                                    (FFMainAxisAlignment.spaceBetween)
-                                        .flutterValue,
-                                children: [
-                                  Flexible(
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.max,
-                                      mainAxisAlignment:
-                                          (FFMainAxisAlignment.start)
-                                              .flutterValue,
-                                      children: [
-                                        Container(
-                                          width: 50.0,
-                                          height: 50.0,
-                                          clipBehavior: Clip.antiAlias,
-                                          decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                          ),
-                                          child: cachedNetworkImage(
-                                            valueOrDefault<String>(
-                                              '',
-                                              'https://plus.unsplash.com/premium_photo-1739786996022-5ed5b56834e2?q=80&w=580&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
-                                            ),
-                                            fit: BoxFit.cover,
-                                          ),
-                                        ),
-                                        Expanded(
-                                          child: Padding(
-                                            padding:
-                                                EdgeInsetsDirectional.fromSTEB(
-                                                    15.0, 0.0, 0.0, 0.0),
-                                            child: Column(
-                                              mainAxisSize: MainAxisSize.max,
-                                              mainAxisAlignment:
-                                                  (FFMainAxisAlignment.center)
-                                                      .flutterValue,
-                                              crossAxisAlignment:
-                                                  (FFCrossAxisAlignment.start)
-                                                      .flutterValue,
-                                              textBaseline:
-                                                  TextBaseline.alphabetic,
-                                              children: [
-                                                Text(
-                                                  FFLocalizations.of(context)
-                                                      .getText(
-                                                    'em9irnaa' /* Recipient */,
-                                                  ),
-                                                  style: FlutterFlowTheme.of(
-                                                          context)
-                                                      .bodyMedium
-                                                      .override(
-                                                        font: GoogleFonts
-                                                            .plusJakartaSans(
-                                                          fontWeight:
-                                                              FontWeight.w500,
-                                                          fontStyle:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .bodyMedium
-                                                                  .fontStyle,
-                                                        ),
-                                                        color:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .secondaryText,
-                                                        fontSize: 12.0,
-                                                        letterSpacing: 0.0,
-                                                        fontWeight:
-                                                            FontWeight.w500,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .fontStyle,
-                                                      ),
-                                                ),
-                                                Text(
-                                                  valueOrDefault<String>(
-                                                    contactListViewContactsRow
-                                                        .savedName,
-                                                    'Name',
-                                                  ),
-                                                  maxLines: 1,
-                                                  style: FlutterFlowTheme.of(
-                                                          context)
-                                                      .bodyMedium
-                                                      .override(
-                                                        font: GoogleFonts
-                                                            .plusJakartaSans(
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                          fontStyle:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .bodyMedium
-                                                                  .fontStyle,
-                                                        ),
-                                                        letterSpacing: 0.0,
-                                                        fontWeight:
-                                                            FontWeight.bold,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .fontStyle,
-                                                      ),
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                ),
-                                                AutoSizeText(
-                                                  valueOrDefault<String>(
-                                                    contactListViewContactsRow
-                                                        .phoneNumber,
-                                                    '+234 903 287 7996',
-                                                  ),
-                                                  maxLines: 1,
-                                                  style: FlutterFlowTheme.of(
-                                                          context)
-                                                      .bodyMedium
-                                                      .override(
-                                                        font: GoogleFonts
-                                                            .plusJakartaSans(
-                                                          fontWeight:
-                                                              FontWeight.w600,
-                                                          fontStyle:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .bodyMedium
-                                                                  .fontStyle,
-                                                        ),
-                                                        color:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .secondaryText,
-                                                        fontSize: 11.0,
-                                                        letterSpacing: 0.0,
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .fontStyle,
-                                                      ),
-                                                ),
-                                              ].divide(SizedBox(height: 3.0)),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+              if (_foundId.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 15, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: FlutterFlowTheme.of(context).alternate,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFFD0BFF2)),
+                    ),
+                    child: Row(
+                      children: [
+                        ClipOval(
+                          child: SizedBox(
+                            width: 50,
+                            height: 50,
+                            child: _foundAvatar.startsWith('http')
+                                ? cachedNetworkImage(_foundAvatar,
+                                    fit: BoxFit.cover)
+                                : Container(
+                                    color: const Color(0xFFE4DAEF),
+                                    child: const Icon(Icons.person,
+                                        color: Color(0xFF935CCC)),
                                   ),
-                                ],
-                              ),
-                            ),
                           ),
                         ),
-                      );
-                    },
-                  );
-                },
-              ),
+                        const SizedBox(width: 15),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(custom_widgets.tr('Recipient'),
+                                  style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 12,
+                                      color: FlutterFlowTheme.of(context)
+                                          .secondaryText)),
+                              Text(_foundName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700)),
+                              Text(_foundPhone,
+                                  style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 13,
+                                      color: FlutterFlowTheme.of(context)
+                                          .secondaryText)),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              if (!_looking &&
+                  !_recipientOk &&
+                  _model.textController.text
+                          .replaceAll(RegExp(r'[^0-9]'), '')
+                          .length >=
+                      10)
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Text(
+                    custom_widgets.tr('No SchatzApp user with this number'),
+                    style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12, color: const Color(0xFFDF1609)),
+                  ),
+                ),
               if (functions.isValidEmail(_model.textController.text) == true)
                 Padding(
                   padding: EdgeInsetsDirectional.fromSTEB(0.0, 10.0, 0.0, 0.0),

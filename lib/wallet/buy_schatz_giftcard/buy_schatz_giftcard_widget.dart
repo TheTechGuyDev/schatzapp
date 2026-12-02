@@ -2577,8 +2577,6 @@ Schatz Gift Cards */
                                                   .secondary,
                                         ),
                                       );
-                                    await custom_widgets.openPurchaseReceipt(
-                                        context, _model.purchaseResult!);
                                     }
                                   },
                                   child: Container(
@@ -2952,6 +2950,11 @@ Schatz Gift Cards */
                                                                   .secondary,
                                                         ),
                                                       );
+                                                      await custom_widgets
+                                                          .openPurchaseReceipt(
+                                                              context,
+                                                              _model
+                                                                  .purchaseResult!);
                                                     } else {
                                                       ScaffoldMessenger.of(
                                                               context)

@@ -941,7 +941,8 @@ class _WalletLimitsViewState extends State<WalletLimitsView> {
 Future<void> openPurchaseReceipt(
     BuildContext sheetContext, String resultJson) async {
   final router = GoRouter.of(sheetContext);
-  if (Navigator.of(sheetContext).canPop()) Navigator.of(sheetContext).pop();
+  // Close every open sheet (review, recipient) before showing the receipt.
+  Navigator.of(sheetContext).popUntil((r) => r is! PopupRoute);
   String? id;
   try {
     final r = jsonDecode(resultJson);
