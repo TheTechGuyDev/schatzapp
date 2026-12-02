@@ -836,7 +836,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
                 shape: BoxShape.circle,
               ),
               child: FaIcon(
-                FontAwesomeIcons.comment,
+                FaIconData(kSchatzChatIcon),
                 color: theme.primary,
                 size: 38,
               ),

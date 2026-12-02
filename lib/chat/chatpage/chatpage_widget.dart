@@ -59,10 +59,26 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
 
+  /// The other person hides their online status (Ghost mode).
+  bool _presenceHidden = false;
+
+  Future<void> _loadPresenceHidden() async {
+    final id = widget.otherUserId ?? '';
+    if (id.isEmpty) return;
+    try {
+      final r = await SupaFlow.client
+          .rpc('presence_hidden', params: {'p_user': id});
+      if (mounted && r is bool && r != _presenceHidden) {
+        safeSetState(() => _presenceHidden = r);
+      }
+    } catch (_) {}
+  }
+
   @override
   void initState() {
     super.initState();
     _model = createModel(context, () => ChatpageModel());
+    _loadPresenceHidden();
     if ((widget.conversationId ?? '').isNotEmpty) {
       actions.peerByConversation[widget.conversationId!] =
           widget.otherUserId ?? '';
@@ -317,9 +333,10 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                 ),
                                               ),
                                             ),
-                                            if (_model.otherUserProfile
-                                                    ?.isOnline ==
-                                                true)
+                                            if (!_presenceHidden &&
+                                                _model.otherUserProfile
+                                                        ?.isOnline ==
+                                                    true)
                                               Container(
                                                 width: 13.0,
                                                 height: 13.0,
@@ -368,91 +385,61 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                 },
                                               );
                                             },
+                                            // Name, then Online (green) or
+                                            // Offline (grey). In Ghost mode only
+                                            // the name shows, centred.
                                             child: Column(
                                               mainAxisSize: MainAxisSize.max,
                                               mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
+                                                  MainAxisAlignment.center,
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.start,
                                               children: [
-                                                Expanded(
-                                                  child: Text(
-                                                    valueOrDefault<String>(
-                                                      widget.displayName,
-                                                      'Emma Johnson Mr Kesta Wealth 234',
-                                                    ),
-                                                    maxLines: 1,
-                                                    style: FlutterFlowTheme.of(
+                                                Text(
+                                                  valueOrDefault<String>(
+                                                    widget.displayName,
+                                                    'SchatzApp user',
+                                                  ),
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: GoogleFonts
+                                                      .plusJakartaSans(
+                                                    fontWeight: FontWeight.bold,
+                                                    fontSize: 15.0,
+                                                    color: FlutterFlowTheme.of(
                                                             context)
-                                                        .bodyMedium
-                                                        .override(
-                                                          font: GoogleFonts
-                                                              .plusJakartaSans(
-                                                            fontWeight:
-                                                                FontWeight.bold,
-                                                            fontStyle:
-                                                                FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .bodyMedium
-                                                                    .fontStyle,
-                                                          ),
-                                                          fontSize: 15.0,
-                                                          letterSpacing: 0.0,
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                          fontStyle:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .bodyMedium
-                                                                  .fontStyle,
-                                                        ),
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
+                                                        .primaryText,
                                                   ),
                                                 ),
-                                                if (_model.otherUserProfile
-                                                        ?.isOnline ==
-                                                    true)
+                                                if (!_presenceHidden) ...[
+                                                  const SizedBox(height: 3),
                                                   Text(
-                                                    FFLocalizations.of(context)
-                                                        .getText(
-                                                      '5hpucbuz' /* Online */,
+                                                    _model.otherUserProfile
+                                                                ?.isOnline ==
+                                                            true
+                                                        ? FFLocalizations.of(
+                                                                context)
+                                                            .getText(
+                                                            '5hpucbuz' /* Online */,
+                                                          )
+                                                        : custom_widgets
+                                                            .tr('Offline'),
+                                                    style: GoogleFonts
+                                                        .plusJakartaSans(
+                                                      fontSize: 12.0,
+                                                      color: _model
+                                                                  .otherUserProfile
+                                                                  ?.isOnline ==
+                                                              true
+                                                          ? const Color(
+                                                              0xFF2FBF4B)
+                                                          : const Color(
+                                                              0xFF8A8F98),
                                                     ),
-                                                    style: FlutterFlowTheme.of(
-                                                            context)
-                                                        .bodyMedium
-                                                        .override(
-                                                          font: GoogleFonts
-                                                              .plusJakartaSans(
-                                                            fontWeight:
-                                                                FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .bodyMedium
-                                                                    .fontWeight,
-                                                            fontStyle:
-                                                                FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .bodyMedium
-                                                                    .fontStyle,
-                                                          ),
-                                                          color:
-                                                              Color(0xFF2FFB4B),
-                                                          fontSize: 12.0,
-                                                          letterSpacing: 0.0,
-                                                          fontWeight:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .bodyMedium
-                                                                  .fontWeight,
-                                                          fontStyle:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .bodyMedium
-                                                                  .fontStyle,
-                                                        ),
                                                   ),
-                                              ].divide(SizedBox(height: 5.0)),
+                                                ],
+                                              ],
                                             ),
                                           ),
                                         ),

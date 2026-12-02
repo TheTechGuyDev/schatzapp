@@ -60,6 +60,93 @@ class _AirtimeWidgetState extends State<AirtimeWidget> {
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
 
+  // Finds the network for the typed number (also used after picking
+  // a contact).
+  Future<void> _onPhoneChanged() async {
+                                                  await Future.delayed(
+                                                    Duration(
+                                                      milliseconds: 100,
+                                                    ),
+                                                  );
+                                                  _model.operatorResult =
+                                                      await actions
+                                                          .detectReloadlyOperator(
+                                                    _model
+                                                        .phoneTextFieldTextController
+                                                        .text,
+                                                    FFAppState()
+                                                        .selectedCountry
+                                                        .isoCode,
+                                                  );
+                                                  _model.operatorId = functions
+                                                      .getJsonFieldAsString(
+                                                          _model
+                                                              .operatorResult!,
+                                                          '\$.operatorId');
+                                                  safeSetState(() {});
+                                                  _model.operatorName = functions
+                                                      .getJsonFieldAsString(
+                                                          _model
+                                                              .operatorResult!,
+                                                          '\$.operatorName');
+                                                  safeSetState(() {});
+                                                  _model.operatorLogoUrl =
+                                                      functions
+                                                          .getJsonFieldAsString(
+                                                              _model
+                                                                  .operatorResult!,
+                                                              '\$.logoUrl');
+                                                  safeSetState(() {});
+                                                  _model.operatorCurrency =
+                                                      functions
+                                                          .getJsonFieldAsString(
+                                                              _model
+                                                                  .operatorResult!,
+                                                              '\$.currency');
+                                                  safeSetState(() {});
+                                                  _model.operatorAmountsJson =
+                                                      functions
+                                                          .getJsonFieldAsString(
+                                                              _model
+                                                                  .operatorResult!,
+                                                              '\$.amounts');
+                                                  safeSetState(() {});
+                                                  _model.denominationType =
+                                                      functions.getJsonFieldAsString(
+                                                          _model
+                                                              .operatorResult!,
+                                                          '\$.denominationType');
+                                                  safeSetState(() {});
+                                                  _model.minAmount = functions
+                                                      .getJsonFieldAsDouble(
+                                                          _model
+                                                              .operatorResult!,
+                                                          '\$.minAmount');
+                                                  safeSetState(() {});
+                                                  _model.maxAmount = functions
+                                                      .getJsonFieldAsDouble(
+                                                          _model
+                                                              .operatorResult!,
+                                                          '\$.maxAmount');
+                                                  safeSetState(() {});
+                                                  _model.amountsList = functions
+                                                      .parseAmountsList(_model
+                                                          .operatorAmountsJson)
+                                                      .toList()
+                                                      .cast<double>();
+                                                  safeSetState(() {});
+
+                                                  safeSetState(() {});
+                                                }
+
+  Future<void> _pickContactNumber() async {
+    final phone = await custom_widgets.ChatExtras.pickPhoneNumber(context);
+    if (phone == null || phone.isEmpty || !mounted) return;
+    _model.phoneTextFieldTextController!.text = phone;
+    safeSetState(() {});
+    await _onPhoneChanged();
+  }
+
   @override
   void dispose() {
     _model.dispose();
@@ -289,82 +376,7 @@ class _AirtimeWidgetState extends State<AirtimeWidget> {
                                                   EasyDebounce.debounce(
                                                 '_model.phoneTextFieldTextController',
                                                 Duration(milliseconds: 2000),
-                                                () async {
-                                                  await Future.delayed(
-                                                    Duration(
-                                                      milliseconds: 100,
-                                                    ),
-                                                  );
-                                                  _model.operatorResult =
-                                                      await actions
-                                                          .detectReloadlyOperator(
-                                                    _model
-                                                        .phoneTextFieldTextController
-                                                        .text,
-                                                    FFAppState()
-                                                        .selectedCountry
-                                                        .isoCode,
-                                                  );
-                                                  _model.operatorId = functions
-                                                      .getJsonFieldAsString(
-                                                          _model
-                                                              .operatorResult!,
-                                                          '\$.operatorId');
-                                                  safeSetState(() {});
-                                                  _model.operatorName = functions
-                                                      .getJsonFieldAsString(
-                                                          _model
-                                                              .operatorResult!,
-                                                          '\$.operatorName');
-                                                  safeSetState(() {});
-                                                  _model.operatorLogoUrl =
-                                                      functions
-                                                          .getJsonFieldAsString(
-                                                              _model
-                                                                  .operatorResult!,
-                                                              '\$.logoUrl');
-                                                  safeSetState(() {});
-                                                  _model.operatorCurrency =
-                                                      functions
-                                                          .getJsonFieldAsString(
-                                                              _model
-                                                                  .operatorResult!,
-                                                              '\$.currency');
-                                                  safeSetState(() {});
-                                                  _model.operatorAmountsJson =
-                                                      functions
-                                                          .getJsonFieldAsString(
-                                                              _model
-                                                                  .operatorResult!,
-                                                              '\$.amounts');
-                                                  safeSetState(() {});
-                                                  _model.denominationType =
-                                                      functions.getJsonFieldAsString(
-                                                          _model
-                                                              .operatorResult!,
-                                                          '\$.denominationType');
-                                                  safeSetState(() {});
-                                                  _model.minAmount = functions
-                                                      .getJsonFieldAsDouble(
-                                                          _model
-                                                              .operatorResult!,
-                                                          '\$.minAmount');
-                                                  safeSetState(() {});
-                                                  _model.maxAmount = functions
-                                                      .getJsonFieldAsDouble(
-                                                          _model
-                                                              .operatorResult!,
-                                                          '\$.maxAmount');
-                                                  safeSetState(() {});
-                                                  _model.amountsList = functions
-                                                      .parseAmountsList(_model
-                                                          .operatorAmountsJson)
-                                                      .toList()
-                                                      .cast<double>();
-                                                  safeSetState(() {});
-
-                                                  safeSetState(() {});
-                                                },
+                                                _onPhoneChanged,
                                               ),
                                               autofocus: false,
                                               enabled: true,
@@ -528,12 +540,12 @@ class _AirtimeWidgetState extends State<AirtimeWidget> {
                                             ),
                                           ),
                                         ),
-                                        Icon(
+                                        InkWell(onTap: _pickContactNumber, borderRadius: BorderRadius.circular(20), child: Padding(padding: const EdgeInsets.all(4), child: Icon(
                                           Icons.person_outlined,
                                           color: FlutterFlowTheme.of(context)
                                               .primaryText,
                                           size: 24.0,
-                                        ),
+                                        ))),
                                       ],
                                     ),
                                   ),

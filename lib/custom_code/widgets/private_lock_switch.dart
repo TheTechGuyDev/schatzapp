@@ -204,10 +204,11 @@ class _PasswordSheetState extends State<_PasswordSheet> {
     final height = MediaQuery.sizeOf(context).height;
     return Padding(
       padding: MediaQuery.viewInsetsOf(context),
+      // Only as tall as its content, so it sits right above the keyboard.
       child: Container(
         width: double.infinity,
-        height: height * 0.8,
-        padding: const EdgeInsets.fromLTRB(16, 36, 16, 16),
+        constraints: BoxConstraints(maxHeight: height * 0.8),
+        padding: const EdgeInsets.fromLTRB(16, 32, 16, 24),
         decoration: const BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.vertical(top: Radius.circular(30)),

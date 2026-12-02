@@ -53,6 +53,88 @@ class _DataWidgetState extends State<DataWidget> {
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
 
+  // Finds the network for the typed number (also used after picking
+  // a contact).
+  Future<void> _onPhoneChanged() async {
+                                      await Future.delayed(
+                                        Duration(
+                                          milliseconds: 100,
+                                        ),
+                                      );
+                                      _model.dataOperatorResult = await actions
+                                          .detectReloadlyDataOperator(
+                                        _model.textController.text,
+                                        FFAppState().selectedCountry.isoCode,
+                                      );
+                                      _model.operatorId =
+                                          functions.getJsonFieldAsString(
+                                              _model.dataOperatorResult!,
+                                              '\$.operatorId');
+                                      _model.operatorName =
+                                          functions.getJsonFieldAsString(
+                                              _model.dataOperatorResult!,
+                                              '\$.operatorName');
+                                      _model.operatorLogoUrl =
+                                          functions.getJsonFieldAsString(
+                                              _model.dataOperatorResult!,
+                                              '\$.logoUrl');
+                                      _model.operatorCurrency =
+                                          functions.getJsonFieldAsString(
+                                              _model.dataOperatorResult!,
+                                              '\$.currency');
+                                      _model.operatorAmountsJson =
+                                          functions.getJsonFieldAsString(
+                                              _model.dataOperatorResult!,
+                                              '\$.amounts');
+                                      _model.operatorDescriptionsJson =
+                                          functions.getJsonFieldAsString(
+                                              _model.dataOperatorResult!,
+                                              '\$.descriptions');
+                                      _model.denominationType =
+                                          functions.getJsonFieldAsString(
+                                              _model.dataOperatorResult!,
+                                              '\$.denominationType');
+                                      _model.minAmount =
+                                          functions.getJsonFieldAsDouble(
+                                              _model.dataOperatorResult!,
+                                              '\$.minAmount');
+                                      _model.maxAmount =
+                                          functions.getJsonFieldAsDouble(
+                                              _model.dataOperatorResult!,
+                                              '\$.maxAmount');
+                                      _model.amountsList = functions
+                                          .parseAmountsList(
+                                              _model.operatorAmountsJson!)
+                                          .toList()
+                                          .cast<double>();
+                                      _model.bundleLabelsList = functions
+                                          .parseDataBundleLabels(
+                                              _model.operatorAmountsJson!,
+                                              _model.operatorDescriptionsJson!,
+                                              _model.operatorCurrency!)
+                                          .toList()
+                                          .cast<String>();
+                                      safeSetState(() {});
+                                      _model.fxRateToEurResult =
+                                          await actions.callFxRate(
+                                        _model.operatorCurrency!,
+                                        'EUR',
+                                      );
+                                      _model.fxRateToEur =
+                                          _model.fxRateToEurResult!;
+                                      safeSetState(() {});
+
+                                      safeSetState(() {});
+                                    }
+
+  Future<void> _pickContactNumber() async {
+    final phone = await custom_widgets.ChatExtras.pickPhoneNumber(context);
+    if (phone == null || phone.isEmpty || !mounted) return;
+    _model.textController!.text = phone;
+    safeSetState(() {});
+    await _onPhoneChanged();
+  }
+
   @override
   void dispose() {
     _model.dispose();
@@ -273,77 +355,7 @@ class _DataWidgetState extends State<DataWidget> {
                                   onChanged: (_) => EasyDebounce.debounce(
                                     '_model.textController',
                                     Duration(milliseconds: 2000),
-                                    () async {
-                                      await Future.delayed(
-                                        Duration(
-                                          milliseconds: 100,
-                                        ),
-                                      );
-                                      _model.dataOperatorResult = await actions
-                                          .detectReloadlyDataOperator(
-                                        _model.textController.text,
-                                        FFAppState().selectedCountry.isoCode,
-                                      );
-                                      _model.operatorId =
-                                          functions.getJsonFieldAsString(
-                                              _model.dataOperatorResult!,
-                                              '\$.operatorId');
-                                      _model.operatorName =
-                                          functions.getJsonFieldAsString(
-                                              _model.dataOperatorResult!,
-                                              '\$.operatorName');
-                                      _model.operatorLogoUrl =
-                                          functions.getJsonFieldAsString(
-                                              _model.dataOperatorResult!,
-                                              '\$.logoUrl');
-                                      _model.operatorCurrency =
-                                          functions.getJsonFieldAsString(
-                                              _model.dataOperatorResult!,
-                                              '\$.currency');
-                                      _model.operatorAmountsJson =
-                                          functions.getJsonFieldAsString(
-                                              _model.dataOperatorResult!,
-                                              '\$.amounts');
-                                      _model.operatorDescriptionsJson =
-                                          functions.getJsonFieldAsString(
-                                              _model.dataOperatorResult!,
-                                              '\$.descriptions');
-                                      _model.denominationType =
-                                          functions.getJsonFieldAsString(
-                                              _model.dataOperatorResult!,
-                                              '\$.denominationType');
-                                      _model.minAmount =
-                                          functions.getJsonFieldAsDouble(
-                                              _model.dataOperatorResult!,
-                                              '\$.minAmount');
-                                      _model.maxAmount =
-                                          functions.getJsonFieldAsDouble(
-                                              _model.dataOperatorResult!,
-                                              '\$.maxAmount');
-                                      _model.amountsList = functions
-                                          .parseAmountsList(
-                                              _model.operatorAmountsJson!)
-                                          .toList()
-                                          .cast<double>();
-                                      _model.bundleLabelsList = functions
-                                          .parseDataBundleLabels(
-                                              _model.operatorAmountsJson!,
-                                              _model.operatorDescriptionsJson!,
-                                              _model.operatorCurrency!)
-                                          .toList()
-                                          .cast<String>();
-                                      safeSetState(() {});
-                                      _model.fxRateToEurResult =
-                                          await actions.callFxRate(
-                                        _model.operatorCurrency!,
-                                        'EUR',
-                                      );
-                                      _model.fxRateToEur =
-                                          _model.fxRateToEurResult!;
-                                      safeSetState(() {});
-
-                                      safeSetState(() {});
-                                    },
+                                    _onPhoneChanged,
                                   ),
                                   autofocus: false,
                                   enabled: true,
@@ -469,11 +481,11 @@ class _DataWidgetState extends State<DataWidget> {
                                 ),
                               ),
                             ),
-                            Icon(
+                            InkWell(onTap: _pickContactNumber, borderRadius: BorderRadius.circular(20), child: Padding(padding: const EdgeInsets.all(4), child: Icon(
                               Icons.person_outlined,
                               color: FlutterFlowTheme.of(context).primaryText,
                               size: 24.0,
-                            ),
+                            ))),
                           ],
                         ),
                       ),
@@ -665,10 +677,9 @@ class _DataWidgetState extends State<DataWidget> {
                         child: Align(
                           alignment: AlignmentDirectional(0.0, 0.0),
                           child: Text(
-                            valueOrDefault<String>(
-                              _model.selectedPlanLabel,
-                              'Select a Data Plan',
-                            ),
+                            _model.selectedPlanLabel.trim().isEmpty
+                                ? custom_widgets.tr('Tap to choose a plan')
+                                : _model.selectedPlanLabel,
                             style: FlutterFlowTheme.of(context)
                                 .bodyMedium
                                 .override(

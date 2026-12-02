@@ -232,6 +232,9 @@ class _GiftcardpurchaseWidgetState extends State<GiftcardpurchaseWidget> {
                                             onTap: () async {
                                               _model.selectedAmount =
                                                   amountItem;
+                                              _model
+                                                  .customAmountTextFieldTextController
+                                                  ?.clear();
                                               safeSetState(() {});
                                             },
                                             child: Container(
@@ -360,18 +363,17 @@ class _GiftcardpurchaseWidgetState extends State<GiftcardpurchaseWidget> {
                                                     .customAmountTextFieldTextController,
                                                 focusNode: _model
                                                     .customAmountTextFieldFocusNode,
-                                                onChanged: (_) =>
-                                                    EasyDebounce.debounce(
-                                                  '_model.customAmountTextFieldTextController',
-                                                  Duration(milliseconds: 2000),
-                                                  () async {
-                                                    _model.selectedAmount =
-                                                        double.parse(_model
-                                                            .customAmountTextFieldTextController
-                                                            .text);
+                                                // Saved on every key press so
+                                                // Buy always uses the typed amount.
+                                                onChanged: (v) {
+                                                  final a = double.tryParse(v
+                                                      .replaceAll(',', '')
+                                                      .trim());
+                                                  if (a != null) {
+                                                    _model.selectedAmount = a;
                                                     safeSetState(() {});
-                                                  },
-                                                ),
+                                                  }
+                                                },
                                                 autofocus: false,
                                                 enabled: true,
                                                 obscureText: false,
@@ -939,6 +941,17 @@ class _GiftcardpurchaseWidgetState extends State<GiftcardpurchaseWidget> {
                                           onPressed: _model.isProcessing
                                               ? null
                                               : () async {
+                                                  final typed = double.tryParse(
+                                                      (_model.customAmountTextFieldTextController
+                                                                  ?.text ??
+                                                              '')
+                                                          .replaceAll(',', '')
+                                                          .trim());
+                                                  if (typed != null &&
+                                                      typed > 0) {
+                                                    _model.selectedAmount =
+                                                        typed;
+                                                  }
                                                   await showModalBottomSheet(
                                                     isScrollControlled: true,
                                                     backgroundColor:

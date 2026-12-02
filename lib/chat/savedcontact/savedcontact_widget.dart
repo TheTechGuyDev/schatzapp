@@ -518,9 +518,10 @@ class _SavedcontactWidgetState extends State<SavedcontactWidget>
                                                       MainAxisAlignment.center,
                                                   children: [
                                                     Icon(
-                                                      Icons.sms,
+                                                      custom_widgets
+                                                          .kSchatzChatIcon,
                                                       color: Color(0xFF935CCC),
-                                                      size: 26.0,
+                                                      size: 24.0,
                                                     ),
                                                     Text(
                                                       FFLocalizations.of(

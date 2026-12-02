@@ -1040,7 +1040,7 @@ class _ModernCallViewState extends State<ModernCallView>
               ),
             if (widget.conversationId.isNotEmpty)
               ListTile(
-                leading: const Icon(Icons.chat_bubble_outline_rounded,
+                leading: const Icon(kSchatzChatIcon,
                     color: _purple),
                 title: Text(tr('Open chat'), style: TextStyle(color: _ink)),
                 onTap: () {
@@ -1085,7 +1085,7 @@ class _ModernCallViewState extends State<ModernCallView>
             _roundIcon(Icons.person_add_alt_1_rounded, _addPeople),
             if (widget.conversationId.isNotEmpty) ...[
               const SizedBox(width: 10),
-              _roundIcon(Icons.chat_bubble_outline_rounded, _openChat),
+              _roundIcon(kSchatzChatIcon, _openChat),
             ],
           ],
         ),

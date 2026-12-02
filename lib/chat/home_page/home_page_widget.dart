@@ -103,6 +103,10 @@ class _HomePageWidgetState extends State<HomePageWidget>
         safeSetState(() {});
       }
       _model.hasWallet = _model.walletQueryResult!.length > 0;
+      // Signed out of the wallet only: show the wallet Log In screen.
+      if (_model.hasWallet && await custom_widgets.WalletSession.load()) {
+        _model.hasWallet = false;
+      }
       safeSetState(() {});
       if (_model.hasWallet == true) {
         _model.hasPinResult = await actions.checkHasPin();
@@ -148,6 +152,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
     });
 
     custom_widgets.homeTabRequest.addListener(_onHomeTabRequest);
+    custom_widgets.WalletSession.signedOut.addListener(_onWalletSession);
     // In-app reminders for scheduled calls in any of my chats.
     custom_widgets.ScheduledCallReminder.start();
     WidgetsBinding.instance.addPostFrameCallback(
@@ -169,6 +174,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
             );
             if (w.isNotEmpty && mounted) {
               final st = w.first.kycStatus ?? _model.kycStatus;
+              if (custom_widgets.WalletSession.signedOut.value) return;
               if (st != _model.kycStatus || !_model.hasWallet) {
                 safeSetState(() {
                   _model.kycStatus = st;
@@ -236,6 +242,13 @@ class _HomePageWidgetState extends State<HomePageWidget>
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
 
+  void _onWalletSession() {
+    if (!mounted) return;
+    if (custom_widgets.WalletSession.signedOut.value && _model.hasWallet) {
+      safeSetState(() => _model.hasWallet = false);
+    }
+  }
+
   void _onHomeTabRequest() {
     final i = custom_widgets.homeTabRequest.value;
     if (i == null || !mounted) return;
@@ -247,6 +260,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
   @override
   void dispose() {
     custom_widgets.homeTabRequest.removeListener(_onHomeTabRequest);
+    custom_widgets.WalletSession.signedOut.removeListener(_onWalletSession);
     _model.dispose();
 
     super.dispose();
@@ -467,8 +481,19 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                               size: 24.0,
                                                             ),
                                                           ),
+                                                          // Profile (no longer
+                                                          // on the bottom bar).
+                                                          custom_widgets
+                                                              .MyAvatarButton(
+                                                            size: 34,
+                                                            onTap: () =>
+                                                                _model
+                                                                    .tabBarController1
+                                                                    ?.animateTo(
+                                                                        4),
+                                                          ),
                                                         ].divide(SizedBox(
-                                                            width: 25.0)),
+                                                            width: 20.0)),
                                                       ),
                                                     ],
                                                   ),
@@ -8171,13 +8196,6 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                       'FontAwesomeBrands',
                                                   fontPackage:
                                                       'font_awesome_flutter'))),
-                                        ),
-                                        custom_widgets.GlassNavItem(
-                                          label: FFLocalizations.of(context)
-                                              .getText(
-                                                  'gbmkx8os' /* Profile */),
-                                          icon: const Icon(
-                                              Icons.person_3_outlined),
                                         ),
                                       ],
                                     ),

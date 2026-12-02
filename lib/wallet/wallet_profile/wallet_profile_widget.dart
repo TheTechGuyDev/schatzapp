@@ -6,6 +6,7 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/index.dart';
 import 'package:flutter/material.dart';
+import '/custom_code/widgets/index.dart' as custom_widgets;
 import 'package:flutter/scheduler.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -1295,13 +1296,42 @@ class _WalletProfileWidgetState extends State<WalletProfileWidget> {
                                 hoverColor: Colors.transparent,
                                 highlightColor: Colors.transparent,
                                 onTap: () async {
-                                  GoRouter.of(context).prepareAuthEvent();
-                                  await authManager.signOut();
-                                  GoRouter.of(context).clearRedirectLocation();
-
-                                  context.goNamedAuth(
-                                      SplashScreenWidget.routeName,
-                                      context.mounted);
+                                  // Logs out of the wallet only; chats stay
+                                  // signed in. The PIN is needed to come back.
+                                  final ok = await showDialog<bool>(
+                                    context: context,
+                                    builder: (ctx) => AlertDialog(
+                                      title: Text(custom_widgets.tr(
+                                          'Log out of wallet?')),
+                                      content: Text(custom_widgets.tr(
+                                          'Your chats stay signed in. You will need your PIN to open your wallet again.')),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () =>
+                                              Navigator.pop(ctx, false),
+                                          child: Text(
+                                              custom_widgets.tr('Cancel')),
+                                        ),
+                                        TextButton(
+                                          onPressed: () =>
+                                              Navigator.pop(ctx, true),
+                                          child: Text(
+                                            custom_widgets.tr('Log out'),
+                                            style: const TextStyle(
+                                                color: Color(0xFFDF1609)),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                  if (ok != true || !context.mounted) return;
+                                  await custom_widgets.WalletSession
+                                      .setSignedOut(true);
+                                  FFAppState().walletPinResult = false;
+                                  custom_widgets.homeTabRequest.value = 2;
+                                  if (context.mounted) {
+                                    context.goNamed(HomePageWidget.routeName);
+                                  }
                                 },
                                 child: Row(
                                   mainAxisSize: MainAxisSize.max,

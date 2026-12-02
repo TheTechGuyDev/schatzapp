@@ -1,6 +1,7 @@
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
+import '/custom_code/widgets/index.dart' as custom_widgets;
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'user_link_optionsection_model.dart';
@@ -127,7 +128,7 @@ class _UserLinkOptionsectionWidgetState
                   mainAxisSize: MainAxisSize.max,
                   children: [
                     Icon(
-                      Icons.chat_rounded,
+                      custom_widgets.kSchatzChatIcon,
                       color: FlutterFlowTheme.of(context).primaryText,
                       size: 24.0,
                     ),

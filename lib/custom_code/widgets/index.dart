@@ -115,7 +115,7 @@ export '/custom_code/widgets/private_lock_subtitle.dart'
 export '/custom_code/widgets/linked_web_devices.dart' show LinkedWebDevices;
 export '/custom_code/widgets/link_with_code_view.dart' show LinkWithCodeView;
 export 'glass_nav_bar.dart'
-    show GlassNavBar, GlassNavItem, useGlassNavBar, DrawerNavBar, homeTabRequest;
+    show GlassNavBar, GlassNavItem, useGlassNavBar, DrawerNavBar, homeTabRequest, kSchatzChatIcon, MyAvatarButton;
 export 'lock_privacy_gate.dart' show LockPrivacyGate;
 export 'do_not_disturb_sheet.dart' show DoNotDisturbSheet;
 export 'disappearing_messages_sheet.dart'
@@ -133,9 +133,9 @@ export 'close_account_view.dart' show CloseAccountView;
 export 'invite_friends_sheet.dart' show InviteFriendsSheet;
 export 'privacy_ghost_toggles.dart' show PrivacyGhostToggles, MyBio;
 export 'stories_search_page.dart' show StoriesSearchPage;
-export 'wallet_pin_sign_in.dart' show walletPinSignIn;
+export 'wallet_pin_sign_in.dart' show walletPinSignIn, WalletSession;
 export 'wallet_pages.dart'
-    show WalletDonationView, WalletStatementView, WalletHelpView, WalletLimitsView;
+    show WalletDonationView, WalletStatementView, WalletHelpView, WalletLimitsView, openPurchaseReceipt;
 export 'chat_extras.dart' show ChatExtras;
 export 'app_tr.dart' show tr;
 export 'story_link_preview.dart' show StoryLinkPreview;

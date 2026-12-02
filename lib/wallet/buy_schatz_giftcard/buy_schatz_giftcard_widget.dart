@@ -11,6 +11,7 @@ import '/custom_code/actions/index.dart' as actions;
 import '/flutter_flow/custom_functions.dart' as functions;
 import 'package:easy_debounce/easy_debounce.dart';
 import 'package:flutter/material.dart';
+import '/custom_code/widgets/index.dart' as custom_widgets;
 import 'package:flutter/services.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -2576,6 +2577,8 @@ Schatz Gift Cards */
                                                   .secondary,
                                         ),
                                       );
+                                    await custom_widgets.openPurchaseReceipt(
+                                        context, _model.purchaseResult!);
                                     }
                                   },
                                   child: Container(

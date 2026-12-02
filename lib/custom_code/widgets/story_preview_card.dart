@@ -12,6 +12,8 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
 import 'package:google_fonts/google_fonts.dart';
+import 'package:video_player/video_player.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 class StoryPreviewCard extends StatefulWidget {
   const StoryPreviewCard({
@@ -88,11 +90,24 @@ class _StoryPreviewCardState extends State<StoryPreviewCard> {
         ),
       );
     } else if (widget.item.mediaType == 'video') {
+      final url = widget.item.mediaUrl;
+      final poster = _posterUrl(url);
       content = Stack(
         alignment: Alignment.center,
+        fit: StackFit.expand,
         children: [
           Container(color: Colors.black87),
-          const Icon(Icons.play_circle_fill, color: Colors.white70, size: 40),
+          if (poster.isNotEmpty)
+            cachedNetworkImage(
+              poster,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => _VideoFirstFrame(url: url),
+            )
+          else if (url.isNotEmpty)
+            _VideoFirstFrame(url: url),
+          const Center(
+            child: Icon(Icons.play_circle_fill, color: Colors.white70, size: 40),
+          ),
         ],
       );
     } else {
@@ -106,6 +121,14 @@ class _StoryPreviewCardState extends State<StoryPreviewCard> {
       height: widget.height,
       child: content,
     );
+  }
+
+  // Picture saved beside phone-posted videos as "<name>_thumb.jpg".
+  String _posterUrl(String url) {
+    if (!url.contains('/status_media/')) return '';
+    final dot = url.lastIndexOf('.');
+    if (dot <= url.lastIndexOf('/')) return '';
+    return '${url.substring(0, dot)}_thumb.jpg';
   }
 
   List<Color> _parseGradientColors(String? hex) {
@@ -128,5 +151,61 @@ class _StoryPreviewCardState extends State<StoryPreviewCard> {
     }
     final single = parseOne(parts[0]);
     return [single, single];
+  }
+}
+
+
+/// First frame of a video, for videos posted without a saved picture
+/// (for example from the web).
+class _VideoFirstFrame extends StatefulWidget {
+  const _VideoFirstFrame({required this.url});
+  final String url;
+
+  @override
+  State<_VideoFirstFrame> createState() => _VideoFirstFrameState();
+}
+
+class _VideoFirstFrameState extends State<_VideoFirstFrame> {
+  VideoPlayerController? _c;
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _init();
+  }
+
+  Future<void> _init() async {
+    try {
+      // "#t=0.1" makes Safari draw a frame without playing.
+      final c = VideoPlayerController.networkUrl(
+          Uri.parse(kIsWeb ? '${widget.url}#t=0.1' : widget.url));
+      _c = c;
+      await c.initialize();
+      await c.setVolume(0);
+      await c.seekTo(const Duration(milliseconds: 100));
+      if (mounted) setState(() => _ready = true);
+    } catch (_) {}
+  }
+
+  @override
+  void dispose() {
+    _c?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = _c;
+    if (!_ready || c == null) return const SizedBox.shrink();
+    return FittedBox(
+      fit: BoxFit.cover,
+      clipBehavior: Clip.hardEdge,
+      child: SizedBox(
+        width: c.value.size.width > 0 ? c.value.size.width : 1,
+        height: c.value.size.height > 0 ? c.value.size.height : 1,
+        child: VideoPlayer(c),
+      ),
+    );
   }
 }

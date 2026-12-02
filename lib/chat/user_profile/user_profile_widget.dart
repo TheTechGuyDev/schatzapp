@@ -73,12 +73,12 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
       _model.lockKnown = true;
       safeSetState(() {});
       _model.myLockResult = await actions.isMyPrivateLock(
-        _model.profileStats!.conversationId,
+        (_model.profileStats?.conversationId ?? ''),
       );
       _model.myLock = _model.myLockResult!;
       safeSetState(() {});
       _model.saveResult = await actions.saveToGallerySetting(
-        _model.profileStats!.conversationId,
+        (_model.profileStats?.conversationId ?? ''),
         'get',
       );
       _model.saveGallery = _model.saveResult!;
@@ -86,7 +86,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
       _model.settingsLoaded = true;
       safeSetState(() {});
       _model.lockResult = await actions.isPrivateLocked(
-        _model.profileStats!.conversationId,
+        (_model.profileStats?.conversationId ?? ''),
       );
       _model.isPrivateLocked = _model.lockResult!;
       safeSetState(() {});
@@ -99,7 +99,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
       if (_model.profileStats?.conversationId != null &&
           _model.profileStats?.conversationId != '') {
         _model.lockCheck = await actions.isPrivateLocked(
-          _model.profileStats!.conversationId,
+          (_model.profileStats?.conversationId ?? ''),
         );
         _model.isPrivateLocked = _model.lockCheck!;
         safeSetState(() {});
@@ -1436,7 +1436,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                                               child: custom_widgets.PrivateLockSubtitle(
                                                                                 width: double.infinity,
                                                                                 height: 20.0,
-                                                                                conversationId: _model.profileStats!.conversationId,
+                                                                                conversationId: (_model.profileStats?.conversationId ?? ''),
                                                                                 isGroup: false,
                                                                               ),
                                                                             ),
@@ -1463,9 +1463,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                                     width: 60.0,
                                                                     height:
                                                                         40.0,
-                                                                    conversationId: _model
-                                                                        .profileStats!
-                                                                        .conversationId,
+                                                                    conversationId: (_model.profileStats?.conversationId ?? ''),
                                                                     isGroup:
                                                                         false,
                                                                   ),
@@ -1595,17 +1593,13 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                                 if (newValue) {
                                                                   await actions
                                                                       .saveToGallerySetting(
-                                                                    _model
-                                                                        .profileStats!
-                                                                        .conversationId,
+                                                                    (_model.profileStats?.conversationId ?? ''),
                                                                     'on',
                                                                   );
                                                                 } else {
                                                                   await actions
                                                                       .saveToGallerySetting(
-                                                                    _model
-                                                                        .profileStats!
-                                                                        .conversationId,
+                                                                    (_model.profileStats?.conversationId ?? ''),
                                                                     'off',
                                                                   );
                                                                 }
@@ -2155,8 +2149,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                     await actions
                                                         .clearChatHistory(
                                                       context,
-                                                      _model.profileStats!
-                                                          .conversationId,
+                                                      (_model.profileStats?.conversationId ?? ''),
                                                       currentUserUid,
                                                     );
                                                   },
@@ -2776,7 +2769,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                       width: 150.0,
                                       height: 150.0,
                                       avatarUrl: stackProfilesRow?.avatarUrl,
-                                      displayName: stackProfilesRow!.fullName,
+                                      displayName: (stackProfilesRow?.fullName ?? ''),
                                       radius: 75.0,
                                     ),
                                   );

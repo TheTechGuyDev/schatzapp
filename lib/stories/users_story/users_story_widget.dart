@@ -383,8 +383,10 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                                         .elementAtOrNull(
                                                             widget.groupIndex!)!
                                                         .items
-                                                        .elementAtOrNull(0)!
-                                                        .createdAt!,
+                                                        .elementAtOrNull(_model
+                                                            .currentStoryItemIndex)
+                                                        ?.createdAt ??
+                                                        getCurrentTimestamp,
                                                     locale: FFLocalizations.of(
                                                             context)
                                                         .languageCode,

@@ -73,6 +73,28 @@ class ChatExtras {
     }
   }
 
+  // ------------------------------------------- pick a number (airtime/data)
+  /// Opens saved and phone contacts; returns the chosen number as digits
+  /// (Nigerian +234 numbers are turned into the local 0... form).
+  static Future<String?> pickPhoneNumber(BuildContext context) async {
+    final picked = await showModalBottomSheet<Map<String, String>>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => const _ContactPickerSheet(),
+    );
+    final raw = picked?['phone'] ?? '';
+    var digits = raw.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.isEmpty) {
+      if (picked != null) _cxSay(context, 'This contact has no phone number');
+      return null;
+    }
+    if (digits.startsWith('234') && digits.length == 13) {
+      digits = '0${digits.substring(3)}';
+    }
+    return digits;
+  }
+
   // ------------------------------------------------------- share contact
   static Future<void> shareContact(
       BuildContext context, String conversationId) async {

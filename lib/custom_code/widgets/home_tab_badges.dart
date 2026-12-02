@@ -20,12 +20,16 @@ class HomeTabBadges extends StatefulWidget {
     this.height,
     required this.currentUserId,
     required this.selectedTab,
+    this.tabCount = 5,
   });
 
   final double? width;
   final double? height;
   final String currentUserId;
   final int selectedTab; // 0 Chats, 1 Calls, 2 Wallets, 3 Stories, 4 Profile
+
+  /// How many tabs the bar shows (4 when Profile is not on the bar).
+  final int tabCount;
 
   @override
   State<HomeTabBadges> createState() => _HomeTabBadgesState();
@@ -250,7 +254,9 @@ class _HomeTabBadgesState extends State<HomeTabBadges> {
 
   @override
   Widget build(BuildContext context) {
-    final counts = [_chats, _calls, _wallet, _stories, _profile];
+    final counts = [_chats, _calls, _wallet, _stories, _profile]
+        .take(widget.tabCount.clamp(1, 5))
+        .toList();
     return SizedBox(
       width: widget.width,
       height: widget.height ?? 20,

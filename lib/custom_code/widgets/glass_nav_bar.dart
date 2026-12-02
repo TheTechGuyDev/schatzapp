@@ -24,6 +24,10 @@ bool useGlassNavBar() =>
 /// One tab in [GlassNavBar].
 /// Lets other screens (e.g. the chat drawer) ask Home to open a tab:
 /// 0 Chats, 1 Calls, 2 Wallets, 3 Stories, 4 Profile.
+/// The app's chat icon (same as the Chats tab), for use everywhere.
+const IconData kSchatzChatIcon = IconData(0xf075,
+    fontFamily: 'FontAwesomeRegular', fontPackage: 'font_awesome_flutter');
+
 final ValueNotifier<int?> homeTabRequest = ValueNotifier<int?>(null);
 
 class GlassNavItem {
@@ -105,14 +109,17 @@ class GlassNavBar extends StatelessWidget {
                 return AnimatedBuilder(
                   animation: controller.animation ?? controller,
                   builder: (context, _) {
-                    final pos = (controller.animation?.value ??
-                            controller.index.toDouble())
-                        .clamp(0.0, (n - 1).toDouble());
-                    final selected = pos.round();
+                    final raw = controller.animation?.value ??
+                        controller.index.toDouble();
+                    // A tab that is not on the bar (Profile) is open.
+                    final offBar = raw > n - 1 + 0.01;
+                    final pos = raw.clamp(0.0, (n - 1).toDouble());
+                    final selected = offBar ? -1 : pos.round();
                     return Stack(
                       clipBehavior: Clip.none,
                       children: [
                         // Sliding highlight capsule.
+                        if (!offBar)
                         Positioned(
                           left: pos * slot,
                           top: 0,
@@ -159,6 +166,7 @@ class GlassNavBar extends StatelessWidget {
                             height: 20,
                             currentUserId: currentUserId,
                             selectedTab: controller.index,
+                            tabCount: n,
                           ),
                         ),
                       ],
@@ -279,8 +287,6 @@ class _DrawerNavBarState extends State<DrawerNavBar>
           label: 'Stories',
           icon: const FaIcon(FaIconData(IconData(0xf592,
               fontFamily: 'FontAwesomeBrands', fontPackage: fa)))),
-      const GlassNavItem(
-          label: 'Profile', icon: Icon(Icons.person_3_outlined)),
     ];
     return GlassNavBar(
       controller: _ctrl,
@@ -296,6 +302,104 @@ class _DrawerNavBarState extends State<DrawerNavBar>
         }
         _go(i);
       },
+    );
+  }
+}
+
+/// Your own picture at the top of Chats; opens your Profile (which is no
+/// longer on the bottom bar).
+const Color _kAvatarPurple = Color(0xFF935CCC);
+
+class MyAvatarButton extends StatefulWidget {
+  const MyAvatarButton({
+    super.key,
+    this.width,
+    this.height,
+    this.size = 34,
+    required this.onTap,
+  });
+
+  final double? width;
+  final double? height;
+  final double size;
+  final VoidCallback onTap;
+
+  @override
+  State<MyAvatarButton> createState() => _MyAvatarButtonState();
+}
+
+class _MyAvatarButtonState extends State<MyAvatarButton> {
+  static String _cachedUrl = '';
+  static String _cachedName = '';
+  String _url = _cachedUrl;
+  String _name = _cachedName;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final me = SupaFlow.client.auth.currentUser?.id;
+    if (me == null) return;
+    try {
+      final r = await SupaFlow.client
+          .from('profiles')
+          .select('avatar_url, full_name')
+          .eq('id', me)
+          .maybeSingle();
+      _cachedUrl = (r?['avatar_url'] ?? '').toString();
+      _cachedName = (r?['full_name'] ?? '').toString();
+      if (mounted) {
+        setState(() {
+          _url = _cachedUrl;
+          _name = _cachedName;
+        });
+      }
+    } catch (_) {}
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.size;
+    final hasUrl = _url.toLowerCase().startsWith('http');
+    final initial = _name.trim().isEmpty ? '' : _name.trim()[0].toUpperCase();
+    return Semantics(
+      button: true,
+      label: 'Profile',
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: Container(
+          width: s,
+          height: s,
+          padding: const EdgeInsets.all(2),
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            color: _kAvatarPurple,
+          ),
+          child: ClipOval(
+            child: Container(
+              color: const Color(0xFFEFE7F8),
+              alignment: Alignment.center,
+              child: hasUrl
+                  ? cachedNetworkImage(
+                      _url,
+                      width: s,
+                      height: s,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) =>
+                          const Icon(Icons.person, color: _kAvatarPurple, size: 18),
+                    )
+                  : (initial.isEmpty
+                      ? const Icon(Icons.person, color: _kAvatarPurple, size: 18)
+                      : Text(initial,
+                          style: const TextStyle(
+                              color: _kAvatarPurple, fontWeight: FontWeight.w700))),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

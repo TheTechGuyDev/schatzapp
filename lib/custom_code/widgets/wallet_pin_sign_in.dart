@@ -12,6 +12,7 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
 import '/auth/supabase_auth/auth_util.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Wallet tab → Sign In: opens the wallet of this SchatzApp account with the
 /// wallet PIN. The email/phone, if typed, must match the wallet's.
@@ -61,6 +62,7 @@ Future<bool> walletPinSignIn(
       return false;
     }
     say('Wallet unlocked');
+    await WalletSession.setSignedOut(false);
     return true;
   } catch (e) {
     say(serverErrorText(e));
@@ -69,3 +71,35 @@ Future<bool> walletPinSignIn(
 }
 // Set your widget name, define your parameter, and then add the
 // boilerplate code using the `</>` button on the right!
+
+
+/// Wallet-only sign out: the chat account stays signed in, but the Wallets
+/// tab shows the wallet Log In screen until the PIN is entered again.
+class WalletSession {
+  static String get _key => 'wallet_signed_out_$currentUserUid';
+  static String _loadedFor = '';
+  static final ValueNotifier<bool> signedOut = ValueNotifier<bool>(false);
+  static bool _loaded = false;
+
+  static Future<bool> load() async {
+    if (!_loaded || _loadedFor != currentUserUid) {
+      try {
+        final p = await SharedPreferences.getInstance();
+        signedOut.value = p.getBool(_key) ?? false;
+      } catch (_) {}
+      _loaded = true;
+      _loadedFor = currentUserUid;
+    }
+    return signedOut.value;
+  }
+
+  static Future<void> setSignedOut(bool value) async {
+    signedOut.value = value;
+    _loaded = true;
+    _loadedFor = currentUserUid;
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.setBool(_key, value);
+    } catch (_) {}
+  }
+}

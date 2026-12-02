@@ -33,6 +33,35 @@ class DataPlanSelectionWidget extends StatefulWidget {
 class _DataPlanSelectionWidgetState extends State<DataPlanSelectionWidget> {
   late DataPlanSelectionModel _model;
 
+  /// 0 Best Offer (all), 1 Daily, 2 Weekly, 3 Monthly.
+  int _tab = 0;
+
+  /// Puts a plan in Daily (up to 3 days), Weekly (4 to 14 days) or
+  /// Monthly (15 days and more) from its validity text.
+  static int _category(String? validity) {
+    final v = (validity ?? '').toLowerCase();
+    if (v.trim().isEmpty) return 0;
+    final n = int.tryParse(RegExp(r'(\d+)').firstMatch(v)?.group(1) ?? '');
+    int days;
+    if (v.contains('year')) {
+      days = 365 * (n ?? 1);
+    } else if (v.contains('month')) {
+      days = 30 * (n ?? 1);
+    } else if (v.contains('week')) {
+      days = 7 * (n ?? 1);
+    } else if (v.contains('daily') || v.contains('day') || v.contains('hour') ||
+        v.contains('night')) {
+      days = v.contains('hour') || v.contains('night') ? 1 : (n ?? 1);
+    } else if (n != null) {
+      days = n;
+    } else {
+      return 0;
+    }
+    if (days <= 3) return 1;
+    if (days <= 14) return 2;
+    return 3;
+  }
+
   @override
   void setState(VoidCallback callback) {
     super.setState(callback);
@@ -92,91 +121,77 @@ class _DataPlanSelectionWidgetState extends State<DataPlanSelectionWidget> {
               ),
             ),
             Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(0.0, 20.0, 0.0, 30.0),
+              padding: EdgeInsetsDirectional.fromSTEB(0.0, 14.0, 0.0, 18.0),
               child: Row(
-                mainAxisSize: MainAxisSize.max,
-                mainAxisAlignment:
-                    (FFMainAxisAlignment.spaceBetween).flutterValue,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    FFLocalizations.of(context).getText(
-                      'pyhho7ra' /* Best Offer */,
-                    ),
-                    style: FlutterFlowTheme.of(context).bodyMedium.override(
-                          font: GoogleFonts.plusJakartaSans(
-                            fontWeight: FontWeight.w600,
-                            fontStyle: FlutterFlowTheme.of(context)
-                                .bodyMedium
-                                .fontStyle,
-                          ),
-                          fontSize: 13.0,
-                          letterSpacing: 0.0,
-                          fontWeight: FontWeight.w600,
-                          fontStyle:
-                              FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                  for (var t = 0; t < 4; t++)
+                    InkWell(
+                      onTap: () => safeSetState(() => _tab = t),
+                      borderRadius: BorderRadius.circular(16),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 6),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              FFLocalizations.of(context).getText(const [
+                                'pyhho7ra' /* Best Offer */,
+                                'qsjuftcp' /* Daily */,
+                                'b4gwxjyp' /* Weekly */,
+                                'qinloll5' /* Monthly */,
+                              ][t]),
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 13.5,
+                                fontWeight: _tab == t
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: _tab == t
+                                    ? const Color(0xFF935CCC)
+                                    : FlutterFlowTheme.of(context).primaryText,
+                              ),
+                            ),
+                            const SizedBox(height: 5),
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 180),
+                              height: 3,
+                              width: _tab == t ? 26 : 0,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF935CCC),
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                          ],
                         ),
-                  ),
-                  Text(
-                    FFLocalizations.of(context).getText(
-                      'qsjuftcp' /* Daily */,
+                      ),
                     ),
-                    style: FlutterFlowTheme.of(context).bodyMedium.override(
-                          font: GoogleFonts.plusJakartaSans(
-                            fontWeight: FontWeight.w500,
-                            fontStyle: FlutterFlowTheme.of(context)
-                                .bodyMedium
-                                .fontStyle,
-                          ),
-                          fontSize: 13.0,
-                          letterSpacing: 0.0,
-                          fontWeight: FontWeight.w500,
-                          fontStyle:
-                              FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                        ),
-                  ),
-                  Text(
-                    FFLocalizations.of(context).getText(
-                      'b4gwxjyp' /* Weekly */,
-                    ),
-                    style: FlutterFlowTheme.of(context).bodyMedium.override(
-                          font: GoogleFonts.plusJakartaSans(
-                            fontWeight: FontWeight.w500,
-                            fontStyle: FlutterFlowTheme.of(context)
-                                .bodyMedium
-                                .fontStyle,
-                          ),
-                          fontSize: 13.0,
-                          letterSpacing: 0.0,
-                          fontWeight: FontWeight.w500,
-                          fontStyle:
-                              FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                        ),
-                  ),
-                  Text(
-                    FFLocalizations.of(context).getText(
-                      'qinloll5' /* Monthly */,
-                    ),
-                    style: FlutterFlowTheme.of(context).bodyMedium.override(
-                          font: GoogleFonts.plusJakartaSans(
-                            fontWeight: FontWeight.w500,
-                            fontStyle: FlutterFlowTheme.of(context)
-                                .bodyMedium
-                                .fontStyle,
-                          ),
-                          fontSize: 13.0,
-                          letterSpacing: 0.0,
-                          fontWeight: FontWeight.w500,
-                          fontStyle:
-                              FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                        ),
-                  ),
                 ],
               ),
             ),
             Expanded(
               child: Builder(
                 builder: (context) {
-                  final data = widget.planLabels?.toList() ?? [];
+                  final all = widget.planLabels?.toList() ?? [];
+                  // Positions in the full list, so the right price is used.
+                  final idx = <int>[
+                    for (var i = 0; i < all.length; i++)
+                      if (_tab == 0 ||
+                          _category(functions.parseDataPlanField(
+                                  all[i], 'validity')) ==
+                              _tab)
+                        i
+                  ];
+                  final data = [for (final i in idx) all[i]];
+                  if (data.isEmpty) {
+                    return Center(
+                      child: Text(
+                        'No plans in this group',
+                        style: GoogleFonts.plusJakartaSans(
+                            color: FlutterFlowTheme.of(context).secondaryText),
+                      ),
+                    );
+                  }
 
                   return MasonryGridView.builder(
                     gridDelegate:
@@ -195,8 +210,10 @@ class _DataPlanSelectionWidgetState extends State<DataPlanSelectionWidget> {
                         highlightColor: Colors.transparent,
                         onTap: () async {
                           await widget.onPlanSelected?.call(
-                            (widget.planAmounts!.elementAtOrNull(dataIndex))!,
-                            (widget.planLabels!.elementAtOrNull(dataIndex))!,
+                            (widget.planAmounts!
+                                .elementAtOrNull(idx[dataIndex]))!,
+                            (widget.planLabels!
+                                .elementAtOrNull(idx[dataIndex]))!,
                           );
                           Navigator.pop(context);
                         },

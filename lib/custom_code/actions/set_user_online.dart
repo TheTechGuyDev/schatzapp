@@ -29,10 +29,22 @@ class _PresenceObserver with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final id = _userId;
     if (id == null) return;
-    if (state == AppLifecycleState.resumed ||
-        state == AppLifecycleState.paused) {
+    if (state == AppLifecycleState.resumed) {
       _push(id);
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      _pushOffline(id);
     }
+  }
+
+  // App closed or in the background: show "Offline" to others.
+  Future<void> _pushOffline(String userId) async {
+    try {
+      await SupaFlow.client.from('profiles').update({
+        'is_online': false,
+        'last_seen_at': DateTime.now().toUtc().toIso8601String(),
+      }).eq('id', userId);
+    } catch (_) {}
   }
 
   Future<void> _push(String userId) async {

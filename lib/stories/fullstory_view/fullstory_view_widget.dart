@@ -216,8 +216,11 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                                         .myStoryGroup
                                                         .items
                                                         .elementAtOrNull(
-                                                            widget.startIndex!)!
-                                                        .createdAt!,
+                                                            _model.currentIndex ??
+                                                                widget.startIndex ??
+                                                                0)
+                                                        ?.createdAt ??
+                                                        getCurrentTimestamp,
                                                     locale: FFLocalizations.of(
                                                             context)
                                                         .languageCode,

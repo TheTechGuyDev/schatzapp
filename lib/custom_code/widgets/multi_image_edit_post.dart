@@ -17,10 +17,17 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:convert';
 import 'dart:ui' as ui;
-import 'package:flutter/foundation.dart' show compute;
+import 'package:flutter/foundation.dart' show compute, kIsWeb;
 import 'package:flutter/rendering.dart';
 import 'package:image/image.dart' as imglib;
 import '/custom_code/actions/index.dart';
+
+const List<double> _identityMatrix = [
+  1, 0, 0, 0, 0, //
+  0, 1, 0, 0, 0, //
+  0, 0, 1, 0, 0, //
+  0, 0, 0, 1, 0, //
+];
 
 class _FilterOption {
   const _FilterOption(this.name, this.matrix, {this.isBeauty = false});
@@ -227,26 +234,50 @@ class _DrawingPainter extends CustomPainter {
   bool shouldRepaint(covariant _DrawingPainter oldDelegate) => true;
 }
 
+/// Beauty filter: smooths skin only (softens pimples and blemishes) while
+/// keeping eyes, lips, hair and edges sharp, then brightens a little.
+/// Works on a copy no larger than 1280 px so it is quick.
 Uint8List _beautyProcessBytes(Uint8List inputBytes) {
-  final decoded = imglib.decodeImage(inputBytes);
-  if (decoded == null) return inputBytes;
+  var src = imglib.decodeImage(inputBytes);
+  if (src == null) return inputBytes;
+  src = imglib.bakeOrientation(src);
+  const maxSide = 1280;
+  if (src.width > maxSide || src.height > maxSide) {
+    src = src.width >= src.height
+        ? imglib.copyResize(src,
+            width: maxSide, interpolation: imglib.Interpolation.average)
+        : imglib.copyResize(src,
+            height: maxSide, interpolation: imglib.Interpolation.average);
+  }
+  final shortSide = src.width < src.height ? src.width : src.height;
+  final radius = (shortSide / 90).round().clamp(4, 14);
+  final blur = imglib.gaussianBlur(imglib.Image.from(src), radius: radius);
+  final out = imglib.Image.from(src);
 
-  final blurred = imglib.gaussianBlur(imglib.Image.from(decoded), radius: 6);
-  final smoothed = imglib.Image(width: decoded.width, height: decoded.height);
-
-  for (var y = 0; y < decoded.height; y++) {
-    for (var x = 0; x < decoded.width; x++) {
-      final o = decoded.getPixel(x, y);
-      final b = blurred.getPixel(x, y);
-      final r = (o.r * 0.35 + b.r * 0.65).round().clamp(0, 255);
-      final g = (o.g * 0.35 + b.g * 0.65).round().clamp(0, 255);
-      final bl = (o.b * 0.35 + b.b * 0.65).round().clamp(0, 255);
-      smoothed.setPixelRgba(x, y, r, g, bl, o.a.toInt());
-    }
+  for (final p in out) {
+    final r = p.r.toDouble(), g = p.g.toDouble(), bl = p.b.toDouble();
+    // Skin tone test in YCbCr (works across light and dark skin).
+    final cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * bl;
+    final cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * bl;
+    final dCb = (cb - 104) / 30, dCr = (cr - 152) / 26;
+    final d = dCb * dCb + dCr * dCr;
+    final skin = d <= 1 ? 1.0 : (d >= 2 ? 0.0 : 2 - d);
+    if (skin <= 0) continue;
+    final q = blur.getPixel(p.x, p.y);
+    // Big differences are real detail (eyes, lips, edges): keep them.
+    final diff = ((r - q.r).abs() + (g - q.g).abs() + (bl - q.b).abs()) / 3;
+    final keep = (diff / 42).clamp(0.0, 1.0);
+    final w = 0.88 * skin * (1 - keep);
+    p.setRgb(
+      (r * (1 - w) + q.r * w).round().clamp(0, 255),
+      (g * (1 - w) + q.g * w).round().clamp(0, 255),
+      (bl * (1 - w) + q.b * w).round().clamp(0, 255),
+    );
   }
 
-  imglib.adjustColor(smoothed, brightness: 1.05, saturation: 1.05);
-  return Uint8List.fromList(imglib.encodePng(smoothed));
+  imglib.adjustColor(out,
+      brightness: 1.05, saturation: 1.06, contrast: 1.04, gamma: 0.96);
+  return Uint8List.fromList(imglib.encodeJpg(out, quality: 92));
 }
 
 class MultiImageEditPost extends StatefulWidget {
@@ -280,6 +311,10 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
 
   Uint8List? _beautyBytes;
   bool _beautyProcessing = false;
+
+  /// Beauty is chosen and still being prepared.
+  bool get _beautyBusy =>
+      _beautyProcessing && _filterOptions[_filterIndex].isBeauty;
 
   final GlobalKey _previewKey = GlobalKey();
 
@@ -327,6 +362,8 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
       _imgNaturalH = image.height.toDouble();
       _imageReady = true;
     });
+    // Phones: prepare Beauty in the background so choosing it is instant.
+    if (!kIsWeb) _applyBeauty();
   }
 
   void _addSticker(String emoji) {
@@ -348,8 +385,15 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
   Future<void> _applyBeauty() async {
     if (_beautyBytes != null || _beautyProcessing) return;
     setState(() => _beautyProcessing = true);
-    final bytes = await compute(_beautyProcessBytes, _sourceBytes);
+    final src = _sourceBytes;
+    final bytes = await compute(_beautyProcessBytes, src);
     if (!mounted) return;
+    if (!identical(src, _sourceBytes)) {
+      // The photo was cropped meanwhile: prepare again if still chosen.
+      setState(() => _beautyProcessing = false);
+      if (_filterOptions[_filterIndex].isBeauty) _applyBeauty();
+      return;
+    }
     setState(() {
       _beautyBytes = bytes;
       _beautyProcessing = false;
@@ -361,7 +405,7 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
 
     if (option.isBeauty) {
       if (_beautyBytes != null) {
-        return Image.memory(_beautyBytes!, fit: fit);
+        return Image.memory(_beautyBytes!, fit: fit, gaplessPlayback: true);
       }
       return Stack(
         fit: StackFit.expand,
@@ -377,11 +421,10 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
       );
     }
 
-    final img = Image.memory(_sourceBytes, fit: fit);
-    if (option.matrix == null) return img;
+    // Same widget tree for every colour filter, so switching is instant.
     return ColorFiltered(
-      colorFilter: ColorFilter.matrix(option.matrix!),
-      child: img,
+      colorFilter: ColorFilter.matrix(option.matrix ?? _identityMatrix),
+      child: Image.memory(_sourceBytes, fit: fit, gaplessPlayback: true),
     );
   }
 
@@ -625,7 +668,7 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
   }
 
   Future<void> _next() async {
-    if (_capturing || _beautyProcessing || _sourceBytes.isEmpty) return;
+    if (_capturing || _beautyBusy || _sourceBytes.isEmpty) return;
 
     // IMPORTANT: capture the preview WHILE it is still on screen, before
     // switching to the loading spinner. If we flip `_capturing` first,
@@ -987,7 +1030,8 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
                                         fit: StackFit.expand,
                                         children: [
                                           Image.memory(_sourceBytes,
-                                              fit: BoxFit.cover),
+                                              fit: BoxFit.cover,
+                                              cacheWidth: 160),
                                           Container(
                                             color: Colors.black26,
                                             alignment: Alignment.center,
@@ -1000,12 +1044,14 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
                                       )
                                     : option.matrix == null
                                         ? Image.memory(_sourceBytes,
-                                            fit: BoxFit.cover)
+                                            fit: BoxFit.cover,
+                                            cacheWidth: 160)
                                         : ColorFiltered(
                                             colorFilter: ColorFilter.matrix(
                                                 option.matrix!),
                                             child: Image.memory(_sourceBytes,
-                                                fit: BoxFit.cover),
+                                                fit: BoxFit.cover,
+                                                cacheWidth: 160),
                                           ),
                               ),
                             ),
@@ -1057,7 +1103,7 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: InkWell(
-                    onTap: (_capturing || _beautyProcessing) ? null : _next,
+                    onTap: (_capturing || _beautyBusy) ? null : _next,
                     borderRadius: BorderRadius.circular(28),
                     child: Container(
                       width: double.infinity,
@@ -1067,7 +1113,7 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
                         borderRadius: BorderRadius.circular(28),
                       ),
                       alignment: Alignment.center,
-                      child: (_capturing || _beautyProcessing)
+                      child: (_capturing || _beautyBusy)
                           ? const SizedBox(
                               width: 22,
                               height: 22,

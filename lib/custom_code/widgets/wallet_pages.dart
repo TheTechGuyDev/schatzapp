@@ -12,6 +12,7 @@ import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
+import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -934,3 +935,36 @@ class _WalletLimitsViewState extends State<WalletLimitsView> {
 }
 // Set your widget name, define your parameter, and then add the
 // boilerplate code using the `</>` button on the right!
+
+/// After a successful purchase: closes the review sheet and opens the
+/// transaction receipt (uses the id from the result, or the newest one).
+Future<void> openPurchaseReceipt(
+    BuildContext sheetContext, String resultJson) async {
+  final router = GoRouter.of(sheetContext);
+  if (Navigator.of(sheetContext).canPop()) Navigator.of(sheetContext).pop();
+  String? id;
+  try {
+    final r = jsonDecode(resultJson);
+    if (r is Map) {
+      id = (r['transactionId'] ?? r['transaction_id'] ?? r['txId'])
+          ?.toString();
+    }
+  } catch (_) {}
+  if (id == null || id.isEmpty) {
+    try {
+      final row = await SupaFlow.client
+          .from('wallet_transactions')
+          .select('id')
+          .eq('user_id', currentUserUid)
+          .order('created_at', ascending: false)
+          .limit(1)
+          .maybeSingle();
+      id = row?['id']?.toString();
+    } catch (_) {}
+  }
+  if (id == null || id.isEmpty) return;
+  router.pushNamed(
+    'TransactionDetails',
+    queryParameters: {'transactionId': id},
+  );
+}

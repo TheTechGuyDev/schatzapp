@@ -49,26 +49,9 @@ class _AppPasswordGateWidgetState extends State<AppPasswordGateWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.max,
-      mainAxisAlignment: (FFMainAxisAlignment.start).flutterValue,
-      children: [
-        InkWell(
-          splashColor: Colors.transparent,
-          focusColor: Colors.transparent,
-          hoverColor: Colors.transparent,
-          highlightColor: Colors.transparent,
-          onTap: () async {
-            context.pop();
-          },
-          child: Container(
-            width: double.infinity,
-            height: 120.0,
-            decoration: BoxDecoration(),
-          ),
-        ),
-        Expanded(
-          child: Container(
+    // A compact card that sits right above the keyboard (the sheet adds
+    // the keyboard space), so it no longer gets pushed to the top.
+    return Container(
             width: double.infinity,
             decoration: BoxDecoration(
               color: FlutterFlowTheme.of(context).secondaryBackground,
@@ -78,8 +61,9 @@ class _AppPasswordGateWidgetState extends State<AppPasswordGateWidget> {
               ),
             ),
             child: SingleChildScrollView(
+              padding: const EdgeInsets.only(bottom: 24),
               child: Column(
-                mainAxisSize: MainAxisSize.max,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Padding(
                     padding:
@@ -373,9 +357,6 @@ class _AppPasswordGateWidgetState extends State<AppPasswordGateWidget> {
                 ].divide(SizedBox(height: 15.0)),
               ),
             ),
-          ),
-        ),
-      ],
-    );
+          );
   }
 }

@@ -178,6 +178,21 @@ List<_TappableMatch> _findTappableMatches(String text, IsoCode? callerIso) {
 
 final Map<String, Stream<List<Map<String, dynamic>>>> _reactionStreams = {};
 
+/// My own reaction per message, shown at once while the server saves it.
+/// A value of '' means "removed".
+final ValueNotifier<Map<String, String>> _myReactionNow =
+    ValueNotifier<Map<String, String>>({});
+
+void _setMyReactionNow(String messageId, String? emoji) {
+  final next = Map<String, String>.from(_myReactionNow.value);
+  if (emoji == null) {
+    next.remove(messageId);
+  } else {
+    next[messageId] = emoji;
+  }
+  _myReactionNow.value = next;
+}
+
 Stream<List<Map<String, dynamic>>> _reactionsStreamFor(String messageId) {
   return _reactionStreams.putIfAbsent(messageId, () {
     return SupaFlow.client
@@ -3707,6 +3722,8 @@ class _MessageBubble extends StatelessWidget {
 
   Future<void> _setReaction(String emoji) async {
     if (message.id == null) return;
+    final before = _myReactionNow.value[message.id!];
+    _setMyReactionNow(message.id!, emoji);
     try {
       await SupaFlow.client.from('message_reactions').upsert({
         'message_id': message.id,
@@ -3714,12 +3731,15 @@ class _MessageBubble extends StatelessWidget {
         'emoji': emoji,
       }, onConflict: 'message_id,user_id');
     } catch (e) {
+      _setMyReactionNow(message.id!, before);
       debugPrint('_setReaction failed: $e');
     }
   }
 
   Future<void> _clearMyReaction() async {
     if (message.id == null) return;
+    final before = _myReactionNow.value[message.id!];
+    _setMyReactionNow(message.id!, '');
     try {
       await SupaFlow.client
           .from('message_reactions')
@@ -3727,16 +3747,29 @@ class _MessageBubble extends StatelessWidget {
           .eq('message_id', message.id!)
           .eq('user_id', currentUserId);
     } catch (e) {
+      _setMyReactionNow(message.id!, before);
       debugPrint('_clearMyReaction failed: $e');
     }
   }
 
   Widget _reactionsBadge() {
     if (message.id == null) return const SizedBox.shrink();
-    return StreamBuilder<List<Map<String, dynamic>>>(
+    return ValueListenableBuilder<Map<String, String>>(
+      valueListenable: _myReactionNow,
+      builder: (context, mine, _) =>
+          StreamBuilder<List<Map<String, dynamic>>>(
       stream: _reactionsStreamFor(message.id!),
       builder: (context, snapshot) {
-        final rows = snapshot.data ?? const [];
+        var rows = snapshot.data ?? const <Map<String, dynamic>>[];
+        // Show my latest choice straight away.
+        final my = mine[message.id!];
+        if (my != null) {
+          rows = [
+            for (final r in rows)
+              if (r['user_id'] != currentUserId) r,
+            if (my.isNotEmpty) {'user_id': currentUserId, 'emoji': my},
+          ];
+        }
         if (rows.isEmpty) return const SizedBox.shrink();
 
         final counts = <String, int>{};
@@ -3778,6 +3811,7 @@ class _MessageBubble extends StatelessWidget {
           ),
         );
       },
+    ),
     );
   }
 
@@ -5129,7 +5163,7 @@ class _PhoneNumberActionSheetState extends State<_PhoneNumberActionSheet> {
             const SizedBox(height: 18),
             Row(
               children: [
-                _pillButton(context, Icons.chat_bubble_outline, 'Message',
+                _pillButton(context, kSchatzChatIcon, 'Message',
                     () => _openChat(context)),
                 _pillButton(context, Icons.call_outlined, 'Voice',
                     () => _startCall(context, 'voice')),

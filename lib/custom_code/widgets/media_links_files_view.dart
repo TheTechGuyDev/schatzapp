@@ -805,7 +805,7 @@ class _MediaLinksFilesViewState extends State<MediaLinksFilesView>
                               IconButton(
                                 tooltip: 'Go to Message',
                                 icon: const Icon(
-                                    Icons.chat_bubble_outline_rounded,
+                                    kSchatzChatIcon,
                                     color: _purple),
                                 onPressed: _goToMessage,
                               ),
