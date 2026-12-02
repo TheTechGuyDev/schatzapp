@@ -126,7 +126,8 @@ class _NotificationsViewState extends State<NotificationsView> {
     final from = n['from_user_id']?.toString();
     if ((type == 'friend_request' ||
             type == 'message_request' ||
-            type == 'friend_accepted') &&
+            type == 'friend_accepted' ||
+            type == 'new_story') &&
         from != null) {
       return ContactAvatar(
         width: 46,
@@ -219,6 +220,8 @@ class _NotificationsViewState extends State<NotificationsView> {
       body = 'wants to send you a message';
     } else if (type == 'friend_accepted') {
       body = 'accepted your friend request';
+    } else if (type == 'new_story') {
+      body = 'posted a new story';
     }
     return InkWell(
       onTap: () => _markRead(n),

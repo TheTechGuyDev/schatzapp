@@ -147,13 +147,14 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
   }
 
   Future<void> _toggleArchive() async {
+    final onChanged = widget.onChanged;
+    if (mounted) Navigator.pop(context);
     await SupaFlow.client
         .from('conversation_participants')
         .update({'is_archived': !widget.isArchived})
         .eq('conversation_id', widget.conversationId)
         .eq('user_id', widget.currentUserId);
-    await widget.onChanged();
-    if (mounted) Navigator.pop(context);
+    await onChanged();
   }
 
   Future<void> _togglePin() async {
@@ -161,13 +162,15 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
       _toast('You can only pin up to $_maxPinnedChats chats');
       return;
     }
+    final onChanged = widget.onChanged;
+    final pinned = widget.isPinned;
+    if (mounted) Navigator.pop(context);
     await SupaFlow.client
         .from('conversation_participants')
-        .update({'is_pinned': !widget.isPinned})
+        .update({'is_pinned': !pinned})
         .eq('conversation_id', widget.conversationId)
         .eq('user_id', widget.currentUserId);
-    await widget.onChanged();
-    if (mounted) Navigator.pop(context);
+    await onChanged();
   }
 
   Future<void> _loadBlockState() async {
@@ -181,15 +184,21 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
   }
 
   Future<void> _block() async {
-    if (_iBlocked) {
-      final done =
-          await unblockUser(context, widget.currentUserId, widget.otherUserId);
+    // Close the preview first; the confirm and messages use the app screen.
+    final onChanged = widget.onChanged;
+    final me = widget.currentUserId;
+    final other = widget.otherUserId;
+    final wasBlocked = _iBlocked;
+    if (mounted) Navigator.pop(context);
+    final host = appNavigatorKey.currentContext;
+    if (host == null) return;
+    if (wasBlocked) {
+      final done = await unblockUser(host, me, other);
       if (!done) return;
     } else {
-      await blockUser(context, widget.currentUserId, widget.otherUserId);
+      await blockUser(host, me, other);
     }
-    await widget.onChanged();
-    if (mounted) Navigator.pop(context);
+    await onChanged();
   }
 
   Widget _actionTile(IconData icon, String label, VoidCallback onTap,
@@ -569,6 +578,7 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
     final messenger = ScaffoldMessenger.of(context);
     try {
       final bytes = await _capture();
+      if (mounted) Navigator.pop(context);
       if (bytes == null) {
         messenger.showSnackBar(
             SnackBar(content: Text(tr('Could not create the image'))));
@@ -594,6 +604,7 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
     final router = GoRouter.of(context);
     try {
       final bytes = await _capture();
+      if (mounted) Navigator.pop(context);
       if (bytes == null) {
         messenger.showSnackBar(
             SnackBar(content: Text(tr('Could not create the image'))));
@@ -610,7 +621,6 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
         app.storyDraftEditingIndex = -1;
         app.storyDraftDurationHours = 24;
         app.storyDraftRefreshTick = app.storyDraftRefreshTick + 1;
-        if (mounted) Navigator.pop(context);
         router.pushNamed('create_a_story');
       }
     } catch (_) {

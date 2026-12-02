@@ -358,12 +358,17 @@ class _CallsTabViewState extends State<CallsTabView> {
   Future<void> _deleteSelected() async {
     final ids = List<String>.from(FFAppState().selectedCallIds);
     if (ids.isEmpty) return;
+    // Gone from the list right away; the server keeps it hidden for me only.
+    final removed = _history.where((e) => ids.contains(e['id'])).toList();
+    setState(() => _history.removeWhere((e) => ids.contains(e['id'])));
+    _cancelSelect();
     try {
       await deleteCalls(ids);
-    } catch (_) {
-      _toast('Could not delete');
+    } catch (e) {
+      if (mounted) setState(() => _history = [...removed, ..._history]);
+      _toast(serverErrorText(e, fallback: 'Could not delete'));
+      return;
     }
-    _cancelSelect();
     await _load();
   }
 

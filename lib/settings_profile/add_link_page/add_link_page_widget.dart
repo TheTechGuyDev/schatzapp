@@ -181,7 +181,7 @@ class _AddLinkPageWidgetState extends State<AddLinkPageWidget> {
                       ),
                       Padding(
                         padding: EdgeInsetsDirectional.fromSTEB(
-                            0.0, 10.0, 0.0, 40.0),
+                            0.0, 10.0, 0.0, 0.0),
                         child: Container(
                           width: double.infinity,
                           height: 60.0,
@@ -904,7 +904,7 @@ class _AddLinkPageWidgetState extends State<AddLinkPageWidget> {
                       ),
                       Padding(
                         padding: EdgeInsetsDirectional.fromSTEB(
-                            0.0, 100.0, 0.0, 40.0),
+                            0.0, 24.0, 0.0, 40.0),
                         child: InkWell(
                           splashColor: Colors.transparent,
                           focusColor: Colors.transparent,

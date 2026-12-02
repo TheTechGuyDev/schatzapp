@@ -382,6 +382,14 @@ class _ChatSearchPanelState extends State<ChatSearchPanel> {
                 child: Row(
                   children: [
                     Builder(builder: (context) {
+                      if (isGroup) {
+                        return GroupAvatar(
+                          imageUrl: avatarUrl.toLowerCase().contains('unsplash.com')
+                              ? ''
+                              : avatarUrl,
+                          size: 48,
+                        );
+                      }
                       final avatar = CircleAvatar(
                         radius: 24,
                         backgroundColor: const Color(0xFFEFEBF2),
@@ -436,6 +444,16 @@ class _ChatSearchPanelState extends State<ChatSearchPanel> {
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   child: Row(
                     children: [
+                      if (match.isGroup)
+                        GroupAvatar(
+                          imageUrl: match.avatarUrl
+                                  .toLowerCase()
+                                  .contains('unsplash.com')
+                              ? ''
+                              : match.avatarUrl,
+                          size: 48,
+                        )
+                      else
                       CircleAvatar(
                         radius: 24,
                         backgroundColor: const Color(0xFFEFEBF2),

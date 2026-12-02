@@ -12,6 +12,8 @@ import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
+import 'dart:async';
+
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '/custom_code/actions/index.dart';
@@ -120,8 +122,32 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
     return '$first,$second';
   }
 
+  Timer? _linkTimer;
+  String? _previewUrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _textController.addListener(_onTextChanged);
+  }
+
+  // Shows the link card a moment after typing stops, so each half-typed
+  // address is not fetched.
+  void _onTextChanged() {
+    final url = StoryLinkPreview.firstLink(_textController.text);
+    _linkTimer?.cancel();
+    if (url == null) {
+      if (_previewUrl != null && mounted) setState(() => _previewUrl = null);
+      return;
+    }
+    _linkTimer = Timer(const Duration(milliseconds: 600), () {
+      if (mounted && url != _previewUrl) setState(() => _previewUrl = url);
+    });
+  }
+
   @override
   void dispose() {
+    _linkTimer?.cancel();
     _textController.dispose();
     super.dispose();
   }
@@ -486,7 +512,11 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
                             child: Padding(
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 24),
-                              child: TextField(
+                              child: SingleChildScrollView(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    TextField(
                                 controller: _textController,
                                 maxLines: null,
                                 textAlign: TextAlign.center,
@@ -500,6 +530,16 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
                                   border: InputBorder.none,
                                 ),
                                 onChanged: (_) => setState(() {}),
+                              ),
+                                    if (_previewUrl != null)
+                                      Padding(
+                                        padding:
+                                            const EdgeInsets.only(top: 16),
+                                        child: StoryLinkPreview(
+                                            url: _previewUrl!),
+                                      ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),

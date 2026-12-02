@@ -406,8 +406,10 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
   }
 
   Widget _header() {
-    return Container(
+    // Material (not a coloured Container) so the Ink button paints on top.
+    return Material(
       color: Colors.white,
+      child: Padding(
       padding: const EdgeInsets.fromLTRB(8, 6, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -483,6 +485,7 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
           ),
         ],
       ),
+    ),
     );
   }
 

@@ -66,6 +66,17 @@ Future<List<StoryGroupStruct>> getFriendsStories(
     friendIds.removeWhere(lockedIds.contains);
   }
 
+  // People whose stories this viewer chose to hide (story ⋮ → Hide).
+  try {
+    final hiddenRows = await SupaFlow.client
+        .from('story_hidden_users')
+        .select('hidden_user_id')
+        .eq('user_id', currentUserId);
+    final hidden =
+        (hiddenRows as List).map((r) => r['hidden_user_id'] as String).toSet();
+    friendIds.removeWhere(hidden.contains);
+  } catch (_) {}
+
   if (friendIds.isEmpty) return [];
 
   final nowIso = DateTime.now().toUtc().toIso8601String();

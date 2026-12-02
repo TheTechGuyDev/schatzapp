@@ -166,6 +166,7 @@ class _LinkedWebDevicesState extends State<LinkedWebDevices> {
     } else {
       body = ListView.separated(
         padding: EdgeInsets.zero,
+        shrinkWrap: true,
         itemCount: _devices.length,
         separatorBuilder: (_, __) => const SizedBox(height: 10),
         itemBuilder: (context, i) {
@@ -221,10 +222,18 @@ class _LinkedWebDevicesState extends State<LinkedWebDevices> {
       );
     }
 
-    return SizedBox(
-      width: widget.width,
-      height: widget.height,
+    // Only as tall as its devices (up to the given height), so one device
+    // does not leave a big empty space under it.
+    if (_loading || _error.isNotEmpty || _devices.isEmpty) {
+      body = SizedBox(height: 80, child: body);
+    }
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: widget.width ?? double.infinity,
+        maxHeight: widget.height ?? double.infinity,
+      ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -244,7 +253,7 @@ class _LinkedWebDevicesState extends State<LinkedWebDevices> {
             ],
           ),
           const SizedBox(height: 6),
-          Expanded(
+          Flexible(
             child: RefreshIndicator(
               color: _purple,
               onRefresh: _load,

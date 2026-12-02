@@ -186,6 +186,13 @@ Future<void> postStoryDraft(String userId) async {
       List<String>.from(FFAppState().pendingStoryTaggedUserIds);
   final durationHours = FFAppState().storyDraftDurationHours;
   final commentsEnabled = FFAppState().storyDraftCommentsEnabled;
+  // Mute / trim / rotate / text chosen in the video editor, per video.
+  final videoEdits = <int, StoryVideoEdit>{
+    for (var i = 0; i < originals.length; i++)
+      if (i < mediaTypes.length && mediaTypes[i] == 'video')
+        i: StoryVideoEdits.draft(originals[i]),
+  };
+  StoryVideoEdits.clearDrafts();
 
   // Clear the draft right away so the user can carry on.
   FFAppState().storyDraftOriginalImages = [];
@@ -280,6 +287,14 @@ Future<void> postStoryDraft(String userId) async {
             isInCarousel ? batchId : '',
           );
           posted++;
+          final edit = videoEdits[i];
+          if (edit != null && !edit.isEmpty && newStatusId.isNotEmpty) {
+            try {
+              await SupaFlow.client
+                  .from('statuses')
+                  .update({'media_edits': edit.toJson()}).eq('id', newStatusId);
+            } catch (_) {}
+          }
           if (!commentsEnabled && newStatusId.isNotEmpty) {
             try {
               await SupaFlow.client

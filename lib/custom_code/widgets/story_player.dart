@@ -60,6 +60,7 @@ class _StoryPlayerState extends State<StoryPlayer>
   bool _videoFailed = false;
   bool _fingerDown = false;
   bool _ready = false;
+  StoryVideoEdit _edit = StoryVideoEdit();
   DateTime? _downAt;
   Offset? _downPos;
 
@@ -151,8 +152,13 @@ class _StoryPlayerState extends State<StoryPlayer>
     }
 
     _videoFailed = false;
+    _edit = StoryVideoEdit();
     if (_current.mediaType == 'video' && _current.mediaUrl.isNotEmpty) {
       final loadingIndex = _index;
+      // Mute / trim / rotate / text saved with this video.
+      final edit = await StoryVideoEdits.forStatus(_current.id);
+      if (!mounted || _index != loadingIndex) return;
+      _edit = edit;
       VideoPlayerController? vc;
       // Videos uploaded without "fast start" can take a while to open on a
       // mobile connection, so wait up to 30 seconds and try twice.
@@ -178,9 +184,21 @@ class _StoryPlayerState extends State<StoryPlayer>
         _keepPausedIfHeld();
         return;
       }
-      final videoDuration = vc.value.duration > _maxVideoDuration
-          ? _maxVideoDuration
-          : vc.value.duration;
+      final full = vc.value.duration;
+      var start = Duration(milliseconds: _edit.trimStartMs);
+      if (start < Duration.zero || start >= full) start = Duration.zero;
+      var end = _edit.trimEndMs > 0
+          ? Duration(milliseconds: _edit.trimEndMs)
+          : full;
+      if (end > full || end <= start) end = full;
+      if (_edit.muted) await vc.setVolume(0);
+      if (start > Duration.zero) await vc.seekTo(start);
+      if (!mounted || _index != loadingIndex) return;
+      var videoDuration = end - start;
+      if (videoDuration > _maxVideoDuration) videoDuration = _maxVideoDuration;
+      if (videoDuration <= Duration.zero) {
+        videoDuration = const Duration(seconds: 1);
+      }
       _controller.duration = videoDuration;
       vc.play();
       setState(() {});
@@ -371,10 +389,13 @@ class _StoryPlayerState extends State<StoryPlayer>
                           _videoController!.value.isInitialized
                       ? FittedBox(
                           fit: BoxFit.cover,
-                          child: SizedBox(
-                            width: _videoController!.value.size.width,
-                            height: _videoController!.value.size.height,
-                            child: VideoPlayer(_videoController!),
+                          child: RotatedBox(
+                            quarterTurns: _edit.quarterTurns,
+                            child: SizedBox(
+                              width: _videoController!.value.size.width,
+                              height: _videoController!.value.size.height,
+                              child: VideoPlayer(_videoController!),
+                            ),
                           ),
                         )
                       : (_videoFailed
@@ -423,12 +444,17 @@ class _StoryPlayerState extends State<StoryPlayer>
                           ),
                           alignment: Alignment.center,
                           padding: const EdgeInsets.all(24),
-                          child: Text(
-                            item.caption,
-                            textAlign: TextAlign.center,
-                            style: _fontStyle(item.fontIndex,
-                                size: 22, color: Colors.white),
-                          ),
+                          // Stories with a link draw their text and card
+                          // in a tappable layer further down.
+                          child: StoryLinkPreview.firstLink(item.caption) !=
+                                  null
+                              ? const SizedBox.shrink()
+                              : Text(
+                                  item.caption,
+                                  textAlign: TextAlign.center,
+                                  style: _fontStyle(item.fontIndex,
+                                      size: 22, color: Colors.white),
+                                ),
                         )
                       : item.mediaType == 'voice'
                           ? Container(
@@ -497,6 +523,16 @@ class _StoryPlayerState extends State<StoryPlayer>
                               : const SizedBox.shrink()),
             ),
           ),
+          if (item.mediaType == 'video' && _edit.text.trim().isNotEmpty)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: Align(
+                  alignment: Alignment(0, _edit.textY * 2 - 1),
+                  child: StoryTextLabel(
+                      text: _edit.text, color: Color(_edit.textColor)),
+                ),
+              ),
+            ),
           Positioned.fill(
             child: Row(
               children: [
@@ -505,6 +541,36 @@ class _StoryPlayerState extends State<StoryPlayer>
               ],
             ),
           ),
+          if (item.mediaType == 'text' &&
+              StoryLinkPreview.firstLink(item.caption) != null)
+            Positioned.fill(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 28),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (StoryLinkPreview.withoutLink(item.caption)
+                          .isNotEmpty) ...[
+                        IgnorePointer(
+                          child: Text(
+                            StoryLinkPreview.withoutLink(item.caption),
+                            textAlign: TextAlign.center,
+                            style: _fontStyle(item.fontIndex,
+                                size: 22, color: Colors.white),
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                      ],
+                      StoryLinkPreview(
+                        url: StoryLinkPreview.firstLink(item.caption)!,
+                        onOpen: _pause,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           Positioned(
             top: 12,
             left: 8,

@@ -138,3 +138,6 @@ export 'wallet_pages.dart'
     show WalletDonationView, WalletStatementView, WalletHelpView, WalletLimitsView;
 export 'chat_extras.dart' show ChatExtras;
 export 'app_tr.dart' show tr;
+export 'story_link_preview.dart' show StoryLinkPreview;
+export 'other_story_menu.dart' show OtherStoryMenu;
+export 'story_video_editor.dart' show StoryTextLabel, StoryVideoEditor, openStoryVideoEditor;

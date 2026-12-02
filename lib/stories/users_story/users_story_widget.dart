@@ -4,7 +4,6 @@ import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_animations.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/stories/edit_other_user_stories/edit_other_user_stories_widget.dart';
 import '/custom_code/actions/index.dart' as actions;
 import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/flutter_flow/custom_functions.dart' as functions;
@@ -452,34 +451,39 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                           onTap: () async {
                                             _menuOpen = true;
                                             _syncHold();
-                                            await showModalBottomSheet(
-                                              isScrollControlled: true,
-                                              backgroundColor:
-                                                  Colors.transparent,
-                                              enableDrag: false,
+                                            final group = FFAppState()
+                                                .friendsStoriesList
+                                                .elementAtOrNull(
+                                                    widget.groupIndex ?? 0);
+                                            final result =
+                                                await showGeneralDialog<String>(
                                               context: context,
-                                              builder: (context) {
-                                                return GestureDetector(
-                                                  onTap: () {
-                                                    FocusScope.of(context)
-                                                        .unfocus();
-                                                    FocusManager
-                                                        .instance.primaryFocus
-                                                        ?.unfocus();
-                                                  },
-                                                  child: Padding(
-                                                    padding:
-                                                        MediaQuery.viewInsetsOf(
-                                                            context),
-                                                    child:
-                                                        EditOtherUserStoriesWidget(),
-                                                  ),
-                                                );
-                                              },
-                                            ).then(
-                                                (value) => safeSetState(() {}));
+                                              barrierDismissible: true,
+                                              barrierLabel: 'menu',
+                                              barrierColor: Colors.transparent,
+                                              transitionDuration:
+                                                  const Duration(
+                                                      milliseconds: 150),
+                                              pageBuilder: (ctx, _, __) =>
+                                                  Material(
+                                                type: MaterialType.transparency,
+                                                child:
+                                                    custom_widgets.OtherStoryMenu(
+                                                  item: group?.items
+                                                      .elementAtOrNull(_model
+                                                          .currentStoryItemIndex),
+                                                  ownerId: group?.userId ?? '',
+                                                  ownerName:
+                                                      group?.fullName ?? '',
+                                                ),
+                                              ),
+                                            );
                                             _menuOpen = false;
                                             _syncHold();
+                                            if (result == 'hidden' &&
+                                                context.mounted) {
+                                              context.safePop();
+                                            }
                                           },
                                           child: Container(
                                             decoration: BoxDecoration(

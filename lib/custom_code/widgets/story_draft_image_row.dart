@@ -110,6 +110,11 @@ class _DraftVideoPreviewState extends State<_DraftVideoPreview> {
   Widget build(BuildContext context) {
     final c = _ctrl;
     final playing = c != null && c.value.isPlaying;
+    final edit = StoryVideoEdits.draft(widget.base64Video);
+    if (c != null && _ready) {
+      final vol = edit.muted ? 0.0 : 1.0;
+      if (c.value.volume != vol) c.setVolume(vol);
+    }
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: _toggle,
@@ -133,10 +138,23 @@ class _DraftVideoPreviewState extends State<_DraftVideoPreview> {
             FittedBox(
               fit: BoxFit.cover,
               clipBehavior: Clip.hardEdge,
-              child: SizedBox(
-                width: c.value.size.width > 0 ? c.value.size.width : 1,
-                height: c.value.size.height > 0 ? c.value.size.height : 1,
-                child: VideoPlayer(c),
+              child: RotatedBox(
+                quarterTurns: edit.quarterTurns,
+                child: SizedBox(
+                  width: c.value.size.width > 0 ? c.value.size.width : 1,
+                  height: c.value.size.height > 0 ? c.value.size.height : 1,
+                  child: VideoPlayer(c),
+                ),
+              ),
+            ),
+          if (edit.text.trim().isNotEmpty)
+            IgnorePointer(
+              child: Align(
+                alignment: Alignment(0, edit.textY * 2 - 1),
+                child: FittedBox(
+                  child: StoryTextLabel(
+                      text: edit.text, color: Color(edit.textColor)),
+                ),
               ),
             ),
           if (!_ready && !_failed)
@@ -228,13 +246,37 @@ class _StoryDraftImageRowState extends State<StoryDraftImageRow> {
       flags.add(false);
     }
     flags[index] = !flags[index];
-    FFAppState().storyDraftCarousel = flags;
+    // Redraw right away so the tick appears the moment it is tapped.
+    setState(() => FFAppState().storyDraftCarousel = flags);
+  }
+
+  Widget _roundButton(
+      {required IconData icon,
+      required bool active,
+      required VoidCallback onTap}) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        width: 34,
+        height: 34,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: active
+              ? const Color(0xFF935CCC)
+              : Colors.black.withOpacity(0.45),
+          border: Border.all(color: Colors.white, width: 1.5),
+        ),
+        alignment: Alignment.center,
+        child: Icon(icon, color: Colors.white, size: 18),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: FFAppState(),
+      animation: Listenable.merge([FFAppState(), StoryVideoEdits.changed]),
       builder: (context, _) {
         final originals = FFAppState().storyDraftOriginalImages;
         final edited = FFAppState().storyDraftEditedImages;
@@ -333,20 +375,48 @@ class _StoryDraftImageRowState extends State<StoryDraftImageRow> {
                                     ),
                                   ),
                                 ),
-                                if (useEdited)
+                                // Edit: photo editor for pictures, video
+                                // editor (trim, rotate, text, sound) for videos.
+                                Positioned(
+                                  top: 8,
+                                  right: 8,
+                                  child: _roundButton(
+                                    icon: Icons.edit_rounded,
+                                    active: isVideo
+                                        ? !StoryVideoEdits.draft(base64Str)
+                                            .isEmpty
+                                        : useEdited,
+                                    onTap: () {
+                                      if (isVideo) {
+                                        openStoryVideoEditor(
+                                            context, originals[i]);
+                                        return;
+                                      }
+                                      FFAppState().storyDraftEditingIndex = i;
+                                      widget.onImageTap();
+                                    },
+                                  ),
+                                ),
+                                if (isVideo)
                                   Positioned(
-                                    top: 8,
                                     right: 8,
-                                    child: Container(
-                                      width: 20,
-                                      height: 20,
-                                      decoration: const BoxDecoration(
-                                        color: Color(0xFF935CCC),
-                                        shape: BoxShape.circle,
-                                      ),
-                                      alignment: Alignment.center,
-                                      child: const Icon(Icons.check,
-                                          color: Colors.white, size: 13),
+                                    bottom: 8,
+                                    child: _roundButton(
+                                      icon: StoryVideoEdits.draft(
+                                                  originals[i])
+                                              .muted
+                                          ? Icons.volume_off_rounded
+                                          : Icons.volume_up_rounded,
+                                      active: StoryVideoEdits.draft(
+                                              originals[i])
+                                          .muted,
+                                      onTap: () {
+                                        final e =
+                                            StoryVideoEdits.draft(originals[i]);
+                                        e.muted = !e.muted;
+                                        StoryVideoEdits.setDraft(
+                                            originals[i], e);
+                                      },
                                     ),
                                   ),
                                 // Group-into-carousel circle: only useful
@@ -355,9 +425,9 @@ class _StoryDraftImageRowState extends State<StoryDraftImageRow> {
                                 Positioned(
                                   top: 8,
                                   left: 8,
-                                  child: InkWell(
+                                  child: GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
                                     onTap: () => _toggleCarousel(i),
-                                    borderRadius: BorderRadius.circular(20),
                                     child: Container(
                                       width: 26,
                                       height: 26,
