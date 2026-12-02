@@ -4,19 +4,27 @@
 // messages_queue_media_purge trigger in SQL 016).
 // Run it on a schedule: Supabase → Integrations → Cron → every 30 minutes,
 // "Supabase Edge Function" → purge-expired-media (POST).
-// Only the service role (used by the Cron integration) may call it.
+// Only the project's secret key (added by the Cron integration) may call it.
+// Turn OFF "Verify JWT" for this function in its Settings.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 Deno.serve(async (req) => {
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  const auth = req.headers.get("Authorization") ?? "";
-  if (auth !== `Bearer ${serviceKey}`) {
+  // Accepts the project's secret key (sb_secret_...) or the legacy
+  // service_role key, sent as "Authorization: Bearer <key>" or "apikey".
+  // The key is proven by an admin-only call, so anon or user tokens fail.
+  const bearer = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+  const key = bearer || req.headers.get("apikey") || "";
+  if (!key) {
     return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403 });
   }
-  const admin = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey, {
-    auth: { persistSession: false },
+  const admin = createClient(Deno.env.get("SUPABASE_URL")!, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
   });
+  const { error: authErr } = await admin.auth.admin.listUsers({ page: 1, perPage: 1 });
+  if (authErr) {
+    return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403 });
+  }
 
   let removed = 0;
   for (let round = 0; round < 10; round++) {
