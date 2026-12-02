@@ -247,7 +247,7 @@ returns boolean language sql stable security definer set search_path = public as
       or exists (select 1 from public.conversation_participants cp
                   where cp.conversation_id = p_conversation_id
                     and cp.user_id = p_user and cp.left_at is null
-                    and cp.role in ('admin', 'creator', 'owner'));
+                    and cp.role::text in ('admin', 'creator', 'owner'));
 $$;
 
 create or replace function public.set_group_only_admins(p_conversation_id uuid, p_on boolean)
