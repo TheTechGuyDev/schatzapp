@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -67,7 +68,7 @@ class _MessageRequestsSwitchState extends State<MessageRequestsSwitch> {
       if (!mounted) return;
       setState(() => _on = !v);
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not save. Try again.')));
+          SnackBar(content: Text(tr('Could not save. Try again.'))));
     }
   }
 
@@ -87,17 +88,17 @@ class _MessageRequestsSwitchState extends State<MessageRequestsSwitch> {
                 color: _purple, size: 20),
           ),
           const SizedBox(width: 14),
-          const Expanded(
+          Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Message requests',
+                Text(tr('Message requests'),
                     style:
                         TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                 SizedBox(height: 2),
                 Text(
-                  'When on, people who are not in your contacts must send a request first.',
+                  tr('When on, people who are not in your contacts must send a request first.'),
                   style: TextStyle(fontSize: 11.5, color: Colors.black54),
                 ),
               ],

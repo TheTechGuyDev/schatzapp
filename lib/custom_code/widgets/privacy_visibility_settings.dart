@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -203,7 +204,7 @@ class _PrivacyVisibilitySettingsState extends State<PrivacyVisibilitySettings> {
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20)),
               ),
-              child: const Text('Accept',
+              child: Text(tr('Accept'),
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             ),
           ),
@@ -219,7 +220,7 @@ class _PrivacyVisibilitySettingsState extends State<PrivacyVisibilitySettings> {
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20)),
               ),
-              child: const Text('Decline',
+              child: Text(tr('Decline'),
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             ),
           ),
@@ -279,9 +280,9 @@ class _PrivacyVisibilitySettingsState extends State<PrivacyVisibilitySettings> {
             const Divider(height: 28),
             _heading('Requests'),
             if (_requests.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 10),
-                child: Text('No pending requests',
+                child: Text(tr('No pending requests'),
                     style: TextStyle(color: Colors.black45)),
               )
             else

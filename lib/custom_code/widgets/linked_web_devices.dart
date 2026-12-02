@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -80,7 +81,7 @@ class _LinkedWebDevicesState extends State<LinkedWebDevices> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(c).pop(false),
-            child: const Text('Cancel',
+            child: Text(tr('Cancel'),
                 style: TextStyle(color: Color(0xFF667781))),
           ),
           TextButton(
@@ -158,8 +159,8 @@ class _LinkedWebDevicesState extends State<LinkedWebDevices> {
         ),
       );
     } else if (_devices.isEmpty) {
-      body = const Center(
-        child: Text('No linked devices yet.',
+      body = Center(
+        child: Text(tr('No linked devices yet.'),
             style: TextStyle(color: Color(0xFF667781))),
       );
     } else {
@@ -209,7 +210,7 @@ class _LinkedWebDevicesState extends State<LinkedWebDevices> {
                 ),
                 TextButton(
                   onPressed: _busy ? null : () => _logoutOne(d),
-                  child: const Text('Log out',
+                  child: Text(tr('Log out'),
                       style: TextStyle(
                           color: Colors.red, fontWeight: FontWeight.w600)),
                 ),
@@ -228,15 +229,15 @@ class _LinkedWebDevicesState extends State<LinkedWebDevices> {
         children: [
           Row(
             children: [
-              const Expanded(
-                child: Text('Linked devices',
+              Expanded(
+                child: Text(tr('Linked devices'),
                     style:
                         TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
               ),
               if (_devices.length > 1)
                 TextButton(
                   onPressed: _busy ? null : _logoutAll,
-                  child: const Text('Log out all',
+                  child: Text(tr('Log out all'),
                       style: TextStyle(
                           color: Colors.red, fontWeight: FontWeight.w600)),
                 ),

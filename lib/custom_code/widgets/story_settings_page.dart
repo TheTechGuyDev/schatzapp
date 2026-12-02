@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -112,7 +113,7 @@ class _StorySettingsPageState extends State<StorySettingsPage> {
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        'Choose specific people',
+                        tr('Choose specific people'),
                         style: theme.bodyMedium.override(
                           font: GoogleFonts.plusJakartaSans(
                             fontWeight: FontWeight.w600,
@@ -129,7 +130,7 @@ class _StorySettingsPageState extends State<StorySettingsPage> {
                     child: TextField(
                       onChanged: (v) => setSheetState(() => query = v),
                       decoration: InputDecoration(
-                        hintText: 'Search contacts',
+                        hintText: tr('Search contacts'),
                         prefixIcon: const Icon(Icons.search, size: 20),
                         isDense: true,
                         filled: true,
@@ -387,7 +388,7 @@ class _StorySettingsPageState extends State<StorySettingsPage> {
                   child: Align(
                     alignment: Alignment.center,
                     child: Text(
-                      'Recommended',
+                      tr('Recommended'),
                       style: theme.bodyMedium.override(
                         font: GoogleFonts.plusJakartaSans(
                           fontWeight: FontWeight.w600,
@@ -539,9 +540,9 @@ class _StorySettingsPageState extends State<StorySettingsPage> {
                             mainAxisSize: MainAxisSize.max,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Custom',
+                              Text(tr('Custom'),
                                   style: _titleStyle(theme, fontSize: 13.0)),
-                              Text('Choose specific people',
+                              Text(tr('Choose specific people'),
                                   style: _subtitleStyle(theme)),
                             ],
                           ),
@@ -659,7 +660,7 @@ class _StorySettingsPageState extends State<StorySettingsPage> {
             ),
           ),
           title: Text(
-            'Story Settings',
+            tr('Story Settings'),
             style: theme.headlineMedium.override(
               font: GoogleFonts.plusJakartaSans(
                 fontWeight: theme.headlineMedium.fontWeight,
@@ -686,7 +687,7 @@ class _StorySettingsPageState extends State<StorySettingsPage> {
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        'Control how your stories are shared and who can see them.',
+                        tr('Control how your stories are shared and who can see them.'),
                         style: _subtitleStyle(theme, fontSize: 11.0),
                       ),
                     ),

@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -169,10 +170,10 @@ class _FaqsPageState extends State<FaqsPage> {
           ),
           const SizedBox(height: 16),
           if (list.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 40),
               child: Text(
-                  'No answers found. Try other words or contact support.',
+                  tr('No answers found. Try other words or contact support.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: _hSoft)),
             ),
@@ -241,8 +242,8 @@ class _ContactSupportPageState extends State<ContactSupportPage> {
 
   Future<void> _send() async {
     if (_message.text.trim().length < 10) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Tell us a bit more (at least 10 characters)')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(tr('Tell us a bit more (at least 10 characters)'))));
       return;
     }
     setState(() => _busy = true);
@@ -274,7 +275,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         children: [
-          const Text('What do you need help with?',
+          Text(tr('What do you need help with?'),
               style: TextStyle(
                   color: _hInk, fontSize: 15, fontWeight: FontWeight.w600)),
           const SizedBox(height: 10),
@@ -356,8 +357,8 @@ class _ReportProblemPageState extends State<ReportProblemPage> {
 
   Future<void> _send() async {
     if (_message.text.trim().length < 10) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Describe what went wrong (at least 10 characters)')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(tr('Describe what went wrong (at least 10 characters)'))));
       return;
     }
     setState(() => _busy = true);
@@ -382,8 +383,8 @@ class _ReportProblemPageState extends State<ReportProblemPage> {
       );
       if (!mounted) return;
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Thanks! Your report was sent to the SchatzApp team.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(tr('Thanks! Your report was sent to the SchatzApp team.'))));
     } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
@@ -399,7 +400,7 @@ class _ReportProblemPageState extends State<ReportProblemPage> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         children: [
-          const Text('Where is the problem?',
+          Text(tr('Where is the problem?'),
               style: TextStyle(
                   color: _hInk, fontSize: 15, fontWeight: FontWeight.w600)),
           const SizedBox(height: 10),
@@ -473,8 +474,8 @@ class _ReportProblemPageState extends State<ReportProblemPage> {
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
-              'Your app version and phone type are included to help us fix it.',
+          Text(
+              tr('Your app version and phone type are included to help us fix it.'),
               style: TextStyle(color: _hSoft, fontSize: 12.5)),
           const SizedBox(height: 20),
           _sendButton('Send report', _send, _busy),

@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -290,8 +291,8 @@ class _PrivateChatHubState extends State<PrivateChatHub> {
               const SizedBox(height: 8),
               ListTile(
                 leading: const Icon(Icons.person_add_alt_1, color: _purple),
-                title: const Text('New user'),
-                subtitle: const Text('Start a private chat with a contact'),
+                title: Text(tr('New user')),
+                subtitle: Text(tr('Start a private chat with a contact')),
                 onTap: () {
                   Navigator.of(ctx).pop();
                   _newUser();
@@ -299,8 +300,8 @@ class _PrivateChatHubState extends State<PrivateChatHub> {
               ),
               ListTile(
                 leading: const Icon(Icons.group_add, color: _purple),
-                title: const Text('Create group'),
-                subtitle: const Text('A private group with the same rules'),
+                title: Text(tr('Create group')),
+                subtitle: Text(tr('A private group with the same rules')),
                 onTap: () {
                   Navigator.of(ctx).pop();
                   _newGroup();
@@ -439,11 +440,11 @@ class _PrivateChatHubState extends State<PrivateChatHub> {
           children: [
             const Icon(Icons.lock_outline, size: 46, color: _purple),
             const SizedBox(height: 14),
-            Text('Private Chat',
+            Text(tr('Private Chat'),
                 style: TextStyle(
                     fontSize: 20, fontWeight: FontWeight.w700, color: _ink)),
             const SizedBox(height: 6),
-            Text('Enter your app password to continue',
+            Text(tr('Enter your app password to continue'),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 13, color: _soft)),
             const SizedBox(height: 20),
@@ -452,7 +453,7 @@ class _PrivateChatHubState extends State<PrivateChatHub> {
               obscureText: true,
               onSubmitted: (_) => _unlock(),
               decoration: InputDecoration(
-                hintText: 'App password',
+                hintText: tr('App password'),
                 errorText: _pwError.isEmpty ? null : _pwError,
                 border:
                     OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
@@ -476,7 +477,7 @@ class _PrivateChatHubState extends State<PrivateChatHub> {
                         height: 20,
                         child: CircularProgressIndicator(
                             strokeWidth: 2, color: Colors.white))
-                    : const Text('Unlock'),
+                    : Text(tr('Unlock')),
               ),
             ),
           ],
@@ -606,7 +607,7 @@ class _PrivateChatHubState extends State<PrivateChatHub> {
                   controller: _search,
                   onChanged: (v) => setState(() => _query = v),
                   decoration: InputDecoration(
-                    hintText: 'Search private chats',
+                    hintText: tr('Search private chats'),
                     prefixIcon: const Icon(Icons.search),
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(vertical: 12),
@@ -751,7 +752,7 @@ class _PickerSheetState extends State<_PickerSheet> {
                 child: TextField(
                   controller: _name,
                   decoration: InputDecoration(
-                    hintText: 'Group name',
+                    hintText: tr('Group name'),
                     isDense: true,
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14)),
@@ -764,7 +765,7 @@ class _PickerSheetState extends State<_PickerSheet> {
                 controller: _search,
                 onChanged: (v) => setState(() => _q = v),
                 decoration: InputDecoration(
-                  hintText: 'Search contacts',
+                  hintText: tr('Search contacts'),
                   prefixIcon: const Icon(Icons.search),
                   isDense: true,
                   border: OutlineInputBorder(
@@ -774,7 +775,7 @@ class _PickerSheetState extends State<_PickerSheet> {
             ),
             Expanded(
               child: list.isEmpty
-                  ? const Center(child: Text('No contacts found'))
+                  ? Center(child: Text(tr('No contacts found')))
                   : ListView.builder(
                       itemCount: list.length,
                       itemBuilder: (context, i) {

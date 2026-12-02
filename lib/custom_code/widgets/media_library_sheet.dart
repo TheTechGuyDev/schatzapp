@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -205,7 +206,7 @@ class _MediaLibrarySheetState extends State<MediaLibrarySheet> {
                           color: FlutterFlowTheme.of(context).primaryText,
                         ),
                         Text(
-                          'Albums',
+                          tr('Albums'),
                           style: FlutterFlowTheme.of(context).bodyMedium,
                         ),
                       ],
@@ -220,7 +221,7 @@ class _MediaLibrarySheetState extends State<MediaLibrarySheet> {
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12.0),
                           child: Text(
-                            'Photos',
+                            tr('Photos'),
                             style: FlutterFlowTheme.of(context)
                                 .bodyMedium
                                 .override(
@@ -237,7 +238,7 @@ class _MediaLibrarySheetState extends State<MediaLibrarySheet> {
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12.0),
                           child: Text(
-                            'Albums',
+                            tr('Albums'),
                             style: FlutterFlowTheme.of(context)
                                 .bodyMedium
                                 .override(
@@ -300,7 +301,7 @@ class _MediaLibrarySheetState extends State<MediaLibrarySheet> {
                     child: TextField(
                       controller: _captionController,
                       decoration: InputDecoration(
-                        hintText: 'Add a caption...',
+                        hintText: tr('Add a caption...'),
                         border: InputBorder.none,
                         hintStyle: FlutterFlowTheme.of(context).bodyMedium,
                       ),
@@ -463,7 +464,7 @@ class _MediaLibrarySheetState extends State<MediaLibrarySheet> {
     if (_albums.isEmpty) {
       return Center(
         child: Text(
-          'No albums found.',
+          tr('No albums found.'),
           style: FlutterFlowTheme.of(context).bodyMedium,
         ),
       );

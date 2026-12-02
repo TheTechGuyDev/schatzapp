@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -147,8 +148,8 @@ class _DisappearingMessagesSheetState extends State<DisappearingMessagesSheet> {
                     color: _purple, size: 22),
               ),
               const SizedBox(width: 12),
-              const Expanded(
-                child: Text('Disappearing messages',
+              Expanded(
+                child: Text(tr('Disappearing messages'),
                     style: TextStyle(
                         color: _ink,
                         fontSize: 17,
@@ -157,8 +158,8 @@ class _DisappearingMessagesSheetState extends State<DisappearingMessagesSheet> {
             ],
           ),
           const SizedBox(height: 10),
-          const Text(
-            'New messages in this chat will disappear for everyone after the time you choose. Messages already sent are not affected.',
+          Text(
+            tr('New messages in this chat will disappear for everyone after the time you choose. Messages already sent are not affected.'),
             style: TextStyle(color: _soft, fontSize: 13, height: 1.4),
           ),
           const SizedBox(height: 12),

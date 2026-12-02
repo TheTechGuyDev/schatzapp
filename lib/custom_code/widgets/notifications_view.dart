@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -182,7 +183,7 @@ class _NotificationsViewState extends State<NotificationsView> {
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20)),
               ),
-              child: const Text('Accept',
+              child: Text(tr('Accept'),
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             ),
           ),
@@ -198,7 +199,7 @@ class _NotificationsViewState extends State<NotificationsView> {
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20)),
               ),
-              child: const Text('Decline',
+              child: Text(tr('Decline'),
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             ),
           ),
@@ -287,7 +288,7 @@ class _NotificationsViewState extends State<NotificationsView> {
               alignment: Alignment.centerRight,
               child: GestureDetector(
                 onTap: hasUnread ? _markAllRead : null,
-                child: Text('Mark all as read',
+                child: Text(tr('Mark all as read'),
                     style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -301,8 +302,8 @@ class _NotificationsViewState extends State<NotificationsView> {
                     child: CircularProgressIndicator(
                         color: _purple, strokeWidth: 2.5))
                 : _items.isEmpty
-                    ? const Center(
-                        child: Text('No notifications yet',
+                    ? Center(
+                        child: Text(tr('No notifications yet'),
                             style: TextStyle(color: Colors.black45)))
                     : RefreshIndicator(
                         color: _purple,

@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -279,14 +280,14 @@ class _ContactPickerSheetState extends State<_ContactPickerSheet> {
                   color: const Color(0xFFDADADA),
                   borderRadius: BorderRadius.circular(2))),
           const SizedBox(height: 12),
-          const Text('Share a contact',
+          Text(tr('Share a contact'),
               style: TextStyle(
                   color: _cxInk, fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 12),
           TextField(
             controller: _search,
             decoration: InputDecoration(
-              hintText: 'Search name or number',
+              hintText: tr('Search name or number'),
               prefixIcon: const Icon(Icons.search, color: _cxSoft),
               filled: true,
               fillColor: const Color(0xFFF2F0F5),
@@ -303,7 +304,7 @@ class _ContactPickerSheetState extends State<_ContactPickerSheet> {
               leading: const CircleAvatar(
                   backgroundColor: Color(0xFFF3EEF9),
                   child: Icon(Icons.contact_phone_outlined, color: _cxPurple)),
-              title: const Text('Pick from phone contacts',
+              title: Text(tr('Pick from phone contacts'),
                   style: TextStyle(fontWeight: FontWeight.w600)),
             ),
           ],
@@ -313,8 +314,8 @@ class _ContactPickerSheetState extends State<_ContactPickerSheet> {
                 ? const Center(
                     child: CircularProgressIndicator(color: _cxPurple))
                 : list.isEmpty
-                    ? const Center(
-                        child: Text('No saved contacts',
+                    ? Center(
+                        child: Text(tr('No saved contacts'),
                             style: TextStyle(color: _cxSoft)))
                     : ListView.builder(
                         itemCount: list.length,
@@ -449,7 +450,7 @@ class _ScheduleMessageSheetState extends State<_ScheduleMessageSheet> {
                       borderRadius: BorderRadius.circular(2))),
             ),
             const SizedBox(height: 12),
-            const Text('Schedule a message',
+            Text(tr('Schedule a message'),
                 style: TextStyle(
                     color: _cxInk, fontSize: 19, fontWeight: FontWeight.w700)),
             const SizedBox(height: 14),
@@ -458,7 +459,7 @@ class _ScheduleMessageSheetState extends State<_ScheduleMessageSheet> {
               minLines: 2,
               maxLines: 5,
               decoration: InputDecoration(
-                hintText: 'Write your message',
+                hintText: tr('Write your message'),
                 filled: true,
                 fillColor: const Color(0xFFF6F3F9),
                 border: OutlineInputBorder(
@@ -532,14 +533,14 @@ class _ScheduleMessageSheetState extends State<_ScheduleMessageSheet> {
                         height: 22,
                         child: CircularProgressIndicator(
                             strokeWidth: 2.5, color: Colors.white))
-                    : const Text('Schedule',
+                    : Text(tr('Schedule'),
                         style: TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w700)),
               ),
             ),
             if (_pending.isNotEmpty) ...[
               const SizedBox(height: 18),
-              const Text('Scheduled in this chat',
+              Text(tr('Scheduled in this chat'),
                   style: TextStyle(
                       color: _cxSoft,
                       fontSize: 13,

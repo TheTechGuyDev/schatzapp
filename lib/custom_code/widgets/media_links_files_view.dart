@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -348,21 +349,21 @@ class _MediaLinksFilesViewState extends State<MediaLinksFilesView>
       builder: (ctx) => AlertDialog(
         title: Text(
             'Delete ${chosen.length} item${chosen.length == 1 ? '' : 's'}?'),
-        content: const Text(
-            'Photos sent together in one message are deleted together.'),
+        content: Text(
+            tr('Photos sent together in one message are deleted together.')),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, 'me'),
-              child: const Text('Delete for me',
+              child: Text(tr('Delete for me'),
                   style: TextStyle(color: _purple))),
           if (allMine)
             TextButton(
                 onPressed: () => Navigator.pop(ctx, 'all'),
-                child: const Text('Delete for everyone',
+                child: Text(tr('Delete for everyone'),
                     style: TextStyle(color: _purple))),
           TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text('Cancel',
+              child: Text(tr('Cancel'),
                   style: TextStyle(color: Colors.grey.shade600))),
         ],
       ),

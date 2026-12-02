@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -82,11 +83,11 @@ class _ChatSearchFieldState extends State<ChatSearchField> {
                 textInputAction: TextInputAction.search,
                 onChanged: (v) => widget.onQueryChanged(v),
                 style: const TextStyle(fontSize: 15, color: Colors.black87),
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   isDense: true,
                   counterText: '',
                   border: InputBorder.none,
-                  hintText: 'Search messages',
+                  hintText: tr('Search messages'),
                 ),
               ),
             ),

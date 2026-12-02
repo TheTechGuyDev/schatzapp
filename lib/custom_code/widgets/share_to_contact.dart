@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -149,7 +150,7 @@ class _ShareToContactState extends State<ShareToContact> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Share status to',
+                  Text(tr('Share status to'),
                       style:
                           TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                   InkWell(
@@ -170,8 +171,8 @@ class _ShareToContactState extends State<ShareToContact> {
                 ),
                 child: TextField(
                   onChanged: (value) => setState(() => _searchQuery = value),
-                  decoration: const InputDecoration(
-                    hintText: 'Search contacts...',
+                  decoration: InputDecoration(
+                    hintText: tr('Search contacts...'),
                     prefixIcon: Icon(Icons.search),
                     border: InputBorder.none,
                     contentPadding:
@@ -184,7 +185,7 @@ class _ShareToContactState extends State<ShareToContact> {
               child: _loading
                   ? const Center(child: CircularProgressIndicator())
                   : filtered.isEmpty
-                      ? const Center(child: Text('No contacts found'))
+                      ? Center(child: Text(tr('No contacts found')))
                       : ListView.builder(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 8),

@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -109,7 +110,7 @@ class _ProfilePhotoEditorState extends State<ProfilePhotoEditor> {
             const SizedBox(height: 8),
             ListTile(
               leading: const Icon(Icons.photo_library_outlined, color: _purple),
-              title: const Text('Change Profile Image'),
+              title: Text(tr('Change Profile Image')),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _change();
@@ -117,7 +118,7 @@ class _ProfilePhotoEditorState extends State<ProfilePhotoEditor> {
             ),
             ListTile(
               leading: const Icon(Icons.delete_outline, color: Colors.red),
-              title: const Text('Delete Profile Image',
+              title: Text(tr('Delete Profile Image'),
                   style: TextStyle(color: Colors.red)),
               onTap: () {
                 Navigator.pop(sheetContext);

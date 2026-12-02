@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -179,14 +180,14 @@ class _WalletDonationViewState extends State<WalletDonationView> {
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           icon: const Icon(Icons.favorite_rounded, color: _wPurple, size: 40),
-          title: const Text('Thank you!'),
+          title: Text(tr('Thank you!')),
           content: Text(
             'You donated ${_sfz(v)} Schatz to $name.\nReference: $ref',
             textAlign: TextAlign.center,
           ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(c), child: const Text('Done')),
+                onPressed: () => Navigator.pop(c), child: Text(tr('Done'))),
           ],
         ),
       );
@@ -219,7 +220,7 @@ class _WalletDonationViewState extends State<WalletDonationView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Give with Schatz',
+                    Text(tr('Give with Schatz'),
                         style: TextStyle(
                             color: Colors.white,
                             fontSize: 18,
@@ -236,7 +237,7 @@ class _WalletDonationViewState extends State<WalletDonationView> {
           ),
         ),
         const SizedBox(height: 20),
-        const Text('Choose a cause',
+        Text(tr('Choose a cause'),
             style: TextStyle(
                 color: _wInk, fontSize: 16, fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),
@@ -290,7 +291,7 @@ class _WalletDonationViewState extends State<WalletDonationView> {
             ),
           ),
         const SizedBox(height: 10),
-        const Text('Amount (SFZ)',
+        Text(tr('Amount (SFZ)'),
             style: TextStyle(
                 color: _wInk, fontSize: 16, fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),
@@ -314,7 +315,7 @@ class _WalletDonationViewState extends State<WalletDonationView> {
                 }),
               ),
             ChoiceChip(
-              label: const Text('Other'),
+              label: Text(tr('Other')),
               selected: _amount == null,
               selectedColor: _wPurple,
               labelStyle: TextStyle(
@@ -336,7 +337,7 @@ class _WalletDonationViewState extends State<WalletDonationView> {
               FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))
             ],
             decoration: InputDecoration(
-              hintText: 'Enter amount',
+              hintText: tr('Enter amount'),
               suffixText: 'SFZ',
               filled: true,
               fillColor: Colors.white,
@@ -356,8 +357,8 @@ class _WalletDonationViewState extends State<WalletDonationView> {
         _wButton(_value > 0 ? 'Donate ${_sfz(_value)} SFZ' : 'Donate', _donate,
             busy: _busy),
         const SizedBox(height: 12),
-        const Text(
-          'Donations are collected in the SchatzApp donations account and paid out to the chosen cause. You will find this donation in your transaction history.',
+        Text(
+          tr('Donations are collected in the SchatzApp donations account and paid out to the chosen cause. You will find this donation in your transaction history.'),
           textAlign: TextAlign.center,
           style: TextStyle(color: _wSoft, fontSize: 12.5, height: 1.4),
         ),
@@ -589,7 +590,7 @@ class _WalletStatementViewState extends State<WalletStatementView> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
       children: [
-        const Text('Statement period',
+        Text(tr('Statement period'),
             style: TextStyle(
                 color: _wInk, fontSize: 16, fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),
@@ -659,8 +660,8 @@ class _WalletStatementViewState extends State<WalletStatementView> {
         const SizedBox(height: 22),
         _wButton('Download PDF statement', _download, busy: _busy),
         const SizedBox(height: 10),
-        const Text(
-          'The PDF lists every transaction in the period with its date, reference and status. You can save it or send it to any app.',
+        Text(
+          tr('The PDF lists every transaction in the period with its date, reference and status. You can save it or send it to any app.'),
           textAlign: TextAlign.center,
           style: TextStyle(color: _wSoft, fontSize: 12.5, height: 1.4),
         ),

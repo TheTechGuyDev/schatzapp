@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -658,7 +659,7 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
         child: Container(
           color: Colors.black,
           alignment: Alignment.center,
-          child: const Text('No image selected',
+          child: Text(tr('No image selected'),
               style: TextStyle(color: Colors.white70)),
         ),
       );
@@ -693,7 +694,7 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
                                   color: Colors.white, size: 20),
                             ),
                           ),
-                          const Text('Crop',
+                          Text(tr('Crop'),
                               style: TextStyle(
                                   color: Colors.white70, fontSize: 14)),
                           InkWell(
@@ -730,7 +731,7 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
                                       color: Colors.white, size: 20),
                                 ),
                               ),
-                              const Text('Draw',
+                              Text(tr('Draw'),
                                   style: TextStyle(
                                       color: Colors.white70, fontSize: 14)),
                               InkWell(
@@ -766,7 +767,7 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
                                       color: Colors.white, size: 20),
                                 ),
                               ),
-                              const Text('Edit photo',
+                              Text(tr('Edit photo'),
                                   style: TextStyle(
                                       color: Colors.white70, fontSize: 14)),
                               Row(
@@ -1073,7 +1074,7 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
                               child: CircularProgressIndicator(
                                   strokeWidth: 2, color: Colors.white),
                             )
-                          : const Text('Next',
+                          : Text(tr('Next'),
                               style: TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,

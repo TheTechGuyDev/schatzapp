@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -768,10 +769,10 @@ class _ChatListPanelState extends State<ChatListPanel> {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     if (_selectedIds.isEmpty)
-                      const Expanded(
+                      Expanded(
                         child: Padding(
                           padding: EdgeInsets.only(left: 6),
-                          child: Text('Select chats',
+                          child: Text(tr('Select chats'),
                               style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
@@ -842,7 +843,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
             ),
             const SizedBox(height: 20),
             Text(
-              'No chats yet',
+              tr('No chats yet'),
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.bold,
@@ -851,7 +852,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Start a conversation by adding a friend on SchatzApp.',
+              tr('Start a conversation by adding a friend on SchatzApp.'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13.5,
@@ -880,7 +881,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
                         color: theme.secondaryBackground, size: 18),
                     const SizedBox(width: 8),
                     Text(
-                      'Add Friend',
+                      tr('Add Friend'),
                       style: TextStyle(
                         color: theme.secondaryBackground,
                         fontWeight: FontWeight.w600,

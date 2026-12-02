@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -341,7 +342,7 @@ class _ForYouFeedWidgetState extends State<ForYouFeedWidget> {
                                   height: 200,
                                   child: Center(
                                     child: Text(
-                                      'No stories yet',
+                                      tr('No stories yet'),
                                       style: FlutterFlowTheme.of(context)
                                           .bodyMedium,
                                     ),

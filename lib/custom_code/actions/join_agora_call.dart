@@ -25,6 +25,53 @@ class AgoraCallManager {
   static bool isMuted = false;
   static bool isSpeakerOn = true;
   static bool isVideoOff = false;
+  static bool isSharingScreen = false;
+
+  /// Share my screen in the call (Android and browsers). Replaces my camera
+  /// picture for the others until stopped.
+  static Future<String?> startScreenShare() async {
+    final e = engine;
+    if (e == null) return 'The call is not connected yet';
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+      return 'Screen sharing on iPhone needs an app update that is coming soon';
+    }
+    try {
+      await e.enableVideo();
+      await e.startScreenCapture(const ScreenCaptureParameters2(
+        captureAudio: true,
+        captureVideo: true,
+      ));
+      await e.updateChannelMediaOptions(const ChannelMediaOptions(
+        publishScreenTrack: true,
+        publishScreenCaptureVideo: true,
+        publishScreenCaptureAudio: true,
+        publishCameraTrack: false,
+      ));
+      isSharingScreen = true;
+      return null;
+    } catch (err) {
+      debugPrint('screen share: $err');
+      isSharingScreen = false;
+      return 'Could not start screen sharing';
+    }
+  }
+
+  static Future<void> stopScreenShare() async {
+    final e = engine;
+    isSharingScreen = false;
+    if (e == null) return;
+    try {
+      await e.stopScreenCapture();
+      await e.updateChannelMediaOptions(ChannelMediaOptions(
+        publishScreenTrack: false,
+        publishScreenCaptureVideo: false,
+        publishScreenCaptureAudio: false,
+        publishCameraTrack: isVideoCall && !isVideoOff,
+      ));
+    } catch (err) {
+      debugPrint('stop screen share: $err');
+    }
+  }
 
   static bool isTogglingMute = false;
 
@@ -294,6 +341,9 @@ Future<String> joinAgoraCall(
       debugPrint('joinAgoraCall attempt $attempt failed at "$step": $e');
 
       try {
+        if (AgoraCallManager.isSharingScreen) {
+          await AgoraCallManager.stopScreenShare();
+        }
         await AgoraCallManager.engine?.leaveChannel();
       } catch (_) {}
       try {

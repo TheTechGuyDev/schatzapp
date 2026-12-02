@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -130,7 +131,7 @@ class _StoriesSearchPageState extends State<StoriesSearchPage> {
             textInputAction: TextInputAction.search,
             style: const TextStyle(color: _ink, fontSize: 16),
             decoration: InputDecoration(
-              hintText: 'Search name, username or phone',
+              hintText: tr('Search name, username or phone'),
               hintStyle: const TextStyle(color: _soft),
               prefixIcon: const Icon(Icons.search, color: _soft),
               suffixIcon: _ctrl.text.isEmpty

@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -326,7 +327,7 @@ class _TwoStepVerificationPageState extends State<TwoStepVerificationPage> {
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(27)),
                       ),
-                      child: const Text('Turn off',
+                      child: Text(tr('Turn off'),
                           style: TextStyle(
                               fontSize: 16, fontWeight: FontWeight.w700)),
                     ),
@@ -518,7 +519,18 @@ class TwoStepGate {
     final uid = currentUserUid;
     if (uid.isEmpty || _showing) return;
     final p = await SharedPreferences.getInstance();
-    if (p.getBool(_key(uid)) == true) return;
+    // The server is the judge: this login must have passed the PIN.
+    bool? serverOk;
+    try {
+      serverOk = await SupaFlow.client.rpc('two_step_session_ok') == true;
+    } catch (_) {
+      serverOk = null; // offline or not set up yet
+    }
+    if (serverOk == true) {
+      await p.setBool(_key(uid), true);
+      return;
+    }
+    if (serverOk == null && p.getBool(_key(uid)) == true) return;
     TwoStepStatus s;
     try {
       s = await TwoStepStatus.fetch();
@@ -574,16 +586,16 @@ class _TwoStepPinPageState extends State<_TwoStepPinPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Forgot PIN?'),
-        content: const Text(
-            'You can sign out now. Contact SchatzApp support from Help & Support to reset two-step verification.'),
+        title: Text(tr('Forgot PIN?')),
+        content: Text(
+            tr('You can sign out now. Contact SchatzApp support from Help & Support to reset two-step verification.')),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel')),
+              child: Text(tr('Cancel'))),
           TextButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Sign out')),
+              child: Text(tr('Sign out'))),
         ],
       ),
     );
@@ -606,13 +618,13 @@ class _TwoStepPinPageState extends State<_TwoStepPinPage> {
           children: [
             _heroIcon(Icons.lock_outline),
             const SizedBox(height: 20),
-            const Text('Enter your PIN',
+            Text(tr('Enter your PIN'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     color: _kInk, fontSize: 20, fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
-            const Text(
-                'This account has two-step verification on. Enter your 6-digit PIN to continue.',
+            Text(
+                tr('This account has two-step verification on. Enter your 6-digit PIN to continue.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: _kSoft, fontSize: 14)),
             const SizedBox(height: 28),
@@ -629,7 +641,7 @@ class _TwoStepPinPageState extends State<_TwoStepPinPage> {
               const Center(child: CircularProgressIndicator(color: _kPurple)),
             TextButton(
               onPressed: _forgot,
-              child: const Text('Forgot PIN?',
+              child: Text(tr('Forgot PIN?'),
                   style: TextStyle(
                       color: _kPurple, fontWeight: FontWeight.w600)),
             ),
@@ -803,7 +815,7 @@ class _ChangePhoneNumberPageState extends State<ChangePhoneNumberPage> {
                         _codeSent = false;
                         _code.clear();
                       }),
-              child: const Text('Change number or resend',
+              child: Text(tr('Change number or resend'),
                   style: TextStyle(
                       color: _kPurple, fontWeight: FontWeight.w600)),
             ),

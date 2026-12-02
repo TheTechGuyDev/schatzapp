@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -140,8 +141,8 @@ class _RemoteVideoRendererState extends State<RemoteVideoRenderer> {
       child: engine == null
           ? const CircularProgressIndicator(color: Colors.white)
           : remoteUid == null || _controller == null
-              ? const Text(
-                  'Waiting for the other person...',
+              ? Text(
+                  tr('Waiting for the other person...'),
                   style: TextStyle(color: Colors.white),
                 )
               : SizedBox(

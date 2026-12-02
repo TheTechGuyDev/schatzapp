@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -342,18 +343,18 @@ class _ChatSearchPanelState extends State<ChatSearchPanel> {
                           color: Color(0xFF935CCC), size: 26),
                     ),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Private Chats',
+                            tr('Private Chats'),
                             style: TextStyle(
                                 fontWeight: FontWeight.bold, fontSize: 15),
                           ),
                           SizedBox(height: 2),
                           Text(
-                            'Password required',
+                            tr('Password required'),
                             style: TextStyle(
                                 fontSize: 13, color: Color(0xFF8A8A8A)),
                           ),
@@ -418,7 +419,7 @@ class _ChatSearchPanelState extends State<ChatSearchPanel> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
               child: Text(
-                'Messages',
+                tr('Messages'),
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 13,

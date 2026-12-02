@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -81,8 +82,8 @@ class _MediaQualitySettingsState extends State<MediaQualitySettings> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Choose the quality used when you send photos and videos in chats and post stories.',
+          Text(
+            tr('Choose the quality used when you send photos and videos in chats and post stories.'),
             style:
                 TextStyle(fontSize: 13, color: Color(0xFF6B7280), height: 1.4),
           ),
@@ -143,8 +144,8 @@ class _MediaQualitySettingsState extends State<MediaQualitySettings> {
               ),
             ),
           const SizedBox(height: 4),
-          const Text(
-            'Applies to new photos, videos and stories you send from this device.',
+          Text(
+            tr('Applies to new photos, videos and stories you send from this device.'),
             style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
           ),
         ],

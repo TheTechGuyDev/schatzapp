@@ -9,6 +9,7 @@ import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -175,11 +176,11 @@ class _ViewerMoreButtonState extends State<ViewerMoreButton> {
         child: PopupMenuButton<String>(
           padding: EdgeInsets.zero,
           tooltip: 'Message request',
-          icon: const Icon(Icons.more_horiz, color: Colors.black87, size: 26),
+          icon: Icon(Icons.more_horiz, color: Colors.black87, size: 26),
           onSelected: (v) => _respond(v == 'accept'),
-          itemBuilder: (_) => const [
-            PopupMenuItem<String>(value: 'accept', child: Text('Accept')),
-            PopupMenuItem<String>(value: 'decline', child: Text('Decline')),
+          itemBuilder: (_) => [
+            PopupMenuItem<String>(value: 'accept', child: Text(tr('Accept'))),
+            PopupMenuItem<String>(value: 'decline', child: Text(tr('Decline'))),
           ],
         ),
       );

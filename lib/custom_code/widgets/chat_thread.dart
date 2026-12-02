@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -1129,7 +1130,7 @@ class _ChatThreadState extends State<ChatThread> {
     if (index == -1 || !_scrollController.hasClients) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Original message not available')));
+            SnackBar(content: Text(tr('Original message not available'))));
       }
       return;
     }
@@ -1532,7 +1533,7 @@ class _ChatThreadState extends State<ChatThread> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Delete message?',
+              Text(tr('Delete message?'),
                   style: TextStyle(
                       color: Colors.white,
                       fontSize: 17,
@@ -1553,9 +1554,9 @@ class _ChatThreadState extends State<ChatThread> {
                       debugPrint('delete for everyone failed: $e');
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
+                          SnackBar(
                             content: Text(
-                                'This message can no longer be deleted for everyone'),
+                                tr('This message can no longer be deleted for everyone')),
                           ),
                         );
                       }
@@ -1592,7 +1593,7 @@ class _ChatThreadState extends State<ChatThread> {
               const SizedBox(height: 10),
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('Cancel',
+                child: Text(tr('Cancel'),
                     style: TextStyle(color: Colors.white70)),
               ),
             ],
@@ -2706,7 +2707,7 @@ class _MessageBubble extends StatelessWidget {
           Icon(Icons.reply_all_outlined,
               size: 13, color: isOwn ? Colors.white70 : Colors.black45),
           const SizedBox(width: 4),
-          Text('Forwarded',
+          Text(tr('Forwarded'),
               style: TextStyle(
                   fontSize: 11.5,
                   fontStyle: FontStyle.italic,
@@ -2824,7 +2825,7 @@ class _MessageBubble extends StatelessWidget {
             ],
             Flexible(
               child: Text(
-                'Replied to a status',
+                tr('Replied to a status'),
                 style: TextStyle(
                   fontSize: 12,
                   fontStyle: FontStyle.italic,
@@ -3186,7 +3187,7 @@ class _MessageBubble extends StatelessWidget {
                   onTap: () {
                     Clipboard.setData(ClipboardData(text: code));
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Code copied')),
+                      SnackBar(content: Text(tr('Code copied'))),
                     );
                   },
                   child: Padding(
@@ -3578,8 +3579,8 @@ class _MessageBubble extends StatelessWidget {
                     ],
                     if (showTimestamp) ...[
                       if (message.isEdited == true) ...[
-                        const Text(
-                          'edited',
+                        Text(
+                          tr('edited'),
                           style: TextStyle(
                               fontSize: 9,
                               color: Colors.white70,
@@ -3759,8 +3760,8 @@ class _MultiForwardSheetState extends State<_MultiForwardSheet> {
               ),
               child: TextField(
                 onChanged: (v) => setState(() => _searchQuery = v),
-                decoration: const InputDecoration(
-                  hintText: 'Search contacts...',
+                decoration: InputDecoration(
+                  hintText: tr('Search contacts...'),
                   prefixIcon: Icon(Icons.search),
                   border: InputBorder.none,
                   contentPadding:
@@ -3773,7 +3774,7 @@ class _MultiForwardSheetState extends State<_MultiForwardSheet> {
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
                 : filtered.isEmpty
-                    ? const Center(child: Text('No contacts found'))
+                    ? Center(child: Text(tr('No contacts found')))
                     : ListView.builder(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 8),
@@ -3816,7 +3817,7 @@ class _MultiForwardSheetState extends State<_MultiForwardSheet> {
                       borderRadius: BorderRadius.circular(24),
                     ),
                     alignment: Alignment.center,
-                    child: const Text('Forward',
+                    child: Text(tr('Forward'),
                         style: TextStyle(
                             color: Colors.white, fontWeight: FontWeight.bold)),
                   ),
@@ -3988,7 +3989,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                     child: const Icon(Icons.ios_share, size: 20),
                   ),
                   const SizedBox(width: 12),
-                  const Text('Share to other apps',
+                  Text(tr('Share to other apps'),
                       style: TextStyle(fontSize: 14)),
                 ],
               ),
@@ -4004,8 +4005,8 @@ class _ShareSheetState extends State<_ShareSheet> {
               ),
               child: TextField(
                 onChanged: (v) => setState(() => _searchQuery = v),
-                decoration: const InputDecoration(
-                  hintText: 'Search contacts...',
+                decoration: InputDecoration(
+                  hintText: tr('Search contacts...'),
                   prefixIcon: Icon(Icons.search),
                   border: InputBorder.none,
                   contentPadding:
@@ -4018,7 +4019,7 @@ class _ShareSheetState extends State<_ShareSheet> {
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
                 : filtered.isEmpty
-                    ? const Center(child: Text('No contacts found'))
+                    ? Center(child: Text(tr('No contacts found')))
                     : ListView.builder(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 8),
@@ -4061,7 +4062,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                       borderRadius: BorderRadius.circular(24),
                     ),
                     alignment: Alignment.center,
-                    child: const Text('Share',
+                    child: Text(tr('Share'),
                         style: TextStyle(
                             color: Colors.white, fontWeight: FontWeight.bold)),
                   ),
@@ -4267,11 +4268,11 @@ class _StatusPreviewViewerState extends State<_StatusPreviewViewer> {
                 }
                 final status = snapshot.data;
                 if (status == null) {
-                  return const Center(
+                  return Center(
                     child: Padding(
                       padding: EdgeInsets.all(24),
                       child: Text(
-                        'This status is no longer available',
+                        tr('This status is no longer available'),
                         textAlign: TextAlign.center,
                         style: TextStyle(color: Colors.white70, fontSize: 15),
                       ),
@@ -4679,25 +4680,25 @@ class _PhoneNumberActionSheetState extends State<_PhoneNumberActionSheet> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: theme.primaryBackground,
-        title: Text('Save contact', style: TextStyle(color: theme.primaryText)),
+        title: Text(tr('Save contact'), style: TextStyle(color: theme.primaryText)),
         content: TextField(
           controller: nameController,
           autofocus: true,
           style: TextStyle(color: theme.primaryText),
           decoration: InputDecoration(
-            hintText: 'Contact name',
+            hintText: tr('Contact name'),
             hintStyle: TextStyle(color: theme.secondaryText),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: Text('Cancel', style: TextStyle(color: theme.secondaryText)),
+            child: Text(tr('Cancel'), style: TextStyle(color: theme.secondaryText)),
           ),
           TextButton(
             onPressed: () =>
                 Navigator.pop(dialogContext, nameController.text.trim()),
-            child: Text('Save', style: TextStyle(color: theme.primary)),
+            child: Text(tr('Save'), style: TextStyle(color: theme.primary)),
           ),
         ],
       ),

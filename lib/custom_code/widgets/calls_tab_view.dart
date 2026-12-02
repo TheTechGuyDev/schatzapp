@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -678,7 +679,7 @@ class _CallsTabViewState extends State<CallsTabView> {
                   if (hasHistory) ...[
                     Padding(
                       padding: const EdgeInsets.only(bottom: 6),
-                      child: Text('Recent',
+                      child: Text(tr('Recent'),
                           style: TextStyle(
                               color: _soft,
                               fontSize: 12,
@@ -688,7 +689,7 @@ class _CallsTabViewState extends State<CallsTabView> {
                       Padding(
                         padding: const EdgeInsets.all(20),
                         child: Center(
-                          child: Text('No calls found',
+                          child: Text(tr('No calls found'),
                               style: TextStyle(color: _soft)),
                         ),
                       )

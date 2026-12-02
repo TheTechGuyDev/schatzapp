@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -242,7 +243,7 @@ class _MultiImagePreviewScreenState extends State<MultiImagePreviewScreen> {
                   color: const Color(0xFF935CCC),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Text('Edited',
+                child: Text(tr('Edited'),
                     style: TextStyle(color: Colors.white, fontSize: 10.0)),
               ),
             ),
@@ -332,10 +333,10 @@ class _MultiImagePreviewScreenState extends State<MultiImagePreviewScreen> {
                           child: TextField(
                             controller: _captionController,
                             style: const TextStyle(color: Colors.white),
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                               isDense: true,
                               border: InputBorder.none,
-                              hintText: 'Add a caption...',
+                              hintText: tr('Add a caption...'),
                               hintStyle: TextStyle(color: Colors.white54),
                             ),
                             maxLines: 3,

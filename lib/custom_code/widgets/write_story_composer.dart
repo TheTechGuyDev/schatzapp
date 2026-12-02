@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -229,8 +230,8 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
                       child: TextField(
                         onChanged: (value) =>
                             setModalState(() => searchQuery = value),
-                        decoration: const InputDecoration(
-                          hintText: 'Search viewer...',
+                        decoration: InputDecoration(
+                          hintText: tr('Search viewer...'),
                           prefixIcon: Icon(Icons.search),
                           border: InputBorder.none,
                           contentPadding: EdgeInsets.symmetric(
@@ -243,7 +244,7 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
                     child: _friendsLoading
                         ? const Center(child: CircularProgressIndicator())
                         : filtered.isEmpty
-                            ? const Center(child: Text('No friends found'))
+                            ? Center(child: Text(tr('No friends found')))
                             : ListView.builder(
                                 padding:
                                     const EdgeInsets.symmetric(horizontal: 8),
@@ -492,7 +493,7 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
                                 style: _fontStyle(_fontIndex,
                                     size: 26, color: textColor),
                                 decoration: InputDecoration(
-                                  hintText: 'Share a thought...',
+                                  hintText: tr('Share a thought...'),
                                   hintStyle: _fontStyle(_fontIndex,
                                       size: 26,
                                       color: textColor.withOpacity(0.55)),
@@ -531,10 +532,10 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
                               child: CircularProgressIndicator(
                                   strokeWidth: 2, color: textColor),
                             )
-                          : const Row(
+                          : Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Text('Post story',
+                                Text(tr('Post story'),
                                     style: TextStyle(
                                         color: textColor,
                                         fontWeight: FontWeight.bold,

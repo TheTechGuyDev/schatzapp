@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -192,7 +193,7 @@ class _EditContactSheetState extends State<EditContactSheet> {
                   Row(
                     children: [
                       Expanded(
-                        child: Text('Edit contact',
+                        child: Text(tr('Edit contact'),
                             style: GoogleFonts.plusJakartaSans(
                                 fontSize: 19, fontWeight: FontWeight.w700)),
                       ),
@@ -242,7 +243,7 @@ class _EditContactSheetState extends State<EditContactSheet> {
                     ),
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
-                      child: Text('Only the owner can change their username.',
+                      child: Text(tr('Only the owner can change their username.'),
                           style: TextStyle(
                               fontSize: 12, color: Colors.grey.shade600)),
                     ),
@@ -265,7 +266,7 @@ class _EditContactSheetState extends State<EditContactSheet> {
                               height: 20,
                               child: CircularProgressIndicator(
                                   strokeWidth: 2, color: Colors.white))
-                          : Text('Save',
+                          : Text(tr('Save'),
                               style: GoogleFonts.plusJakartaSans(
                                   fontSize: 16, fontWeight: FontWeight.w700)),
                     ),

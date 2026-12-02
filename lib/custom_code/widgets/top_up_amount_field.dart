@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -96,7 +97,7 @@ class _TopUpAmountFieldState extends State<TopUpAmountField> {
           ),
           decoration: InputDecoration(
             isDense: true,
-            hintText: 'Enter Amount',
+            hintText: tr('Enter Amount'),
             hintStyle: theme.labelMedium.override(
               font: GoogleFonts.plusJakartaSans(),
               letterSpacing: 0.0,

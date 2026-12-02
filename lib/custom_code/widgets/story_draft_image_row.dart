@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -404,8 +405,8 @@ class _StoryDraftImageRowState extends State<StoryDraftImageRow> {
                         controller: _controllerFor(i, initialText),
                         onChanged: (value) => _updateCaption(i, value),
                         maxLength: 300,
-                        decoration: const InputDecoration(
-                          hintText: 'Write a caption...',
+                        decoration: InputDecoration(
+                          hintText: tr('Write a caption...'),
                           border: InputBorder.none,
                           counterText: '',
                           contentPadding: EdgeInsets.symmetric(

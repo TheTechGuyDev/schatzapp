@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -73,7 +74,7 @@ class _InviteFriendsSheetState extends State<InviteFriendsSheet> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('Invite link copied')));
+      ..showSnackBar(SnackBar(content: Text(tr('Invite link copied'))));
   }
 
   Future<void> _share() async {
@@ -147,12 +148,12 @@ class _InviteFriendsSheetState extends State<InviteFriendsSheet> {
                 color: _purple, size: 32),
           ),
           const SizedBox(height: 12),
-          const Text('Invite friends',
+          Text(tr('Invite friends'),
               style: TextStyle(
                   color: _ink, fontSize: 20, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
-          const Text(
-            'Share your link so friends can download SchatzApp and chat with you.',
+          Text(
+            tr('Share your link so friends can download SchatzApp and chat with you.'),
             textAlign: TextAlign.center,
             style: TextStyle(color: Color(0xFF667781), fontSize: 14),
           ),

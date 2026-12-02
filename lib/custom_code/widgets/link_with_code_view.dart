@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -111,8 +112,8 @@ class _LinkWithCodeViewState extends State<LinkWithCodeView> {
         children: [
           const Icon(Icons.dialpad_rounded, color: _purple, size: 34),
           const SizedBox(height: 10),
-          const Text(
-            'Link with code',
+          Text(
+            tr('Link with code'),
             style: TextStyle(
                 fontSize: 19, fontWeight: FontWeight.w700, color: _ink),
           ),
@@ -130,7 +131,7 @@ class _LinkWithCodeViewState extends State<LinkWithCodeView> {
                 : () {
                     Clipboard.setData(ClipboardData(text: code));
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Code copied')),
+                      SnackBar(content: Text(tr('Code copied'))),
                     );
                   },
             child: Text(

@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -131,7 +132,7 @@ class _FavoritesRowWidgetState extends State<FavoritesRowWidget> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
                 child: Text(
-                  'Favorites',
+                  tr('Favorites'),
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 15,

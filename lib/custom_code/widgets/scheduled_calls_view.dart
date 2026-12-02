@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -94,7 +95,7 @@ class ScheduledCallReminder {
           Icon(type == 'video' ? Icons.videocam_rounded : Icons.call_rounded,
               color: _kPurple),
           const SizedBox(width: 10),
-          const Expanded(child: Text('Scheduled call')),
+          Expanded(child: Text(tr('Scheduled call'))),
         ]),
         content: Text(
           '${title.isNotEmpty ? '"$title" ' : 'Your ${type == 'video' ? 'video' : 'voice'} call '}'
@@ -102,7 +103,7 @@ class ScheduledCallReminder {
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(dctx), child: const Text('Later')),
+              onPressed: () => Navigator.pop(dctx), child: Text(tr('Later'))),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
                 backgroundColor: _kPurple, foregroundColor: Colors.white),
@@ -115,7 +116,7 @@ class ScheduledCallReminder {
                   chatName: title.isNotEmpty ? title : 'Scheduled call',
                   chatAvatar: '');
             },
-            child: const Text('Start call'),
+            child: Text(tr('Start call')),
           ),
         ],
       ),
@@ -304,15 +305,15 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
       context: context,
       builder: (c) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Cancel this call?'),
-        content: const Text('Everyone in the chat will stop seeing it.'),
+        title: Text(tr('Cancel this call?')),
+        content: Text(tr('Everyone in the chat will stop seeing it.')),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(c, false),
-              child: const Text('Keep')),
+              child: Text(tr('Keep'))),
           TextButton(
               onPressed: () => Navigator.pop(c, true),
-              child: const Text('Cancel call',
+              child: Text(tr('Cancel call'),
                   style: TextStyle(color: Color(0xFFDF1609)))),
         ],
       ),
@@ -419,7 +420,7 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
                 onPressed: () => Navigator.of(context).maybePop(),
               ),
               Expanded(
-                child: Text('Scheduled calls',
+                child: Text(tr('Scheduled calls'),
                     style: GoogleFonts.plusJakartaSans(
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
@@ -460,13 +461,13 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Schedule a call',
+                          Text(tr('Schedule a call'),
                               style: GoogleFonts.plusJakartaSans(
                                   color: Colors.white,
                                   fontSize: 17,
                                   fontWeight: FontWeight.w700)),
                           const SizedBox(height: 2),
-                          Text('Pick a chat, a day and a time',
+                          Text(tr('Pick a chat, a day and a time'),
                               style: GoogleFonts.plusJakartaSans(
                                   color: Colors.white.withOpacity(0.85),
                                   fontSize: 13)),
@@ -502,7 +503,7 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
         ),
         const SizedBox(height: 18),
         Center(
-          child: Text('No upcoming calls',
+          child: Text(tr('No upcoming calls'),
               style: GoogleFonts.plusJakartaSans(
                   fontSize: 18, fontWeight: FontWeight.w700, color: _kInk)),
         ),
@@ -689,7 +690,7 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(30)),
                       ),
-                      child: const Text('Cancel',
+                      child: Text(tr('Cancel'),
                           style: TextStyle(
                               color: Color(0xFFDF1609),
                               fontWeight: FontWeight.w600)),
@@ -928,14 +929,14 @@ class _ScheduleSheetState extends State<_ScheduleSheet> {
               ),
             ),
             const SizedBox(height: 14),
-            Text('Schedule a call',
+            Text(tr('Schedule a call'),
                 style: GoogleFonts.plusJakartaSans(
                     fontSize: 21, fontWeight: FontWeight.w800, color: _kInk)),
             _label('Who to call'),
             TextField(
               controller: _search,
               decoration: InputDecoration(
-                hintText: 'Search chats',
+                hintText: tr('Search chats'),
                 prefixIcon: const Icon(Icons.search, color: _kSoft),
                 filled: true,
                 fillColor: Colors.white,
@@ -956,9 +957,9 @@ class _ScheduleSheetState extends State<_ScheduleSheet> {
                 borderRadius: BorderRadius.circular(18),
               ),
               child: chats.isEmpty
-                  ? const Padding(
+                  ? Padding(
                       padding: EdgeInsets.all(18),
-                      child: Text('No chats found',
+                      child: Text(tr('No chats found'),
                           style: TextStyle(color: _kSoft)),
                     )
                   : ListView.builder(
@@ -986,7 +987,7 @@ class _ScheduleSheetState extends State<_ScheduleSheet> {
                                   fontWeight:
                                       on ? FontWeight.w700 : FontWeight.w500)),
                           subtitle: c['isGroup'] == true
-                              ? const Text('Group',
+                              ? Text(tr('Group'),
                                   style: TextStyle(color: _kSoft))
                               : null,
                           trailing: Icon(
@@ -1055,7 +1056,7 @@ class _ScheduleSheetState extends State<_ScheduleSheet> {
                             fontSize: 16,
                             fontWeight: FontWeight.w600)),
                     const Spacer(),
-                    const Text('Change',
+                    Text(tr('Change'),
                         style: TextStyle(
                             color: _kPurple, fontWeight: FontWeight.w600)),
                   ],
@@ -1067,7 +1068,7 @@ class _ScheduleSheetState extends State<_ScheduleSheet> {
               controller: _title,
               maxLength: 80,
               decoration: InputDecoration(
-                hintText: 'e.g. Weekly catch-up',
+                hintText: tr('e.g. Weekly catch-up'),
                 counterText: '',
                 filled: true,
                 fillColor: Colors.white,
@@ -1111,7 +1112,7 @@ class _ScheduleSheetState extends State<_ScheduleSheet> {
                         height: 22,
                         child: CircularProgressIndicator(
                             strokeWidth: 2.5, color: Colors.white))
-                    : const Text('Schedule call',
+                    : Text(tr('Schedule call'),
                         style: TextStyle(
                             fontSize: 16.5, fontWeight: FontWeight.w700)),
               ),

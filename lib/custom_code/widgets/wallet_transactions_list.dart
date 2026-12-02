@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -221,7 +222,7 @@ class _WalletTransactionsListState extends State<WalletTransactionsList> {
             setState(() => _loading = true);
             _load();
           },
-          child: const Text('Could not load transactions. Tap to retry'),
+          child: Text(tr('Could not load transactions. Tap to retry')),
         ),
       );
     }
@@ -256,8 +257,8 @@ class _WalletTransactionsListState extends State<WalletTransactionsList> {
         ),
         Expanded(
           child: shown.isEmpty
-              ? const Center(
-                  child: Text('No transactions yet',
+              ? Center(
+                  child: Text(tr('No transactions yet'),
                       style: TextStyle(color: Color(0xFF6B7280))))
               : RefreshIndicator(
                   onRefresh: _load,

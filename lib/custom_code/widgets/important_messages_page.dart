@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -489,7 +490,7 @@ class _ImportantMessagesPageState extends State<ImportantMessagesPage> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(10.0, 0.0, 0.0, 0.0),
                   child: Text(
-                    'Important',
+                    tr('Important'),
                     style: theme.headlineMedium.override(
                       font: GoogleFonts.plusJakartaSans(
                         fontWeight: theme.headlineMedium.fontWeight,
@@ -539,7 +540,7 @@ class _ImportantMessagesPageState extends State<ImportantMessagesPage> {
                 : _items.isEmpty
                     ? Center(
                         child: Text(
-                          'No important messages yet',
+                          tr('No important messages yet'),
                           style: TextStyle(
                             color: theme.secondaryText,
                             fontSize: 14.0,

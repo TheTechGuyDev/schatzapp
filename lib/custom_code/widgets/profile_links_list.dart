@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -135,15 +136,15 @@ class _ProfileLinksListState extends State<ProfileLinksList> {
       context: context,
       builder: (c) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Delete link?'),
+        title: Text(tr('Delete link?')),
         content: Text('"${l['title'] ?? ''}" will be removed from your profile.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(c, false),
-              child: const Text('Cancel')),
+              child: Text(tr('Cancel'))),
           TextButton(
               onPressed: () => Navigator.pop(c, true),
-              child: const Text('Delete',
+              child: Text(tr('Delete'),
                   style: TextStyle(color: Color(0xFFDF1609)))),
         ],
       ),
@@ -175,9 +176,9 @@ class _ProfileLinksListState extends State<ProfileLinksList> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(bottom: 4),
-            child: Text('Links',
+            child: Text(tr('Links'),
                 style: TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 13,

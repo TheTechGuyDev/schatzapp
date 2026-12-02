@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -154,7 +155,7 @@ class _BatchEditImagePageState extends State<BatchEditImagePage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Discard changes?',
+              Text(tr('Discard changes?'),
                   style: TextStyle(
                       color: Colors.white,
                       fontSize: 17,
@@ -170,7 +171,7 @@ class _BatchEditImagePageState extends State<BatchEditImagePage> {
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(30)),
                   ),
-                  child: const Text('Discard',
+                  child: Text(tr('Discard'),
                       style: TextStyle(
                           color: Color(0xFFE05C6E),
                           fontWeight: FontWeight.w600)),
@@ -179,7 +180,7 @@ class _BatchEditImagePageState extends State<BatchEditImagePage> {
               const SizedBox(height: 10),
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('Keep editing',
+                child: Text(tr('Keep editing'),
                     style: TextStyle(color: Colors.white70)),
               ),
             ],
@@ -392,13 +393,13 @@ class _BatchEditorPageState extends State<_BatchEditorPage> {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Add text', style: TextStyle(color: Colors.white)),
+        title: Text(tr('Add text'), style: TextStyle(color: Colors.white)),
         content: TextField(
           controller: controller,
           autofocus: true,
           style: const TextStyle(color: Colors.white),
-          decoration: const InputDecoration(
-            hintText: 'Type something...',
+          decoration: InputDecoration(
+            hintText: tr('Type something...'),
             hintStyle: TextStyle(color: Colors.white54),
           ),
         ),
@@ -406,12 +407,12 @@ class _BatchEditorPageState extends State<_BatchEditorPage> {
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
             child:
-                const Text('Cancel', style: TextStyle(color: Colors.white70)),
+                Text(tr('Cancel'), style: TextStyle(color: Colors.white70)),
           ),
           TextButton(
             onPressed: () =>
                 Navigator.pop(dialogContext, controller.text.trim()),
-            child: const Text('Add'),
+            child: Text(tr('Add')),
           ),
         ],
       ),
@@ -439,7 +440,7 @@ class _BatchEditorPageState extends State<_BatchEditorPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Remove this image?',
+              Text(tr('Remove this image?'),
                   style: TextStyle(
                       color: Colors.white,
                       fontSize: 17,
@@ -455,7 +456,7 @@ class _BatchEditorPageState extends State<_BatchEditorPage> {
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(30)),
                   ),
-                  child: const Text('Remove',
+                  child: Text(tr('Remove'),
                       style: TextStyle(
                           color: Color(0xFFE05C6E),
                           fontWeight: FontWeight.w600)),
@@ -464,7 +465,7 @@ class _BatchEditorPageState extends State<_BatchEditorPage> {
               const SizedBox(height: 10),
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('Cancel',
+                child: Text(tr('Cancel'),
                     style: TextStyle(color: Colors.white70)),
               ),
             ],

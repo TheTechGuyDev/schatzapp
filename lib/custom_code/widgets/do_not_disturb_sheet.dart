@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -179,17 +180,17 @@ class _DoNotDisturbSheetState extends State<DoNotDisturbSheet> {
                           color: _purple, size: 22),
                     ),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Do Not Disturb',
+                          Text(tr('Do Not Disturb'),
                               style: TextStyle(
                                   color: _ink,
                                   fontSize: 17,
                                   fontWeight: FontWeight.w700)),
                           SizedBox(height: 2),
-                          Text('Silence notifications during these hours.',
+                          Text(tr('Silence notifications during these hours.'),
                               style: TextStyle(color: _soft, fontSize: 13)),
                         ],
                       ),
@@ -236,7 +237,7 @@ class _DoNotDisturbSheetState extends State<DoNotDisturbSheet> {
                             height: 22,
                             child: CircularProgressIndicator(
                                 strokeWidth: 2.5, color: Colors.white))
-                        : const Text('Save',
+                        : Text(tr('Save'),
                             style: TextStyle(
                                 fontSize: 16, fontWeight: FontWeight.w700)),
                   ),

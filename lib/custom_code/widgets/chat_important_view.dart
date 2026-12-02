@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -293,7 +294,7 @@ class _ChatImportantViewState extends State<ChatImportantView> {
             ? m.mediaUrls
             : [if (m.mediaUrl.isNotEmpty) m.mediaUrl];
         if (urls.isEmpty)
-          return Text('📷 Photo', style: TextStyle(color: textColor));
+          return Text(tr('📷 Photo'), style: TextStyle(color: textColor));
         final shown = urls.take(4).toList();
         final more = urls.length - shown.length;
         return Column(
@@ -413,12 +414,12 @@ class _ChatImportantViewState extends State<ChatImportantView> {
         return Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.mic_rounded, color: textColor, size: 20),
           const SizedBox(width: 6),
-          Text('Voice message', style: TextStyle(color: textColor)),
+          Text(tr('Voice message'), style: TextStyle(color: textColor)),
         ]);
       case 'gift_card':
-        return Text('🎁 Schatz Gift Card', style: TextStyle(color: textColor));
+        return Text(tr('🎁 Schatz Gift Card'), style: TextStyle(color: textColor));
       case 'call':
-        return Text('📞 Call', style: TextStyle(color: textColor));
+        return Text(tr('📞 Call'), style: TextStyle(color: textColor));
       default:
         return _LinkText(
           text: m.content,
@@ -548,7 +549,7 @@ class _ChatImportantViewState extends State<ChatImportantView> {
                     Expanded(
                       child: Column(
                         children: [
-                          Text('Important',
+                          Text(tr('Important'),
                               style: GoogleFonts.plusJakartaSans(
                                   fontSize: 20, fontWeight: FontWeight.w700)),
                           if (_chatName.isNotEmpty)

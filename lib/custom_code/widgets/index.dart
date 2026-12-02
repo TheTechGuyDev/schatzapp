@@ -137,3 +137,4 @@ export 'wallet_pin_sign_in.dart' show walletPinSignIn;
 export 'wallet_pages.dart'
     show WalletDonationView, WalletStatementView, WalletHelpView, WalletLimitsView;
 export 'chat_extras.dart' show ChatExtras;
+export 'app_tr.dart' show tr;

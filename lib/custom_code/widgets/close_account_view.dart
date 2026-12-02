@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -282,8 +283,8 @@ class _CloseAccountViewState extends State<CloseAccountView> {
               controller: p.number,
               keyboardType: TextInputType.phone,
               style: const TextStyle(color: _cInk, fontSize: 16),
-              decoration: const InputDecoration(
-                hintText: 'Enter phone number',
+              decoration: InputDecoration(
+                hintText: tr('Enter phone number'),
                 hintStyle: TextStyle(color: _cSoft),
                 border: InputBorder.none,
                 isDense: true,
@@ -442,7 +443,7 @@ class _CloseAccountViewState extends State<CloseAccountView> {
             ),
           ),
           const SizedBox(height: 20),
-          const Text('Account locked',
+          Text(tr('Account locked'),
               textAlign: TextAlign.center,
               style: TextStyle(
                   color: _cInk, fontSize: 22, fontWeight: FontWeight.w700)),
@@ -494,7 +495,7 @@ class _CloseAccountViewState extends State<CloseAccountView> {
           ),
         ),
         const SizedBox(height: 18),
-        const Text('Trusted Contact to Send Code',
+        Text(tr('Trusted Contact to Send Code'),
             style: TextStyle(
                 color: _cInk, fontSize: 17, fontWeight: FontWeight.w600)),
         const SizedBox(height: 2),
@@ -511,7 +512,7 @@ class _CloseAccountViewState extends State<CloseAccountView> {
           OutlinedButton.icon(
             onPressed: _lookup,
             icon: const Icon(Icons.search, color: _cPurple),
-            label: const Text('Find trusted contacts',
+            label: Text(tr('Find trusted contacts'),
                 style: TextStyle(color: _cPurple, fontWeight: FontWeight.w600)),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(52),
@@ -588,7 +589,7 @@ class _CloseAccountViewState extends State<CloseAccountView> {
           _button('Verify & Lock Account', _verify, _verifying),
           TextButton(
             onPressed: _sending ? null : _sendCode,
-            child: const Text('Send the code again',
+            child: Text(tr('Send the code again'),
                 style: TextStyle(color: _cPurple, fontWeight: FontWeight.w600)),
           ),
         ],
@@ -612,17 +613,17 @@ class _CloseAccountViewState extends State<CloseAccountView> {
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         centerTitle: true,
-        title: const Text('Close Account',
+        title: Text(tr('Close Account'),
             style: TextStyle(
                 color: _cInk, fontSize: 22, fontWeight: FontWeight.w600)),
       ),
       body: SafeArea(
         child: Column(
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(24, 4, 24, 14),
               child: Text(
-                'Set trusted contacts to help you close your account if your phone is stolen, or close an account for someone with their permission.',
+                tr('Set trusted contacts to help you close your account if your phone is stolen, or close an account for someone with their permission.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: _cInk, fontSize: 14.5, height: 1.4),
               ),

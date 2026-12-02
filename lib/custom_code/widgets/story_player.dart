@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -339,7 +340,7 @@ class _StoryPlayerState extends State<StoryPlayer>
         child: Container(
           color: Colors.black,
           alignment: Alignment.center,
-          child: const Text('No stories to show',
+          child: Text(tr('No stories to show'),
               style: TextStyle(color: Colors.white70)),
         ),
       );

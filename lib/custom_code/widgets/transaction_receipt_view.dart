@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -646,7 +647,7 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
                 child: OutlinedButton.icon(
                   onPressed: _busy ? null : _download,
                   icon: const Icon(Icons.download_rounded, size: 20),
-                  label: const Text('Download'),
+                  label: Text(tr('Download')),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: _green,
                     side: BorderSide(color: _green),
@@ -667,7 +668,7 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
                           child: CircularProgressIndicator(
                               strokeWidth: 2, color: Colors.white))
                       : const Icon(Icons.send_rounded, size: 18),
-                  label: const Text('Send Receipt'),
+                  label: Text(tr('Send Receipt')),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _green,
                     foregroundColor: Colors.white,
@@ -764,11 +765,11 @@ class _FriendPickerSheetState extends State<_FriendPickerSheet> {
               decoration: BoxDecoration(
                   color: const Color(0xFFD1D5DB),
                   borderRadius: BorderRadius.circular(2))),
-          const Padding(
+          Padding(
             padding: EdgeInsets.fromLTRB(16, 14, 16, 6),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: Text('Send receipt to',
+              child: Text(tr('Send receipt to'),
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
             ),
           ),
@@ -777,7 +778,7 @@ class _FriendPickerSheetState extends State<_FriendPickerSheet> {
             child: TextField(
               onChanged: (v) => setState(() => _q = v),
               decoration: InputDecoration(
-                hintText: 'Search friends',
+                hintText: tr('Search friends'),
                 prefixIcon: const Icon(Icons.search),
                 isDense: true,
                 filled: true,
@@ -792,8 +793,8 @@ class _FriendPickerSheetState extends State<_FriendPickerSheet> {
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
                 : shown.isEmpty
-                    ? const Center(
-                        child: Text('No SchatzApp friends found',
+                    ? Center(
+                        child: Text(tr('No SchatzApp friends found'),
                             style: TextStyle(color: Color(0xFF6B7280))))
                     : ListView.builder(
                         itemCount: shown.length,

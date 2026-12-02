@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -98,16 +99,16 @@ class _PaymentMethodSelectorState extends State<PaymentMethodSelector> {
     final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete card'),
+        title: Text(tr('Delete card')),
         content: Text('Remove the card ending in ${card.lastFour}?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(tr('Cancel')),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            child: Text(tr('Delete'), style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -316,7 +317,7 @@ class _PaymentMethodSelectorState extends State<PaymentMethodSelector> {
                   ),
                   const SizedBox(width: 10.0),
                   Text(
-                    'Add Debit / Credit Card',
+                    tr('Add Debit / Credit Card'),
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
                       color: theme.primaryText,
@@ -355,7 +356,7 @@ class _PaymentMethodSelectorState extends State<PaymentMethodSelector> {
           Padding(
             padding: const EdgeInsets.only(bottom: 10.0),
             child: Text(
-              'Payment Method',
+              tr('Payment Method'),
               style: TextStyle(
                 fontWeight: FontWeight.w600,
                 fontSize: 12.0,

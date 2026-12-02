@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -879,6 +880,29 @@ class _ModernCallViewState extends State<ModernCallView>
     if (mounted) setState(() => _muted = v);
   }
 
+  Future<void> _toggleScreenShare() async {
+    if (AgoraCallManager.isSharingScreen) {
+      await AgoraCallManager.stopScreenShare();
+      if (mounted) setState(() {});
+      return;
+    }
+    if (!widget.connected) {
+      _toast('Wait until the call connects');
+      return;
+    }
+    if (!_isVideo) {
+      _toast('Switch to video to share your screen');
+      return;
+    }
+    final err = await AgoraCallManager.startScreenShare();
+    if (err != null) {
+      _toast(err);
+    } else {
+      _toast('You are sharing your screen');
+    }
+    if (mounted) setState(() {});
+  }
+
   Future<void> _toggleSpeaker() async {
     final v = await toggleSpeaker();
     if (mounted) setState(() => _speaker = v);
@@ -988,7 +1012,7 @@ class _ModernCallViewState extends State<ModernCallView>
             if (_isVideo)
               ListTile(
                 leading: const Icon(Icons.cameraswitch_rounded, color: _purple),
-                title: Text('Switch camera', style: TextStyle(color: _ink)),
+                title: Text(tr('Switch camera'), style: TextStyle(color: _ink)),
                 onTap: () async {
                   Navigator.pop(ctx);
                   await switchCamera();
@@ -998,7 +1022,7 @@ class _ModernCallViewState extends State<ModernCallView>
               ListTile(
                 leading: const Icon(Icons.people_alt_outlined, color: _purple),
                 title:
-                    Text('People in this call', style: TextStyle(color: _ink)),
+                    Text(tr('People in this call'), style: TextStyle(color: _ink)),
                 onTap: () {
                   Navigator.pop(ctx);
                   showCallPeopleSheet(widget.callId);
@@ -1007,7 +1031,7 @@ class _ModernCallViewState extends State<ModernCallView>
             if (_isGroup && _iAmHost)
               ListTile(
                 leading: const Icon(Icons.link_rounded, color: _purple),
-                title: Text('Invitation link', style: TextStyle(color: _ink)),
+                title: Text(tr('Invitation link'), style: TextStyle(color: _ink)),
                 onTap: () {
                   Navigator.pop(ctx);
                   showCallLinkControlsSheet(
@@ -1018,7 +1042,7 @@ class _ModernCallViewState extends State<ModernCallView>
               ListTile(
                 leading: const Icon(Icons.chat_bubble_outline_rounded,
                     color: _purple),
-                title: Text('Open chat', style: TextStyle(color: _ink)),
+                title: Text(tr('Open chat'), style: TextStyle(color: _ink)),
                 onTap: () {
                   Navigator.pop(ctx);
                   _openChat();
@@ -1304,9 +1328,14 @@ class _ModernCallViewState extends State<ModernCallView>
               _control(
                   icon: Icons.more_horiz_rounded, label: 'More', onTap: _more),
               _control(
-                  icon: Icons.screen_share_rounded,
-                  label: 'Share screen',
-                  onTap: () => _toast('Screen sharing is not available yet')),
+                  icon: AgoraCallManager.isSharingScreen
+                      ? Icons.stop_screen_share_rounded
+                      : Icons.screen_share_rounded,
+                  label: AgoraCallManager.isSharingScreen
+                      ? 'Stop sharing'
+                      : 'Share screen',
+                  active: AgoraCallManager.isSharingScreen,
+                  onTap: _toggleScreenShare),
               _control(
                   icon: Icons.call_end_rounded,
                   label: 'End',

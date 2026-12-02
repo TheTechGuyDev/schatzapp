@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -149,22 +150,22 @@ class _MessageOptionsSheetState extends State<MessageOptionsSheet> {
     final newContent = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Edit message'),
+        title: Text(tr('Edit message')),
         content: TextField(
           controller: controller,
           autofocus: true,
           maxLines: null,
-          decoration: const InputDecoration(hintText: 'Message'),
+          decoration: InputDecoration(hintText: tr('Message')),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
+            child: Text(tr('Cancel')),
           ),
           TextButton(
             onPressed: () =>
                 Navigator.pop(dialogContext, controller.text.trim()),
-            child: const Text('Save'),
+            child: Text(tr('Save')),
           ),
         ],
       ),
@@ -192,7 +193,7 @@ class _MessageOptionsSheetState extends State<MessageOptionsSheet> {
     final reason = await showDialog<String>(
       context: context,
       builder: (dialogContext) => SimpleDialog(
-        title: const Text('Report message'),
+        title: Text(tr('Report message')),
         children: [
           _reportReasonTile(dialogContext, 'Spam'),
           _reportReasonTile(dialogContext, 'Harassment'),
@@ -234,7 +235,7 @@ class _MessageOptionsSheetState extends State<MessageOptionsSheet> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Message info'),
+        title: Text(tr('Message info')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -242,14 +243,14 @@ class _MessageOptionsSheetState extends State<MessageOptionsSheet> {
             Text('Type: ${widget.messageType}'),
             const SizedBox(height: 6),
             Text(widget.isOwn ? 'Sent by you' : 'Received'),
-            if (widget.isPinned) const Text('📌 Pinned'),
-            if (widget.isImportant) const Text('⭐ Marked as important'),
+            if (widget.isPinned) Text(tr('📌 Pinned')),
+            if (widget.isImportant) Text(tr('⭐ Marked as important')),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
+            child: Text(tr('Close')),
           ),
         ],
       ),

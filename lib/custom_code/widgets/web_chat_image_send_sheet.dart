@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -161,8 +162,8 @@ class _WebChatImageSendSheetState extends State<WebChatImageSendSheet> {
                         ),
                         child: TextField(
                           controller: _captionController,
-                          decoration: const InputDecoration(
-                            hintText: 'Add a caption...',
+                          decoration: InputDecoration(
+                            hintText: tr('Add a caption...'),
                             border: InputBorder.none,
                             contentPadding: EdgeInsets.symmetric(
                                 horizontal: 16, vertical: 10),
@@ -189,7 +190,7 @@ class _WebChatImageSendSheetState extends State<WebChatImageSendSheet> {
                                     child: CircularProgressIndicator(
                                         strokeWidth: 2, color: Colors.white),
                                   )
-                                : const Text('Send',
+                                : Text(tr('Send'),
                                     style: TextStyle(
                                         color: Colors.white,
                                         fontWeight: FontWeight.bold)),

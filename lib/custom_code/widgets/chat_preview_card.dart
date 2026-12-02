@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -282,7 +283,7 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
         } catch (_) {}
         return Text(label, style: TextStyle(color: textColor, fontSize: 13.5));
       case 'voice_note':
-        return Text('🎤 Voice message',
+        return Text(tr('🎤 Voice message'),
             style: TextStyle(color: textColor, fontSize: 13.5));
       default:
         return Text(m.content ?? '',
@@ -360,8 +361,8 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
                       .compareTo(a.createdAt ?? DateTime(0)));
                 final msgs = sorted.take(_previewMessageLimit).toList();
                 if (msgs.isEmpty) {
-                  return const Center(
-                      child: Text('No messages yet',
+                  return Center(
+                      child: Text(tr('No messages yet'),
                           style: TextStyle(color: Colors.black54)));
                 }
                 return ListView.builder(
@@ -570,18 +571,18 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
       final bytes = await _capture();
       if (bytes == null) {
         messenger.showSnackBar(
-            const SnackBar(content: Text('Could not create the image')));
+            SnackBar(content: Text(tr('Could not create the image'))));
       } else if (kIsWeb) {
-        messenger.showSnackBar(const SnackBar(
-            content: Text('Saving images is available in the phone app')));
+        messenger.showSnackBar(SnackBar(
+            content: Text(tr('Saving images is available in the phone app'))));
       } else {
         await Gal.putImageBytes(bytes);
         messenger.showSnackBar(
-            const SnackBar(content: Text('Image saved to your gallery')));
+            SnackBar(content: Text(tr('Image saved to your gallery'))));
       }
     } catch (_) {
-      messenger.showSnackBar(const SnackBar(
-          content: Text('Could not save. Check photo permission.')));
+      messenger.showSnackBar(SnackBar(
+          content: Text(tr('Could not save. Check photo permission.'))));
     }
     _busy = false;
   }
@@ -595,7 +596,7 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
       final bytes = await _capture();
       if (bytes == null) {
         messenger.showSnackBar(
-            const SnackBar(content: Text('Could not create the image')));
+            SnackBar(content: Text(tr('Could not create the image'))));
       } else {
         // Put the picture in the story draft, then open the Create Story
         // page so the user can add a caption, tags, privacy and duration.
@@ -613,8 +614,8 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
         router.pushNamed('create_a_story');
       }
     } catch (_) {
-      messenger.showSnackBar(const SnackBar(
-          content: Text('Could not share to your story. Try again.')));
+      messenger.showSnackBar(SnackBar(
+          content: Text(tr('Could not share to your story. Try again.'))));
     }
     _busy = false;
   }

@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -215,8 +216,8 @@ class _PasswordSheetState extends State<_PasswordSheet> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                'Enter App Password',
+              Text(
+                tr('Enter App Password'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     fontSize: 22,
@@ -231,7 +232,7 @@ class _PasswordSheetState extends State<_PasswordSheet> {
                 onSubmitted: (_) => _submit(),
                 style: const TextStyle(fontSize: 16),
                 decoration: InputDecoration(
-                  hintText: 'Enter app password',
+                  hintText: tr('Enter app password'),
                   hintStyle: const TextStyle(color: Color(0xFF667781)),
                   errorText: _error.isEmpty ? null : _error,
                   prefixIcon: const Icon(Icons.lock, color: _purple),
@@ -279,7 +280,7 @@ class _PasswordSheetState extends State<_PasswordSheet> {
                           height: 22,
                           child: CircularProgressIndicator(
                               strokeWidth: 2, color: Colors.white))
-                      : const Text('Continue',
+                      : Text(tr('Continue'),
                           style: TextStyle(
                               fontSize: 17, fontWeight: FontWeight.w600)),
                 ),

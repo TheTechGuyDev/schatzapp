@@ -8,6 +8,7 @@ import '/custom_code/widgets/index.dart'; // Imports other custom widgets
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -315,7 +316,7 @@ class _ThemeSelectorWidgetState extends State<ThemeSelectorWidget> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Select Themes',
+                  tr('Select Themes'),
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
@@ -381,7 +382,7 @@ class _ThemeSelectorWidgetState extends State<ThemeSelectorWidget> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Each theme sets your bubble colors and background together. Choose a photo to use your own background instead.',
+                  tr('Each theme sets your bubble colors and background together. Choose a photo to use your own background instead.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 12, color: theme.secondaryText),
                 ),
