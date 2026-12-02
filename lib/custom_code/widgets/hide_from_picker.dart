@@ -34,6 +34,7 @@ class HideFromPicker extends StatefulWidget {
 
 class _HideFromPickerState extends State<HideFromPicker> {
   bool _loading = true;
+  bool _grown = false;
   List<Map<String, dynamic>> _friends = [];
   Set<String> _hiddenIds = {};
   String _searchQuery = '';
@@ -99,9 +100,15 @@ class _HideFromPickerState extends State<HideFromPicker> {
             .contains(_searchQuery.toLowerCase()))
         .toList();
 
-    return SizedBox(
+    // Opens at about 60% of the screen and grows to nearly full height
+    // once the list is scrolled.
+    final screenH = MediaQuery.sizeOf(context).height;
+    final baseH = (widget.height ?? screenH * 0.62).clamp(320.0, screenH * 0.92);
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOut,
       width: widget.width,
-      height: widget.height,
+      height: _grown ? screenH * 0.92 : baseH,
       child: Container(
         decoration: const BoxDecoration(
           color: Colors.white,
@@ -159,7 +166,14 @@ class _HideFromPickerState extends State<HideFromPicker> {
                   ? const Center(child: CircularProgressIndicator())
                   : filtered.isEmpty
                       ? Center(child: Text(tr('No contacts found')))
-                      : ListView.builder(
+                      : NotificationListener<ScrollUpdateNotification>(
+                          onNotification: (n) {
+                            if (!_grown && n.metrics.pixels > 8) {
+                              setState(() => _grown = true);
+                            }
+                            return false;
+                          },
+                          child: ListView.builder(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 8),
                           itemCount: filtered.length,
@@ -183,7 +197,7 @@ class _HideFromPickerState extends State<HideFromPicker> {
                               onTap: () => _toggle(friend['id']),
                             );
                           },
-                        ),
+                        )),
             ),
           ],
         ),

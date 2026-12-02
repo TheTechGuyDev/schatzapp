@@ -40,10 +40,9 @@ class _HideFromPickerWidgetState extends State<HideFromPickerWidget> {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      height: 300.0,
       child: custom_widgets.HideFromPicker(
         width: double.infinity,
-        height: 300.0,
+        height: MediaQuery.sizeOf(context).height * 0.62,
         currentUserId: currentUserUid,
         onDone: () async {
           Navigator.pop(context);

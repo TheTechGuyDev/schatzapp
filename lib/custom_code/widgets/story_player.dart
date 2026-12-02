@@ -13,6 +13,7 @@ import 'app_tr.dart';
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
 import 'dart:async';
+import 'dart:ui' as ui;
 import 'package:video_player/video_player.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -387,8 +388,12 @@ class _StoryPlayerState extends State<StoryPlayer>
               child: item.mediaType == 'video'
                   ? (_videoController != null &&
                           _videoController!.value.isInitialized
-                      ? FittedBox(
-                          fit: BoxFit.cover,
+                      ? _blurFit(
+                          background: _posterUrl(item.mediaUrl).isNotEmpty
+                              ? _blurredImage(_posterUrl(item.mediaUrl))
+                              : null,
+                          child: FittedBox(
+                          fit: BoxFit.contain,
                           child: RotatedBox(
                             quarterTurns: _edit.quarterTurns,
                             child: SizedBox(
@@ -397,7 +402,7 @@ class _StoryPlayerState extends State<StoryPlayer>
                               child: VideoPlayer(_videoController!),
                             ),
                           ),
-                        )
+                        ))
                       : (_videoFailed
                           ? const Center(
                               child: Column(
@@ -502,9 +507,11 @@ class _StoryPlayerState extends State<StoryPlayer>
                               ),
                             )
                           : (item.mediaUrl.isNotEmpty
-                              ? cachedNetworkImage(
+                              ? _blurFit(
+                                  background: _blurredImage(item.mediaUrl),
+                                  child: cachedNetworkImage(
                                   item.mediaUrl,
-                                  fit: BoxFit.cover,
+                                  fit: BoxFit.contain,
                                   loadingBuilder:
                                       (context, child, loadingProgress) {
                                     if (loadingProgress == null) return child;
@@ -519,7 +526,7 @@ class _StoryPlayerState extends State<StoryPlayer>
                                           color: Colors.white54, size: 40),
                                     );
                                   },
-                                )
+                                ))
                               : const SizedBox.shrink()),
             ),
           ),
@@ -613,6 +620,33 @@ class _StoryPlayerState extends State<StoryPlayer>
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Shows the whole photo or video in the middle; the space above and
+  /// below is filled with a blurred copy (WhatsApp style). Tall 9:16 media
+  /// still fills the screen.
+  Widget _blurFit({Widget? background, required Widget child}) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (background != null) background,
+        Container(color: Colors.black.withOpacity(0.25)),
+        Center(child: child),
+      ],
+    );
+  }
+
+  Widget _blurredImage(String url) {
+    return ClipRect(
+      child: ImageFiltered(
+        imageFilter: ui.ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+        child: cachedNetworkImage(
+          url,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+        ),
       ),
     );
   }
