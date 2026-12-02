@@ -103,9 +103,10 @@ class _HomePageWidgetState extends State<HomePageWidget>
         safeSetState(() {});
       }
       _model.hasWallet = _model.walletQueryResult!.length > 0;
-      // Signed out of the wallet only: show the wallet Log In screen.
+      // Logged out of the wallet: keep it on the PIN screen (also after
+      // the app is closed and opened again).
       if (_model.hasWallet && await custom_widgets.WalletSession.load()) {
-        _model.hasWallet = false;
+        FFAppState().walletLocked = true;
       }
       safeSetState(() {});
       if (_model.hasWallet == true) {
@@ -174,7 +175,6 @@ class _HomePageWidgetState extends State<HomePageWidget>
             );
             if (w.isNotEmpty && mounted) {
               final st = w.first.kycStatus ?? _model.kycStatus;
-              if (custom_widgets.WalletSession.signedOut.value) return;
               if (st != _model.kycStatus || !_model.hasWallet) {
                 safeSetState(() {
                   _model.kycStatus = st;
@@ -244,8 +244,10 @@ class _HomePageWidgetState extends State<HomePageWidget>
 
   void _onWalletSession() {
     if (!mounted) return;
-    if (custom_widgets.WalletSession.signedOut.value && _model.hasWallet) {
-      safeSetState(() => _model.hasWallet = false);
+    if (custom_widgets.WalletSession.signedOut.value &&
+        !FFAppState().walletLocked) {
+      FFAppState().walletLocked = true;
+      safeSetState(() {});
     }
   }
 
@@ -5132,6 +5134,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                             );
                                                                                             if (functions.getJsonFieldAsString(_model.pinVerifyDetailed!, '\$.success') == 'true') {
                                                                                               FFAppState().walletLocked = false;
+                                                                                              await custom_widgets.WalletSession.setSignedOut(false);
                                                                                               safeSetState(() {});
                                                                                               _model.showPinLoginError = false;
                                                                                               safeSetState(() {});

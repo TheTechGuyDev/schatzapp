@@ -1328,6 +1328,7 @@ class _WalletProfileWidgetState extends State<WalletProfileWidget> {
                                   await custom_widgets.WalletSession
                                       .setSignedOut(true);
                                   FFAppState().walletPinResult = false;
+                                  FFAppState().walletLocked = true;
                                   custom_widgets.homeTabRequest.value = 2;
                                   if (context.mounted) {
                                     context.goNamed(HomePageWidget.routeName);
