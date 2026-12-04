@@ -300,6 +300,8 @@ class _ForYouFeedWidgetState extends State<ForYouFeedWidget> {
       onPointerDown: (_) {
         if (!_forYouSoundUnlocked) {
           _forYouSoundUnlocked = true;
+          // Tell every card (even if "muted" was already false).
+          _forYouMuted.value = true;
           _forYouMuted.value = false;
         }
       },
@@ -449,9 +451,19 @@ class _ForYouCardState extends State<_ForYouCard> {
   }
 
   void _toggleSound() {
-    _forYouSoundUnlocked = true;
+    if (!_forYouSoundUnlocked) {
+      // First tap on the speaker: sound on.
+      _forYouSoundUnlocked = true;
+      _forYouMuted.value = false;
+      if (mounted) setState(() {});
+      return;
+    }
     _forYouMuted.value = !_forYouMuted.value;
   }
+
+  /// What the user hears right now (the web starts muted until a tap).
+  bool get _soundOff =>
+      _forYouMuted.value || (kFeedWebVideo && !_forYouSoundUnlocked);
 
   @override
   void didUpdateWidget(covariant _ForYouCard oldWidget) {
@@ -624,7 +636,8 @@ class _ForYouCardState extends State<_ForYouCard> {
                       onTap: () => widget.onOpen(_currentIndex),
                     ),
                   ),
-                  if (item?.mediaType == 'video' && _videoController != null)
+                  if (item?.mediaType == 'video' &&
+                      (_videoController != null || kFeedWebVideo))
                     Positioned(
                       right: 12,
                       bottom: 12,
@@ -638,7 +651,7 @@ class _ForYouCardState extends State<_ForYouCard> {
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
-                            _forYouMuted.value
+                            _soundOff
                                 ? Icons.volume_off_rounded
                                 : Icons.volume_up_rounded,
                             color: Colors.white,

@@ -782,8 +782,8 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                             AlignmentDirectional(0.0, 1.0),
                                         child: Padding(
                                           padding:
-                                              EdgeInsetsDirectional.fromSTEB(
-                                                  15.0, 5.0, 15.0, 10.0),
+                                              EdgeInsetsDirectional.fromSTEB(15.0, 5.0, 15.0,
+ custom_widgets.chatInputBottom(context)),
                                           child: Material(
                                             color: Colors.transparent,
                                             elevation: 0.0,
@@ -1003,7 +1003,7 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                   Padding(
                                                     padding:
                                                         EdgeInsetsDirectional
-                                                            .fromSTEB(15.0, 0.0, 15.0, custom_widgets.chatInputBottom(context)),
+                                                            .fromSTEB(15.0, 0.0, 15.0, 0.0),
                                                     child: Row(
                                                       mainAxisSize:
                                                           MainAxisSize.max,

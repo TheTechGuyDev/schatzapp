@@ -789,7 +789,7 @@ class _GroupChatpageWidgetState extends State<GroupChatpageWidget> {
                                                 child: Padding(
                                                   padding: EdgeInsetsDirectional
                                                       .fromSTEB(15.0, 5.0, 15.0,
-                                                          10.0),
+ custom_widgets.chatInputBottom(context)),
                                                   child: Material(
                                                     color: Colors.transparent,
                                                     elevation: 0.0,
@@ -945,7 +945,7 @@ class _GroupChatpageWidgetState extends State<GroupChatpageWidget> {
                                                                         15.0,
                                                                         0.0,
                                                                         15.0,
-                                                                        custom_widgets.chatInputBottom(context)),
+                                                                        0.0),
                                                             child: Row(
                                                               mainAxisSize:
                                                                   MainAxisSize

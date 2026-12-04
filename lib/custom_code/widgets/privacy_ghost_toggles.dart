@@ -54,6 +54,7 @@ class _PrivacyGhostTogglesState extends State<PrivacyGhostToggles> {
   bool _full = false; // default OFF
   bool _loading = true;
   String? _busy;
+  bool _appLock = false; // default OFF
 
   @override
   void initState() {
@@ -73,7 +74,59 @@ class _PrivacyGhostTogglesState extends State<PrivacyGhostToggles> {
       final r = await SupaFlow.client.rpc('get_privacy_state');
       _apply(r);
     } catch (_) {}
+    try {
+      final a = await SupaFlow.client.rpc('app_lock_state');
+      if (a is Map) _appLock = a['enabled'] == true;
+    } catch (_) {}
     if (mounted) setState(() => _loading = false);
+  }
+
+  void _toast(String t) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(t)));
+  }
+
+  /// App Lock: SchatzApp asks for the App Password when it opens and after
+  /// 1 minute away. Needs an App Password; turning it off needs it too.
+  Future<void> _setAppLock(bool on) async {
+    setState(() => _busy = 'applock');
+    try {
+      final st = await SupaFlow.client.rpc('app_lock_state');
+      final has = st is Map && st['has_password'] == true;
+      if (on && !has) {
+        if (mounted) setState(() => _busy = null);
+        _toast(tr('Set an App Password first, then turn on App Lock.'));
+        if (mounted) context.pushNamed('SetAppPassword');
+        return;
+      }
+      if (!on) {
+        if (mounted) setState(() => _busy = null);
+        final ok = await _askPassword();
+        if (ok != true) return;
+        if (mounted) setState(() => _busy = 'applock');
+      }
+      final r =
+          await SupaFlow.client.rpc('set_app_lock', params: {'p_on': on});
+      if (r is Map) _appLock = r['enabled'] == true;
+      await AppLock.refresh();
+      _toast(_appLock
+          ? tr('App Lock is on. SchatzApp will ask for your App Password.')
+          : tr('App Lock is off.'));
+    } catch (e) {
+      _toast(serverErrorText(e));
+    }
+    if (mounted) setState(() => _busy = null);
+  }
+
+  Future<bool?> _askPassword() {
+    return showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => const KeyboardLift(child: _ConfirmPasswordSheet()),
+    );
   }
 
   Future<void> _set(String key, String rpc, bool v) async {
@@ -105,7 +158,7 @@ class _PrivacyGhostTogglesState extends State<PrivacyGhostToggles> {
     return Opacity(
       opacity: enabled ? 1 : 0.5,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+        padding: const EdgeInsets.fromLTRB(8, 12, 0, 12),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -216,7 +269,131 @@ class _PrivacyGhostTogglesState extends State<PrivacyGhostToggles> {
           onChanged: (v) => _set('full', 'set_full_ghost_mode', v),
         ),
         _divider(),
+        _row(
+          key: 'applock',
+          icon: const Icon(Icons.lock_outline_rounded, color: _ink, size: 26),
+          title: _title('App Lock'),
+          text:
+              'Ask for your App Password every time SchatzApp opens and after 1 minute away.',
+          value: _appLock,
+          enabled: true,
+          onChanged: _setAppLock,
+        ),
+        _divider(),
       ],
+    );
+  }
+}
+class _ConfirmPasswordSheet extends StatefulWidget {
+  const _ConfirmPasswordSheet();
+
+  @override
+  State<_ConfirmPasswordSheet> createState() => _ConfirmPasswordSheetState();
+}
+
+class _ConfirmPasswordSheetState extends State<_ConfirmPasswordSheet> {
+  static const _purple = Color(0xFF935CCC);
+  final _ctrl = TextEditingController();
+  bool _busy = false;
+  String _error = '';
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _go() async {
+    if (_ctrl.text.isEmpty || _busy) return;
+    setState(() {
+      _busy = true;
+      _error = '';
+    });
+    final ok = await verifyAppPassword(_ctrl.text);
+    if (!mounted) return;
+    if (ok) {
+      Navigator.of(context).pop(true);
+      return;
+    }
+    setState(() {
+      _busy = false;
+      _error = tr('Wrong password. Try again.');
+      _ctrl.clear();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      padding: const EdgeInsets.fromLTRB(22, 12, 22, 22),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                  color: const Color(0xFFD9D9D9),
+                  borderRadius: BorderRadius.circular(2)),
+            ),
+            const SizedBox(height: 16),
+            Text(tr('Turn off App Lock'),
+                style:
+                    const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            Text(tr('Enter your App Password to continue.'),
+                style: const TextStyle(color: Color(0xFF667781))),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _ctrl,
+              obscureText: true,
+              autofocus: true,
+              onSubmitted: (_) => _go(),
+              decoration: InputDecoration(
+                hintText: tr('App Password'),
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(30)),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(30),
+                  borderSide: const BorderSide(color: _purple, width: 1.5),
+                ),
+              ),
+            ),
+            if (_error.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(_error, style: const TextStyle(color: Colors.red)),
+            ],
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: ElevatedButton(
+                onPressed: _busy ? null : _go,
+                style: ElevatedButton.styleFrom(
+                    backgroundColor: _purple,
+                    foregroundColor: Colors.white,
+                    elevation: 0),
+                child: _busy
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2.5, color: Colors.white))
+                    : Text(tr('Confirm'),
+                        style: const TextStyle(fontWeight: FontWeight.w700)),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

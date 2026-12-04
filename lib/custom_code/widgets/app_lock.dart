@@ -71,8 +71,8 @@ class AppLock with WidgetsBindingObserver {
     _hasPassword = saved;
 
     try {
-      final r = await SupaFlow.client.rpc('has_app_password');
-      if (r is bool) {
+      final r = await _isOn();
+      if (r != null) {
         await p.setBool(_key(uid), r);
         if (r && !saved) locked.value = true;
         if (!r) locked.value = false;
@@ -83,13 +83,23 @@ class AppLock with WidgetsBindingObserver {
     }
   }
 
-  /// After the App Password is set, changed or removed.
+  /// True when the user turned App Lock on in Privacy (and has an App
+  /// Password). Null when the server can't be reached.
+  static Future<bool?> _isOn() async {
+    final r = await SupaFlow.client.rpc('app_lock_state');
+    if (r is Map) {
+      return r['enabled'] == true && r['has_password'] == true;
+    }
+    return null;
+  }
+
+  /// After App Lock or the App Password is changed.
   static Future<void> refresh() async {
     final uid = SupaFlow.client.auth.currentUser?.id;
     if (uid == null) return;
     try {
-      final r = await SupaFlow.client.rpc('has_app_password');
-      if (r is bool) {
+      final r = await _isOn();
+      if (r != null) {
         _hasPassword = r;
         final p = await SharedPreferences.getInstance();
         await p.setBool(_key(uid), r);

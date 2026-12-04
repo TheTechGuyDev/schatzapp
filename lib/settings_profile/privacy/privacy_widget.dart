@@ -158,11 +158,13 @@ class _PrivacyWidgetState extends State<PrivacyWidget> {
                         children: [
                           Padding(
                             padding: EdgeInsetsDirectional.fromSTEB(
-                                10.0, 0.0, 0.0, 10.0),
+                                10.0, 0.0, 0.0, 0.0),
                             child: Column(
-                              mainAxisSize: MainAxisSize.max,
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                Expanded(
+                                Padding(
+                                  padding: EdgeInsets.symmetric(
+                                      vertical: 12.0),
                                   child: InkWell(
                                     splashColor: Colors.transparent,
                                     focusColor: Colors.transparent,
@@ -303,6 +305,7 @@ class _PrivacyWidgetState extends State<PrivacyWidget> {
                                   ),
                                 ),
                                 Divider(
+                                  height: 1.0,
                                   thickness: 1.0,
                                   indent: 60.0,
                                   color: FlutterFlowTheme.of(context).alternate,
@@ -312,11 +315,13 @@ class _PrivacyWidgetState extends State<PrivacyWidget> {
                           ),
                           Padding(
                             padding: EdgeInsetsDirectional.fromSTEB(
-                                10.0, 0.0, 0.0, 10.0),
+                                10.0, 0.0, 0.0, 0.0),
                             child: Column(
-                              mainAxisSize: MainAxisSize.max,
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                Expanded(
+                                Padding(
+                                  padding: EdgeInsets.symmetric(
+                                      vertical: 12.0),
                                   child: InkWell(
                                     splashColor: Colors.transparent,
                                     focusColor: Colors.transparent,
@@ -456,6 +461,7 @@ class _PrivacyWidgetState extends State<PrivacyWidget> {
                                   ),
                                 ),
                                 Divider(
+                                  height: 1.0,
                                   thickness: 1.0,
                                   indent: 60.0,
                                   color: FlutterFlowTheme.of(context).alternate,
@@ -465,11 +471,14 @@ class _PrivacyWidgetState extends State<PrivacyWidget> {
                           ),
                           Padding(
                             padding: EdgeInsetsDirectional.fromSTEB(
-                                5.0, 0.0, 0.0, 10.0),
+                                5.0, 0.0, 0.0, 0.0),
                             child: Column(
-                              mainAxisSize: MainAxisSize.max,
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                InkWell(
+                                Padding(
+                                  padding: EdgeInsets.symmetric(
+                                      vertical: 12.0),
+                                  child: InkWell(
                                   splashColor: Colors.transparent,
                                   focusColor: Colors.transparent,
                                   hoverColor: Colors.transparent,
@@ -603,8 +612,9 @@ class _PrivacyWidgetState extends State<PrivacyWidget> {
                                       ),
                                     ],
                                   ),
-                                ),
+                                )),
                                 Divider(
+                                  height: 1.0,
                                   thickness: 1.0,
                                   indent: 60.0,
                                   color: FlutterFlowTheme.of(context).alternate,
@@ -612,14 +622,15 @@ class _PrivacyWidgetState extends State<PrivacyWidget> {
                               ],
                             ),
                           ),
-                          custom_widgets.PrivacyGhostToggles(),
                           Padding(
                             padding: EdgeInsetsDirectional.fromSTEB(
-                                10.0, 0.0, 0.0, 10.0),
+                                10.0, 0.0, 0.0, 0.0),
                             child: Column(
-                              mainAxisSize: MainAxisSize.max,
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                Expanded(
+                                Padding(
+                                  padding: EdgeInsets.symmetric(
+                                      vertical: 12.0),
                                   child: InkWell(
                                     splashColor: Colors.transparent,
                                     focusColor: Colors.transparent,
@@ -749,6 +760,7 @@ class _PrivacyWidgetState extends State<PrivacyWidget> {
                                   ),
                                 ),
                                 Divider(
+                                  height: 1.0,
                                   thickness: 1.0,
                                   indent: 60.0,
                                   color: FlutterFlowTheme.of(context).alternate,
@@ -756,6 +768,7 @@ class _PrivacyWidgetState extends State<PrivacyWidget> {
                               ],
                             ),
                           ),
+                          custom_widgets.PrivacyGhostToggles(),
                         ],
                       ),
                     ),
