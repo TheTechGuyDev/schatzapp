@@ -47,7 +47,8 @@ export '/custom_code/widgets/batch_edit_image_page.dart'
     show BatchEditImagePage;
 export '/custom_code/widgets/for_you_feed_widget.dart' show ForYouFeedWidget;
 export '/custom_code/widgets/chat_search_panel.dart' show ChatSearchPanel;
-export '/custom_code/widgets/wallet_lock_observer.dart' show WalletLockObserver;
+export '/custom_code/widgets/wallet_lock_observer.dart'
+    show WalletLockObserver, WalletAutoLock;
 export '/custom_code/widgets/payment_method_selector.dart'
     show PaymentMethodSelector;
 export '/custom_code/widgets/wallet_pin_keypad.dart' show WalletPinKeypad;
@@ -135,10 +136,14 @@ export 'privacy_ghost_toggles.dart' show PrivacyGhostToggles, MyBio;
 export 'stories_search_page.dart' show StoriesSearchPage;
 export 'wallet_pin_sign_in.dart' show walletPinSignIn, WalletSession;
 export 'wallet_pages.dart'
-    show WalletDonationView, WalletStatementView, WalletHelpView, WalletLimitsView, openPurchaseReceipt;
+    show WalletDonationView, WalletStatementView, WalletHelpView, WalletLimitsView, openPurchaseReceipt, maskGiftCode;
 export 'chat_extras.dart' show ChatExtras;
 export 'app_tr.dart' show tr;
 export 'story_link_preview.dart' show StoryLinkPreview;
 export 'other_story_menu.dart' show OtherStoryMenu;
 export 'story_video_editor.dart' show StoryTextLabel, StoryVideoEditor, openStoryVideoEditor;
 export 'active_device_guard.dart' show ActiveDeviceGuard;
+export 'app_lock.dart' show AppLock, AppLockOverlay;
+export 'presence.dart' show PresenceStore, PresenceWatch;
+export 'mutual_contacts_sheet.dart' show showMutualContacts, fetchMutualContacts;
+export 'selected_member_chip.dart' show SelectedMemberChip;

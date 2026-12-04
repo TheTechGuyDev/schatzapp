@@ -2470,51 +2470,6 @@ Schatz Gift Cards */
                                             ),
                                           ),
                                         ),
-                                        Theme(
-                                          data: ThemeData(
-                                            checkboxTheme: CheckboxThemeData(
-                                              visualDensity:
-                                                  VisualDensity.compact,
-                                              materialTapTargetSize:
-                                                  MaterialTapTargetSize
-                                                      .shrinkWrap,
-                                              shape: CircleBorder(),
-                                            ),
-                                            unselectedWidgetColor:
-                                                FlutterFlowTheme.of(context)
-                                                    .secondaryBackground,
-                                          ),
-                                          child: Checkbox(
-                                            value: _model.checkboxValue1 ??=
-                                                _model.selectedDeliveryMethod ==
-                                                    'self',
-                                            onChanged: (newValue) async {
-                                              safeSetState(() => _model
-                                                  .checkboxValue1 = newValue!);
-                                              if (newValue!) {
-                                                _model.selectedDeliveryMethod =
-                                                    'self';
-                                                safeSetState(() {});
-                                              }
-                                            },
-                                            side: (FlutterFlowTheme.of(context)
-                                                        .secondaryBackground !=
-                                                    null)
-                                                ? BorderSide(
-                                                    width: 2,
-                                                    color: FlutterFlowTheme.of(
-                                                            context)
-                                                        .secondaryBackground,
-                                                  )
-                                                : null,
-                                            activeColor:
-                                                FlutterFlowTheme.of(context)
-                                                    .primary,
-                                            checkColor:
-                                                FlutterFlowTheme.of(context)
-                                                    .secondaryBackground,
-                                          ),
-                                        ),
                                       ],
                                     ),
                                   ),
@@ -2749,54 +2704,6 @@ Schatz Gift Cards */
                                               ),
                                             ),
                                           ),
-                                          Theme(
-                                            data: ThemeData(
-                                              checkboxTheme: CheckboxThemeData(
-                                                visualDensity:
-                                                    VisualDensity.compact,
-                                                materialTapTargetSize:
-                                                    MaterialTapTargetSize
-                                                        .shrinkWrap,
-                                                shape: CircleBorder(),
-                                              ),
-                                              unselectedWidgetColor:
-                                                  FlutterFlowTheme.of(context)
-                                                      .secondaryBackground,
-                                            ),
-                                            child: Checkbox(
-                                              value: _model
-                                                  .checkboxValue2 ??= _model
-                                                      .selectedDeliveryMethod ==
-                                                  'recipient',
-                                              onChanged: (newValue) async {
-                                                safeSetState(() =>
-                                                    _model.checkboxValue2 =
-                                                        newValue!);
-                                                if (newValue!) {
-                                                  _model.selectedDeliveryMethod =
-                                                      'recipient';
-                                                  safeSetState(() {});
-                                                }
-                                              },
-                                              side: (FlutterFlowTheme.of(
-                                                              context)
-                                                          .secondaryBackground !=
-                                                      null)
-                                                  ? BorderSide(
-                                                      width: 2,
-                                                      color: FlutterFlowTheme
-                                                              .of(context)
-                                                          .secondaryBackground,
-                                                    )
-                                                  : null,
-                                              activeColor:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primary,
-                                              checkColor:
-                                                  FlutterFlowTheme.of(context)
-                                                      .secondaryBackground,
-                                            ),
-                                          ),
                                         ],
                                       ),
                                     ),
@@ -2934,7 +2841,7 @@ Schatz Gift Cards */
                                                           .showSnackBar(
                                                         SnackBar(
                                                           content: Text(
-                                                            'Gift card created! Code: ${functions.getJsonFieldAsString(_model.purchaseResult!, '\$.code')}',
+                                                            'Gift card created! Code: ${custom_widgets.maskGiftCode(functions.getJsonFieldAsString(_model.purchaseResult!, '\$.code'))}',
                                                             style: TextStyle(
                                                               color: FlutterFlowTheme
                                                                       .of(context)

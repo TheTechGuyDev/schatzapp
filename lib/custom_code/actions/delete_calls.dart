@@ -13,20 +13,40 @@ import 'package:flutter/material.dart';
 /// The call record itself stays, so the other people keep their history.
 Future<void> deleteCalls(List<String> callIds) async {
   if (callIds.isEmpty) return;
+  rememberHiddenCalls(callIds);
   await SupaFlow.client.rpc('hide_calls', params: {'p_call_ids': callIds});
 }
 
 /// Call ids the signed-in user removed from their history.
+/// The server also adds every other row of a deleted group call (rows
+/// saved when people joined later), so a deleted call never comes back.
+/// The last good list is kept, so a network hiccup can't bring calls back.
+Set<String> _lastHidden = <String>{};
+
 Future<Set<String>> hiddenCallIds() async {
+  try {
+    final r = await SupaFlow.client.rpc('my_hidden_call_ids');
+    if (r is List) {
+      _lastHidden = {for (final x in r) x.toString()};
+      return {..._lastHidden};
+    }
+  } catch (_) {}
   try {
     final rows = await SupaFlow.client
         .from('call_hidden')
         .select('call_id')
         .limit(1000);
-    return {for (final r in rows as List) r['call_id'].toString()};
-  } catch (_) {
-    return <String>{};
-  }
+    _lastHidden = {
+      ..._lastHidden,
+      for (final r in rows as List) r['call_id'].toString()
+    };
+  } catch (_) {}
+  return {..._lastHidden};
+}
+
+/// Remembers ids deleted on this device straight away.
+void rememberHiddenCalls(Iterable<String> ids) {
+  _lastHidden = {..._lastHidden, ...ids};
 }
 // Set your action name, define your arguments and return parameter,
 // and then add the boilerplate code using the `</>` button on the right!

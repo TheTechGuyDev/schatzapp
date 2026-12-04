@@ -1033,26 +1033,49 @@ class _WalletLimitsViewState extends State<WalletLimitsView> {
 
 /// After a successful purchase: closes the review sheet and opens the
 /// transaction receipt (uses the id from the result, or the newest one).
+/// Shows only the first and last character of a gift card code,
+/// e.g. "SCHZ F53K N641" -> "S**********1".
+String maskGiftCode(String? code) {
+  final c = (code ?? '').replaceAll(RegExp(r'\s+'), '');
+  if (c.length <= 2) return c.isEmpty ? '' : '${c[0]}*';
+  return '${c[0]}${'*' * (c.length - 2)}${c[c.length - 1]}';
+}
+
 Future<void> openPurchaseReceipt(
     BuildContext sheetContext, String resultJson) async {
   final router = GoRouter.of(sheetContext);
   // Close every open sheet (review, recipient) before showing the receipt.
   Navigator.of(sheetContext).popUntil((r) => r is! PopupRoute);
   String? id;
+  String? reference;
   try {
     final r = jsonDecode(resultJson);
     if (r is Map) {
       id = (r['transactionId'] ?? r['transaction_id'] ?? r['txId'])
           ?.toString();
+      reference = r['reference']?.toString();
     }
   } catch (_) {}
+  // This purchase's own record (never an older one).
+  if ((id == null || id.isEmpty) && (reference ?? '').isNotEmpty) {
+    try {
+      final row = await SupaFlow.client
+          .from('wallet_transactions')
+          .select('id')
+          .eq('user_id', currentUserUid)
+          .eq('reference', reference!)
+          .limit(1)
+          .maybeSingle();
+      id = row?['id']?.toString();
+    } catch (_) {}
+  }
   if (id == null || id.isEmpty) {
     try {
       final row = await SupaFlow.client
           .from('wallet_transactions')
           .select('id')
           .eq('user_id', currentUserUid)
-          .order('created_at', ascending: false)
+          .order('created_at', ascending: false, nullsFirst: false)
           .limit(1)
           .maybeSingle();
       id = row?['id']?.toString();

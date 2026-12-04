@@ -20,6 +20,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import '/custom_code/actions/index.dart' as actions;
 import '/custom_code/widgets/story_player.dart';
+import 'feed_web_video.dart';
 
 const Color kReactionPrimary = Color(0xFF935CCC);
 const Color kReactionHeart = Color(0xFFE0245E);
@@ -204,6 +205,10 @@ class _ForYouFeedWidgetState extends State<ForYouFeedWidget> {
         _itemKeys.clear();
       });
       _scheduleVisibilityCheck();
+      // Again once images/videos have their size, so the top video
+      // starts playing by itself.
+      Future.delayed(
+          const Duration(milliseconds: 700), _scheduleVisibilityCheck);
     } catch (_) {
       if (!mounted) return;
       setState(() => _loading = false);
@@ -434,6 +439,10 @@ class _ForYouCardState extends State<_ForYouCard> {
   }
 
   void _applyPause() {
+    if (kFeedWebVideo) {
+      if (mounted) setState(() {});
+      return;
+    }
     final vc = _videoController;
     if (vc == null) return;
     _forYouPaused.value ? vc.pause() : vc.play();
@@ -512,6 +521,11 @@ class _ForYouCardState extends State<_ForYouCard> {
   }
 
   Future<void> _activateVideo() async {
+    // Web: the browser's own video plays it (see _buildVideoMedia).
+    if (kFeedWebVideo) {
+      if (mounted) setState(() {});
+      return;
+    }
     final item = _item;
     if (item == null || item.mediaType != 'video' || item.mediaUrl.isEmpty) {
       return;
@@ -945,6 +959,19 @@ class _ForYouCardState extends State<_ForYouCard> {
   }
 
   Widget _buildVideoMedia(StoryItemStruct item) {
+    if (kFeedWebVideo) {
+      if (item.mediaUrl.isEmpty) return Container(color: Colors.black);
+      return Container(
+        color: Colors.black,
+        child: FeedWebVideo(
+          url: item.mediaUrl,
+          playing: widget.isActiveVideo &&
+              _item?.id == item.id &&
+              !_forYouPaused.value,
+          muted: _forYouMuted.value || !_forYouSoundUnlocked,
+        ),
+      );
+    }
     final vc = _videoController;
     if (vc != null && vc.value.isInitialized && _item?.id == item.id) {
       return Container(

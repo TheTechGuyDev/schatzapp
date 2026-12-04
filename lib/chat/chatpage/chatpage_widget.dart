@@ -61,6 +61,7 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
 
   /// The other person hides their online status (Ghost mode).
   bool _presenceHidden = false;
+  custom_widgets.PresenceWatch? _presence;
 
   Future<void> _loadPresenceHidden() async {
     final id = widget.otherUserId ?? '';
@@ -79,6 +80,7 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
     super.initState();
     _model = createModel(context, () => ChatpageModel());
     _loadPresenceHidden();
+    _presence = custom_widgets.PresenceWatch(widget.otherUserId ?? '')..start();
     if ((widget.conversationId ?? '').isNotEmpty) {
       actions.peerByConversation[widget.conversationId!] =
           widget.otherUserId ?? '';
@@ -127,6 +129,7 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
 
   @override
   void dispose() {
+    _presence?.stop();
     _model.dispose();
 
     super.dispose();
@@ -334,9 +337,7 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                               ),
                                             ),
                                             if (!_presenceHidden &&
-                                                _model.otherUserProfile
-                                                        ?.isOnline ==
-                                                    true)
+                                                custom_widgets.PresenceStore.isOnline(widget.otherUserId))
                                               Container(
                                                 width: 13.0,
                                                 height: 13.0,
@@ -415,9 +416,7 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                 if (!_presenceHidden) ...[
                                                   const SizedBox(height: 3),
                                                   Text(
-                                                    _model.otherUserProfile
-                                                                ?.isOnline ==
-                                                            true
+                                                    custom_widgets.PresenceStore.isOnline(widget.otherUserId)
                                                         ? FFLocalizations.of(
                                                                 context)
                                                             .getText(
@@ -428,10 +427,7 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                     style: GoogleFonts
                                                         .plusJakartaSans(
                                                       fontSize: 12.0,
-                                                      color: _model
-                                                                  .otherUserProfile
-                                                                  ?.isOnline ==
-                                                              true
+                                                      color: custom_widgets.PresenceStore.isOnline(widget.otherUserId)
                                                           ? const Color(
                                                               0xFF2FBF4B)
                                                           : const Color(

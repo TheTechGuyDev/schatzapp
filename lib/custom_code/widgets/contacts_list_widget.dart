@@ -39,6 +39,17 @@ class _ContactsListWidgetState extends State<ContactsListWidget> {
   void initState() {
     super.initState();
     _future = _load();
+    PresenceStore.tick.addListener(_onPresence);
+  }
+
+  void _onPresence() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    PresenceStore.tick.removeListener(_onPresence);
+    super.dispose();
   }
 
   // Contacts you have blocked are left out of the list.
@@ -217,7 +228,7 @@ class _ContactsListWidgetState extends State<ContactsListWidget> {
                             const SizedBox(height: 3),
                             if (isRegistered)
                               Text(
-                                row.isOnline == true
+                                PresenceStore.isOnline(row.contactUserId)
                                     ? 'Online'
                                     : (row.phoneNumber ?? ''),
                                 style: TextStyle(

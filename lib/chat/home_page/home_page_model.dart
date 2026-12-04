@@ -124,6 +124,9 @@ class HomePageModel extends FlutterFlowModel<HomePageWidget> {
 
   bool hasWallet = false;
 
+  /// The wallet lookup finished (until then a spinner shows, not Get Started).
+  bool walletChecked = false;
+
   String phoneOtpCode = ' ';
 
   String kycStatus = ' ';

@@ -237,7 +237,7 @@ class _SendGiftcardToFriendsWidgetState
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: Text(
-                                          'Gift card sent! Code: ${functions.getJsonFieldAsString(_model.purchaseResult!, '\$.code')}',
+                                          'Gift card sent! Code: ${custom_widgets.maskGiftCode(functions.getJsonFieldAsString(_model.purchaseResult!, '\$.code'))}',
                                           style: TextStyle(
                                             color: FlutterFlowTheme.of(context)
                                                 .primaryText,

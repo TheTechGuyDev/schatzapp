@@ -49,6 +49,22 @@ class FavoritesRowWidget extends StatefulWidget {
 class _FavoritesRowWidgetState extends State<FavoritesRowWidget> {
   static const int _maxContacts = 8;
 
+  void _onPresence() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    PresenceStore.tick.addListener(_onPresence);
+  }
+
+  @override
+  void dispose() {
+    PresenceStore.tick.removeListener(_onPresence);
+    super.dispose();
+  }
+
   bool _hasPhoto(String u) =>
       u.toLowerCase().startsWith('http') &&
       !u.toLowerCase().contains('unsplash.com');
@@ -220,7 +236,7 @@ class _FavoritesRowWidgetState extends State<FavoritesRowWidget> {
                                 ),
                               ),
                             ),
-                            if (c.isOnline)
+                            if (PresenceStore.isOnline(c.otherUserId))
                               Padding(
                                 padding:
                                     const EdgeInsets.only(right: 3, bottom: 5),

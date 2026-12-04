@@ -54,6 +54,11 @@ class _HomePageWidgetState extends State<HomePageWidget>
 
     // On page load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
+      // Wallet loads on its own, so slow contacts/stories never leave the
+      // Wallets tab stuck on "Get Started".
+      unawaited(_loadWallet(initial: true));
+      // App Password lock when the app opens.
+      unawaited(custom_widgets.AppLock.start());
       // Two-step verification PIN after a sign-in on this phone.
       unawaited(custom_widgets.TwoStepGate.check(context));
       await actions.showGlobalCallBanner();
@@ -91,65 +96,6 @@ class _HomePageWidgetState extends State<HomePageWidget>
       FFAppState().hiddenList =
           _model.hiddenListResult!.toList().cast<HiddenPersonStruct>();
       safeSetState(() {});
-      _model.walletQueryResult = await WalletsTable().queryRows(
-        queryFn: (q) => q.eqOrNull(
-          'user_id',
-          currentUserUid,
-        ),
-      );
-      if (_model.walletQueryResult != null &&
-          (_model.walletQueryResult)!.isNotEmpty) {
-        _model.kycStatus = _model.walletQueryResult!.firstOrNull!.kycStatus!;
-        safeSetState(() {});
-      }
-      _model.hasWallet = _model.walletQueryResult!.length > 0;
-      // Logged out of the wallet: keep it on the PIN screen (also after
-      // the app is closed and opened again).
-      if (_model.hasWallet && await custom_widgets.WalletSession.load()) {
-        FFAppState().walletLocked = true;
-      }
-      safeSetState(() {});
-      if (_model.hasWallet == true) {
-        _model.hasPinResult = await actions.checkHasPin();
-        FFAppState().hasPinSetup = _model.hasPinResult!;
-        safeSetState(() {});
-      } else {
-        FFAppState().hasPinSetup = false;
-        safeSetState(() {});
-      }
-
-      if (_model.walletQueryResult != null &&
-          (_model.walletQueryResult)!.isNotEmpty) {
-        _model.schatzBalance =
-            _model.walletQueryResult!.elementAtOrNull(0)!.schatzBalance!;
-        _model.walletCurrency =
-            _model.walletQueryResult!.elementAtOrNull(0)!.currency!;
-        _model.localBalance =
-            _model.walletQueryResult!.elementAtOrNull(0)!.balance!;
-        safeSetState(() {});
-        _model.eurToLocalRateResult = await actions.callFxRate(
-          'EUR',
-          _model.walletCurrency,
-        );
-        _model.localEquivalentAmount = functions.computeLocalEquivalent(
-            _model.schatzBalance, _model.eurToLocalRateResult!);
-        safeSetState(() {});
-        _model.recentTransactionsList =
-            await WalletTransactionsTable().queryRows(
-          queryFn: (q) => q
-              .eqOrNull(
-                'user_id',
-                currentUserUid,
-              )
-              .order('created_at'),
-        );
-      }
-      if ((FFAppState().sessionHomeLoaded == false) &&
-          (FFAppState().hasPinSetup == true)) {
-        FFAppState().walletLocked = true;
-        FFAppState().sessionHomeLoaded = true;
-        safeSetState(() {});
-      }
     });
 
     custom_widgets.homeTabRequest.addListener(_onHomeTabRequest);
@@ -177,11 +123,8 @@ class _HomePageWidgetState extends State<HomePageWidget>
             );
             if (w.isNotEmpty && mounted) {
               final st = w.first.kycStatus ?? _model.kycStatus;
-              if (st != _model.kycStatus || !_model.hasWallet) {
-                safeSetState(() {
-                  _model.kycStatus = st;
-                  _model.hasWallet = true;
-                });
+              if (st != _model.kycStatus) {
+                safeSetState(() => _model.kycStatus = st);
               }
             }
           } catch (_) {}
@@ -200,19 +143,22 @@ class _HomePageWidgetState extends State<HomePageWidget>
               _model.getForYouFeed!.toList().cast<StoryGroupStruct>();
           safeSetState(() {});
         }
-        if (FFAppState().previousTabIndex == 2) {
-          FFAppState().lastBackgroundedAt = getCurrentTimestamp;
-          safeSetState(() {});
+        // Wallet locks after 1 minute away from it (chats, calls, stories
+        // or outside the app).
+        final onWallet = _model.tabBarCurrentIndex1 == 2;
+        if (FFAppState().previousTabIndex == 2 && !onWallet) {
+          custom_widgets.WalletAutoLock.left();
         }
-        if (_model.tabBarCurrentIndex1 == 2) {
-          if ((functions.isBackgroundTimeoutExpired(
-                      FFAppState().lastBackgroundedAt!) ==
-                  true) &&
-              (FFAppState().hasPinSetup == true)) {
-            FFAppState().walletLocked = true;
-            safeSetState(() {});
+        if (onWallet) {
+          custom_widgets.WalletAutoLock.entered();
+          if (!_model.walletChecked || !_model.hasWallet) {
+            unawaited(_loadWallet(initial: !_model.walletChecked));
+          } else {
+            _scheduleWalletReload();
           }
         }
+        custom_widgets.WalletAutoLock.onWallet = onWallet;
+        safeSetState(() {});
         FFAppState().previousTabIndex = _model.tabBarCurrentIndex1;
         safeSetState(() {});
 
@@ -244,6 +190,117 @@ class _HomePageWidgetState extends State<HomePageWidget>
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
 
+  bool _walletLoading = false;
+  RealtimeChannel? _walletChannel;
+  Timer? _walletPoll;
+  Timer? _walletDebounce;
+
+  /// Loads the wallet, balance and transactions. Retries when the network
+  /// is slow, and locks the wallet behind the PIN on every app start.
+  Future<void> _loadWallet({bool initial = false}) async {
+    if (_walletLoading || currentUserUid.isEmpty) return;
+    _walletLoading = true;
+    try {
+      for (var attempt = 0; attempt < 4; attempt++) {
+        try {
+          final rows = await WalletsTable().queryRows(
+            queryFn: (q) => q.eqOrNull('user_id', currentUserUid),
+          );
+          if (!mounted) return;
+          _model.walletQueryResult = rows;
+          final firstCheck = initial || !_model.walletChecked;
+          if (rows.isNotEmpty) {
+            final w = rows.first;
+            _model.kycStatus = w.kycStatus ?? _model.kycStatus;
+            if (firstCheck) {
+              final pin = await actions.checkHasPin();
+              FFAppState().hasPinSetup = pin;
+              // Logged out of the wallet: keep it on the PIN screen (also
+              // after the app is closed and opened again).
+              if (await custom_widgets.WalletSession.load()) {
+                FFAppState().walletLocked = true;
+              }
+              if (!FFAppState().sessionHomeLoaded && pin) {
+                FFAppState().walletLocked = true;
+                FFAppState().sessionHomeLoaded = true;
+              }
+            }
+            _model.schatzBalance = w.schatzBalance ?? 0.0;
+            _model.walletCurrency = w.currency ?? _model.walletCurrency;
+            _model.localBalance = w.balance ?? 0.0;
+            _model.recentTransactionsList =
+                await WalletTransactionsTable().queryRows(
+              queryFn: (q) => q
+                  .eqOrNull('user_id', currentUserUid)
+                  .order('created_at', ascending: false, nullsFirst: false)
+                  .limit(30),
+            );
+          } else if (firstCheck) {
+            FFAppState().hasPinSetup = false;
+          }
+          if (!mounted) return;
+          _model.hasWallet = rows.isNotEmpty;
+          _model.walletChecked = true;
+          safeSetState(() {});
+          _subscribeWallet();
+          if (rows.isNotEmpty) {
+            try {
+              _model.eurToLocalRateResult =
+                  await actions.callFxRate('EUR', _model.walletCurrency);
+              _model.localEquivalentAmount = functions.computeLocalEquivalent(
+                  _model.schatzBalance, _model.eurToLocalRateResult!);
+              safeSetState(() {});
+            } catch (_) {}
+          }
+          return;
+        } catch (_) {
+          await Future.delayed(Duration(seconds: 2 + attempt * 2));
+        }
+      }
+    } finally {
+      _walletLoading = false;
+    }
+  }
+
+  /// Live updates: new transactions and balance changes show right away.
+  void _subscribeWallet() {
+    if (_walletChannel != null) return;
+    final uid = currentUserUid;
+    if (uid.isEmpty) return;
+    PostgresChangeFilter mine() => PostgresChangeFilter(
+          type: PostgresChangeFilterType.eq,
+          column: 'user_id',
+          value: uid,
+        );
+    _walletChannel = SupaFlow.client
+        .channel('wallet-live-$uid')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'wallet_transactions',
+          filter: mine(),
+          callback: (_) => _scheduleWalletReload(),
+        )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'wallets',
+          filter: mine(),
+          callback: (_) => _scheduleWalletReload(),
+        )
+        .subscribe();
+    // Backup in case live updates are slow: refresh while on the Wallet.
+    _walletPoll = Timer.periodic(const Duration(seconds: 15), (_) {
+      if (custom_widgets.WalletAutoLock.onWallet) _scheduleWalletReload();
+    });
+  }
+
+  void _scheduleWalletReload() {
+    _walletDebounce?.cancel();
+    _walletDebounce =
+        Timer(const Duration(milliseconds: 500), () => _loadWallet());
+  }
+
   void _onWalletSession() {
     if (!mounted) return;
     if (custom_widgets.WalletSession.signedOut.value &&
@@ -265,6 +322,11 @@ class _HomePageWidgetState extends State<HomePageWidget>
   void dispose() {
     custom_widgets.homeTabRequest.removeListener(_onHomeTabRequest);
     custom_widgets.WalletSession.signedOut.removeListener(_onWalletSession);
+    _walletPoll?.cancel();
+    _walletDebounce?.cancel();
+    final ch = _walletChannel;
+    if (ch != null) SupaFlow.client.removeChannel(ch);
+    custom_widgets.WalletAutoLock.onWallet = false;
     _model.dispose();
 
     super.dispose();
@@ -1054,8 +1116,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                               ),
                                                                             ),
                                                                           ),
-                                                                          if (storyItem.isOnline ==
-                                                                              true)
+                                                                          if (custom_widgets.PresenceStore.isOnline(storyItem.userId))
                                                                             Align(
                                                                               alignment: AlignmentDirectional(1.0, 1.0),
                                                                               child: Padding(
@@ -3900,9 +3961,21 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                     MainAxisSize
                                                                         .max,
                                                                 children: [
-                                                                  if (_model
-                                                                          .hasWallet ==
-                                                                      false)
+                                                                  if (!_model
+                                                                      .walletChecked)
+                                                                    const Expanded(
+                                                                      child:
+                                                                          Center(
+                                                                        child:
+                                                                            CircularProgressIndicator(
+                                                                          color:
+                                                                              Color(0xFF935CCC),
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                  if (_model.walletChecked &&
+                                                                      _model.hasWallet ==
+                                                                          false)
                                                                     Expanded(
                                                                       child:
                                                                           Column(
@@ -7673,8 +7746,8 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                       },
                                                                       child:
                                                                           Padding(
-                                                                        padding:
-                                                                            MediaQuery.viewInsetsOf(context),
+                                                                        // Keyboard opens over the sheet (sheet stays put).
+                                                                        padding: EdgeInsets.zero,
                                                                         child:
                                                                             AppPasswordGateWidget(
                                                                           onVerified:

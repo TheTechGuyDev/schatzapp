@@ -10,6 +10,9 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
+import 'dart:async';
+import '/custom_code/widgets/app_lock.dart' show AppLock;
+
 import 'dart:convert';
 
 Future<String> setAppPassword(String password) async {
@@ -18,6 +21,7 @@ Future<String> setAppPassword(String password) async {
       'p_password': password,
     });
     if (result is Map) {
+      unawaited(AppLock.refresh());
       return jsonEncode(result);
     }
     return jsonEncode({'success': false, 'message': 'Unexpected response'});

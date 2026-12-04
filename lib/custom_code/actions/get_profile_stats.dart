@@ -85,30 +85,14 @@ Future<ProfileStatsStruct> getProfileStats(
     }
   }
 
-  // Mutual contacts: people both users have saved.
-  final myContactRows = await SupaFlow.client
-      .from('contacts')
-      .select('contact_user_id')
-      .eq('owner_id', currentUserId)
-      .not('contact_user_id', 'is', null);
-  final myContactIds = myContactRows
-      .map((r) => r['contact_user_id'] as String?)
-      .whereType<String>()
-      .toSet();
-
+  // Mutual contacts: people both users have saved. The server counts
+  // them (the other person's contact list is private to the app).
   int mutualContactsCount = 0;
-  if (myContactIds.isNotEmpty) {
-    final theirContactRows = await SupaFlow.client
-        .from('contacts')
-        .select('contact_user_id')
-        .eq('owner_id', otherUserId)
-        .not('contact_user_id', 'is', null);
-    final theirContactIds = theirContactRows
-        .map((r) => r['contact_user_id'] as String?)
-        .whereType<String>()
-        .toSet();
-    mutualContactsCount = myContactIds.intersection(theirContactIds).length;
-  }
+  try {
+    final r = await SupaFlow.client
+        .rpc('mutual_contacts', params: {'p_other': otherUserId});
+    if (r is List) mutualContactsCount = r.length;
+  } catch (_) {}
 
   return ProfileStatsStruct(
     mediaCount: mediaCount,

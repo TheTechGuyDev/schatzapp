@@ -10,12 +10,15 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
+import 'dart:async';
+
 class _PresenceObserver with WidgetsBindingObserver {
   _PresenceObserver._();
   static final _PresenceObserver instance = _PresenceObserver._();
 
   String? _userId;
   bool _attached = false;
+  Timer? _beat;
 
   void attach(String userId) {
     _userId = userId;
@@ -23,6 +26,23 @@ class _PresenceObserver with WidgetsBindingObserver {
       WidgetsBinding.instance.addObserver(this);
       _attached = true;
     }
+    _startBeat();
+  }
+
+  // While the app is open, "I'm here" is refreshed every 25 seconds.
+  // Others only show Online when it is recent, so a phone that was closed
+  // without saying goodbye (killed app, closed browser tab) drops to
+  // Offline within about a minute.
+  void _startBeat() {
+    _beat?.cancel();
+    _beat = Timer.periodic(const Duration(seconds: 25), (_) {
+      final id = _userId;
+      if (id == null || SupaFlow.client.auth.currentUser == null) {
+        _beat?.cancel();
+        return;
+      }
+      _push(id);
+    });
   }
 
   @override
@@ -31,14 +51,22 @@ class _PresenceObserver with WidgetsBindingObserver {
     if (id == null) return;
     if (state == AppLifecycleState.resumed) {
       _push(id);
+      _startBeat();
     } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
         state == AppLifecycleState.detached) {
+      _beat?.cancel();
       _pushOffline(id);
     }
   }
 
   // App closed or in the background: show "Offline" to others.
   Future<void> _pushOffline(String userId) async {
+    try {
+      await SupaFlow.client
+          .rpc('touch_presence', params: {'p_online': false});
+      return;
+    } catch (_) {}
     try {
       await SupaFlow.client.from('profiles').update({
         'is_online': false,
@@ -59,6 +87,11 @@ class _PresenceObserver with WidgetsBindingObserver {
           privacyRows.first['last_seen_visibility'] == 'nobody';
       if (hidden) return;
 
+      try {
+        await SupaFlow.client
+            .rpc('touch_presence', params: {'p_online': true});
+        return;
+      } catch (_) {}
       await SupaFlow.client.from('profiles').update({
         'is_online': true,
         'last_seen_at': DateTime.now().toUtc().toIso8601String(),

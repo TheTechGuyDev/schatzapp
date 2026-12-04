@@ -1099,9 +1099,7 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                                                           ),
                                                         ),
                                                       ),
-                                                      if (columnContactsDirectoryRow
-                                                              .isOnline ==
-                                                          true)
+                                                      if (custom_widgets.PresenceStore.isOnline(columnContactsDirectoryRow.contactUserId))
                                                         Container(
                                                           width: 13.0,
                                                           height: 13.0,

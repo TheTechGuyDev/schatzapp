@@ -38,9 +38,13 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
 
+  custom_widgets.PresenceWatch? _presence;
+
   @override
   void initState() {
     super.initState();
+    _presence =
+        custom_widgets.PresenceWatch(widget.otherUserId ?? '')..start();
     _model = createModel(context, () => UserProfileModel());
     final cachedLock = actions.privateLockByPeer[widget.otherUserId ?? ''];
     if (cachedLock != null) {
@@ -112,6 +116,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
 
   @override
   void dispose() {
+    _presence?.stop();
     _model.dispose();
 
     super.dispose();
@@ -119,6 +124,13 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
 
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder<int>(
+      valueListenable: custom_widgets.PresenceStore.tick,
+      builder: (context, _, __) => _buildPage(context),
+    );
+  }
+
+  Widget _buildPage(BuildContext context) {
     return Title(
         title: 'User_profile',
         color: FlutterFlowTheme.of(context).primary.withAlpha(0XFF),
@@ -534,7 +546,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                             ),
                                           ),
                                         ),
-                                      if (stackProfilesRow?.isOnline == true)
+                                      if (custom_widgets.PresenceStore.isOnline(widget.otherUserId))
                                         Text(
                                           FFLocalizations.of(context).getText(
                                             'fs9lubkz' /* Online */,
@@ -2453,7 +2465,11 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                                   0.0,
                                                                   15.0,
                                                                   0.0),
-                                                      child: Row(
+                                                      child: GestureDetector(
+  behavior: HitTestBehavior.opaque,
+  onTap: () => custom_widgets.showMutualContacts(
+      context, widget.otherUserId ?? ''),
+  child: Row(
                                                         mainAxisSize:
                                                             MainAxisSize.max,
                                                         mainAxisAlignment:
@@ -2552,7 +2568,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                                 width: 20.0)),
                                                           ),
                                                         ],
-                                                      ),
+                                                      )),
                                                     ),
                                                   ],
                                                 ),
@@ -2788,7 +2804,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                             ),
                           ),
                         ),
-                        if (stackProfilesRow?.isOnline == true)
+                        if (custom_widgets.PresenceStore.isOnline(widget.otherUserId))
                           Padding(
                             padding: EdgeInsetsDirectional.fromSTEB(
                                 120.0, 110.0, 0.0, 0.0),

@@ -488,8 +488,8 @@ class _PrivacyWidgetState extends State<PrivacyWidget> {
                                                 ?.unfocus();
                                           },
                                           child: Padding(
-                                            padding: MediaQuery.viewInsetsOf(
-                                                context),
+                                            // Keyboard opens over the sheet (sheet stays put).
+                                            padding: EdgeInsets.zero,
                                             child: AppPasswordGateWidget(
                                               onVerified: (success) async {
                                                 if (success == true) {

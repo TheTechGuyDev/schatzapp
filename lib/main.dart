@@ -12,6 +12,7 @@ import '/backend/supabase/supabase.dart';
 import 'flutter_flow/flutter_flow_util.dart';
 import 'flutter_flow/internationalization.dart';
 import '/custom_code/actions/init_offline_store.dart' show initOfflineStore;
+import '/custom_code/widgets/app_lock.dart' show AppLock, AppLockOverlay;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,6 +28,8 @@ void main() async {
 
   final appState = FFAppState(); // Initialize FFAppState
   await appState.initializePersistedState();
+  // Lock before the first frame when this user has an App Password.
+  await AppLock.preload();
 
   runApp(ChangeNotifierProvider(
     create: (context) => appState,
@@ -144,6 +147,9 @@ class _MyAppState extends State<MyApp> {
       ),
       themeMode: _themeMode,
       routerConfig: _router,
+      // App Password lock screen on top of every page.
+      builder: (context, child) =>
+          AppLockOverlay(child: child ?? const SizedBox.shrink()),
     );
   }
 }

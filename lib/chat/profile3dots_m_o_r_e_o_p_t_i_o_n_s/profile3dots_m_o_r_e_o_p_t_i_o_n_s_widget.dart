@@ -257,7 +257,10 @@ class _Profile3dotsMOREOPTIONSWidgetState
                     ),
                   ],
                 ),
+                // Lock chat is always offered here (needs a chat with them).
+                if ((widget.conversationId ?? '').isNotEmpty)
                 custom_widgets.LockPrivacyGate(
+                  alwaysShow: true,
                   child: Column(
                     mainAxisSize: MainAxisSize.max,
                     children: [
@@ -358,8 +361,9 @@ class _Profile3dotsMOREOPTIONSWidgetState
                             ),
                             Switch.adaptive(
                               value: _model.switchValue ??=
-                                  containerConversationParticipantsRow!
-                                      .privateLock!,
+                                  containerConversationParticipantsRow
+                                          ?.privateLock ??
+                                      false,
                               onChanged: (newValue) async {
                                 safeSetState(
                                     () => _model.switchValue = newValue);
@@ -371,8 +375,8 @@ class _Profile3dotsMOREOPTIONSWidgetState
                                     context: context,
                                     builder: (context) {
                                       return Padding(
-                                        padding:
-                                            MediaQuery.viewInsetsOf(context),
+                                        // Keyboard opens over the sheet (sheet stays put).
+                                        padding: EdgeInsets.zero,
                                         child: AppPasswordGateWidget(
                                           onVerified: (success) async {
                                             if (success == true) {
@@ -426,8 +430,8 @@ class _Profile3dotsMOREOPTIONSWidgetState
                                     context: context,
                                     builder: (context) {
                                       return Padding(
-                                        padding:
-                                            MediaQuery.viewInsetsOf(context),
+                                        // Keyboard opens over the sheet (sheet stays put).
+                                        padding: EdgeInsets.zero,
                                         child: AppPasswordGateWidget(
                                           onVerified: (success) async {
                                             if (success == true) {

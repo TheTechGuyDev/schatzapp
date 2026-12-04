@@ -6,6 +6,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import '/custom_code/actions/index.dart' as actions;
 import '/flutter_flow/custom_functions.dart' as functions;
+import '/custom_code/widgets/index.dart' as custom_widgets;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'add_members_to_group_model.dart';
@@ -383,7 +384,7 @@ class _AddMembersToGroupWidgetState extends State<AddMembersToGroupWidget> {
                               ),
                               child: Padding(
                                 padding: EdgeInsetsDirectional.fromSTEB(
-                                    0.0, 0.0, 10.0, 0.0),
+                                    8.0, 4.0, 10.0, 4.0),
                                 child: Builder(
                                   builder: (context) {
                                     final selectedMembersList =
@@ -399,164 +400,30 @@ class _AddMembersToGroupWidgetState extends State<AddMembersToGroupWidget> {
                                           final selectedMembersListItem =
                                               selectedMembersList[
                                                   selectedMembersListIndex];
-                                          return Padding(
-                                            padding:
-                                                EdgeInsetsDirectional.fromSTEB(
-                                                    5.0, 5.0, 5.0, 5.0),
-                                            child: Container(
-                                              constraints: BoxConstraints(
-                                                maxWidth: 90.0,
-                                              ),
-                                              decoration: BoxDecoration(),
-                                              child: Column(
-                                                mainAxisSize: MainAxisSize.max,
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.start,
-                                                children: [
-                                                  Expanded(
-                                                    child: Align(
-                                                      alignment:
-                                                          AlignmentDirectional(
-                                                              1.0, -1.0),
-                                                      child: Stack(
-                                                        children: [
-                                                          Align(
-                                                            alignment:
-                                                                AlignmentDirectional(
-                                                                    0.0, -1.0),
-                                                            child: Container(
-                                                              width: 40.0,
-                                                              height: 40.0,
-                                                              clipBehavior: Clip
-                                                                  .antiAlias,
-                                                              decoration:
-                                                                  BoxDecoration(
-                                                                shape: BoxShape
-                                                                    .circle,
-                                                              ),
-                                                              child:
-                                                                  cachedNetworkImage(
-                                                                valueOrDefault<
-                                                                    String>(
-                                                                  '${selectedMembersListItem.memberAvatar}',
-                                                                  'https://plus.unsplash.com/premium_photo-1689568126014-06fea9d5d341?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8cHJvZmVzc2lvbmFsJTIwcHJvZmlsZXxlbnwwfHwwfHx8MA%3D%3D',
-                                                                ),
-                                                                fit: BoxFit
-                                                                    .cover,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                          Align(
-                                                            alignment:
-                                                                AlignmentDirectional(
-                                                                    1.0, -1.0),
-                                                            child: Padding(
-                                                              padding:
-                                                                  EdgeInsetsDirectional
-                                                                      .fromSTEB(
-                                                                          20.0,
-                                                                          3.0,
-                                                                          0.0,
-                                                                          0.0),
-                                                              child: InkWell(
-                                                                splashColor: Colors
-                                                                    .transparent,
-                                                                focusColor: Colors
-                                                                    .transparent,
-                                                                hoverColor: Colors
-                                                                    .transparent,
-                                                                highlightColor:
-                                                                    Colors
-                                                                        .transparent,
-                                                                onTap:
-                                                                    () async {
-                                                                  _model.updatedSelection2 =
-                                                                      await actions
-                                                                          .toggleGroupMemberSelection(
-                                                                    _model
-                                                                        .selectedMembers
-                                                                        .toList(),
-                                                                    selectedMembersListItem
-                                                                        .memberId,
-                                                                    selectedMembersListItem
-                                                                        .memberName,
-                                                                    selectedMembersListItem
-                                                                        .memberAvatar,
-                                                                  );
-                                                                  _model.selectedMembers = _model
-                                                                      .updatedSelection2!
-                                                                      .toList()
-                                                                      .cast<
-                                                                          GroupMemberStructStruct>();
-                                                                  safeSetState(
-                                                                      () {});
-
-                                                                  safeSetState(
-                                                                      () {});
-                                                                },
-                                                                child: Icon(
-                                                                  Icons.close,
-                                                                  color: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .secondaryBackground,
-                                                                  size: 20.0,
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  Padding(
-                                                    padding:
-                                                        EdgeInsetsDirectional
-                                                            .fromSTEB(0.0, 5.0,
-                                                                0.0, 0.0),
-                                                    child: Text(
-                                                      valueOrDefault<String>(
-                                                        selectedMembersListItem
-                                                            .memberName,
-                                                        'John smith ',
-                                                      ),
-                                                      textAlign:
-                                                          TextAlign.center,
-                                                      maxLines: 1,
-                                                      style:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .override(
-                                                                font: GoogleFonts
-                                                                    .plusJakartaSans(
-                                                                  fontWeight: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .bodyMedium
-                                                                      .fontWeight,
-                                                                  fontStyle: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .bodyMedium
-                                                                      .fontStyle,
-                                                                ),
-                                                                fontSize: 10.0,
-                                                                letterSpacing:
-                                                                    0.0,
-                                                                fontWeight: FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .bodyMedium
-                                                                    .fontWeight,
-                                                                fontStyle: FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .bodyMedium
-                                                                    .fontStyle,
-                                                              ),
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
+                                          return custom_widgets
+                                              .SelectedMemberChip(
+                                            name: selectedMembersListItem
+                                                .memberName,
+                                            avatarUrl: selectedMembersListItem
+                                                .memberAvatar,
+                                            onRemove: () async {
+                                              _model.updatedSelection2 =
+                                                  await actions
+                                                      .toggleGroupMemberSelection(
+                                                _model.selectedMembers.toList(),
+                                                selectedMembersListItem.memberId,
+                                                selectedMembersListItem
+                                                    .memberName,
+                                                selectedMembersListItem
+                                                    .memberAvatar,
+                                              );
+                                              _model.selectedMembers = _model
+                                                  .updatedSelection2!
+                                                  .toList()
+                                                  .cast<
+                                                      GroupMemberStructStruct>();
+                                              safeSetState(() {});
+                                            },
                                           );
                                         }),
                                       ),
@@ -673,9 +540,7 @@ class _AddMembersToGroupWidgetState extends State<AddMembersToGroupWidget> {
                                                               fit: BoxFit.cover,
                                                             ),
                                                           ),
-                                                          if (columnContactsDirectoryRow
-                                                                  .isOnline ==
-                                                              true)
+                                                          if (custom_widgets.PresenceStore.isOnline(columnContactsDirectoryRow.contactUserId))
                                                             Container(
                                                               width: 13.0,
                                                               height: 13.0,
