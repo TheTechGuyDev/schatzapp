@@ -13,11 +13,25 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const cors = {
+// Browsers first ask which headers may be sent (OPTIONS). Allow the ones
+// the app asks for; the sign-in and gift card checks below still apply.
+let cors: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
 };
+
+function corsFor(req: Request): Record<string, string> {
+  const asked = req.headers.get("Access-Control-Request-Headers");
+  return {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": asked ||
+      "authorization, x-client-info, apikey, content-type, x-supabase-api-version",
+    "Access-Control-Max-Age": "86400",
+  };
+}
 
 const LOGO =
   "https://thetechguydev.github.io/schatzapp/assets/assets/images/White_Interlocking_Hexagonal_S_Logo.png";
@@ -126,6 +140,7 @@ function emailHtml(code: string, amount: number) {
 }
 
 Deno.serve(async (req) => {
+  cors = corsFor(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
 
   try {
