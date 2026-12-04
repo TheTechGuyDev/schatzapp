@@ -152,11 +152,17 @@ Deno.serve(async (req) => {
       global: { headers: { Authorization: authHeader } },
     });
     const { data: { user } } = await userClient.auth.getUser();
-    if (!user) return json({ error: "Not signed in" }, 401);
+    if (!user) {
+      console.log("skip: not signed in");
+      return json({ error: "Not signed in" }, 401);
+    }
 
     const body = await req.json().catch(() => ({}));
     const code = String(body.code ?? "").trim();
-    if (!code) return json({ error: "Missing code" }, 400);
+    if (!code) {
+      console.log("skip: no code in request");
+      return json({ error: "Missing code" }, 400);
+    }
 
     // The card must be one this user just bought.
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -166,10 +172,14 @@ Deno.serve(async (req) => {
       .eq("code", code)
       .eq("purchased_by_user_id", user.id)
       .maybeSingle();
-    if (!card) return json({ error: "Gift card not found" }, 404);
+    if (!card) {
+      console.log("skip: card not found for this buyer");
+      return json({ error: "Gift card not found" }, 404);
+    }
 
     const ageMs = Date.now() - new Date(card.created_at).getTime();
     if (!(ageMs >= 0 && ageMs < 30 * 60 * 1000)) {
+      console.log("skip: card older than 30 minutes");
       return json({ error: "This gift card email can no longer be sent" }, 400);
     }
 
@@ -177,12 +187,16 @@ Deno.serve(async (req) => {
     // choice (still only for this buyer's real, fresh gift card).
     const to = String(card.recipient_email || body.recipientEmail || "").trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+      console.log("skip: no valid recipient email");
       return json({ error: "No recipient email on this gift card" }, 400);
     }
 
     const key = Deno.env.get("SENDGRID_API_KEY");
-    const from = Deno.env.get("SENDGRID_FROM_EMAIL");
-    if (!key || !from) return json({ error: "Email is not set up" }, 500);
+    const from = Deno.env.get("SENDGRID_FROM_EMAIL") || "contact@schatzapp.com";
+    if (!key) {
+      console.log("skip: SENDGRID_API_KEY missing");
+      return json({ error: "Email is not set up" }, 500);
+    }
 
     const amount = Number(card.value) || 0;
     const res = await fetch("https://api.sendgrid.com/v3/mail/send", {
@@ -209,10 +223,13 @@ Deno.serve(async (req) => {
       }),
     });
     if (!res.ok) {
+      console.log("sendgrid error", res.status, (await res.text()).slice(0, 300));
       return json({ error: "Email could not be sent" }, 502);
     }
+    console.log("sent gift card email");
     return json({ ok: true });
   } catch (_e) {
+    console.log("error", String(_e).slice(0, 300));
     return json({ error: "Something went wrong" }, 500);
   }
 });
