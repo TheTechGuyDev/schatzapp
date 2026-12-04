@@ -1003,7 +1003,7 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                   Padding(
                                                     padding:
                                                         EdgeInsetsDirectional
-                                                            .fromSTEB(15.0, 0.0, 15.0, 8.0 + MediaQuery.viewPaddingOf(context).bottom * 0.5),
+                                                            .fromSTEB(15.0, 0.0, 15.0, custom_widgets.chatInputBottom(context)),
                                                     child: Row(
                                                       mainAxisSize:
                                                           MainAxisSize.max,

@@ -363,10 +363,8 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                   // iOS/web: tabs run a little under the floating
                                   // glass nav so its blur has content behind it.
                                   bottom: custom_widgets.useGlassNavBar()
-                                      ? 64.0 +
-                                          MediaQuery.viewPaddingOf(context)
-                                                  .bottom *
-                                              0.5
+                                      ? 48.0 +
+                                          custom_widgets.navBarBottom(context)
                                       : 0.0,
                                   child: TabBarView(
                                     controller: _model.tabBarController1,
@@ -7745,9 +7743,8 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                             ?.unfocus();
                                                                       },
                                                                       child:
-                                                                          Padding(
-                                                                        // Keyboard opens over the sheet (sheet stays put).
-                                                                        padding: EdgeInsets.zero,
+                                                                          custom_widgets.KeyboardLift(
+                                                                        // Sits right on top of the keyboard.
                                                                         child:
                                                                             AppPasswordGateWidget(
                                                                           onVerified:
@@ -8244,10 +8241,8 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                     // that sits above the iPhone home bar.
                                     left: 24.0,
                                     right: 24.0,
-                                    bottom: 16.0 +
-                                        MediaQuery.viewPaddingOf(context)
-                                                .bottom *
-                                            0.5,
+                                    bottom:
+                                        custom_widgets.navBarBottom(context),
                                     child: custom_widgets.GlassNavBar(
                                       controller: _model.tabBarController1!,
                                       currentUserId: currentUserUid,

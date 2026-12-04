@@ -487,9 +487,8 @@ class _PrivacyWidgetState extends State<PrivacyWidget> {
                                             FocusManager.instance.primaryFocus
                                                 ?.unfocus();
                                           },
-                                          child: Padding(
-                                            // Keyboard opens over the sheet (sheet stays put).
-                                            padding: EdgeInsets.zero,
+                                          child: custom_widgets.KeyboardLift(
+                                            // Sits right on top of the keyboard.
                                             child: AppPasswordGateWidget(
                                               onVerified: (success) async {
                                                 if (success == true) {

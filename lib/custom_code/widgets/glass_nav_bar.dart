@@ -21,6 +21,21 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 bool useGlassNavBar() =>
     kIsWeb || defaultTargetPlatform == TargetPlatform.iOS;
 
+/// Space kept clear above the bottom edge of the screen (the iPhone home
+/// bar line / browser bar). Browsers often report 0, so they get a fixed
+/// minimum.
+double bottomSafeGap(BuildContext context) {
+  final pad = MediaQuery.viewPaddingOf(context).bottom;
+  if (pad > 0) return pad * 0.75;
+  return kIsWeb ? 20.0 : 6.0;
+}
+
+/// Where the floating nav bar sits above the bottom edge.
+double navBarBottom(BuildContext context) => 14.0 + bottomSafeGap(context);
+
+/// Gap under chat message input bars.
+double chatInputBottom(BuildContext context) => 10.0 + bottomSafeGap(context);
+
 /// One tab in [GlassNavBar].
 /// Lets other screens (e.g. the chat drawer) ask Home to open a tab:
 /// 0 Chats, 1 Calls, 2 Wallets, 3 Stories, 4 Profile.

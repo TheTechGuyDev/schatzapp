@@ -374,9 +374,8 @@ class _Profile3dotsMOREOPTIONSWidgetState
                                     enableDrag: false,
                                     context: context,
                                     builder: (context) {
-                                      return Padding(
-                                        // Keyboard opens over the sheet (sheet stays put).
-                                        padding: EdgeInsets.zero,
+                                      return custom_widgets.KeyboardLift(
+                                        // Sits right on top of the keyboard.
                                         child: AppPasswordGateWidget(
                                           onVerified: (success) async {
                                             if (success == true) {
@@ -429,9 +428,8 @@ class _Profile3dotsMOREOPTIONSWidgetState
                                     enableDrag: false,
                                     context: context,
                                     builder: (context) {
-                                      return Padding(
-                                        // Keyboard opens over the sheet (sheet stays put).
-                                        padding: EdgeInsets.zero,
+                                      return custom_widgets.KeyboardLift(
+                                        // Sits right on top of the keyboard.
                                         child: AppPasswordGateWidget(
                                           onVerified: (success) async {
                                             if (success == true) {
