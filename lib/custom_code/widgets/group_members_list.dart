@@ -279,24 +279,42 @@ class _GroupMembersListState extends State<GroupMembersList> {
                             fontWeight: FontWeight.w600,
                             color: _purple)),
                   ),
+                // Icons end on the same right edge as the Creator badge.
                 if (!isMe)
-                  IconButton(
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () => _onChat(uid, name, avatar, isContact),
-                    // Same chat icon as the Chats tab.
-                    icon: FaIcon(
-                        const FaIconData(IconData(0xf075,
-                            fontFamily: 'FontAwesomeRegular',
-                            fontPackage: 'font_awesome_flutter')),
-                        size: 21,
-                        color: isContact ? _purple : Colors.black26),
+                  InkWell(
+                    onTap: () => _onChat(uid, name, avatar, isContact),
+                    borderRadius: BorderRadius.circular(18),
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 12, top: 6, bottom: 6),
+                      child: FaIcon(
+                          const FaIconData(IconData(0xf075,
+                              fontFamily: 'FontAwesomeRegular',
+                              fontPackage: 'font_awesome_flutter')),
+                          size: 21,
+                          color: isContact ? _purple : Colors.black26),
+                    ),
                   ),
                 if (canManage)
-                  IconButton(
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () => _adminMenu(uid, name, isAdmin),
-                    icon: const Icon(Icons.more_vert,
-                        size: 22, color: Colors.black54),
+                  InkWell(
+                    onTap: () => _adminMenu(uid, name, isAdmin),
+                    borderRadius: BorderRadius.circular(18),
+                    child: Padding(
+                      padding: const EdgeInsets.only(
+                          left: 16, top: 6, bottom: 6, right: 2),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: List.generate(
+                          3,
+                          (i) => Container(
+                            width: 4.5,
+                            height: 4.5,
+                            margin: EdgeInsets.only(top: i == 0 ? 0 : 3.5),
+                            decoration: const BoxDecoration(
+                                color: Colors.black54, shape: BoxShape.circle),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
               ],
             ),

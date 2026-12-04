@@ -281,7 +281,7 @@ class _DrawerNavBarState extends State<DrawerNavBar>
       const GlassNavItem(label: 'Calls', icon: Icon(Icons.call_outlined)),
       GlassNavItem(
           label: 'Wallets',
-          icon: const Icon(Icons.account_balance_wallet_outlined)),
+          icon: const SchatzWalletIcon()),
       GlassNavItem(
           label: 'Stories',
           icon: const FaIcon(FaIconData(IconData(0xf592,
@@ -401,4 +401,68 @@ class _MyAvatarButtonState extends State<MyAvatarButton> {
       ),
     );
   }
+}
+
+/// Outline wallet (flap on top, round clasp), drawn to match the design.
+/// Takes its colour and size from the surrounding IconTheme like an Icon.
+class SchatzWalletIcon extends StatelessWidget {
+  const SchatzWalletIcon({super.key, this.size, this.color});
+
+  final double? size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = IconTheme.of(context);
+    final s = size ?? theme.size ?? 24;
+    return SizedBox(
+      width: s,
+      height: s,
+      child: CustomPaint(
+        painter: _WalletOutlinePainter(
+            color ?? theme.color ?? const Color(0xFF384B57)),
+      ),
+    );
+  }
+}
+
+class _WalletOutlinePainter extends CustomPainter {
+  _WalletOutlinePainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final k = size.width / 24.0;
+    Offset p(double x, double y) => Offset(x * k, y * k);
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.9 * k
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    // Body with the top line running past it, and the folded flap.
+    final body = Path()
+      ..moveTo(p(20.3, 4.7).dx, p(20.3, 4.7).dy)
+      ..lineTo(p(4.8, 4.7).dx, p(4.8, 4.7).dy)
+      ..quadraticBezierTo(2.6 * k, 4.7 * k, 2.6 * k, 6.9 * k)
+      ..lineTo(2.6 * k, 17.1 * k)
+      ..quadraticBezierTo(2.6 * k, 19.3 * k, 4.8 * k, 19.3 * k)
+      ..lineTo(19.2 * k, 19.3 * k)
+      ..quadraticBezierTo(21.4 * k, 19.3 * k, 21.4 * k, 17.1 * k)
+      ..lineTo(21.4 * k, 10.3 * k)
+      ..quadraticBezierTo(21.4 * k, 8.1 * k, 19.2 * k, 8.1 * k)
+      ..lineTo(4.8 * k, 8.1 * k)
+      ..arcToPoint(p(4.8, 4.7),
+          radius: Radius.circular(1.7 * k), clockwise: true);
+    canvas.drawPath(body, stroke);
+
+    // Clasp.
+    canvas.drawCircle(
+        p(18.0, 13.7), 1.3 * k, stroke..strokeWidth = 1.3 * k);
+  }
+
+  @override
+  bool shouldRepaint(covariant _WalletOutlinePainter old) =>
+      old.color != color;
 }

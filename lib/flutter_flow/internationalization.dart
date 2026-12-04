@@ -10679,7 +10679,7 @@ final kTranslationsMap = <Map<String, Map<String, String>>>[
     },
     'ukn906zq': {
       'en':
-          'Use a PIN thst is not easy to guess.\nDo not share your PIN with anyon.',
+          'Use a PIN that is not easy to guess.\nDo not share your PIN with anyone.',
       'de':
           'Verwenden Sie eine schwer zu erratende PIN.\nGeben Sie Ihre PIN an niemanden weiter.',
       'fr':

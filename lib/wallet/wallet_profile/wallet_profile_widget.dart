@@ -6,6 +6,8 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/index.dart';
 import 'package:flutter/material.dart';
+import '/wallet/wallet_p_i_n/wallet_p_i_n_widget.dart';
+import '/custom_code/actions/index.dart' as actions;
 import '/custom_code/widgets/index.dart' as custom_widgets;
 import 'package:flutter/scheduler.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -28,10 +30,16 @@ class _WalletProfileWidgetState extends State<WalletProfileWidget> {
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
 
+  /// The wallet already has a PIN: show "Change PIN".
+  bool _hasPin = false;
+
   @override
   void initState() {
     super.initState();
     _model = createModel(context, () => WalletProfileModel());
+    actions.checkHasPin().then((v) {
+      if (mounted && v != _hasPin) safeSetState(() => _hasPin = v);
+    });
 
     // On page load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
@@ -959,6 +967,29 @@ class _WalletProfileWidgetState extends State<WalletProfileWidget> {
                                   hoverColor: Colors.transparent,
                                   highlightColor: Colors.transparent,
                                   onTap: () async {
+                                    // Changing a PIN needs the current one.
+                                    if (_hasPin) {
+                                      FFAppState().walletPinBuffer = '';
+                                      FFAppState().walletPinResult = false;
+                                      await showModalBottomSheet(
+                                        isScrollControlled: true,
+                                        backgroundColor: Colors.transparent,
+                                        context: context,
+                                        builder: (ctx) => Padding(
+                                          padding:
+                                              MediaQuery.viewInsetsOf(ctx),
+                                          child: WalletPINWidget(
+                                            onPinVerified: (ok) async {},
+                                          ),
+                                        ),
+                                      );
+                                      if (FFAppState().walletPinResult !=
+                                              true ||
+                                          !context.mounted) {
+                                        return;
+                                      }
+                                      FFAppState().walletPinResult = false;
+                                    }
                                     context.pushNamed(
                                       SetPINWidget.routeName,
                                       extra: <String, dynamic>{
@@ -1004,10 +1035,14 @@ class _WalletProfileWidgetState extends State<WalletProfileWidget> {
                                                 TextBaseline.alphabetic,
                                             children: [
                                               Text(
-                                                FFLocalizations.of(context)
-                                                    .getText(
-                                                  '8l0vo3tg' /* Set PIN */,
-                                                ),
+                                                _hasPin
+                                                    ? custom_widgets
+                                                        .tr('Change PIN')
+                                                    : FFLocalizations.of(
+                                                            context)
+                                                        .getText(
+                                                        '8l0vo3tg' /* Set PIN */,
+                                                      ),
                                                 style:
                                                     FlutterFlowTheme.of(context)
                                                         .bodyMedium

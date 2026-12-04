@@ -301,7 +301,10 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                   // iOS/web: tabs run a little under the floating
                                   // glass nav so its blur has content behind it.
                                   bottom: custom_widgets.useGlassNavBar()
-                                      ? 58.0
+                                      ? 64.0 +
+                                          MediaQuery.viewPaddingOf(context)
+                                                  .bottom *
+                                              0.5
                                       : 0.0,
                                   child: TabBarView(
                                     controller: _model.tabBarController1,
@@ -1322,7 +1325,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                             .fontStyle,
                                                                       ),
                                                                       color: _model.chatListFilter ==
-                                                                              'group'
+                                                                              'groups'
                                                                           ? FlutterFlowTheme.of(context)
                                                                               .secondaryBackground
                                                                           : Color(
@@ -8164,9 +8167,14 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                 ),
                                 if (custom_widgets.useGlassNavBar())
                                   Positioned(
-                                    left: 14.0,
-                                    right: 14.0,
-                                    bottom: 10.0,
+                                    // Narrower bar (items a little closer)
+                                    // that sits above the iPhone home bar.
+                                    left: 24.0,
+                                    right: 24.0,
+                                    bottom: 16.0 +
+                                        MediaQuery.viewPaddingOf(context)
+                                                .bottom *
+                                            0.5,
                                     child: custom_widgets.GlassNavBar(
                                       controller: _model.tabBarController1!,
                                       currentUserId: currentUserUid,
@@ -8191,8 +8199,8 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                           label: FFLocalizations.of(context)
                                               .getText(
                                                   'vcge69ha' /* Wallets */),
-                                          icon: const Icon(Icons
-                                              .account_balance_wallet_outlined),
+                                          icon: const custom_widgets
+                                              .SchatzWalletIcon(),
                                         ),
                                         custom_widgets.GlassNavItem(
                                           label: FFLocalizations.of(context)
@@ -8287,8 +8295,8 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                     text: FFLocalizations.of(context).getText(
                                       'vcge69ha' /* Wallets */,
                                     ),
-                                    icon: const Icon(
-                                        Icons.account_balance_wallet_outlined),
+                                    icon: const custom_widgets
+                                        .SchatzWalletIcon(),
                                   ),
                                   Tab(
                                     text: FFLocalizations.of(context).getText(

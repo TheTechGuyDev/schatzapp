@@ -2,6 +2,7 @@ import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
+import '/custom_code/widgets/index.dart' as custom_widgets;
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:simple_gradient_text/simple_gradient_text.dart';
@@ -197,8 +198,7 @@ class _WebResponsiveViewWidgetState extends State<WebResponsiveViewWidget> {
                               mainAxisSize: MainAxisSize.min,
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(
-                                  Icons.account_balance_wallet_outlined,
+                                custom_widgets.SchatzWalletIcon(
                                   color: FlutterFlowTheme.of(context)
                                       .secondaryText,
                                   size: 25.0,

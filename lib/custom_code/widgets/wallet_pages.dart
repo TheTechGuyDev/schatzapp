@@ -148,16 +148,109 @@ class _WalletDonationViewState extends State<WalletDonationView> {
     return double.tryParse(_other.text.replaceAll(',', '').trim()) ?? 0;
   }
 
+  // Check before the PIN: cause and amount.
+  Future<bool> _confirmDonation(String cause, double v) async {
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (c) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                      color: _wLine, borderRadius: BorderRadius.circular(2))),
+              const SizedBox(height: 18),
+              const Icon(Icons.volunteer_activism_rounded,
+                  color: _wPurple, size: 40),
+              const SizedBox(height: 10),
+              Text(tr('Confirm donation'),
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.w700, color: _wInk)),
+              const SizedBox(height: 16),
+              _confirmRow(tr('Cause'), cause),
+              _confirmRow(tr('Amount'), '${_sfz(v)} SFZ'),
+              _confirmRow(tr('About'), '€${(v / 100).toStringAsFixed(2)}'),
+              const SizedBox(height: 8),
+              Text(tr('Donations cannot be reversed once sent.'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: _wSoft, fontSize: 12.5)),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(c, false),
+                      style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(50),
+                          shape: const StadiumBorder(),
+                          side: const BorderSide(color: _wLine)),
+                      child: Text(tr('Recheck'),
+                          style: const TextStyle(color: _wInk)),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.pop(c, true),
+                      style: ElevatedButton.styleFrom(
+                          backgroundColor: _wPurple,
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size.fromHeight(50),
+                          shape: const StadiumBorder()),
+                      child: Text(tr('Continue')),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    return ok == true;
+  }
+
+  Widget _confirmRow(String label, String value) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 7),
+        child: Row(
+          children: [
+            Text(label, style: const TextStyle(color: _wSoft, fontSize: 14)),
+            const Spacer(),
+            Flexible(
+              child: Text(value,
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(
+                      color: _wInk, fontSize: 15, fontWeight: FontWeight.w600)),
+            ),
+          ],
+        ),
+      );
+
   Future<void> _donate() async {
     final v = _value;
     if (v <= 0) {
       _wSay(context, 'Choose or enter an amount');
       return;
     }
+    if (_amount == null && (v < 100 || v > 9999999)) {
+      _wSay(context, 'Enter between 3 and 7 digits (100 to 9,999,999 SFZ)');
+      return;
+    }
     if (v > _balance) {
       _wSay(context, 'Not enough Schatz in your wallet');
       return;
     }
+    final name = _causes.firstWhere((c) => c.$1 == _cause).$2;
+    if (!await _confirmDonation(name, v)) return;
+    if (!mounted) return;
     if (!await _askWalletPin(context)) return;
     if (!mounted) return;
     setState(() => _busy = true);
@@ -174,7 +267,6 @@ class _WalletDonationViewState extends State<WalletDonationView> {
       });
       if (!mounted) return;
       final ref = r is Map ? '${r['reference'] ?? ''}' : '';
-      final name = _causes.firstWhere((c) => c.$1 == _cause).$2;
       await showDialog(
         context: context,
         builder: (c) => AlertDialog(
@@ -333,10 +425,13 @@ class _WalletDonationViewState extends State<WalletDonationView> {
           TextField(
             controller: _other,
             autofocus: true,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            // Whole Schatz, 3 to 7 digits (100 to 9,999,999).
+            keyboardType: TextInputType.number,
             inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(7),
             ],
+            onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               hintText: tr('Enter amount'),
               suffixText: 'SFZ',

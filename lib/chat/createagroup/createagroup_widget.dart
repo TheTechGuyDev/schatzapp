@@ -29,6 +29,19 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
     _model.onUpdate();
   }
 
+  Future<List<ContactsDirectoryRow>>? _membersFuture;
+
+  // Search by saved name, profile name or phone number.
+  bool _matchesSearch(ContactsDirectoryRow r) {
+    final q = (_model.textController2?.text ?? '').trim().toLowerCase();
+    if (q.isEmpty) return true;
+    final digits = q.replaceAll(RegExp(r'[^0-9]'), '');
+    final phone = (r.phoneNumber ?? '').replaceAll(RegExp(r'[^0-9]'), '');
+    return (r.savedName ?? '').toLowerCase().contains(q) ||
+        (r.fullName ?? '').toLowerCase().contains(q) ||
+        (digits.length >= 3 && phone.contains(digits.replaceFirst(RegExp(r'^0'), '')));
+  }
+
   @override
   void initState() {
     super.initState();
@@ -640,6 +653,7 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                               child: TextFormField(
                                 controller: _model.textController2,
                                 focusNode: _model.textFieldFocusNode2,
+                                onChanged: (_) => safeSetState(() {}),
                                 autofocus: false,
                                 enabled: true,
                                 obscureText: false,
@@ -978,7 +992,9 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                           ),
                         Container(
                           child: FutureBuilder<List<ContactsDirectoryRow>>(
-                            future: ContactsDirectoryTable().queryRows(
+                            // Loaded once; the search box filters it.
+                            future: _membersFuture ??=
+                                ContactsDirectoryTable().queryRows(
                               queryFn: (q) => q.eqOrNull(
                                 'owner_id',
                                 currentUserUid,
@@ -1017,7 +1033,9 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                                             null &&
                                         columnContactsDirectoryRow
                                                 .contactUserId !=
-                                            '',
+                                            '' &&
+                                        _matchesSearch(
+                                            columnContactsDirectoryRow),
                                     child: InkWell(
                                       splashColor: Colors.transparent,
                                       focusColor: Colors.transparent,

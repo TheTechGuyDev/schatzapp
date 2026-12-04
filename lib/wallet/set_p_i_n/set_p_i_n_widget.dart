@@ -6,6 +6,8 @@ import '/index.dart';
 import 'package:flutter/services.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 import 'package:flutter/material.dart';
+import '/custom_code/widgets/index.dart' as custom_widgets;
+import '/custom_code/actions/index.dart' as actions;
 import 'package:google_fonts/google_fonts.dart';
 import 'set_p_i_n_model.dart';
 export 'set_p_i_n_model.dart';
@@ -25,12 +27,18 @@ class _SetPINWidgetState extends State<SetPINWidget> {
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
 
+  /// A PIN already exists, so this page changes it.
+  bool _changing = false;
+
   @override
   void initState() {
     super.initState();
     _model = createModel(context, () => SetPINModel());
 
     _model.firstPinCodeFocusNode ??= FocusNode();
+    actions.checkHasPin().then((v) {
+      if (mounted && v) safeSetState(() => _changing = true);
+    });
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
@@ -73,9 +81,9 @@ class _SetPINWidgetState extends State<SetPINWidget> {
                 },
               ),
               title: Text(
-                FFLocalizations.of(context).getText(
+                (_changing ? custom_widgets.tr('Change PIN') : FFLocalizations.of(context).getText(
                   'q8qm2xa6' /* Set PIN */,
-                ),
+                )),
                 style: FlutterFlowTheme.of(context).headlineMedium.override(
                       font: GoogleFonts.plusJakartaSans(
                         fontWeight: FontWeight.bold,
@@ -106,9 +114,9 @@ class _SetPINWidgetState extends State<SetPINWidget> {
                       padding:
                           EdgeInsetsDirectional.fromSTEB(0.0, 30.0, 0.0, 0.0),
                       child: Text(
-                        FFLocalizations.of(context).getText(
+                        (_changing ? custom_widgets.tr('Create a new 6-digit PIN') : FFLocalizations.of(context).getText(
                           'xbtmb8lq' /* Create a 6-digit PIN */,
-                        ),
+                        )),
                         style: FlutterFlowTheme.of(context).bodyMedium.override(
                               font: GoogleFonts.plusJakartaSans(
                                 fontWeight: FontWeight.bold,
@@ -126,9 +134,9 @@ class _SetPINWidgetState extends State<SetPINWidget> {
                       ),
                     ),
                     Text(
-                      FFLocalizations.of(context).getText(
+                      (_changing ? custom_widgets.tr('Your new PIN replaces the old one for your wallet.') : FFLocalizations.of(context).getText(
                         'xndfum0e' /* Create a 6-digit PIN to access... */,
-                      ),
+                      )),
                       textAlign: TextAlign.center,
                       style: FlutterFlowTheme.of(context).bodyMedium.override(
                             font: GoogleFonts.plusJakartaSans(

@@ -37,22 +37,12 @@ Future<String> purchaseSchatzGiftCard(
 
       if (emailTarget != null && emailTarget.trim().isNotEmpty) {
         try {
-          const supabaseUrl = 'https://hkcykdxiinvmepxebdsm.supabase.co';
-          const anonKey =
-              'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhrY3lrZHhpaW52bWVweGViZHNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODczMTY0OTgsImV4cCI6MjEwMjg5MjQ5OH0.YSHUDWqOAd5mSuABx9_J4_phV0rdidy-CIBdqqVWJ1U';
-
-          await http.post(
-            Uri.parse('$supabaseUrl/functions/v1/send-giftcard-email'),
-            headers: {
-              'Authorization': 'Bearer $anonKey',
-              'Content-Type': 'application/json',
-            },
-            body: jsonEncode({
-              'recipientEmail': emailTarget,
-              'code': result['code'],
-              'schatzAmount': schatzAmount,
-            }),
-          );
+          // Sent as the signed-in buyer; the server reads the code, amount
+          // and recipient from the gift card itself.
+          await SupaFlow.client.functions.invoke('send-giftcard-email', body: {
+            'code': result['code'],
+            'recipientEmail': emailTarget,
+          });
         } catch (_) {
           // Email send failing must never undo a successful purchase.
         }

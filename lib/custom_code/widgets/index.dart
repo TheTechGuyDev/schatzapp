@@ -115,7 +115,7 @@ export '/custom_code/widgets/private_lock_subtitle.dart'
 export '/custom_code/widgets/linked_web_devices.dart' show LinkedWebDevices;
 export '/custom_code/widgets/link_with_code_view.dart' show LinkWithCodeView;
 export 'glass_nav_bar.dart'
-    show GlassNavBar, GlassNavItem, useGlassNavBar, DrawerNavBar, homeTabRequest, kSchatzChatIcon, MyAvatarButton;
+    show GlassNavBar, GlassNavItem, useGlassNavBar, DrawerNavBar, homeTabRequest, kSchatzChatIcon, MyAvatarButton, SchatzWalletIcon;
 export 'lock_privacy_gate.dart' show LockPrivacyGate;
 export 'do_not_disturb_sheet.dart' show DoNotDisturbSheet;
 export 'disappearing_messages_sheet.dart'
