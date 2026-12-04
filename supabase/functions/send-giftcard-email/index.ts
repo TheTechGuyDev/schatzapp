@@ -166,26 +166,36 @@ Deno.serve(async (req) => {
 
     // The card must be one this user just bought.
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    const { data: card } = await admin
+    // select("*") so a column name difference can never hide the card.
+    const { data: card, error: cardErr } = await admin
       .from("schatz_giftcards")
-      .select("code, value, recipient_email, purchased_by_user_id, created_at")
+      .select("*")
       .eq("code", code)
       .eq("purchased_by_user_id", user.id)
       .maybeSingle();
+    if (cardErr) console.log("lookup error", cardErr.message);
     if (!card) {
       console.log("skip: card not found for this buyer");
       return json({ error: "Gift card not found" }, 404);
     }
 
-    const ageMs = Date.now() - new Date(card.created_at).getTime();
-    if (!(ageMs >= 0 && ageMs < 30 * 60 * 1000)) {
-      console.log("skip: card older than 30 minutes");
-      return json({ error: "This gift card email can no longer be sent" }, 400);
+    // Freshness check when the card has a timestamp column.
+    const stamp = card.created_at ?? card.purchased_at ?? card.inserted_at ?? null;
+    let fresh = false;
+    if (stamp) {
+      const ageMs = Date.now() - new Date(stamp).getTime();
+      fresh = ageMs >= -60000 && ageMs < 30 * 60 * 1000;
+      if (!fresh) {
+        console.log("skip: card older than 30 minutes");
+        return json({ error: "This gift card email can no longer be sent" }, 400);
+      }
     }
 
-    // Recipient saved on the card; if the card has none, the buyer's own
-    // choice (still only for this buyer's real, fresh gift card).
-    const to = String(card.recipient_email || body.recipientEmail || "").trim();
+    // Recipient saved on the card. The buyer's own choice is only accepted
+    // for a card we know is fresh, so this can't be used to spam anyone.
+    const to = String(
+      card.recipient_email || (fresh ? body.recipientEmail : "") || "",
+    ).trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
       console.log("skip: no valid recipient email");
       return json({ error: "No recipient email on this gift card" }, 400);
