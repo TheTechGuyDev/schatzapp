@@ -594,7 +594,7 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
                         if (isTransfer)
                           Padding(
                             padding: EdgeInsets.symmetric(horizontal: 2),
-                            child: Icon(IconData(0xe900, fontFamily: 'Icomoon'),
+                            child: Icon(const IconData(0xe900, fontFamily: 'Icomoon'),
                                 size: 24, color: _ink),
                           )
                         else
