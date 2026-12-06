@@ -43,6 +43,7 @@ class _AddPeopleSheetState extends State<_AddPeopleSheet> {
   String _block = ''; // reason adding is not possible
   String _error = '';
   String _callType = 'voice';
+  bool _upgrade = false;
   List<String> _alreadyInvited = [];
   int _slots = 0;
   List<Map<String, dynamic>> _contacts = [];
@@ -84,13 +85,11 @@ class _AddPeopleSheetState extends State<_AddPeopleSheet> {
         _blockWith('This call has ended.');
         return;
       }
-      if (call['caller_id'].toString() != _me) {
+      // A one-to-one call becomes a group call when someone is added
+      // (either person can add). In a group call only the host adds.
+      _upgrade = call['is_group'] != true;
+      if (!_upgrade && call['caller_id'].toString() != _me) {
         _blockWith('Only the person who started the call can add people.');
-        return;
-      }
-      if (call['is_group'] != true) {
-        _blockWith(
-            'You can add people to group calls and link calls. Start a group call from New call.');
         return;
       }
       _callType = (call['call_type'] ?? 'voice').toString();
@@ -197,6 +196,11 @@ class _AddPeopleSheetState extends State<_AddPeopleSheet> {
           .eq('id', _me)
           .single();
       final nowIso = DateTime.now().toUtc().toIso8601String();
+      if (_upgrade) {
+        await SupaFlow.client
+            .rpc('make_call_group', params: {'p_call_id': widget.callId});
+        _upgrade = false;
+      }
       await SupaFlow.client.from('active_incoming_calls').upsert([
         for (final id in _picked)
           {

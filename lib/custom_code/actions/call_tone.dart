@@ -13,7 +13,10 @@ import 'package:flutter/material.dart' hide RepeatMode;
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:just_audio/just_audio.dart';
+import 'package:path_provider/path_provider.dart';
 
 // ---------- tone generation (no internet file needed) ----------
 const int _kRate = 16000;
@@ -96,74 +99,146 @@ Uint8List _bytesFor(String mode) {
   });
 }
 
-class _ToneSource extends StreamAudioSource {
-  final Uint8List bytes;
-  _ToneSource(this.bytes);
-
-  @override
-  Future<StreamAudioResponse> request([int? start, int? end]) async {
-    start ??= 0;
-    end ??= bytes.length;
-    return StreamAudioResponse(
-      sourceLength: bytes.length,
-      contentLength: end - start,
-      offset: start,
-      stream: Stream.value(bytes.sublist(start, end)),
-      contentType: 'audio/wav',
-    );
-  }
-}
-
 // ---------- engine ----------
+// Web: one browser <audio> element, "unlocked" on the user's first tap so
+// the phone lets it ring later without a tap (Safari/Chrome autoplay rules).
+// Apps: one player that plays the tone from a small file (more reliable
+// than streaming it), with a check that it really started.
 class _CallToneEngine {
   static AudioPlayer? _player;
-  static String? _mode;
+  static String? _mode; // what should be playing now
+  static String? _loaded; // what the player has loaded
   static int _gen = 0;
+  static Timer? _watch;
+
+  static Future<AudioPlayer> _ensurePlayer() async {
+    final p = _player ?? AudioPlayer();
+    _player = p;
+    return p;
+  }
+
+  static Future<void> _load(AudioPlayer p, String mode) async {
+    if (_loaded == mode) return;
+    final bytes = _bytesFor(mode);
+    if (kIsWeb) {
+      await p.setAudioSource(AudioSource.uri(
+          Uri.dataFromBytes(bytes, mimeType: 'audio/wav')));
+    } else {
+      final dir = await getTemporaryDirectory();
+      final file = File('${dir.path}/schatz_$mode.wav');
+      if (!await file.exists() || await file.length() != bytes.length) {
+        await file.writeAsBytes(bytes, flush: true);
+      }
+      await p.setFilePath(file.path);
+    }
+    _loaded = mode;
+    await p.setLoopMode(LoopMode.one);
+    await p.setVolume(1.0);
+  }
 
   static Future<void> start(String mode) async {
-    if (_mode == mode && _player != null) return;
-    await stop();
     final my = ++_gen;
     _mode = mode;
-    final p = AudioPlayer();
-    _player = p;
     try {
-      await p.setAudioSource(_ToneSource(_bytesFor(mode)));
-      if (my != _gen) {
+      final p = await _ensurePlayer();
+      if (my != _gen) return;
+      if (_loaded != mode) {
         try {
-          await p.dispose();
+          await p.stop();
         } catch (_) {}
-        return;
+        await _load(p, mode);
+        if (my != _gen) return;
+        await p.seek(Duration.zero);
       }
-      await p.setLoopMode(LoopMode.one);
-      await p.setVolume(1.0);
-      unawaited(p.play().catchError((_) {}));
+      if (!p.playing) unawaited(p.play().catchError((_) {}));
     } catch (_) {
-      if (identical(_player, p)) {
-        _player = null;
-        _mode = null;
-      }
+      // Start again from scratch next time.
+      _loaded = null;
+      final old = _player;
+      _player = null;
       try {
-        await p.dispose();
+        await old?.dispose();
       } catch (_) {}
     }
+    // Keep it ringing: if the phone or browser stopped it (another sound,
+    // call audio starting, autoplay rule), start it again.
+    _watch?.cancel();
+    _watch = Timer.periodic(const Duration(milliseconds: 1500), (_) {
+      if (_mode == null) {
+        _watch?.cancel();
+        return;
+      }
+      final p = _player;
+      if (p == null || !p.playing) {
+        final m = _mode!;
+        _mode = null;
+        start(m);
+      }
+    });
   }
 
   static Future<void> stop() async {
     _gen++;
-    final p = _player;
-    _player = null;
     _mode = null;
+    _watch?.cancel();
+    final p = _player;
     if (p != null) {
       try {
-        await p.stop();
-      } catch (_) {}
-      try {
-        await p.dispose();
+        await p.pause();
+        await p.seek(Duration.zero);
       } catch (_) {}
     }
   }
+
+  /// Web: get the ringtone ready when the app opens.
+  static Future<void> preload() async {
+    if (!kIsWeb) return;
+    try {
+      final p = await _ensurePlayer();
+      await _load(p, 'ringtone');
+    } catch (_) {}
+  }
+
+  /// Web: the first taps unlock sound for later rings (the browser only
+  /// allows sound that a tap started once).
+  static bool _unlocked = false;
+  static void unlock() {
+    if (_unlocked || !kIsWeb) return;
+    final p = _player;
+    if (p == null || _loaded == null) {
+      preload();
+      return;
+    }
+    _unlocked = true;
+    try {
+      final ringing = _mode != null;
+      if (!ringing) p.setVolume(0);
+      // Must start right inside the tap.
+      p.play().catchError((_) {});
+      if (!ringing) {
+        Timer(const Duration(milliseconds: 300), () async {
+          if (_mode != null) {
+            await p.setVolume(1.0);
+            return;
+          }
+          try {
+            await p.pause();
+            await p.seek(Duration.zero);
+            await p.setVolume(1.0);
+          } catch (_) {}
+        });
+      }
+    } catch (_) {
+      _unlocked = false;
+    }
+  }
 }
+
+/// Called on the user's first tap (web) so calls can ring afterwards.
+void unlockCallTones() => _CallToneEngine.unlock();
+
+/// Web: prepares the ringtone when the app opens.
+Future<void> preloadCallTones() => _CallToneEngine.preload();
 
 // mode: 'ringtone' (callee hears), 'ringback' (caller hears), 'stop'
 Future callTone(String mode) async {

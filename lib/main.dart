@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:provider/provider.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -15,6 +16,8 @@ import 'flutter_flow/internationalization.dart';
 import '/custom_code/actions/init_offline_store.dart' show initOfflineStore;
 import '/custom_code/widgets/app_lock.dart' show AppLock, AppLockOverlay;
 import '/custom_code/widgets/app_palette.dart' show AppPaletteScope;
+import '/custom_code/actions/call_tone.dart'
+    show unlockCallTones, preloadCallTones;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,6 +36,8 @@ void main() async {
   // Lock before the first frame when this user has an App Password.
   await AppLock.preload();
   await FlutterFlowTheme.initialize();
+  // Web: ringtone ready, so calls can ring (see unlockCallTones).
+  unawaited(preloadCallTones());
 
   runApp(ChangeNotifierProvider(
     create: (context) => appState,
@@ -173,7 +178,11 @@ class _MyAppState extends State<MyApp> {
         minScaleFactor: 0.85,
         maxScaleFactor: 1.15,
         child: AppPaletteScope(
-          child: AppLockOverlay(child: child ?? const SizedBox.shrink()),
+          // First taps unlock call sounds in the browser.
+          child: Listener(
+            onPointerDown: (_) => unlockCallTones(),
+            child: AppLockOverlay(child: child ?? const SizedBox.shrink()),
+          ),
         ),
       ),
     );

@@ -21,10 +21,14 @@ class RemoteVideoRenderer extends StatefulWidget {
     Key? key,
     this.width,
     this.height,
+    this.uid,
   }) : super(key: key);
 
   final double? width;
   final double? height;
+
+  /// Show this person (group video); empty = the main other person.
+  final int? uid;
 
   @override
   State<RemoteVideoRenderer> createState() => _RemoteVideoRendererState();
@@ -43,7 +47,7 @@ class _RemoteVideoRendererState extends State<RemoteVideoRenderer> {
   RtcEngine? _handlerEngine;
   late final RtcEngineEventHandler _sizeHandler = RtcEngineEventHandler(
     onVideoSizeChanged: (connection, sourceType, uid, width, height, rotation) {
-      if (uid == 0 || uid != AgoraCallManager.remoteUid) return;
+      if (uid == 0 || uid != (widget.uid ?? AgoraCallManager.remoteUid)) return;
       final turned = rotation == 90 || rotation == 270;
       final w = turned ? height : width;
       final h = turned ? width : height;
@@ -96,7 +100,7 @@ class _RemoteVideoRendererState extends State<RemoteVideoRenderer> {
   @override
   Widget build(BuildContext context) {
     final engine = AgoraCallManager.engine;
-    final remoteUid = AgoraCallManager.remoteUid;
+    final remoteUid = widget.uid ?? AgoraCallManager.remoteUid;
     if (engine != null) _watchSizes(engine);
 
     final sizeChanged =

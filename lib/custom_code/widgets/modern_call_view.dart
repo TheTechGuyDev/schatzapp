@@ -886,11 +886,8 @@ class _ModernCallViewState extends State<ModernCallView>
   }
 
   void _addPeople() {
-    if (!_isGroup) {
-      _toast('Start a group call from New call to add more people');
-      return;
-    }
-    if (!_iAmHost) {
+    // One-to-one: either person can add someone (it becomes a group call).
+    if (_isGroup && !_iAmHost) {
       _toast('Only the person who started the call can add people');
       return;
     }
@@ -1120,6 +1117,15 @@ class _ModernCallViewState extends State<ModernCallView>
                   await switchCamera();
                 },
               ),
+            ListTile(
+              leading:
+                  const Icon(Icons.person_add_alt_1_rounded, color: _purple),
+              title: Text(tr('Add people'), style: TextStyle(color: _ink)),
+              onTap: () {
+                Navigator.pop(ctx);
+                _addPeople();
+              },
+            ),
             if (_isGroup)
               ListTile(
                 leading: const Icon(Icons.people_alt_outlined, color: _purple),
@@ -1211,20 +1217,20 @@ class _ModernCallViewState extends State<ModernCallView>
       builder: (context, child) {
         final p = widget.connected ? 0.0 : _pulse.value;
         return SizedBox(
-          width: 210,
-          height: 210,
+          width: 170,
+          height: 170,
           child: Stack(
             alignment: Alignment.center,
             children: [
               Container(
-                width: 190 + 20 * p,
-                height: 190 + 20 * p,
+                width: 152 + 16 * p,
+                height: 152 + 16 * p,
                 decoration: BoxDecoration(
                     shape: BoxShape.circle, color: _purple.withOpacity(0.08)),
               ),
               Container(
-                width: 160 + 12 * p,
-                height: 160 + 12 * p,
+                width: 130 + 10 * p,
+                height: 130 + 10 * p,
                 decoration: BoxDecoration(
                     shape: BoxShape.circle, color: _purple.withOpacity(0.14)),
               ),
@@ -1234,8 +1240,8 @@ class _ModernCallViewState extends State<ModernCallView>
         );
       },
       child: Container(
-        width: 128,
-        height: 128,
+        width: 110,
+        height: 110,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           border: Border.all(color: Colors.white, width: 3),
@@ -1265,11 +1271,15 @@ class _ModernCallViewState extends State<ModernCallView>
             : (_isVideo ? 'Video calling...' : 'Calling...'));
     return Column(
       children: [
-        Text(widget.otherUserName,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.plusJakartaSans(
-                fontSize: 26, fontWeight: FontWeight.w800, color: _ink)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 28),
+          child: Text(widget.otherUserName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.plusJakartaSans(
+                  fontSize: 22, fontWeight: FontWeight.w800, color: _ink)),
+        ),
         const SizedBox(height: 6),
         Row(
           mainAxisSize: MainAxisSize.min,
@@ -1613,27 +1623,41 @@ class _ModernCallViewState extends State<ModernCallView>
                                   child: _header()),
                             ),
                           )
-                        : Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              _avatar(),
-                              const SizedBox(height: 14),
-                              _header(),
-                              _memberStrip(),
-                              if (_isVideo && !widget.connected)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 18),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(20),
-                                    child: const SizedBox(
-                                      width: 150,
-                                      height: 190,
-                                      child: AgoraVideoRenderer(
-                                          width: 150, height: 190),
-                                    ),
+                        // Shrinks to fit small screens, so nothing
+                        // overlaps the buttons.
+                        : LayoutBuilder(
+                            builder: (context, box) => Center(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: SizedBox(
+                                  width: box.maxWidth,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      _avatar(),
+                                      const SizedBox(height: 10),
+                                      _header(),
+                                      _memberStrip(),
+                                      if (_isVideo && !widget.connected)
+                                        Padding(
+                                          padding:
+                                              const EdgeInsets.only(top: 14),
+                                          child: ClipRRect(
+                                            borderRadius:
+                                                BorderRadius.circular(20),
+                                            child: const SizedBox(
+                                              width: 130,
+                                              height: 170,
+                                              child: AgoraVideoRenderer(
+                                                  width: 130, height: 170),
+                                            ),
+                                          ),
+                                        ),
+                                    ],
                                   ),
                                 ),
-                            ],
+                              ),
+                            ),
                           ),
                   ),
                   AnimatedOpacity(

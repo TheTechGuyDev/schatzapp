@@ -77,6 +77,20 @@ class AgoraCallManager {
 
   static int? remoteUid;
 
+  /// Everyone else in the call right now (group video shows them all).
+  static final ValueNotifier<List<int>> remoteUids =
+      ValueNotifier<List<int>>(const []);
+
+  static void addRemote(int uid) {
+    if (!remoteUids.value.contains(uid)) {
+      remoteUids.value = [...remoteUids.value, uid];
+    }
+  }
+
+  static void removeRemote(int uid) {
+    remoteUids.value = remoteUids.value.where((u) => u != uid).toList();
+  }
+
   static final Map<int, RemoteAudioState> lastRemoteAudioState = {};
   static final Set<int> forcingAudioReplayFor = {};
 
@@ -215,6 +229,7 @@ Future<String> joinAgoraCall(
       AgoraCallManager.isVideoOff = false;
       AgoraCallManager.isTogglingMute = false;
       AgoraCallManager.remoteUid = null;
+      AgoraCallManager.remoteUids.value = const [];
       AgoraCallManager.lastRemoteAudioState.clear();
       AgoraCallManager.forcingAudioReplayFor.clear();
       AgoraCallManager.lastLocalVideoState = 'engine initialized';
@@ -242,11 +257,15 @@ Future<String> joinAgoraCall(
           },
           onUserJoined: (connection, remoteUid, elapsed) {
             AgoraCallManager.remoteUid = remoteUid;
+            AgoraCallManager.addRemote(remoteUid);
             debugPrint('AgoraCallManager: remote user joined uid=$remoteUid');
           },
           onUserOffline: (connection, remoteUid, reason) {
+            AgoraCallManager.removeRemote(remoteUid);
             if (AgoraCallManager.remoteUid == remoteUid) {
-              AgoraCallManager.remoteUid = null;
+              // Someone else still in the call takes the main view.
+              final left = AgoraCallManager.remoteUids.value;
+              AgoraCallManager.remoteUid = left.isEmpty ? null : left.last;
             }
             AgoraCallManager.lastRemoteAudioState.remove(remoteUid);
             debugPrint('AgoraCallManager: remote user offline uid=$remoteUid');
