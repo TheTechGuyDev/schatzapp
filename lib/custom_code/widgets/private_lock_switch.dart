@@ -153,7 +153,7 @@ class _PrivateLockSwitchState extends State<PrivateLockSwitch> {
           activeColor: Colors.white,
           activeTrackColor: _purple,
           inactiveThumbColor: Colors.white,
-          inactiveTrackColor: const Color(0xFFD5D9DE),
+          inactiveTrackColor: AppPalette.c(0xFFD5D9DE),
         ),
       ),
     );

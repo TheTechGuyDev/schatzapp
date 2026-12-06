@@ -32,7 +32,7 @@ class LinkWithCodeView extends StatefulWidget {
 
 class _LinkWithCodeViewState extends State<LinkWithCodeView> {
   static const _purple = Color(0xFF935CCC);
-  static const _ink = Color(0xFF15122B);
+  static Color get _ink => AppPalette.c(0xFF15122B);
   static Color get _soft => AppPalette.c(0xFF6B6480);
 
   String? _code;
@@ -106,7 +106,7 @@ class _LinkWithCodeViewState extends State<LinkWithCodeView> {
       decoration: BoxDecoration(
         color: AppPalette.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFECE8F4)),
+        border: Border.all(color: AppPalette.c(0xFFECE8F4)),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

@@ -10,6 +10,8 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
+import 'dart:async';
+
 Future<String> postStory(
   String userId,
   String mediaUrl,
@@ -40,6 +42,8 @@ Future<String> postStory(
       .single();
 
   final statusId = response['id'] as String;
+  // Story Settings > Show Location (only when it's turned on).
+  unawaited(tagStoryLocation([statusId]));
 
   if (taggedUserIds.isNotEmpty) {
     await SupaFlow.client.from('status_tags').insert(

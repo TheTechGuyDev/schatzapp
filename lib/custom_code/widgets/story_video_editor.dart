@@ -155,19 +155,24 @@ class _StoryVideoEditorState extends State<StoryVideoEditor> {
 
   void _rotate() => setState(() => _edit.quarterTurns = (_edit.quarterTurns + 1) % 4);
 
-  static const _crops = <double>[0, 1, 4 / 5, 16 / 9];
+  /// Crop by hand: drag the corners or move the box, like cropping a photo.
+  bool _cropping = false;
+  double _baseScale = 1;
 
-  String _cropLabel(double a) {
-    if (a <= 0) return tr('Crop');
-    if ((a - 1).abs() < 0.01) return '1:1';
-    if ((a - 0.8).abs() < 0.01) return '4:5';
-    return '16:9';
+  void _crop() {
+    _ctrl?.pause();
+    setState(() {
+      _cropping = true;
+      // Older preset crops become a normal box the user can adjust.
+      _edit.cropAspect = 0;
+    });
   }
 
-  /// Crop: Original -> square -> 4:5 -> wide, then back to Original.
-  void _crop() => setState(() {
-        final i = _crops.indexWhere((x) => (x - _edit.cropAspect).abs() < 0.01);
-        _edit.cropAspect = _crops[(i + 1) % _crops.length];
+  void _resetCrop() => setState(() {
+        _edit.cropL = 0;
+        _edit.cropT = 0;
+        _edit.cropR = 1;
+        _edit.cropB = 1;
       });
 
   Future<void> _editText() async {
@@ -261,6 +266,42 @@ class _StoryVideoEditorState extends State<StoryVideoEditor> {
     }
     final w = c.value.size.width > 0 ? c.value.size.width : 1.0;
     final h = c.value.size.height > 0 ? c.value.size.height : 1.0;
+    if (_cropping) {
+      final rw = _edit.quarterTurns.isOdd ? h : w;
+      final rh = _edit.quarterTurns.isOdd ? w : h;
+      return LayoutBuilder(builder: (context, box) {
+        final k = (box.maxWidth / rw) < (box.maxHeight / rh)
+            ? box.maxWidth / rw
+            : box.maxHeight / rh;
+        final dw = rw * k, dh = rh * k;
+        return Center(
+          child: SizedBox(
+            width: dw,
+            height: dh,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                FittedBox(
+                  fit: BoxFit.fill,
+                  child: storyVideoFrame(
+                      edit: _edit,
+                      w: w,
+                      h: h,
+                      video: VideoPlayer(c),
+                      ignoreCrop: true),
+                ),
+                _CropBox(
+                  width: dw,
+                  height: dh,
+                  edit: _edit,
+                  onChanged: () => setState(() {}),
+                ),
+              ],
+            ),
+          ),
+        );
+      });
+    }
     return LayoutBuilder(builder: (context, box) {
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -278,12 +319,22 @@ class _StoryVideoEditorState extends State<StoryVideoEditor> {
                 alignment: Alignment(0, _edit.textY * 2 - 1),
                 child: GestureDetector(
                   onTap: _editText,
-                  onVerticalDragUpdate: (d) => setState(() {
-                    _edit.textY = (_edit.textY + d.delta.dy / box.maxHeight)
+                  // Drag to move up/down, pinch to make bigger or smaller.
+                  onScaleStart: (_) => _baseScale = _edit.textScale,
+                  onScaleUpdate: (d) => setState(() {
+                    _edit.textY = (_edit.textY +
+                            d.focalPointDelta.dy / box.maxHeight)
                         .clamp(0.05, 0.95);
+                    if (d.pointerCount > 1) {
+                      _edit.textScale =
+                          (_baseScale * d.scale).clamp(0.4, 4.0);
+                    }
                   }),
-                  child: StoryTextLabel(
-                      text: _edit.text, color: Color(_edit.textColor)),
+                  child: Transform.scale(
+                    scale: _edit.textScale,
+                    child: StoryTextLabel(
+                        text: _edit.text, color: Color(_edit.textColor)),
+                  ),
                 ),
               ),
             if (!c.value.isPlaying)
@@ -393,6 +444,37 @@ class _StoryVideoEditorState extends State<StoryVideoEditor> {
                   ],
                 ),
               ),
+            if (_cropping)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 18),
+                child: Row(
+                  children: [
+                    TextButton(
+                      onPressed: _resetCrop,
+                      child: Text(tr('Reset'),
+                          style: const TextStyle(
+                              color: Colors.white70, fontSize: 15)),
+                    ),
+                    Expanded(
+                      child: Text(tr('Drag the corners to crop'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                              color: Colors.white54, fontSize: 12.5)),
+                    ),
+                    ElevatedButton(
+                      onPressed: () => setState(() => _cropping = false),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _kPurple,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: const StadiumBorder(),
+                      ),
+                      child: Text(tr('Done')),
+                    ),
+                  ],
+                ),
+              )
+            else
             Padding(
               padding: const EdgeInsets.fromLTRB(8, 6, 8, 16),
               child: Row(
@@ -407,9 +489,8 @@ class _StoryVideoEditorState extends State<StoryVideoEditor> {
                       active: _edit.muted),
                   _tool(Icons.rotate_right_rounded, tr('Rotate'), _rotate,
                       active: _edit.quarterTurns != 0),
-                  _tool(Icons.crop_rounded, _cropLabel(_edit.cropAspect),
-                      _crop,
-                      active: _edit.cropAspect > 0),
+                  _tool(Icons.crop_rounded, tr('Crop'), _crop,
+                      active: _edit.hasCropRect || _edit.cropAspect > 0),
                   _tool(Icons.text_fields_rounded, tr('Text'), _editText,
                       active: _edit.text.isNotEmpty),
                   if (_edit.text.isNotEmpty)
@@ -444,6 +525,151 @@ class _StoryVideoEditorState extends State<StoryVideoEditor> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The crop box drawn over the whole video: drag inside to move it, drag a
+/// corner to resize it. Outside the box is dimmed.
+class _CropBox extends StatefulWidget {
+  const _CropBox({
+    required this.width,
+    required this.height,
+    required this.edit,
+    required this.onChanged,
+  });
+
+  final double width;
+  final double height;
+  final StoryVideoEdit edit;
+  final VoidCallback onChanged;
+
+  @override
+  State<_CropBox> createState() => _CropBoxState();
+}
+
+class _CropBoxState extends State<_CropBox> {
+  static const _min = 0.15;
+  // 0 move, 1 top-left, 2 top-right, 3 bottom-left, 4 bottom-right
+  int _mode = 0;
+
+  StoryVideoEdit get e => widget.edit;
+
+  void _start(Offset p) {
+    final x = p.dx / widget.width, y = p.dy / widget.height;
+    const grab = 0.12;
+    bool near(double a, double b) => (a - b).abs() < grab;
+    if (near(x, e.cropL) && near(y, e.cropT)) {
+      _mode = 1;
+    } else if (near(x, e.cropR) && near(y, e.cropT)) {
+      _mode = 2;
+    } else if (near(x, e.cropL) && near(y, e.cropB)) {
+      _mode = 3;
+    } else if (near(x, e.cropR) && near(y, e.cropB)) {
+      _mode = 4;
+    } else {
+      _mode = 0;
+    }
+  }
+
+  void _move(Offset d) {
+    final dx = d.dx / widget.width, dy = d.dy / widget.height;
+    switch (_mode) {
+      case 0:
+        final w = e.cropR - e.cropL, h = e.cropB - e.cropT;
+        final l = (e.cropL + dx).clamp(0.0, 1.0 - w);
+        final t = (e.cropT + dy).clamp(0.0, 1.0 - h);
+        e.cropL = l;
+        e.cropT = t;
+        e.cropR = l + w;
+        e.cropB = t + h;
+        break;
+      case 1:
+        e.cropL = (e.cropL + dx).clamp(0.0, e.cropR - _min);
+        e.cropT = (e.cropT + dy).clamp(0.0, e.cropB - _min);
+        break;
+      case 2:
+        e.cropR = (e.cropR + dx).clamp(e.cropL + _min, 1.0);
+        e.cropT = (e.cropT + dy).clamp(0.0, e.cropB - _min);
+        break;
+      case 3:
+        e.cropL = (e.cropL + dx).clamp(0.0, e.cropR - _min);
+        e.cropB = (e.cropB + dy).clamp(e.cropT + _min, 1.0);
+        break;
+      case 4:
+        e.cropR = (e.cropR + dx).clamp(e.cropL + _min, 1.0);
+        e.cropB = (e.cropB + dy).clamp(e.cropT + _min, 1.0);
+        break;
+    }
+    widget.onChanged();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final w = widget.width, h = widget.height;
+    final rect =
+        Rect.fromLTRB(e.cropL * w, e.cropT * h, e.cropR * w, e.cropB * h);
+    Widget corner(double x, double y) => Positioned(
+          left: x - 14,
+          top: y - 14,
+          child: Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              border: Border.all(color: _kPurple, width: 3),
+            ),
+          ),
+        );
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onPanStart: (d) => _start(d.localPosition),
+      onPanUpdate: (d) => _move(d.delta),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          // Dim outside the box.
+          Positioned(
+              left: 0,
+              top: 0,
+              right: 0,
+              height: rect.top,
+              child: Container(color: Colors.black54)),
+          Positioned(
+              left: 0,
+              top: rect.bottom,
+              right: 0,
+              bottom: 0,
+              child: Container(color: Colors.black54)),
+          Positioned(
+              left: 0,
+              top: rect.top,
+              width: rect.left,
+              height: rect.height,
+              child: Container(color: Colors.black54)),
+          Positioned(
+              left: rect.right,
+              top: rect.top,
+              right: 0,
+              height: rect.height,
+              child: Container(color: Colors.black54)),
+          Positioned.fromRect(
+            rect: rect,
+            child: IgnorePointer(
+              child: Container(
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.white, width: 2),
+                ),
+              ),
+            ),
+          ),
+          corner(rect.left, rect.top),
+          corner(rect.right, rect.top),
+          corner(rect.left, rect.bottom),
+          corner(rect.right, rect.bottom),
+        ],
       ),
     );
   }

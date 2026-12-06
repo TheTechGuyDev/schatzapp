@@ -129,7 +129,7 @@ class _GroupInviteSheetState extends State<_GroupInviteSheet> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF4EEFA),
+                  color: AppPalette.c(0xFFF4EEFA),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Text(_link,

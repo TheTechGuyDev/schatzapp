@@ -17,6 +17,11 @@ class StoryVideoEdit {
     this.textY = 0.75,
     this.textColor = 0xFFFFFFFF,
     this.cropAspect = 0,
+    this.cropL = 0,
+    this.cropT = 0,
+    this.cropR = 1,
+    this.cropB = 1,
+    this.textScale = 1,
   });
 
   bool muted;
@@ -35,12 +40,23 @@ class StoryVideoEdit {
   /// 0 keeps the whole video.
   double cropAspect;
 
+  /// Hand-made crop: the kept part of the (rotated) video, as fractions
+  /// from the left/top (0) to the right/bottom (1).
+  double cropL, cropT, cropR, cropB;
+
+  bool get hasCropRect =>
+      cropL > 0.001 || cropT > 0.001 || cropR < 0.999 || cropB < 0.999;
+
+  /// Text size (pinch on the text to change it).
+  double textScale;
+
   bool get isEmpty =>
       !muted &&
       trimStartMs <= 0 &&
       trimEndMs <= 0 &&
       quarterTurns % 4 == 0 &&
       cropAspect <= 0 &&
+      !hasCropRect &&
       text.trim().isEmpty;
 
   StoryVideoEdit copy() => StoryVideoEdit(
@@ -52,6 +68,11 @@ class StoryVideoEdit {
         textY: textY,
         textColor: textColor,
         cropAspect: cropAspect,
+        cropL: cropL,
+        cropT: cropT,
+        cropR: cropR,
+        cropB: cropB,
+        textScale: textScale,
       );
 
   Map<String, dynamic> toJson() => {
@@ -63,6 +84,11 @@ class StoryVideoEdit {
         'text_y': textY,
         'text_color': textColor,
         'crop_aspect': cropAspect,
+        'crop_l': cropL,
+        'crop_t': cropT,
+        'crop_r': cropR,
+        'crop_b': cropB,
+        'text_scale': textScale,
       };
 
   static StoryVideoEdit fromJson(dynamic j) {
@@ -79,6 +105,11 @@ class StoryVideoEdit {
       textY: d(j['text_y'], 0.75).clamp(0.05, 0.95),
       textColor: j['text_color'] == null ? 0xFFFFFFFF : i(j['text_color']),
       cropAspect: d(j['crop_aspect'], 0).clamp(0.0, 4.0),
+      cropL: d(j['crop_l'], 0).clamp(0.0, 1.0),
+      cropT: d(j['crop_t'], 0).clamp(0.0, 1.0),
+      cropR: d(j['crop_r'], 1).clamp(0.0, 1.0),
+      cropB: d(j['crop_b'], 1).clamp(0.0, 1.0),
+      textScale: d(j['text_scale'], 1).clamp(0.4, 4.0),
     );
   }
 }
@@ -134,15 +165,39 @@ Widget storyVideoFrame({
   required double w,
   required double h,
   required Widget video,
+  bool ignoreCrop = false,
 }) {
   final rotated = RotatedBox(
     quarterTurns: edit.quarterTurns,
     child: SizedBox(width: w, height: h, child: video),
   );
-  final a = edit.cropAspect;
-  if (a <= 0) return rotated;
+  if (ignoreCrop) return rotated;
   final rw = edit.quarterTurns.isOdd ? h : w;
   final rh = edit.quarterTurns.isOdd ? w : h;
+  // Hand-made crop rectangle.
+  if (edit.hasCropRect) {
+    final l = edit.cropL.clamp(0.0, 1.0), t = edit.cropT.clamp(0.0, 1.0);
+    final r = edit.cropR.clamp(l + 0.05, 1.0), b = edit.cropB.clamp(t + 0.05, 1.0);
+    return SizedBox(
+      width: (r - l) * rw,
+      height: (b - t) * rh,
+      child: ClipRect(
+        child: OverflowBox(
+          alignment: Alignment.topLeft,
+          minWidth: rw,
+          maxWidth: rw,
+          minHeight: rh,
+          maxHeight: rh,
+          child: Transform.translate(
+            offset: Offset(-l * rw, -t * rh),
+            child: rotated,
+          ),
+        ),
+      ),
+    );
+  }
+  final a = edit.cropAspect;
+  if (a <= 0) return rotated;
   var cw = rw;
   var ch = rw / a;
   if (ch > rh) {

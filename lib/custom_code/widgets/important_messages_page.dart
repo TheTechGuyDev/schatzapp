@@ -400,14 +400,14 @@ class _ImportantMessagesPageState extends State<ImportantMessagesPage> {
                         url,
                         fit: BoxFit.cover,
                         filterQuality: FilterQuality.high,
-                        errorBuilder: (_, __, ___) => const ColoredBox(
-                          color: Colors.black26,
+                        errorBuilder: (_, __, ___) => ColoredBox(
+                          color: AppPalette.black26,
                           child: Icon(Icons.broken_image,
                               color: Colors.white70, size: 32),
                         ),
                         loadingBuilder: (c, child, progress) => progress == null
                             ? child
-                            : const ColoredBox(color: Colors.black12),
+                            : ColoredBox(color: AppPalette.black12),
                       ),
                 if (item.isVideo)
                   Center(
@@ -463,7 +463,7 @@ class _ImportantMessagesPageState extends State<ImportantMessagesPage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Material(
-                  color: const Color(0x7FE0E3E7),
+                  color: AppPalette.c(0x7FE0E3E7),
                   shape: const CircleBorder(),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
@@ -511,7 +511,7 @@ class _ImportantMessagesPageState extends State<ImportantMessagesPage> {
                     width: 70.0,
                     height: 45.0,
                     decoration: BoxDecoration(
-                      color: const Color(0x7FE0E3E7),
+                      color: AppPalette.c(0x7FE0E3E7),
                       borderRadius: BorderRadius.circular(30.0),
                     ),
                     child: Align(

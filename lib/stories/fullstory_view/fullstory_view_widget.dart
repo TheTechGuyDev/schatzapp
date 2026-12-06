@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/chat/viewer_eye/viewer_eye_widget.dart';
 import '/components/delete_post_widget.dart';
@@ -354,9 +355,7 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                             },
                                             child: Icon(
                                               Icons.keyboard_control,
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .secondaryBackground,
+                                              color: Colors.white,
                                               size: 24.0,
                                             ),
                                           ),
@@ -384,9 +383,7 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                             },
                                             child: Icon(
                                               Icons.close,
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .secondaryBackground,
+                                              color: Colors.white,
                                               size: 24.0,
                                             ),
                                           ),
@@ -443,9 +440,7 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                                           .bodyMedium
                                                           .fontStyle,
                                                 ),
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .secondaryBackground,
+                                                color: Colors.white,
                                                 fontSize: 17.0,
                                                 letterSpacing: 0.0,
                                                 fontWeight: FontWeight.w500,
@@ -537,12 +532,26 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                                     custom_widgets.StoryPlayer
                                                         .hold.value = false;
                                                   },
-                                                  child: Icon(
-                                                    Icons.remove_red_eye,
-                                                    color: FlutterFlowTheme.of(
-                                                            context)
-                                                        .secondaryBackground,
-                                                    size: 20.0,
+                                                  // Same round button as Share
+                                                  // (bigger, easier to tap).
+                                                  child: Container(
+                                                    width: 40.0,
+                                                    height: 40.0,
+                                                    decoration: BoxDecoration(
+                                                      color: const Color(
+                                                          0x7FE0E3E7),
+                                                      shape: BoxShape.circle,
+                                                      border: Border.all(
+                                                        color:
+                                                            const Color(
+                                                                0x2CE0E3E7),
+                                                      ),
+                                                    ),
+                                                    child: const Icon(
+                                                      Icons.remove_red_eye,
+                                                      color: Colors.white,
+                                                      size: 22.0,
+                                                    ),
                                                   ),
                                                 ),
                                               ),
@@ -606,12 +615,11 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                                 width: 40.0,
                                                 height: 40.0,
                                                 decoration: BoxDecoration(
-                                                  color: Color(0x7FE0E3E7),
+                                                  color: const Color(0x7FE0E3E7),
                                                   shape: BoxShape.circle,
                                                   border: Border.all(
-                                                    color: FlutterFlowTheme.of(
-                                                            context)
-                                                        .alternate,
+                                                    color:
+                                                        const Color(0x2CE0E3E7),
                                                   ),
                                                 ),
                                                 child: Align(
@@ -625,9 +633,7 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                                                 0.0, 5.0),
                                                     child: Icon(
                                                       Icons.ios_share,
-                                                      color: FlutterFlowTheme
-                                                              .of(context)
-                                                          .secondaryBackground,
+                                                      color: Colors.white,
                                                       size: 24.0,
                                                     ),
                                                   ),

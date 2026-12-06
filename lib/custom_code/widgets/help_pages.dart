@@ -184,7 +184,7 @@ class _FaqsPageState extends State<FaqsPage> {
               decoration: BoxDecoration(
                 color: AppPalette.surface,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: const Color(0xFFEFEFF2)),
+                border: Border.all(color: AppPalette.c(0xFFEFEFF2)),
               ),
               child: Theme(
                 data: Theme.of(context)

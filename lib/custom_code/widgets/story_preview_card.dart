@@ -114,7 +114,7 @@ class _StoryPreviewCardState extends State<StoryPreviewCard> {
     } else {
       content = widget.item.mediaUrl.isNotEmpty
           ? cachedNetworkImage(widget.item.mediaUrl, fit: BoxFit.cover)
-          : Container(color: Colors.black26);
+          : Container(color: AppPalette.black26);
     }
 
     return SizedBox(

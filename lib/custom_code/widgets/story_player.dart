@@ -533,8 +533,11 @@ class _StoryPlayerState extends State<StoryPlayer>
               child: IgnorePointer(
                 child: Align(
                   alignment: Alignment(0, _edit.textY * 2 - 1),
-                  child: StoryTextLabel(
-                      text: _edit.text, color: Color(_edit.textColor)),
+                  child: Transform.scale(
+                    scale: _edit.textScale,
+                    child: StoryTextLabel(
+                        text: _edit.text, color: Color(_edit.textColor)),
+                  ),
                 ),
               ),
             ),

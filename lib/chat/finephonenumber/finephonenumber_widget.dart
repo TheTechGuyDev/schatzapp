@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
@@ -68,7 +69,7 @@ class _FinephonenumberWidgetState extends State<FinephonenumberWidget> {
                       width: 50.0,
                       height: 50.0,
                       decoration: BoxDecoration(
-                        color: Color(0x2CE0E3E7),
+                        color: AppPalette.c(0x2CE0E3E7),
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: FlutterFlowTheme.of(context).primaryBackground,
@@ -128,7 +129,7 @@ class _FinephonenumberWidgetState extends State<FinephonenumberWidget> {
                   width: double.infinity,
                   height: 50.0,
                   decoration: BoxDecoration(
-                    color: Color(0x2CE0E3E7),
+                    color: AppPalette.c(0x2CE0E3E7),
                     borderRadius: BorderRadius.circular(22.0),
                   ),
                   child: Row(

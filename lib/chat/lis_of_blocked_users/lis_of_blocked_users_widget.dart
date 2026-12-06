@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
@@ -127,7 +128,7 @@ class _LisOfBlockedUsersWidgetState extends State<LisOfBlockedUsersWidget> {
                         width: double.infinity,
                         height: 50.0,
                         decoration: BoxDecoration(
-                          color: Color(0x2CE0E3E7),
+                          color: AppPalette.c(0x2CE0E3E7),
                           borderRadius: BorderRadius.circular(22.0),
                         ),
                         child: Row(

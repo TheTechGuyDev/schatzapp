@@ -574,7 +574,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                     width: double.infinity,
                                                     height: 45.0,
                                                     decoration: BoxDecoration(
-                                                      color: Color(0x2CE0E3E7),
+                                                      color: AppPalette.c(0x2CE0E3E7),
                                                       borderRadius:
                                                           BorderRadius.circular(
                                                               22.0),
@@ -5103,7 +5103,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                 Container(
                                                                               height: 100.0,
                                                                               decoration: BoxDecoration(
-                                                                                color: Color(0xFFF6F6FB),
+                                                                                color: AppPalette.c(0xFFF6F6FB),
                                                                               ),
                                                                               child: Padding(
                                                                                 padding: EdgeInsetsDirectional.fromSTEB(20.0, 0.0, 20.0, 0.0),
@@ -8450,7 +8450,7 @@ Padding(
                                           .titleMedium
                                           .fontStyle,
                                     ),
-                                indicatorColor: Color(0xFFD7D4F9),
+                                indicatorColor: AppPalette.c(0xFFD7D4F9),
                                 tabs: [
                                   Tab(
                                     text: FFLocalizations.of(context).getText(

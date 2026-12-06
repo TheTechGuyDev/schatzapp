@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/flutter_flow/flutter_flow_drop_down.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -223,7 +224,7 @@ class _GiftcardWidgetState extends State<GiftcardWidget> {
                         width: double.infinity,
                         height: 50.0,
                         decoration: BoxDecoration(
-                          color: Color(0x2CE0E3E7),
+                          color: AppPalette.c(0x2CE0E3E7),
                           borderRadius: BorderRadius.circular(22.0),
                         ),
                         child: Row(

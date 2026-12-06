@@ -46,8 +46,46 @@ class AppPalette {
   };
 
   /// The colour [argb] in light mode, its dark-mode partner in dark mode.
-  static Color c(int argb) =>
-      Color(dark ? (_darkMap[argb] ?? argb) : argb);
+  static Color c(int argb) {
+    if (!dark) return Color(argb);
+    final m = _darkMap[argb];
+    if (m != null) return Color(m);
+    return Color(_auto(argb));
+  }
+
+  /// Dark-mode partner worked out from the colour itself: light greys and
+  /// soft tints become dark surfaces, near-black text becomes light.
+  /// Bright brand / status colours (purple, red, green...) stay as they are.
+  static int _auto(int argb) {
+    final a = (argb >> 24) & 0xFF;
+    if (a == 0) return argb;
+    final r = (argb >> 16) & 0xFF, g = (argb >> 8) & 0xFF, b = argb & 0xFF;
+    final mx = [r, g, b].reduce((x, y) => x > y ? x : y);
+    final mn = [r, g, b].reduce((x, y) => x < y ? x : y);
+    final sat = mx - mn;
+    final lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    // Light surfaces (white, greys, soft lavender / blue tints).
+    if (lum > 0.80 && sat <= 45) {
+      final tinted = sat > 12 && b >= r && b >= g; // lavender / blue tint
+      final rgb = tinted
+          ? 0x2A2535
+          : lum > 0.95
+              ? 0x1F2C34
+              : 0x2A3942;
+      return (a << 24) | rgb;
+    }
+    // Near-black text / icons (not see-through shadows or overlays).
+    if (lum < 0.22 && sat <= 40 && a >= 0xC0) {
+      return (a << 24) | 0xE9EDEF;
+    }
+    return argb;
+  }
+
+  /// Would this colour change in dark mode?
+  static bool changes(int argb) {
+    if (_darkMap.containsKey(argb)) return true;
+    return _auto(argb) != argb;
+  }
 
   /// Card / sheet / page background (white in light mode).
   static Color get surface => c(0xFFFFFFFF);
@@ -61,6 +99,10 @@ class AppPalette {
   /// Colors.black87 / black54 used as text or icon colour.
   static Color get black87 => c(0xDD000000);
   static Color get black54 => c(0x8A000000);
+  static Color get black45 => Color(dark ? 0xFF8696A0 : 0x73000000);
+  static Color get black38 => Color(dark ? 0x99FFFFFF : 0x61000000);
+  static Color get black26 => Color(dark ? 0x52FFFFFF : 0x42000000);
+  static Color get black12 => Color(dark ? 0x26FFFFFF : 0x1F000000);
 }
 
 /// Rebuilds every screen when Light / Dark changes, so the colours above

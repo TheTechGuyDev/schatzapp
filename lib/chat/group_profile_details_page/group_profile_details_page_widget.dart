@@ -1130,7 +1130,7 @@ class _GroupProfileDetailsPageWidgetState
                                         child: Container(
                                           width: double.infinity,
                                           decoration: BoxDecoration(
-                                            color: Color(0xAEFFFFFF),
+                                            color: AppPalette.c(0xAEFFFFFF),
                                             borderRadius:
                                                 BorderRadius.circular(20.0),
                                             border: Border.all(
@@ -2276,7 +2276,7 @@ class _GroupProfileDetailsPageWidgetState
                                             width: double.infinity,
                                             height: 150.0,
                                             decoration: BoxDecoration(
-                                              color: Color(0x9FFFFFFF),
+                                              color: AppPalette.c(0x9FFFFFFF),
                                               borderRadius:
                                                   BorderRadius.circular(20.0),
                                               border: Border.all(
@@ -2541,7 +2541,7 @@ class _GroupProfileDetailsPageWidgetState
                                         child: Container(
                                           width: double.infinity,
                                           decoration: BoxDecoration(
-                                            color: Color(0x9FFFFFFF),
+                                            color: AppPalette.c(0x9FFFFFFF),
                                             borderRadius:
                                                 BorderRadius.circular(20.0),
                                             border: Border.all(

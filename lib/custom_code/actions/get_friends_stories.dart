@@ -10,6 +10,8 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
+import 'dart:math';
+
 Future<List<StoryGroupStruct>> getFriendsStories(
   String currentUserId,
   bool? privateMode,
@@ -252,7 +254,32 @@ Future<List<StoryGroupStruct>> getFriendsStories(
         );
   }
 
-  return itemsByUser.entries.map((entry) {
+  // Story Settings > Stories Appearance: newest first ("Default by Time")
+  // or mixed ("Default Randomly"; same mix all day so it doesn't jump).
+  var order = 'time';
+  try {
+    final me = SupaFlow.client.auth.currentUser?.id;
+    if (me != null) {
+      final r = await SupaFlow.client
+          .from('story_settings')
+          .select('sort_order')
+          .eq('user_id', me)
+          .maybeSingle();
+      order = (r?['sort_order'] as String?) ?? 'time';
+    }
+  } catch (_) {}
+  final entries = itemsByUser.entries.toList();
+  DateTime latest(List<StoryItemStruct> l) => l
+      .map((i) => i.createdAt ?? DateTime(2000))
+      .fold(DateTime(2000), (a, b) => b.isAfter(a) ? b : a);
+  if (order == 'random') {
+    final now = DateTime.now();
+    entries.shuffle(Random(now.year * 1000 + now.month * 50 + now.day));
+  } else {
+    entries.sort((a, b) => latest(b.value).compareTo(latest(a.value)));
+  }
+
+  return entries.map((entry) {
     final profile = profilesById[entry.key];
     final hasUnviewed =
         entry.value.any((item) => !viewedStatusIds.contains(item.id));

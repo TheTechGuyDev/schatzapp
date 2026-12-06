@@ -68,7 +68,7 @@ class _ChatSearchFieldState extends State<ChatSearchField> {
         decoration: BoxDecoration(
           color: AppPalette.c(0xFFF1F5F9),
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: Colors.black26),
+          border: Border.all(color: AppPalette.black26),
         ),
         child: Row(
           children: [
@@ -98,9 +98,9 @@ class _ChatSearchFieldState extends State<ChatSearchField> {
                 margin: const EdgeInsets.only(right: 8),
                 width: 26,
                 height: 26,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.black12,
+                  color: AppPalette.black12,
                 ),
                 child: Icon(Icons.close, size: 16, color: AppPalette.black87),
               ),

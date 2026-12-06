@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -140,7 +141,7 @@ class _LocalVideoRendererState extends State<LocalVideoRenderer> {
       return Container(
         width: widget.width,
         height: widget.height,
-        color: Colors.black26,
+        color: AppPalette.black26,
       );
     }
 

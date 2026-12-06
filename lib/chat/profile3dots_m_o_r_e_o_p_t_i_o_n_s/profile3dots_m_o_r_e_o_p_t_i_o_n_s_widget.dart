@@ -481,7 +481,7 @@ class _Profile3dotsMOREOPTIONSWidgetState
                                 }
                               },
                               activeColor: Color(0xFF935CCC),
-                              activeTrackColor: Color(0xFFE2DDE8),
+                              activeTrackColor: AppPalette.c(0xFFE2DDE8),
                               inactiveTrackColor:
                                   FlutterFlowTheme.of(context).alternate,
                               inactiveThumbColor: FlutterFlowTheme.of(context)

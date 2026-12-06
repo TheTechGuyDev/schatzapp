@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
@@ -50,7 +51,7 @@ class _OptionsWidgetState extends State<OptionsWidget> {
               width: 100.0,
               height: 45.0,
               decoration: BoxDecoration(
-                color: Color(0x7FE0E3E7),
+                color: AppPalette.c(0x7FE0E3E7),
                 borderRadius: BorderRadius.circular(20.0),
               ),
               alignment: AlignmentDirectional(0.0, 0.0),
@@ -76,7 +77,7 @@ class _OptionsWidgetState extends State<OptionsWidget> {
               width: 100.0,
               height: 45.0,
               decoration: BoxDecoration(
-                color: Color(0x7FE0E3E7),
+                color: AppPalette.c(0x7FE0E3E7),
                 borderRadius: BorderRadius.circular(20.0),
               ),
               alignment: AlignmentDirectional(0.0, 0.0),

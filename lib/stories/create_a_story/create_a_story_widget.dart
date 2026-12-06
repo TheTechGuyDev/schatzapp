@@ -49,6 +49,10 @@ class _CreateAStoryWidgetState extends State<CreateAStoryWidget>
     // Comments are allowed by default every time a story is composed.
     FFAppState().storyDraftCommentsEnabled = true;
     _model.switchValue = true;
+    // A new story starts with the default duration from Story Settings.
+    if (FFAppState().storyDraftOriginalImages.isEmpty) {
+      actions.resetStoryDraftDuration();
+    }
     animationsMap.addAll({
       'progressBarOnActionTriggerAnimation': AnimationInfo(
         trigger: AnimationTrigger.onActionTrigger,

@@ -164,7 +164,7 @@ class _NotificationsViewState extends State<NotificationsView> {
           style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: status == 'accepted' ? _purple : Colors.black45),
+              color: status == 'accepted' ? _purple : AppPalette.black45),
         ),
       );
     }
@@ -196,7 +196,7 @@ class _NotificationsViewState extends State<NotificationsView> {
               onPressed: busy ? null : () => _respond(n, false),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppPalette.black87,
-                side: const BorderSide(color: Color(0xFFD9D4DE)),
+                side: BorderSide(color: AppPalette.c(0xFFD9D4DE)),
                 padding: const EdgeInsets.symmetric(horizontal: 22),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20)),
@@ -250,8 +250,8 @@ class _NotificationsViewState extends State<NotificationsView> {
                         ),
                       ),
                       Text(_ago(n['created_at']?.toString()),
-                          style: const TextStyle(
-                              fontSize: 11, color: Colors.black45)),
+                          style: TextStyle(
+                              fontSize: 11, color: AppPalette.black45)),
                     ],
                   ),
                   const SizedBox(height: 2),
@@ -296,7 +296,7 @@ class _NotificationsViewState extends State<NotificationsView> {
                     style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: hasUnread ? _purple : Colors.black26)),
+                        color: hasUnread ? _purple : AppPalette.black26)),
               ),
             ),
           ),
@@ -308,16 +308,16 @@ class _NotificationsViewState extends State<NotificationsView> {
                 : _items.isEmpty
                     ? Center(
                         child: Text(tr('No notifications yet'),
-                            style: TextStyle(color: Colors.black45)))
+                            style: TextStyle(color: AppPalette.black45)))
                     : RefreshIndicator(
                         color: _purple,
                         onRefresh: _load,
                         child: ListView.separated(
                           itemCount: _items.length,
-                          separatorBuilder: (_, __) => const Divider(
+                          separatorBuilder: (_, __) => Divider(
                               height: 1,
                               thickness: 1,
-                              color: Color(0xFFF0EDF3)),
+                              color: AppPalette.c(0xFFF0EDF3)),
                           itemBuilder: (_, i) => _tile(_items[i]),
                         ),
                       ),

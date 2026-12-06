@@ -80,7 +80,7 @@ class _PhoneLoginWidgetState extends State<PhoneLoginWidget>
         color: FlutterFlowTheme.of(context).primary.withAlpha(0XFF),
         child: Scaffold(
           key: scaffoldKey,
-          backgroundColor: Color(0xFFF6F6FB),
+          backgroundColor: AppPalette.c(0xFFF6F6FB),
           body: SafeArea(
             top: true,
             child: Container(
@@ -419,7 +419,7 @@ class _PhoneLoginWidgetState extends State<PhoneLoginWidget>
                       Container(
                         width: double.infinity,
                         decoration: BoxDecoration(
-                          color: Color(0x4FEAE6F9),
+                          color: AppPalette.c(0x4FEAE6F9),
                           borderRadius: BorderRadius.circular(15.0),
                         ),
                         child: Padding(

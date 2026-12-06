@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import 'dart:async';
 import '/backend/supabase/supabase.dart';
 import '/auth/supabase_auth/auth_util.dart';
@@ -587,7 +588,18 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget> {
                                     }
                                     return false;
                                   },
-                                  child: Material(
+                                  child: GestureDetector(
+            // Swipe the sheet up to grow it, down to shrink it (also when
+            // the list is too short to scroll).
+            behavior: HitTestBehavior.translucent,
+            onVerticalDragUpdate: (d) {
+              if (d.delta.dy < -3 && !_viewersExpanded) {
+                safeSetState(() => _viewersExpanded = true);
+              } else if (d.delta.dy > 3 && _viewersExpanded) {
+                safeSetState(() => _viewersExpanded = false);
+              }
+            },
+            child: Material(
                                     color: Colors.transparent,
                                     elevation: 5.0,
                                     shape: RoundedRectangleBorder(
@@ -1246,7 +1258,7 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget> {
                                         ),
                                       ),
                                     ),
-                                  )),
+                                  ))),
                             ),
                           ),
                         ),
@@ -1284,7 +1296,7 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget> {
                             width: double.infinity,
                             height: 530.0,
                             decoration: BoxDecoration(
-                              color: Color(0x2CE0E3E7),
+                              color: AppPalette.c(0x2CE0E3E7),
                               borderRadius: BorderRadius.circular(20.0),
                               border: FlutterFlowStyledBorder(
                                 side: BorderSide(

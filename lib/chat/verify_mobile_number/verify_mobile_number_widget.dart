@@ -63,7 +63,7 @@ class _VerifyMobileNumberWidgetState extends State<VerifyMobileNumberWidget>
             curve: Curves.easeInOut,
             delay: 0.0.ms,
             duration: 2000.0.ms,
-            color: Color(0x80FFFFFF),
+            color: AppPalette.c(0x80FFFFFF),
             angle: 0.524,
           ),
         ],
@@ -148,7 +148,7 @@ class _VerifyMobileNumberWidgetState extends State<VerifyMobileNumberWidget>
                                                   .bodyMedium
                                                   .fontStyle,
                                         ),
-                                        color: Color(0xFA14181B),
+                                        color: AppPalette.c(0xFA14181B),
                                         fontSize: 20.0,
                                         letterSpacing: 0.0,
                                         fontWeight: FontWeight.bold,
@@ -187,7 +187,7 @@ class _VerifyMobileNumberWidgetState extends State<VerifyMobileNumberWidget>
                     Container(
                       width: double.infinity,
                       decoration: BoxDecoration(
-                        color: Color(0x4FEAE6F9),
+                        color: AppPalette.c(0x4FEAE6F9),
                         borderRadius: BorderRadius.circular(15.0),
                       ),
                       child: Padding(
@@ -350,7 +350,7 @@ class _VerifyMobileNumberWidgetState extends State<VerifyMobileNumberWidget>
                                                   .bodyMedium
                                                   .fontStyle,
                                         ),
-                                        color: Color(0xFA14181B),
+                                        color: AppPalette.c(0xFA14181B),
                                         letterSpacing: 0.0,
                                         fontWeight: FlutterFlowTheme.of(context)
                                             .bodyMedium

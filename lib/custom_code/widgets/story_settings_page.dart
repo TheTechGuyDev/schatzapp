@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -378,7 +379,7 @@ class _StorySettingsPageState extends State<StorySettingsPage> {
                   width: 80.0,
                   height: 25.0,
                   decoration: BoxDecoration(
-                    color: const Color(0xBCE9EDEF),
+                    color: AppPalette.c(0xBCE9EDEF),
                     borderRadius: BorderRadius.circular(20.0),
                     border: Border.all(
                       color: theme.primaryBackground,
@@ -616,13 +617,16 @@ class _StorySettingsPageState extends State<StorySettingsPage> {
               ),
             ),
           ),
-          Switch.adaptive(
+          // Purple when on, grey when off.
+          Switch(
             value: value,
             onChanged: onChanged,
-            activeColor: theme.primary,
-            activeTrackColor: theme.alternate,
+            activeColor: Colors.white,
+            activeTrackColor: const Color(0xFF935CCC),
+            inactiveThumbColor: Colors.white,
             inactiveTrackColor: theme.alternate,
-            inactiveThumbColor: theme.secondaryBackground,
+            trackOutlineColor:
+                WidgetStateProperty.all(Colors.transparent),
           ),
         ],
       ),

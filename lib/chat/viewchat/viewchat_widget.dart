@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/supabase/supabase.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -247,7 +248,7 @@ class _ViewchatWidgetState extends State<ViewchatWidget> {
                                               maxHeight: 820.0,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: Color(0xFFFAEDFC),
+                                              color: AppPalette.c(0xFFFAEDFC),
                                               borderRadius: BorderRadius.only(
                                                 topLeft: Radius.circular(14.0),
                                                 topRight: Radius.circular(14.0),
@@ -554,7 +555,7 @@ class _ViewchatWidgetState extends State<ViewchatWidget> {
                                               maxHeight: 820.0,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: Color(0xFFFAEDFC),
+                                              color: AppPalette.c(0xFFFAEDFC),
                                               borderRadius: BorderRadius.only(
                                                 topLeft: Radius.circular(14.0),
                                                 topRight: Radius.circular(14.0),

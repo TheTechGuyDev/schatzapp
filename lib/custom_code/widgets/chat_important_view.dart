@@ -317,12 +317,12 @@ class _ChatImportantViewState extends State<ChatImportantView> {
                       child: Stack(fit: StackFit.expand, children: [
                         cachedNetworkImage(shown[i],
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => const ColoredBox(
-                                color: Colors.black12,
+                            errorBuilder: (_, __, ___) => ColoredBox(
+                                color: AppPalette.black12,
                                 child: Icon(Icons.broken_image))),
                         if (i == shown.length - 1 && more > 0)
                           Container(
-                              color: Colors.black45,
+                              color: AppPalette.black45,
                               alignment: Alignment.center,
                               child: Text('+$more',
                                   style: const TextStyle(
@@ -435,7 +435,7 @@ class _ChatImportantViewState extends State<ChatImportantView> {
     final own = m.senderId == widget.currentUserId;
     final bubble = own
         ? _ownColor
-        : (AppPalette.dark ? const Color(0xFF202C33) : _otherColor);
+        : (AppPalette.dark ? AppPalette.c(0xFF202C33) : _otherColor);
     final textColor = own ? Colors.white : AppPalette.black87;
     final who = own ? 'Me' : (_names[m.senderId] ?? 'Member');
     return Padding(

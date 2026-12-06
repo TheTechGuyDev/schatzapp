@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -50,7 +51,7 @@ class CallSelectCheckbox extends StatelessWidget {
             height: height ?? 30,
             child: Icon(
               isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
-              color: isSelected ? const Color(0xFF935CCC) : Colors.black26,
+              color: isSelected ? const Color(0xFF935CCC) : AppPalette.black26,
               size: 24,
             ),
           ),

@@ -185,7 +185,7 @@ class _DocumentPreviewScreenState extends State<DocumentPreviewScreen> {
       backgroundColor: AppPalette.surface,
       appBar: AppBar(
         backgroundColor: AppPalette.surface,
-        foregroundColor: const Color(0xFF111827),
+        foregroundColor: AppPalette.c(0xFF111827),
         elevation: 0.5,
         titleSpacing: 0,
         title: Text(

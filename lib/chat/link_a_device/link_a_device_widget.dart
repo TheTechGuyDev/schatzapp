@@ -632,7 +632,7 @@ stay private */
                                             width: 50.0,
                                             height: 50.0,
                                             decoration: BoxDecoration(
-                                              color: Color(0x4AEBE5F2),
+                                              color: AppPalette.c(0x4AEBE5F2),
                                               borderRadius:
                                                   BorderRadius.circular(20.0),
                                               shape: BoxShape.rectangle,
@@ -753,7 +753,7 @@ stay private */
                                       width: 130.0,
                                       height: 100.0,
                                       decoration: BoxDecoration(
-                                        color: Color(0x4AEBE5F2),
+                                        color: AppPalette.c(0x4AEBE5F2),
                                         borderRadius: BorderRadius.only(
                                           topLeft: Radius.circular(300.0),
                                         ),
@@ -852,7 +852,7 @@ stay private */
                                             width: 50.0,
                                             height: 50.0,
                                             decoration: BoxDecoration(
-                                              color: Color(0x4AEBE5F2),
+                                              color: AppPalette.c(0x4AEBE5F2),
                                               borderRadius:
                                                   BorderRadius.circular(20.0),
                                               shape: BoxShape.rectangle,
@@ -968,7 +968,7 @@ stay private */
                                       width: 130.0,
                                       height: 100.0,
                                       decoration: BoxDecoration(
-                                        color: Color(0x4AEBE5F2),
+                                        color: AppPalette.c(0x4AEBE5F2),
                                         borderRadius: BorderRadius.only(
                                           topLeft: Radius.circular(300.0),
                                         ),

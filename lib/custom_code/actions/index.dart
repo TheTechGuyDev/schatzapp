@@ -247,3 +247,4 @@ export '/custom_code/actions/server_error_text.dart'
     show serverErrorText, showServerError, isBannedAuthError, kAccountSuspendedMessage;
 export '/custom_code/actions/story_video_edits.dart'
     show StoryVideoEdit, StoryVideoEdits, storyVideoFrame;
+export 'story_prefs.dart' show StoryOwnerPrefs, defaultStoryHours, resetStoryDraftDuration, tagStoryLocation, storyLocation;

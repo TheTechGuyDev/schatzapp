@@ -122,7 +122,7 @@ class _HideFromPickerState extends State<HideFromPicker> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.black12,
+                color: AppPalette.black12,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),

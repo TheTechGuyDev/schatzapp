@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -558,13 +559,13 @@ class _MediaLinksFilesViewState extends State<MediaLinksFilesView>
                     e.url,
                     fit: BoxFit.cover,
                     filterQuality: FilterQuality.high,
-                    errorBuilder: (_, __, ___) => const ColoredBox(
-                      color: Colors.black12,
-                      child: Icon(Icons.broken_image, color: Colors.black38),
+                    errorBuilder: (_, __, ___) => ColoredBox(
+                      color: AppPalette.black12,
+                      child: Icon(Icons.broken_image, color: AppPalette.black38),
                     ),
                     loadingBuilder: (c, child, p) => p == null
                         ? child
-                        : const ColoredBox(color: Colors.black12),
+                        : ColoredBox(color: AppPalette.black12),
                   ),
             if (e.isVideo)
               Center(
@@ -586,7 +587,7 @@ class _MediaLinksFilesViewState extends State<MediaLinksFilesView>
                   width: 24,
                   height: 24,
                   decoration: BoxDecoration(
-                    color: picked ? _purple : Colors.black26,
+                    color: picked ? _purple : AppPalette.black26,
                     shape: BoxShape.circle,
                     border: Border.all(color: Colors.white, width: 2),
                   ),

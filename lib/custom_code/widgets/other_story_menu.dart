@@ -43,6 +43,7 @@ class _OtherStoryMenuState extends State<OtherStoryMenu> {
   @override
   void initState() {
     super.initState();
+    actions.StoryOwnerPrefs.tick.addListener(_onPrefs);
     _loadSubscription();
   }
 
@@ -194,9 +195,21 @@ class _OtherStoryMenuState extends State<OtherStoryMenu> {
     );
   }
 
+  void _onPrefs() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    actions.StoryOwnerPrefs.tick.removeListener(_onPrefs);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final canSave = widget.item != null;
+    // Only when the owner allows downloads (Story Settings).
+    final canSave = widget.item != null &&
+        actions.StoryOwnerPrefs.allowsDownload(widget.ownerId);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => Navigator.of(context).pop(),

@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/supabase/supabase.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
@@ -158,7 +159,7 @@ class StoryLinkPreview extends StatelessWidget {
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
-                            Container(color: Colors.black26),
+                            Container(color: AppPalette.black26),
                             if (image.isNotEmpty)
                               cachedNetworkImage(
                                 image,

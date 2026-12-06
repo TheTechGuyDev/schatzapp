@@ -119,7 +119,7 @@ class _DoNotDisturbSheetState extends State<DoNotDisturbSheet> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
           decoration: BoxDecoration(
-            color: _enabled ? _tint : const Color(0xFFF5F5F7),
+            color: _enabled ? _tint : AppPalette.c(0xFFF5F5F7),
             borderRadius: BorderRadius.circular(16),
           ),
           child: Column(
@@ -165,7 +165,7 @@ class _DoNotDisturbSheetState extends State<DoNotDisturbSheet> {
                     width: 44,
                     height: 4,
                     decoration: BoxDecoration(
-                        color: const Color(0xFFD9D9DE),
+                        color: AppPalette.c(0xFFD9D9DE),
                         borderRadius: BorderRadius.circular(2)),
                   ),
                 ),

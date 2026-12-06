@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -1053,7 +1054,7 @@ class _GiftcardpurchaseWidgetState extends State<GiftcardpurchaseWidget> {
                                             elevation: 0.0,
                                             borderRadius:
                                                 BorderRadius.circular(25.0),
-                                            disabledColor: Color(0xFFD7D8D9),
+                                            disabledColor: AppPalette.c(0xFFD7D8D9),
                                             disabledTextColor:
                                                 FlutterFlowTheme.of(context)
                                                     .primary,

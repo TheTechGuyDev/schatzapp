@@ -201,7 +201,9 @@ Future<void> postStoryDraft(String userId) async {
   FFAppState().storyDraftCaptions = [];
   FFAppState().storyDraftCarousel = [];
   FFAppState().storyDraftEditingIndex = -1;
-  FFAppState().storyDraftDurationHours = 24;
+  // Next story starts again from the default in Story Settings (a
+  // duration picked for this story only applied to this story).
+  unawaited(resetStoryDraftDuration());
   FFAppState().storyDraftCommentsEnabled = true;
   FFAppState().pendingStoryTaggedUserIds = [];
   FFAppState().pendingStoryImagePaths = [];

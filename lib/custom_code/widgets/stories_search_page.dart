@@ -142,7 +142,7 @@ class _StoriesSearchPageState extends State<StoriesSearchPage> {
                       onPressed: _ctrl.clear,
                     ),
               filled: true,
-              fillColor: const Color(0xFFF2F0F5),
+              fillColor: AppPalette.c(0xFFF2F0F5),
               contentPadding: const EdgeInsets.symmetric(vertical: 10),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(24),
@@ -168,8 +168,8 @@ class _StoriesSearchPageState extends State<StoriesSearchPage> {
           : ListView.separated(
               padding: const EdgeInsets.symmetric(vertical: 8),
               itemCount: results.length,
-              separatorBuilder: (_, __) => const Divider(
-                  height: 1, indent: 84, color: Color(0xFFEDEDED)),
+              separatorBuilder: (_, __) => Divider(
+                  height: 1, indent: 84, color: AppPalette.c(0xFFEDEDED)),
               itemBuilder: (context, i) {
                 final g = results[i];
                 final p = _profiles[g.userId] ?? const {};
@@ -184,7 +184,7 @@ class _StoriesSearchPageState extends State<StoriesSearchPage> {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: g.hasUnviewed ? _purple : const Color(0xFFCFCFCF),
+                        color: g.hasUnviewed ? _purple : AppPalette.c(0xFFCFCFCF),
                         width: 2.5,
                       ),
                     ),

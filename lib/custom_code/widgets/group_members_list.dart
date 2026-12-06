@@ -292,7 +292,7 @@ class _GroupMembersListState extends State<GroupMembersList> {
                               fontFamily: 'FontAwesomeRegular',
                               fontPackage: 'font_awesome_flutter')),
                           size: 21,
-                          color: isContact ? _purple : Colors.black26),
+                          color: isContact ? _purple : AppPalette.black26),
                     ),
                   ),
                 if (canManage)

@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/chat/list_of_countries/list_of_countries_widget.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
@@ -956,7 +957,7 @@ class _DataWidgetState extends State<DataWidget> {
                                   ),
                               elevation: 0.0,
                               borderRadius: BorderRadius.circular(25.0),
-                              disabledColor: Color(0xFFD2D0D3),
+                              disabledColor: AppPalette.c(0xFFD2D0D3),
                               disabledTextColor:
                                   FlutterFlowTheme.of(context).primary,
                             ),

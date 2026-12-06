@@ -183,7 +183,7 @@ class _WalletTransactionsListState extends State<WalletTransactionsList> {
         onSelected: (_) => setState(() => _monthOffset = offset),
         selectedColor: FlutterFlowTheme.of(context).primary,
         labelStyle: TextStyle(
-          color: on ? Colors.white : const Color(0xFF111827),
+          color: on ? Colors.white : AppPalette.c(0xFF111827),
           fontWeight: FontWeight.w600,
           fontSize: 13,
         ),
@@ -202,7 +202,7 @@ class _WalletTransactionsListState extends State<WalletTransactionsList> {
         onSelected: (_) => setState(() => _filter = key),
         selectedColor: FlutterFlowTheme.of(context).primary,
         labelStyle: TextStyle(
-          color: on ? Colors.white : const Color(0xFF111827),
+          color: on ? Colors.white : AppPalette.c(0xFF111827),
           fontWeight: FontWeight.w600,
           fontSize: 13,
         ),
@@ -312,10 +312,10 @@ class _WalletTransactionsListState extends State<WalletTransactionsList> {
                                       _label(type),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                           fontSize: 14,
                                           fontWeight: FontWeight.w700,
-                                          color: Color(0xFF111827)),
+                                          color: AppPalette.c(0xFF111827)),
                                     ),
                                     const SizedBox(height: 3),
                                     _Subtitle(type: type, meta: meta),

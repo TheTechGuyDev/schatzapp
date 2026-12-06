@@ -25,7 +25,8 @@ Future<StorySettingsRow> getOrCreateStorySettings(
     'view_visibility': 'everyone',
     'allow_download': true,
     'allow_replies': true,
-    'show_location': true,
+    // Location is only added when the person turns it on.
+    'show_location': false,
   });
 }
 // Set your action name, define your arguments and return parameter,

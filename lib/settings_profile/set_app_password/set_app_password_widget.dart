@@ -133,7 +133,7 @@ class _SetAppPasswordWidgetState extends State<SetAppPasswordWidget> {
                               width: 95.0,
                               height: 95.0,
                               decoration: BoxDecoration(
-                                color: Color(0xFFE9E2ED),
+                                color: AppPalette.c(0xFFE9E2ED),
                                 boxShadow: [
                                   BoxShadow(
                                     blurRadius: 40.0,

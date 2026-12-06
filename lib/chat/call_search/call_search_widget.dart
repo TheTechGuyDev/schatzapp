@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/supabase/supabase.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -86,7 +87,7 @@ class _CallSearchWidgetState extends State<CallSearchWidget> {
                                   width: double.infinity,
                                   height: 45.0,
                                   decoration: BoxDecoration(
-                                    color: Color(0x2CE0E3E7),
+                                    color: AppPalette.c(0x2CE0E3E7),
                                     borderRadius: BorderRadius.circular(22.0),
                                     border: Border.all(
                                       color: Color(0xFFB0C2D0),
@@ -285,7 +286,7 @@ class _CallSearchWidgetState extends State<CallSearchWidget> {
                                   width: 45.0,
                                   height: 45.0,
                                   decoration: BoxDecoration(
-                                    color: Color(0x2CE0E3E7),
+                                    color: AppPalette.c(0x2CE0E3E7),
                                     shape: BoxShape.circle,
                                     border: Border.all(
                                       color: Color(0xFFB0C2D0),

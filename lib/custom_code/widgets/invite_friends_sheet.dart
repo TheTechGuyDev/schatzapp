@@ -112,7 +112,7 @@ class _InviteFriendsSheetState extends State<InviteFriendsSheet> {
                       style: const TextStyle(
                           color: _purple, fontWeight: FontWeight.w700)),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Color(0xFFD9CCEB)),
+                    side: BorderSide(color: AppPalette.c(0xFFD9CCEB)),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(26)),
                   ),
@@ -136,7 +136,7 @@ class _InviteFriendsSheetState extends State<InviteFriendsSheet> {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-                color: const Color(0xFFDADADA),
+                color: AppPalette.c(0xFFDADADA),
                 borderRadius: BorderRadius.circular(2)),
           ),
           const SizedBox(height: 18),
@@ -166,7 +166,7 @@ class _InviteFriendsSheetState extends State<InviteFriendsSheet> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
               decoration: BoxDecoration(
-                color: const Color(0xFFF6F3F9),
+                color: AppPalette.c(0xFFF6F3F9),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Row(

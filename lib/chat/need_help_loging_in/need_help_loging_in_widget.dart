@@ -42,7 +42,7 @@ class _NeedHelpLogingInWidgetState extends State<NeedHelpLogingInWidget>
             curve: Curves.easeInOut,
             delay: 0.0.ms,
             duration: 2000.0.ms,
-            color: Color(0x80FFFFFF),
+            color: AppPalette.c(0x80FFFFFF),
             angle: 0.524,
           ),
         ],
@@ -55,7 +55,7 @@ class _NeedHelpLogingInWidgetState extends State<NeedHelpLogingInWidget>
             curve: Curves.easeInOut,
             delay: 0.0.ms,
             duration: 2000.0.ms,
-            color: Color(0x80FFFFFF),
+            color: AppPalette.c(0x80FFFFFF),
             angle: 0.524,
           ),
         ],
@@ -381,7 +381,7 @@ class _NeedHelpLogingInWidgetState extends State<NeedHelpLogingInWidget>
                           ),
                           Divider(
                             thickness: 1.0,
-                            color: Color(0xFFEAE6F9),
+                            color: AppPalette.c(0xFFEAE6F9),
                           ),
                           Padding(
                             padding: EdgeInsetsDirectional.fromSTEB(
@@ -715,7 +715,7 @@ class _NeedHelpLogingInWidgetState extends State<NeedHelpLogingInWidget>
                                   width: double.infinity,
                                   height: 35.0,
                                   decoration: BoxDecoration(
-                                    color: Color(0xFFEAE6F9),
+                                    color: AppPalette.c(0xFFEAE6F9),
                                     borderRadius: BorderRadius.circular(18.0),
                                   ),
                                   child: Align(

@@ -71,7 +71,7 @@ class _UserAvatarWidgetState extends State<UserAvatarWidget> {
     if (_blocked) {
       return CircleAvatar(
         radius: r,
-        backgroundColor: const Color(0xFFE0E0E0),
+        backgroundColor: AppPalette.c(0xFFE0E0E0),
         child:
             Icon(Icons.person, color: const Color(0xFF9E9E9E), size: r * 1.2),
       );

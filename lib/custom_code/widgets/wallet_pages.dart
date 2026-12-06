@@ -26,8 +26,8 @@ import '/wallet/wallet_p_i_n/wallet_p_i_n_widget.dart';
 const _wPurple = Color(0xFF935CCC);
 Color get _wInk => AppPalette.c(0xFF111B21);
 Color get _wSoft => AppPalette.c(0xFF667781);
-const _wTint = Color(0xFFF3EEF9);
-const _wLine = Color(0xFFECE7F3);
+Color get _wTint => AppPalette.c(0xFFF3EEF9);
+Color get _wLine => AppPalette.c(0xFFECE7F3);
 
 String _sfz(num v) => NumberFormat('#,##0.##').format(v);
 
@@ -192,7 +192,7 @@ class _WalletDonationViewState extends State<WalletDonationView> {
                       style: OutlinedButton.styleFrom(
                           minimumSize: const Size.fromHeight(50),
                           shape: const StadiumBorder(),
-                          side: const BorderSide(color: _wLine)),
+                          side: BorderSide(color: _wLine)),
                       child: Text(tr('Recheck'),
                           style: TextStyle(color: _wInk)),
                     ),
@@ -440,10 +440,10 @@ class _WalletDonationViewState extends State<WalletDonationView> {
               fillColor: AppPalette.surface,
               border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(30),
-                  borderSide: const BorderSide(color: _wLine)),
+                  borderSide: BorderSide(color: _wLine)),
               enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(30),
-                  borderSide: const BorderSide(color: _wLine)),
+                  borderSide: BorderSide(color: _wLine)),
             ),
           ),
         ],
@@ -846,7 +846,7 @@ class WalletHelpView extends StatelessWidget {
               child: ListTile(
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(18),
-                    side: const BorderSide(color: _wLine)),
+                    side: BorderSide(color: _wLine)),
                 onTap: r.$4,
                 leading: CircleAvatar(
                     backgroundColor: _wTint,
@@ -991,7 +991,7 @@ class _WalletLimitsViewState extends State<WalletLimitsView> {
             padding: const EdgeInsets.all(14),
             margin: const EdgeInsets.only(bottom: 14),
             decoration: BoxDecoration(
-              color: verified ? const Color(0xFFE8F8EE) : _wTint,
+              color: verified ? AppPalette.c(0xFFE8F8EE) : _wTint,
               borderRadius: BorderRadius.circular(18),
             ),
             child: Row(

@@ -2732,7 +2732,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                     width: 30.0,
                                                     height: 32.0,
                                                     decoration: BoxDecoration(
-                                                      color: Color(0xFFDFFDE3),
+                                                      color: AppPalette.c(0xFFDFFDE3),
                                                       borderRadius:
                                                           BorderRadius.circular(
                                                               9.0),

@@ -324,7 +324,7 @@ class _TwoStepVerificationPageState extends State<TwoStepVerificationPage> {
                       onPressed: _turnOff,
                       style: OutlinedButton.styleFrom(
                         foregroundColor: const Color(0xFFE0245E),
-                        side: const BorderSide(color: Color(0xFFF3C6D3)),
+                        side: BorderSide(color: AppPalette.c(0xFFF3C6D3)),
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(27)),
                       ),

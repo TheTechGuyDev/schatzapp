@@ -23,7 +23,7 @@ const _kPurple = Color(0xFF935CCC);
 const _kPurpleDark = Color(0xFF6E3FA8);
 Color get _kInk => AppPalette.c(0xFF111B21);
 Color get _kSoft => AppPalette.c(0xFF667781);
-const _kTint = Color(0xFFF3EEF9);
+Color get _kTint => AppPalette.c(0xFFF3EEF9);
 
 /// Start a scheduled call from anywhere (list or reminder).
 Future<void> _startScheduled(
@@ -387,7 +387,7 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
     return Container(
       width: widget.width,
       height: widget.height,
-      color: const Color(0xFFF8F6FB),
+      color: AppPalette.c(0xFFF8F6FB),
       child: Column(
         children: [
           _header(),
@@ -500,7 +500,7 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
             width: 96,
             height: 96,
             decoration:
-                const BoxDecoration(color: _kTint, shape: BoxShape.circle),
+                BoxDecoration(color: _kTint, shape: BoxShape.circle),
             child: const Icon(Icons.calendar_month_rounded,
                 color: _kPurple, size: 46),
           ),
@@ -568,7 +568,7 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
         color: AppPalette.surface,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
-            color: dueSoon ? _kPurple : const Color(0xFFECE7F3),
+            color: dueSoon ? _kPurple : AppPalette.c(0xFFECE7F3),
             width: dueSoon ? 1.6 : 1),
         boxShadow: [
           BoxShadow(
@@ -655,8 +655,8 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
                               horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
                             color: dueSoon
-                                ? const Color(0xFFE8F8EE)
-                                : const Color(0xFFF2F2F5),
+                                ? AppPalette.c(0xFFE8F8EE)
+                                : AppPalette.c(0xFFF2F2F5),
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(_countdown(at),
@@ -914,8 +914,8 @@ class _ScheduleSheetState extends State<_ScheduleSheet> {
           BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.92),
       padding: EdgeInsets.fromLTRB(
           20, 10, 20, MediaQuery.of(context).viewInsets.bottom + 20),
-      decoration: const BoxDecoration(
-        color: Color(0xFFF8F6FB),
+      decoration: BoxDecoration(
+        color: AppPalette.c(0xFFF8F6FB),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SingleChildScrollView(
@@ -928,7 +928,7 @@ class _ScheduleSheetState extends State<_ScheduleSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                    color: const Color(0xFFD5CFDD),
+                    color: AppPalette.c(0xFFD5CFDD),
                     borderRadius: BorderRadius.circular(2)),
               ),
             ),

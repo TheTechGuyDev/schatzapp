@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
@@ -434,7 +435,7 @@ class _StoryDurationWidgetState extends State<StoryDurationWidget> {
                                     width: 80.0,
                                     height: 25.0,
                                     decoration: BoxDecoration(
-                                      color: Color(0xBCE9EDEF),
+                                      color: AppPalette.c(0xBCE9EDEF),
                                       borderRadius: BorderRadius.circular(20.0),
                                       border: Border.all(
                                         color: FlutterFlowTheme.of(context)

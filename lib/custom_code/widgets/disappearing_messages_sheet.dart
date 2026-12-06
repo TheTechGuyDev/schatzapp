@@ -133,7 +133,7 @@ class _DisappearingMessagesSheetState extends State<DisappearingMessagesSheet> {
               width: 44,
               height: 4,
               decoration: BoxDecoration(
-                  color: const Color(0xFFD9D9DE),
+                  color: AppPalette.c(0xFFD9D9DE),
                   borderRadius: BorderRadius.circular(2)),
             ),
           ),

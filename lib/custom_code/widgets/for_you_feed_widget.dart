@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -964,7 +965,7 @@ class _ForYouCardState extends State<_ForYouCard> {
 
   Widget _buildImageMedia(StoryItemStruct item) {
     if (item.mediaUrl.isEmpty) {
-      return Container(color: Colors.black12);
+      return Container(color: AppPalette.black12);
     }
     return cachedNetworkImage(
       item.mediaUrl,

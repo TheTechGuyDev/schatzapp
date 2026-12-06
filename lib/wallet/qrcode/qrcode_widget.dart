@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -105,7 +106,7 @@ class _QrcodeWidgetState extends State<QrcodeWidget> {
                       width: 100.0,
                       height: 100.0,
                       decoration: BoxDecoration(
-                        color: Color(0xFFDCDAEE),
+                        color: AppPalette.c(0xFFDCDAEE),
                         boxShadow: [
                           BoxShadow(
                             color: FlutterFlowTheme.of(context).primary,

@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
@@ -103,10 +104,13 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
     });
   }
 
+  void _onOwnerPrefs() => safeSetState(() {});
+
   @override
   void initState() {
     super.initState();
     _model = createModel(context, () => UsersStoryModel());
+    actions.StoryOwnerPrefs.tick.addListener(_onOwnerPrefs);
 
     _model.textController ??= TextEditingController();
     _model.textFieldFocusNode ??= FocusNode();
@@ -172,6 +176,7 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
 
   @override
   void dispose() {
+    actions.StoryOwnerPrefs.tick.removeListener(_onOwnerPrefs);
     custom_widgets.StoryPlayer.hold.value = false;
     _model.dispose();
 
@@ -438,6 +443,60 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                                     ],
                                                   ),
                                                 ),
+                                                // Place (Story Settings > Show Location).
+                                                FutureBuilder<String>(
+                                                  future: actions.storyLocation(
+                                                      FFAppState()
+                                                              .friendsStoriesList
+                                                              .elementAtOrNull(
+                                                                  widget
+                                                                      .groupIndex!)
+                                                              ?.items
+                                                              .elementAtOrNull(_model
+                                                                  .currentStoryItemIndex)
+                                                              ?.id ??
+                                                          ''),
+                                                  builder: (context, snap) {
+                                                    final place =
+                                                        snap.data ?? '';
+                                                    if (place.isEmpty) {
+                                                      return const SizedBox
+                                                          .shrink();
+                                                    }
+                                                    return Row(
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      children: [
+                                                        const Icon(
+                                                            Icons
+                                                                .location_on_outlined,
+                                                            color: Colors.white,
+                                                            size: 13),
+                                                        const SizedBox(width: 2),
+                                                        Flexible(
+                                                          child: Text(place,
+                                                              maxLines: 1,
+                                                              overflow:
+                                                                  TextOverflow
+                                                                      .ellipsis,
+                                                              style:
+                                                                  const TextStyle(
+                                                                color:
+                                                                    Colors.white,
+                                                                fontSize: 11.5,
+                                                                shadows: [
+                                                                  Shadow(
+                                                                      blurRadius:
+                                                                          2,
+                                                                      color: Colors
+                                                                          .black54)
+                                                                ],
+                                                              )),
+                                                        ),
+                                                      ],
+                                                    );
+                                                  },
+                                                ),
                                               ].divide(SizedBox(height: 5.0)),
                                             ),
                                           ),
@@ -504,9 +563,7 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                             ),
                                             child: Icon(
                                               Icons.keyboard_control,
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .secondaryBackground,
+                                              color: Colors.white,
                                               size: 24.0,
                                             ),
                                           ),
@@ -534,9 +591,7 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                             ),
                                             child: Icon(
                                               Icons.close,
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .secondaryBackground,
+                                              color: Colors.white,
                                               size: 24.0,
                                             ),
                                           ),
@@ -549,7 +604,7 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                               Container(
                                 height: 80.0,
                                 decoration: BoxDecoration(
-                                  color: Color(0x7FE0E3E7),
+                                  color: AppPalette.c(0x7FE0E3E7),
                                   borderRadius: BorderRadius.only(
                                     topLeft: Radius.circular(25.0),
                                     topRight: Radius.circular(25.0),
@@ -578,12 +633,21 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                                         .elementAtOrNull(_model
                                                             .currentStoryItemIndex))
                                                     ?.commentsEnabled ==
-                                                true)
+                                                true &&
+                                                // Owner allows replies (Story Settings).
+                                                actions.StoryOwnerPrefs
+                                                    .allowsReplies(FFAppState()
+                                                            .friendsStoriesList
+                                                            .elementAtOrNull(
+                                                                widget
+                                                                    .groupIndex!)
+                                                            ?.userId ??
+                                                        ''))
                                               Expanded(
                                                 child: Container(
                                                   width: double.infinity,
                                                   decoration: BoxDecoration(
-                                                    color: Color(0x7FE0E3E7),
+                                                    color: AppPalette.c(0x7FE0E3E7),
                                                     borderRadius:
                                                         BorderRadius.circular(
                                                             30.0),
@@ -870,8 +934,8 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                                   decoration: BoxDecoration(
                                                     color: _myReactions
                                                             .contains('laugh')
-                                                        ? Color(0xFFE6D9F5)
-                                                        : Color(0x7FE0E3E7),
+                                                        ? AppPalette.c(0xFFE6D9F5)
+                                                        : AppPalette.c(0x7FE0E3E7),
                                                     shape: BoxShape.circle,
                                                     border: Border.all(
                                                       color:
@@ -999,8 +1063,8 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                                     color:
                                                         _myReactions.contains(
                                                                 'favorite')
-                                                            ? Color(0xFFE6D9F5)
-                                                            : Color(0x7FE0E3E7),
+                                                            ? AppPalette.c(0xFFE6D9F5)
+                                                            : AppPalette.c(0x7FE0E3E7),
                                                     shape: BoxShape.circle,
                                                     border: Border.all(
                                                       color:
@@ -1127,8 +1191,8 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                                   decoration: BoxDecoration(
                                                     color: _myReactions
                                                             .contains('peace')
-                                                        ? Color(0xFFE6D9F5)
-                                                        : Color(0x7FE0E3E7),
+                                                        ? AppPalette.c(0xFFE6D9F5)
+                                                        : AppPalette.c(0x7FE0E3E7),
                                                     shape: BoxShape.circle,
                                                     border: Border.all(
                                                       color:

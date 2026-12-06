@@ -362,7 +362,7 @@ class _CloseAccountViewState extends State<CloseAccountView> {
       Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: warning ? const Color(0xFFFDE8E8) : _cTint,
+          color: warning ? AppPalette.c(0xFFFDE8E8) : _cTint,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
@@ -517,7 +517,7 @@ class _CloseAccountViewState extends State<CloseAccountView> {
                 style: TextStyle(color: _cPurple, fontWeight: FontWeight.w600)),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(52),
-              side: const BorderSide(color: Color(0xFFD9CCEB)),
+              side: BorderSide(color: AppPalette.c(0xFFD9CCEB)),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(26)),
             ),
@@ -634,7 +634,7 @@ class _CloseAccountViewState extends State<CloseAccountView> {
               child: Container(
                 height: 52,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE8EAED),
+                  color: AppPalette.c(0xFFE8EAED),
                   borderRadius: BorderRadius.circular(26),
                 ),
                 child: Row(

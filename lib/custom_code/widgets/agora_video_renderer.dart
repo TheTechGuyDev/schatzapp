@@ -31,21 +31,12 @@ class AgoraVideoRenderer extends StatefulWidget {
 
 class _AgoraVideoRendererState extends State<AgoraVideoRenderer> {
   bool _engineReady = false;
-  Timer? _debugTimer;
+  VideoViewController? _controller;
 
   @override
   void initState() {
     super.initState();
     _waitForEngine();
-    _debugTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() {});
-    });
-  }
-
-  @override
-  void dispose() {
-    _debugTimer?.cancel();
-    super.dispose();
   }
 
   Future<void> _waitForEngine() async {
@@ -71,10 +62,15 @@ class _AgoraVideoRendererState extends State<AgoraVideoRenderer> {
         child: Stack(
           fit: StackFit.expand,
           children: [
+            // One view for the whole call (rebuilding it caused flicker),
+            // filling the whole shape (no black bars at the sides).
             AgoraVideoView(
-              controller: VideoViewController(
+              controller: _controller ??= VideoViewController(
                 rtcEngine: engine,
-                canvas: const VideoCanvas(uid: 0),
+                canvas: const VideoCanvas(
+                  uid: 0,
+                  renderMode: RenderModeType.renderModeHidden,
+                ),
               ),
             ),
           ],

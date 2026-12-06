@@ -75,7 +75,7 @@ class _ExitGroupWidgetState extends State<ExitGroupWidget> {
                       children: [
                         Padding(
                           padding: EdgeInsetsDirectional.fromSTEB(
-                              20.0, 0.0, 0.0, 0.0),
+                              0.0, 0.0, 0.0, 0.0),
                           child: Text(
                             valueOrDefault<String>(
                               'Exit group: ${widget.groupNameParam}',
@@ -252,19 +252,6 @@ class _ExitGroupWidgetState extends State<ExitGroupWidget> {
                       ),
                     ],
                   ),
-                ),
-                Divider(
-                  thickness: 1.0,
-                  color: FlutterFlowTheme.of(context).alternate,
-                ),
-              ],
-            ),
-            Column(
-              mainAxisSize: MainAxisSize.max,
-              children: [
-                Divider(
-                  thickness: 1.0,
-                  color: FlutterFlowTheme.of(context).alternate,
                 ),
               ],
             ),

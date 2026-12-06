@@ -24,7 +24,7 @@ import '/auth/supabase_auth/auth_util.dart';
 const _cxPurple = Color(0xFF935CCC);
 Color get _cxInk => AppPalette.c(0xFF111B21);
 Color get _cxSoft => AppPalette.c(0xFF667781);
-const _cxLine = Color(0xFFECE7F3);
+Color get _cxLine => AppPalette.c(0xFFECE7F3);
 
 void _cxSay(BuildContext context, String t) {
   final ctx = appNavigatorKey.currentContext ?? context;
@@ -300,7 +300,7 @@ class _ContactPickerSheetState extends State<_ContactPickerSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                  color: const Color(0xFFDADADA),
+                  color: AppPalette.c(0xFFDADADA),
                   borderRadius: BorderRadius.circular(2))),
           const SizedBox(height: 12),
           Text(tr('Share a contact'),
@@ -313,7 +313,7 @@ class _ContactPickerSheetState extends State<_ContactPickerSheet> {
               hintText: tr('Search name or number'),
               prefixIcon: Icon(Icons.search, color: _cxSoft),
               filled: true,
-              fillColor: const Color(0xFFF2F0F5),
+              fillColor: AppPalette.c(0xFFF2F0F5),
               contentPadding: const EdgeInsets.symmetric(vertical: 10),
               border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(26),
@@ -324,14 +324,14 @@ class _ContactPickerSheetState extends State<_ContactPickerSheet> {
             const SizedBox(height: 8),
             ListTile(
               onTap: _fromDevice,
-              leading: const CircleAvatar(
-                  backgroundColor: Color(0xFFF3EEF9),
+              leading: CircleAvatar(
+                  backgroundColor: AppPalette.c(0xFFF3EEF9),
                   child: Icon(Icons.contact_phone_outlined, color: _cxPurple)),
               title: Text(tr('Pick from phone contacts'),
                   style: TextStyle(fontWeight: FontWeight.w600)),
             ),
           ],
-          const Divider(height: 1, color: _cxLine),
+          Divider(height: 1, color: _cxLine),
           Expanded(
             child: _loading
                 ? const Center(
@@ -352,7 +352,7 @@ class _ContactPickerSheetState extends State<_ContactPickerSheet> {
                               'phone': c['phone']!,
                             }),
                             leading: CircleAvatar(
-                              backgroundColor: const Color(0xFFF3EEF9),
+                              backgroundColor: AppPalette.c(0xFFF3EEF9),
                               child: Text(
                                   name.isNotEmpty ? name[0].toUpperCase() : '?',
                                   style: const TextStyle(
@@ -469,7 +469,7 @@ class _ScheduleMessageSheetState extends State<_ScheduleMessageSheet> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                      color: const Color(0xFFDADADA),
+                      color: AppPalette.c(0xFFDADADA),
                       borderRadius: BorderRadius.circular(2))),
             ),
             const SizedBox(height: 12),
@@ -484,7 +484,7 @@ class _ScheduleMessageSheetState extends State<_ScheduleMessageSheet> {
               decoration: InputDecoration(
                 hintText: tr('Write your message'),
                 filled: true,
-                fillColor: const Color(0xFFF6F3F9),
+                fillColor: AppPalette.c(0xFFF6F3F9),
                 border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(20),
                     borderSide: BorderSide.none),
@@ -511,7 +511,7 @@ class _ScheduleMessageSheetState extends State<_ScheduleMessageSheet> {
                         style: TextStyle(color: _cxInk)),
                     style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(48),
-                        side: const BorderSide(color: _cxLine)),
+                        side: BorderSide(color: _cxLine)),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -528,7 +528,7 @@ class _ScheduleMessageSheetState extends State<_ScheduleMessageSheet> {
                         style: TextStyle(color: _cxInk)),
                     style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(48),
-                        side: const BorderSide(color: _cxLine)),
+                        side: BorderSide(color: _cxLine)),
                   ),
                 ),
               ],

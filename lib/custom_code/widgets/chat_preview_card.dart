@@ -226,7 +226,7 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
   }
 
   Widget _divider() =>
-      const Divider(height: 1, thickness: 1, color: Color(0xFFEDEDED));
+      Divider(height: 1, thickness: 1, color: AppPalette.c(0xFFEDEDED));
 
   Widget _dateChip(DateTime d) {
     return Padding(
@@ -262,7 +262,7 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
                   height: 150,
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => Container(
-                      width: 170, height: 150, color: Colors.black12)),
+                      width: 170, height: 150, color: AppPalette.black12)),
               if (urls.length > 1)
                 Container(
                   margin: const EdgeInsets.all(6),
@@ -696,7 +696,7 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
                               style: const TextStyle(
                                   fontWeight: FontWeight.bold, fontSize: 15)),
                         ),
-                        const Icon(Icons.chevron_right, color: Colors.black38),
+                        Icon(Icons.chevron_right, color: AppPalette.black38),
                       ],
                     ),
                   ),

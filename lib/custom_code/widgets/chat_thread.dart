@@ -3176,8 +3176,7 @@ class _MessageBubble extends StatelessWidget {
         borderRadius: BorderRadius.circular(15.0),
         border: Border.all(color: FlutterFlowTheme.of(context).alternate),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Stack(
         children: [
           Align(
             alignment: AlignmentDirectional(1.0, -1.0),
@@ -3187,8 +3186,9 @@ class _MessageBubble extends StatelessWidget {
               child: amountBlock,
             ),
           ),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 21.0),
+          // Centred inside the white "SCHATZ CODE" box (below its label).
+          Align(
+            alignment: const Alignment(0.0, 0.60),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -3210,7 +3210,8 @@ class _MessageBubble extends StatelessWidget {
                     );
                   },
                   child: Padding(
-                    padding: const EdgeInsets.all(10.0),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10.0, vertical: 4.0),
                     child: FaIcon(
                       FaIconData(const IconData(0xf0c5,
                           fontFamily: 'FontAwesomeRegular',

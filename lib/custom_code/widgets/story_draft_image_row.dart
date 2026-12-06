@@ -150,8 +150,11 @@ class _DraftVideoPreviewState extends State<_DraftVideoPreview> {
               child: Align(
                 alignment: Alignment(0, edit.textY * 2 - 1),
                 child: FittedBox(
-                  child: StoryTextLabel(
-                      text: edit.text, color: Color(edit.textColor)),
+                  child: Transform.scale(
+                    scale: edit.textScale,
+                    child: StoryTextLabel(
+                        text: edit.text, color: Color(edit.textColor)),
+                  ),
                 ),
               ),
             ),

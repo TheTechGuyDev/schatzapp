@@ -176,7 +176,7 @@ class _TransactionLeadIconState extends State<TransactionLeadIcon> {
       decoration: BoxDecoration(
         color: AppPalette.surface,
         shape: BoxShape.circle,
-        border: Border.all(color: const Color(0xFFE3E0EA), width: 1.5),
+        border: Border.all(color: AppPalette.c(0xFFE3E0EA), width: 1.5),
       ),
       child: ClipOval(child: content),
     );

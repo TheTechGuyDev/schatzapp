@@ -60,7 +60,7 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
 
   static const _ok = Color(0xFF1FA45B);
   Color get _green => FlutterFlowTheme.of(context).primary;
-  static const _ink = Color(0xFF111827);
+  static Color get _ink => AppPalette.c(0xFF111827);
   static Color get _muted => AppPalette.c(0xFF6B7280);
 
   @override
@@ -433,7 +433,7 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
                   Text(
                     name,
                     textAlign: TextAlign.right,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 13, color: _ink, fontWeight: FontWeight.w700),
                   ),
                 if (handle.trim().isNotEmpty)
@@ -498,7 +498,7 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
       height: 64,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: const Color(0xFFF3F4F6),
+        color: AppPalette.c(0xFFF3F4F6),
         border: Border.all(color: AppPalette.c(0xFFE5E7EB)),
       ),
       clipBehavior: Clip.antiAlias,
@@ -538,7 +538,7 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
         type == 'giftcard_received' ||
         type == 'topup';
     final isTransfer = type == 'send_money_out' || type == 'send_money_in';
-    const amountStyle =
+    final amountStyle =
         TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: _ink);
     final ok = status == 'completed' || status == 'success';
     final statusColor = ok
@@ -579,7 +579,7 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
                   _lead(),
                   const SizedBox(height: 10),
                   Text(_title,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                           color: _ink)),
@@ -592,7 +592,7 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
                       children: [
                         Text(positive ? '+' : '-', style: amountStyle),
                         if (isTransfer)
-                          const Padding(
+                          Padding(
                             padding: EdgeInsets.symmetric(horizontal: 2),
                             child: Icon(IconData(0xe900, fontFamily: 'Icomoon'),
                                 size: 24, color: _ink),
@@ -764,7 +764,7 @@ class _FriendPickerSheetState extends State<_FriendPickerSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                  color: const Color(0xFFD1D5DB),
+                  color: AppPalette.c(0xFFD1D5DB),
                   borderRadius: BorderRadius.circular(2))),
           Padding(
             padding: EdgeInsets.fromLTRB(16, 14, 16, 6),
@@ -783,7 +783,7 @@ class _FriendPickerSheetState extends State<_FriendPickerSheet> {
                 prefixIcon: const Icon(Icons.search),
                 isDense: true,
                 filled: true,
-                fillColor: const Color(0xFFF3F4F6),
+                fillColor: AppPalette.c(0xFFF3F4F6),
                 border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide.none),

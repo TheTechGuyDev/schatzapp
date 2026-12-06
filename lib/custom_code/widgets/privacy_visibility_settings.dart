@@ -144,7 +144,7 @@ class _PrivacyVisibilitySettingsState extends State<PrivacyVisibilitySettings> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(selected ? Icons.check_box : Icons.check_box_outline_blank,
-                color: selected ? _purple : Colors.black38, size: 26),
+                color: selected ? _purple : AppPalette.black38, size: 26),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -216,7 +216,7 @@ class _PrivacyVisibilitySettingsState extends State<PrivacyVisibilitySettings> {
               onPressed: busy ? null : () => _respond(n, false),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppPalette.black87,
-                side: const BorderSide(color: Color(0xFFD9D4DE)),
+                side: BorderSide(color: AppPalette.c(0xFFD9D4DE)),
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20)),
@@ -284,7 +284,7 @@ class _PrivacyVisibilitySettingsState extends State<PrivacyVisibilitySettings> {
               Padding(
                 padding: EdgeInsets.symmetric(vertical: 10),
                 child: Text(tr('No pending requests'),
-                    style: TextStyle(color: Colors.black45)),
+                    style: TextStyle(color: AppPalette.black45)),
               )
             else
               ..._requests.map(_requestRow),

@@ -369,7 +369,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
     } else if (row['is_online'] == true) {
       color = const Color(0xFF9E9E9E);
     } else {
-      color = const Color(0xFFE0E0E0);
+      color = AppPalette.c(0xFFE0E0E0);
     }
     return FaIcon(FontAwesomeIcons.dotCircle, size: 13, color: color);
   }
@@ -635,7 +635,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
                                         : Icons.radio_button_unchecked,
                                     color: isSelected
                                         ? const Color(0xFF935CCC)
-                                        : Colors.black26,
+                                        : AppPalette.black26,
                                   ),
                                 ),
                               if (row['type'] == 'group')
@@ -651,7 +651,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
                                 CircleAvatar(
                                   radius: 26,
                                   backgroundColor: isBlockedPeer
-                                      ? const Color(0xFFE0E0E0)
+                                      ? AppPalette.c(0xFFE0E0E0)
                                       : AppPalette.c(0xFFEFEBF2),
                                   backgroundImage: (!isBlockedPeer &&
                                           displayAvatar
@@ -720,7 +720,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
                                         fontSize: 11.5,
                                         color: unread > 0
                                             ? const Color(0xFF935CCC)
-                                            : Colors.black45,
+                                            : AppPalette.black45,
                                         fontWeight: unread > 0
                                             ? FontWeight.bold
                                             : FontWeight.normal,

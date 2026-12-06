@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/custom_code/widgets/index.dart' as custom_widgets;
@@ -87,7 +88,7 @@ class _ViewAllWalletTransactionWidgetState
                       width: 50.0,
                       height: 50.0,
                       decoration: BoxDecoration(
-                        color: Color(0x2CE0E3E7),
+                        color: AppPalette.c(0x2CE0E3E7),
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: FlutterFlowTheme.of(context).primaryBackground,

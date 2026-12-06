@@ -142,7 +142,7 @@ class _ShareToContactState extends State<ShareToContact> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.black12,
+                color: AppPalette.black12,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),

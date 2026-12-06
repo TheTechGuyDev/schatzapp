@@ -219,7 +219,7 @@ class _PrivacyGhostTogglesState extends State<PrivacyGhostToggles> {
       margin: const EdgeInsets.symmetric(horizontal: 32),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xF2333333),
+        color: AppPalette.c(0xF2333333),
         borderRadius: BorderRadius.circular(14),
       ),
       textStyle: const TextStyle(color: Colors.white, fontSize: 13, height: 1.4),

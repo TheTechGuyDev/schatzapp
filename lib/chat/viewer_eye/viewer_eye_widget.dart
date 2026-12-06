@@ -1,6 +1,7 @@
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
+import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/custom_code/actions/index.dart' as actions;
 import '/flutter_flow/custom_functions.dart' as functions;
 import 'package:easy_debounce/easy_debounce.dart';
@@ -83,7 +84,18 @@ class _ViewerEyeWidgetState extends State<ViewerEyeWidget> {
             }
             return false;
           },
-          child: Material(
+          child: GestureDetector(
+            // Swipe the sheet up to grow it, down to shrink it (also when
+            // the list is too short to scroll).
+            behavior: HitTestBehavior.translucent,
+            onVerticalDragUpdate: (d) {
+              if (d.delta.dy < -3 && !_expanded) {
+                safeSetState(() => _expanded = true);
+              } else if (d.delta.dy > 3 && _expanded) {
+                safeSetState(() => _expanded = false);
+              }
+            },
+            child: Material(
             color: Colors.transparent,
             elevation: 5.0,
             shape: RoundedRectangleBorder(
@@ -606,11 +618,17 @@ class _ViewerEyeWidgetState extends State<ViewerEyeWidget> {
                                         ),
                                       ],
                                     ),
-                                    Icon(
-                                      Icons.keyboard_control,
-                                      color: FlutterFlowTheme.of(context)
-                                          .primaryText,
-                                      size: 24.0,
+                                    // Same as Your story: their reactions +
+                                    // a message button.
+                                    custom_widgets.ViewerMoreButton(
+                                      key: ValueKey(
+                                          '${statusViewerItem.viewerId}_${widget.statusId}'),
+                                      viewerId: statusViewerItem.viewerId,
+                                      statusId: widget.statusId,
+                                      displayName: statusViewerItem.fullName,
+                                      avatarUrl: statusViewerItem.avatarUrl,
+                                      width: 40.0,
+                                      height: 40.0,
                                     ),
                                   ],
                                 ),
@@ -624,7 +642,7 @@ class _ViewerEyeWidgetState extends State<ViewerEyeWidget> {
                 ),
               ),
             ),
-          )),
+          ))),
     );
   }
 }
