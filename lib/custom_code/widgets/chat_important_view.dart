@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -78,7 +79,7 @@ class _ChatImportantViewState extends State<ChatImportantView> {
   String _chatAvatar = '';
   String _otherUserId = '';
   Color _ownColor = const Color(0xFF935CCC);
-  Color _otherColor = const Color(0xFFF0F0F0);
+  Color _otherColor = AppPalette.c(0xFFF0F0F0);
   List<_StarMsg> _items = [];
   final Map<String, String> _names = {};
 
@@ -358,8 +359,8 @@ class _ChatImportantViewState extends State<ChatImportantView> {
                   child: Container(
                     width: 44,
                     height: 44,
-                    decoration: const BoxDecoration(
-                        color: Colors.black54, shape: BoxShape.circle),
+                    decoration: BoxDecoration(
+                        color: AppPalette.black54, shape: BoxShape.circle),
                     child: const Icon(Icons.play_arrow_rounded,
                         color: Colors.white, size: 30),
                   ),
@@ -432,8 +433,10 @@ class _ChatImportantViewState extends State<ChatImportantView> {
 
   Widget _card(_StarMsg m) {
     final own = m.senderId == widget.currentUserId;
-    final bubble = own ? _ownColor : _otherColor;
-    final textColor = own ? Colors.white : Colors.black87;
+    final bubble = own
+        ? _ownColor
+        : (AppPalette.dark ? const Color(0xFF202C33) : _otherColor);
+    final textColor = own ? Colors.white : AppPalette.black87;
     final who = own ? 'Me' : (_names[m.senderId] ?? 'Member');
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),

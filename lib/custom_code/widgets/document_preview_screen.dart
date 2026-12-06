@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -134,7 +135,7 @@ class _DocumentPreviewScreenState extends State<DocumentPreviewScreen> {
     if (_controller != null) {
       return PdfViewPinch(
         controller: _controller!,
-        backgroundDecoration: const BoxDecoration(color: Color(0xFFE5E7EB)),
+        backgroundDecoration: BoxDecoration(color: AppPalette.c(0xFFE5E7EB)),
       );
     }
     final accent = FlutterFlowTheme.of(context).primary;
@@ -157,7 +158,7 @@ class _DocumentPreviewScreenState extends State<DocumentPreviewScreen> {
                   ? 'This preview could not be loaded.'
                   : 'Preview is not available for this file type.',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
+              style: TextStyle(fontSize: 13, color: AppPalette.c(0xFF6B7280)),
             ),
             const SizedBox(height: 18),
             ElevatedButton.icon(
@@ -181,9 +182,9 @@ class _DocumentPreviewScreenState extends State<DocumentPreviewScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppPalette.surface,
         foregroundColor: const Color(0xFF111827),
         elevation: 0.5,
         titleSpacing: 0,
@@ -203,7 +204,7 @@ class _DocumentPreviewScreenState extends State<DocumentPreviewScreen> {
                   builder: (context, loadingState, page, pagesCount) => Text(
                     '$page / ${pagesCount ?? 0}',
                     style:
-                        const TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
+                        TextStyle(fontSize: 13, color: AppPalette.c(0xFF6B7280)),
                   ),
                 ),
               ),

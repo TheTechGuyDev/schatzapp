@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -506,6 +507,15 @@ class _ChatListPanelState extends State<ChatListPanel> {
 
   String _formatLastMessage(String type, String content) {
     switch (type) {
+      case 'call':
+        // Saved as "video:answered", "voice:missed" ...
+        final parts = (content.isEmpty ? 'voice:missed' : content).split(':');
+        final video = parts.first == 'video';
+        final outcome = parts.length > 1 ? parts[1] : '';
+        final kind = video ? '📹 Video call' : '📞 Voice call';
+        if (outcome == 'missed') return '$kind · Missed';
+        if (outcome == 'declined') return '$kind · Declined';
+        return kind;
       case 'image':
       case 'image_group':
         return 'Photo';
@@ -528,11 +538,11 @@ class _ChatListPanelState extends State<ChatListPanel> {
     switch (type) {
       case 'image':
       case 'image_group':
-        return const FaIcon(FontAwesomeIcons.image,
-            size: 12, color: Colors.black54);
+        return FaIcon(FontAwesomeIcons.image,
+            size: 12, color: AppPalette.black54);
       case 'video':
-        return const FaIcon(FontAwesomeIcons.video,
-            size: 12, color: Colors.black54);
+        return FaIcon(FontAwesomeIcons.video,
+            size: 12, color: AppPalette.black54);
       default:
         return null;
     }
@@ -642,7 +652,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
                                   radius: 26,
                                   backgroundColor: isBlockedPeer
                                       ? const Color(0xFFE0E0E0)
-                                      : const Color(0xFFEFEBF2),
+                                      : AppPalette.c(0xFFEFEBF2),
                                   backgroundImage: (!isBlockedPeer &&
                                           displayAvatar
                                               .toLowerCase()
@@ -690,8 +700,8 @@ class _ChatListPanelState extends State<ChatListPanel> {
                                             lastMessage,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
-                                                color: Colors.black54,
+                                            style: TextStyle(
+                                                color: AppPalette.black54,
                                                 fontSize: 13),
                                           ),
                                         ),
@@ -774,7 +784,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppPalette.surface,
                   borderRadius: BorderRadius.circular(26),
                   boxShadow: [
                     BoxShadow(
@@ -796,7 +806,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
                               style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
-                                  color: Colors.black54)),
+                                  color: AppPalette.black54)),
                         ),
                       ),
                     if (_selectedIds.isNotEmpty) ...[

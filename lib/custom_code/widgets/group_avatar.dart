@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -35,7 +36,7 @@ class GroupAvatar extends StatelessWidget {
       width: s,
       height: s,
       alignment: Alignment.center,
-      color: const Color(0xFFEFEBF2),
+      color: AppPalette.c(0xFFEFEBF2),
       child: Icon(Icons.groups, color: _purple, size: s * 0.58),
     );
     return ClipRRect(

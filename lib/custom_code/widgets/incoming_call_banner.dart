@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -262,7 +263,7 @@ class _IncomingCallBannerState extends State<IncomingCallBanner> {
         children: [
           CircleAvatar(
             radius: 24,
-            backgroundColor: const Color(0xFFEFEBF2),
+            backgroundColor: AppPalette.c(0xFFEFEBF2),
             backgroundImage: (avatar.toLowerCase().startsWith('http') &&
                     !avatar.toLowerCase().contains('unsplash.com'))
                 ? cachedNetworkImageProvider(avatar)

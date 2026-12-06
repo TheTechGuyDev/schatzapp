@@ -1,0 +1,96 @@
+import 'package:flutter/material.dart';
+
+/// Colours that follow Light / Dark mode for screens that were designed
+/// with fixed light-mode colours. In light mode every colour stays exactly
+/// as designed; in dark mode dark text turns light and light backgrounds
+/// turn dark.
+class AppPalette {
+  AppPalette._();
+
+  /// Set by the app on every theme build.
+  static bool dark = false;
+
+  static const Map<int, int> _darkMap = {
+    // Text and icons (dark -> light)
+    0xFF111B21: 0xFFE9EDEF,
+    0xFF3F4A52: 0xFFB8C2C9,
+    0xFF1B1230: 0xFFEDE7F6,
+    0xFF2A1F3F: 0xFFE2DAF0,
+    0xFF2D2D2D: 0xFFE0E0E0,
+    0xFF000000: 0xFFE9EDEF,
+    0xDD000000: 0xDEFFFFFF, // black87
+    0x8A000000: 0xB3FFFFFF, // black54
+    // Secondary text (grey -> lighter grey)
+    0xFF667781: 0xFF8696A0,
+    0xFF6B7280: 0xFF9AA3AE,
+    0xFF6B6480: 0xFFA99FBF,
+    // Backgrounds and cards (light -> dark)
+    0xFFFFFFFF: 0xFF111B21,
+    0xFFEFEBF2: 0xFF2A2535,
+    0xFFF0F0F0: 0xFF1F2C34,
+    0xFFF1F5F9: 0xFF1F2C34,
+    0xFFF2EEF8: 0xFF2A2535,
+    0xFFF2EEF7: 0xFF2A2535,
+    0xFDF6F6FB: 0xFD1F2C34,
+    0xFFE9DDF5: 0xFF33294A,
+    0xFFE4DAEF: 0xFF33294A,
+    0xFFE1D5EA: 0xFF33294A,
+    0xFFE3DCEC: 0xFF33294A,
+    // Lines and borders
+    0xFFE5E7EB: 0xFF2A3942,
+    0xFFE9EDEF: 0xFF2A3942,
+    0xFFE0E3E7: 0xFF2A3942,
+    0xFFE2E0E4: 0xFF2A3942,
+    0xFFE6E6E6: 0xFF2A3942,
+    0xFFD9D9D9: 0xFF3B4A54,
+  };
+
+  /// The colour [argb] in light mode, its dark-mode partner in dark mode.
+  static Color c(int argb) =>
+      Color(dark ? (_darkMap[argb] ?? argb) : argb);
+
+  /// Card / sheet / page background (white in light mode).
+  static Color get surface => c(0xFFFFFFFF);
+
+  /// Main text (near black in light mode).
+  static Color get ink => c(0xFF111B21);
+
+  /// Soft grey text.
+  static Color get soft => c(0xFF667781);
+
+  /// Colors.black87 / black54 used as text or icon colour.
+  static Color get black87 => c(0xDD000000);
+  static Color get black54 => c(0x8A000000);
+}
+
+/// Rebuilds every screen when Light / Dark changes, so the colours above
+/// update everywhere at once.
+class AppPaletteScope extends StatefulWidget {
+  const AppPaletteScope({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<AppPaletteScope> createState() => _AppPaletteScopeState();
+}
+
+class _AppPaletteScopeState extends State<AppPaletteScope> {
+  bool? _last;
+
+  void _rebuildAll(Element e) {
+    e.markNeedsBuild();
+    e.visitChildren(_rebuildAll);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    AppPalette.dark = dark;
+    if (_last != null && _last != dark) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) (context as Element).visitChildren(_rebuildAll);
+      });
+    }
+    _last = dark;
+    return widget.child;
+  }
+}

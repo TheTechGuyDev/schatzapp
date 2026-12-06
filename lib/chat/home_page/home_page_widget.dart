@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import 'dart:async';
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/schema/structs/index.dart';
@@ -1065,7 +1066,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                               color: FlutterFlowTheme.of(context).secondaryBackground,
                                                                               shape: BoxShape.circle,
                                                                               border: Border.all(
-                                                                                color: storyItem.hasUnviewed == true ? FlutterFlowTheme.of(context).primary : Color(0xFF3F4A52),
+                                                                                color: storyItem.hasUnviewed == true ? FlutterFlowTheme.of(context).primary : AppPalette.c(0xFF3F4A52),
                                                                                 width: 2.0,
                                                                               ),
                                                                             ),
@@ -1217,10 +1218,8 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                       ),
                                                                       color: _model.chatListFilter ==
                                                                               'all'
-                                                                          ? FlutterFlowTheme.of(context)
-                                                                              .secondaryBackground
-                                                                          : Color(
-                                                                              0xFF3F4A52),
+                                                                          ? Colors.white
+                                                                          : AppPalette.c(0xFF3F4A52),
                                                                       fontSize:
                                                                           14.0,
                                                                       letterSpacing:
@@ -1301,10 +1300,8 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                       ),
                                                                       color: _model.chatListFilter ==
                                                                               'unread'
-                                                                          ? FlutterFlowTheme.of(context)
-                                                                              .secondaryBackground
-                                                                          : Color(
-                                                                              0xFF3F4A52),
+                                                                          ? Colors.white
+                                                                          : AppPalette.c(0xFF3F4A52),
                                                                       fontSize:
                                                                           14.0,
                                                                       letterSpacing:
@@ -1385,10 +1382,8 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                       ),
                                                                       color: _model.chatListFilter ==
                                                                               'groups'
-                                                                          ? FlutterFlowTheme.of(context)
-                                                                              .secondaryBackground
-                                                                          : Color(
-                                                                              0xFF3F4A52),
+                                                                          ? Colors.white
+                                                                          : AppPalette.c(0xFF3F4A52),
                                                                       fontSize:
                                                                           14.0,
                                                                       letterSpacing:
@@ -1469,10 +1464,8 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                       ),
                                                                       color: _model.chatListFilter ==
                                                                               'archived'
-                                                                          ? FlutterFlowTheme.of(context)
-                                                                              .secondaryBackground
-                                                                          : Color(
-                                                                              0xFF3F4A52),
+                                                                          ? Colors.white
+                                                                          : AppPalette.c(0xFF3F4A52),
                                                                       fontSize:
                                                                           14.0,
                                                                       letterSpacing:
@@ -6699,8 +6692,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                               Clip.antiAlias,
                                                           decoration:
                                                               BoxDecoration(
-                                                            color: const Color(
-                                                                0xFFEFEBF2),
+                                                            color: AppPalette.c(0xFFEFEBF2),
                                                             shape:
                                                                 BoxShape.circle,
                                                           ),

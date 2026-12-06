@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -85,7 +86,7 @@ class _MediaQualitySettingsState extends State<MediaQualitySettings> {
           Text(
             tr('Choose the quality used when you send photos and videos in chats and post stories.'),
             style:
-                TextStyle(fontSize: 13, color: Color(0xFF6B7280), height: 1.4),
+                TextStyle(fontSize: 13, color: AppPalette.c(0xFF6B7280), height: 1.4),
           ),
           const SizedBox(height: 14),
           for (final o in _options)
@@ -100,7 +101,7 @@ class _MediaQualitySettingsState extends State<MediaQualitySettings> {
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
                       color:
-                          _value == o['key'] ? _green : const Color(0xFFE5E7EB),
+                          _value == o['key'] ? _green : AppPalette.c(0xFFE5E7EB),
                       width: _value == o['key'] ? 1.8 : 1,
                     ),
                     color: _value == o['key']
@@ -121,9 +122,9 @@ class _MediaQualitySettingsState extends State<MediaQualitySettings> {
                             const SizedBox(height: 4),
                             Text(
                               o['desc']!,
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: 12.5,
-                                  color: Color(0xFF6B7280),
+                                  color: AppPalette.c(0xFF6B7280),
                                   height: 1.35),
                             ),
                           ],
@@ -146,7 +147,7 @@ class _MediaQualitySettingsState extends State<MediaQualitySettings> {
           const SizedBox(height: 4),
           Text(
             tr('Applies to new photos, videos and stories you send from this device.'),
-            style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+            style: TextStyle(fontSize: 12, color: AppPalette.c(0xFF6B7280)),
           ),
         ],
       ),

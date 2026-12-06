@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/components/link_with_code_sheet_widget.dart';
 import '/components/scan_web_widget.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
@@ -268,7 +269,7 @@ class _LinkADeviceWidgetState extends State<LinkADeviceWidget> {
                           width: double.infinity,
                           height: 80.0,
                           decoration: BoxDecoration(
-                            color: Color(0xFFEFEBF2),
+                            color: AppPalette.c(0xFFEFEBF2),
                             borderRadius: BorderRadius.circular(20.0),
                           ),
                           child: Padding(
@@ -293,7 +294,7 @@ class _LinkADeviceWidgetState extends State<LinkADeviceWidget> {
                                             width: 35.0,
                                             height: 35.0,
                                             decoration: BoxDecoration(
-                                              color: Color(0xFFE1D5EA),
+                                              color: AppPalette.c(0xFFE1D5EA),
                                               shape: BoxShape.circle,
                                             ),
                                             child: Align(
@@ -349,7 +350,7 @@ connection */
                                     thickness: 1.0,
                                     indent: 10.0,
                                     endIndent: 10.0,
-                                    color: Color(0xFFE1D5EA),
+                                    color: AppPalette.c(0xFFE1D5EA),
                                   ),
                                 ),
                                 Padding(
@@ -366,7 +367,7 @@ connection */
                                             width: 35.0,
                                             height: 35.0,
                                             decoration: BoxDecoration(
-                                              color: Color(0xFFE1D5EA),
+                                              color: AppPalette.c(0xFFE1D5EA),
                                               shape: BoxShape.circle,
                                             ),
                                             child: Align(
@@ -427,7 +428,7 @@ messages */
                                     thickness: 1.0,
                                     indent: 10.0,
                                     endIndent: 10.0,
-                                    color: Color(0xFFE1D5EA),
+                                    color: AppPalette.c(0xFFE1D5EA),
                                   ),
                                 ),
                                 Padding(
@@ -444,7 +445,7 @@ messages */
                                             width: 35.0,
                                             height: 35.0,
                                             decoration: BoxDecoration(
-                                              color: Color(0xFFE1D5EA),
+                                              color: AppPalette.c(0xFFE1D5EA),
                                               shape: BoxShape.circle,
                                             ),
                                             child: Align(
@@ -500,7 +501,7 @@ devices */
                                     thickness: 1.0,
                                     indent: 10.0,
                                     endIndent: 10.0,
-                                    color: Color(0xFFE1D5EA),
+                                    color: AppPalette.c(0xFFE1D5EA),
                                   ),
                                 ),
                                 Padding(
@@ -517,7 +518,7 @@ devices */
                                             width: 35.0,
                                             height: 35.0,
                                             decoration: BoxDecoration(
-                                              color: Color(0xFFE1D5EA),
+                                              color: AppPalette.c(0xFFE1D5EA),
                                               shape: BoxShape.circle,
                                             ),
                                             child: Align(
@@ -1090,7 +1091,7 @@ stay private */
                                   .primaryBackground,
                               borderRadius: BorderRadius.circular(20.0),
                               border: Border.all(
-                                color: Color(0xFFEFEBF2),
+                                color: AppPalette.c(0xFFEFEBF2),
                                 width: 1.0,
                               ),
                             ),
@@ -1120,7 +1121,7 @@ stay private */
                                                 width: 35.0,
                                                 height: 35.0,
                                                 decoration: BoxDecoration(
-                                                  color: Color(0xFFE1D5EA),
+                                                  color: AppPalette.c(0xFFE1D5EA),
                                                   shape: BoxShape.circle,
                                                 ),
                                                 child: Align(
@@ -1216,7 +1217,7 @@ stay private */
                                                 width: 35.0,
                                                 height: 35.0,
                                                 decoration: BoxDecoration(
-                                                  color: Color(0xFFE1D5EA),
+                                                  color: AppPalette.c(0xFFE1D5EA),
                                                   shape: BoxShape.circle,
                                                 ),
                                                 child: Align(
@@ -1312,7 +1313,7 @@ stay private */
                                                 width: 35.0,
                                                 height: 35.0,
                                                 decoration: BoxDecoration(
-                                                  color: Color(0xFFE1D5EA),
+                                                  color: AppPalette.c(0xFFE1D5EA),
                                                   shape: BoxShape.circle,
                                                 ),
                                                 child: Align(
@@ -1410,7 +1411,7 @@ stay private */
                             width: double.infinity,
                             height: 60.0,
                             decoration: BoxDecoration(
-                              color: Color(0xFFEFEBF2),
+                              color: AppPalette.c(0xFFEFEBF2),
                               borderRadius: BorderRadius.circular(20.0),
                             ),
                             child: Padding(
@@ -1424,7 +1425,7 @@ stay private */
                                     width: 35.0,
                                     height: 35.0,
                                     decoration: BoxDecoration(
-                                      color: Color(0xFFE1D5EA),
+                                      color: AppPalette.c(0xFFE1D5EA),
                                       shape: BoxShape.circle,
                                     ),
                                     child: Align(

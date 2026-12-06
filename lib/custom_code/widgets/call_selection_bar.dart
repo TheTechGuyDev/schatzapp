@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -101,7 +102,7 @@ class CallSelectionBar extends StatelessWidget {
                 _button(Icons.group_add_outlined, 'Group call', () {}),
               if (showDelete)
                 _button(Icons.delete_outlined, 'Delete', _delete, color: _red),
-              _button(Icons.close, 'Cancel', _cancel, color: Colors.black54),
+              _button(Icons.close, 'Cancel', _cancel, color: AppPalette.black54),
             ],
           ),
         );

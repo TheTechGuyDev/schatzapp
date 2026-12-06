@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -154,8 +155,8 @@ class _PrivacyVisibilitySettingsState extends State<PrivacyVisibilitySettings> {
                           fontWeight: FontWeight.w700, fontSize: 15)),
                   const SizedBox(height: 3),
                   Text(text,
-                      style: const TextStyle(
-                          fontSize: 13, color: Colors.black54, height: 1.35)),
+                      style: TextStyle(
+                          fontSize: 13, color: AppPalette.black54, height: 1.35)),
                 ],
               ),
             ),
@@ -214,7 +215,7 @@ class _PrivacyVisibilitySettingsState extends State<PrivacyVisibilitySettings> {
             child: OutlinedButton(
               onPressed: busy ? null : () => _respond(n, false),
               style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.black87,
+                foregroundColor: AppPalette.black87,
                 side: const BorderSide(color: Color(0xFFD9D4DE)),
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 shape: RoundedRectangleBorder(

@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -13,6 +14,7 @@ import 'package:flutter/material.dart' hide RepeatMode;
 
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:http/http.dart' as http;
 import '/custom_code/actions/index.dart' as actions;
 
 const _purple = Color(0xFF935CCC);
@@ -44,6 +46,7 @@ class _StoryShareSheetState extends State<_StoryShareSheet> {
   final Set<String> _sending = {};
   final Set<String> _sent = {};
   String _q = '';
+  bool _preparing = false;
 
   String? get _me => SupaFlow.client.auth.currentUser?.id;
 
@@ -168,25 +171,52 @@ class _StoryShareSheetState extends State<_StoryShareSheet> {
     }
   }
 
+  /// Sends the real photo / video file to other apps (WhatsApp, Instagram,
+  /// Files...). Text stories go as text.
   Future<void> _toOtherApps() async {
     final item = widget.item;
     final who = widget.ownerName.trim();
-    final parts = <String>[
-      if (item.caption.trim().isNotEmpty) item.caption.trim(),
-      if (item.mediaUrl.trim().isNotEmpty) item.mediaUrl.trim(),
-      who.isEmpty
-          ? tr('Shared from SchatzApp')
-          : '${tr('Shared from SchatzApp')} · $who',
-    ];
+    final credit = who.isEmpty
+        ? tr('Shared from SchatzApp')
+        : '${tr('Shared from SchatzApp')} · $who';
+    final caption = item.caption.trim();
+    final text = [if (caption.isNotEmpty) caption, credit].join('\n\n');
     final box = context.findRenderObject() as RenderBox?;
+    final origin =
+        box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+    final url = item.mediaUrl.trim();
+    if (url.isEmpty) {
+      try {
+        await Share.share(text, subject: 'SchatzApp', sharePositionOrigin: origin);
+      } catch (_) {}
+      return;
+    }
+    if (mounted) setState(() => _preparing = true);
     try {
-      await Share.share(
-        parts.join('\n\n'),
-        subject: 'SchatzApp',
-        sharePositionOrigin:
-            box == null ? null : box.localToGlobal(Offset.zero) & box.size,
+      final res = await http.get(Uri.parse(url));
+      if (res.statusCode != 200 || res.bodyBytes.isEmpty) {
+        throw Exception('download failed');
+      }
+      final isVideo = item.mediaType == 'video';
+      final isVoice = item.mediaType == 'voice';
+      final type = res.headers['content-type'] ??
+          (isVideo ? 'video/mp4' : isVoice ? 'audio/mpeg' : 'image/jpeg');
+      var ext = url.split('?').first.split('.').last.toLowerCase();
+      if (ext.length > 5 || ext.contains('/')) {
+        ext = isVideo ? 'mp4' : isVoice ? 'm4a' : 'jpg';
+      }
+      final file = XFile.fromData(
+        res.bodyBytes,
+        mimeType: type,
+        name: 'SchatzApp_${DateTime.now().millisecondsSinceEpoch}.$ext',
       );
-    } catch (_) {}
+      if (mounted) setState(() => _preparing = false);
+      await Share.shareXFiles([file],
+          text: text, subject: 'SchatzApp', sharePositionOrigin: origin);
+    } catch (_) {
+      if (mounted) setState(() => _preparing = false);
+      _toast(tr('Could not share this file. Try again.'));
+    }
   }
 
   Widget _action(IconData icon, String label, VoidCallback onTap) {
@@ -201,8 +231,8 @@ class _StoryShareSheetState extends State<_StoryShareSheet> {
               Container(
                 width: 54,
                 height: 54,
-                decoration: const BoxDecoration(
-                    color: Color(0xFFEFEBF2), shape: BoxShape.circle),
+                decoration: BoxDecoration(
+                    color: AppPalette.c(0xFFEFEBF2), shape: BoxShape.circle),
                 child: Icon(icon, color: _purple, size: 26),
               ),
               const SizedBox(height: 6),
@@ -245,7 +275,7 @@ class _StoryShareSheetState extends State<_StoryShareSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                    color: const Color(0xFFD9D9D9),
+                    color: AppPalette.c(0xFFD9D9D9),
                     borderRadius: BorderRadius.circular(2)),
               ),
               Padding(
@@ -262,8 +292,12 @@ class _StoryShareSheetState extends State<_StoryShareSheet> {
                   children: [
                     _action(Icons.add_circle_outline_rounded,
                         tr('My story'), _toMyStory),
-                    _action(Icons.ios_share_rounded, tr('Other apps'),
-                        _toOtherApps),
+                    _action(
+                        _preparing
+                            ? Icons.hourglass_top_rounded
+                            : Icons.ios_share_rounded,
+                        _preparing ? tr('Preparing...') : tr('Other apps'),
+                        _preparing ? () {} : _toOtherApps),
                   ],
                 ),
               ),
@@ -275,7 +309,7 @@ class _StoryShareSheetState extends State<_StoryShareSheet> {
                     hintText: tr('Search chats'),
                     prefixIcon: const Icon(Icons.search, color: _purple),
                     filled: true,
-                    fillColor: const Color(0xFFEFEBF2),
+                    fillColor: AppPalette.c(0xFFEFEBF2),
                     contentPadding: const EdgeInsets.symmetric(vertical: 10),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -309,7 +343,7 @@ class _StoryShareSheetState extends State<_StoryShareSheet> {
                               return ListTile(
                                 leading: CircleAvatar(
                                   radius: 22,
-                                  backgroundColor: const Color(0xFFEFEBF2),
+                                  backgroundColor: AppPalette.c(0xFFEFEBF2),
                                   backgroundImage:
                                       hasPhoto ? NetworkImage(avatar) : null,
                                   child: hasPhoto
@@ -336,7 +370,7 @@ class _StoryShareSheetState extends State<_StoryShareSheet> {
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: _purple,
                                       disabledBackgroundColor:
-                                          const Color(0xFFEFEBF2),
+                                          AppPalette.c(0xFFEFEBF2),
                                       foregroundColor: Colors.white,
                                       disabledForegroundColor: _purple,
                                       elevation: 0,

@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -349,7 +350,7 @@ class _LinkPreviewCard extends StatelessWidget {
     final placeholder = Container(
       width: 230,
       height: heroHeight,
-      color: Colors.black87,
+      color: AppPalette.black87,
       alignment: Alignment.center,
       child: hasIcon ? _platformIcon(platform, 34, Colors.white54) : null,
     );
@@ -376,7 +377,7 @@ class _LinkPreviewCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color:
-              isOwn ? Colors.white.withOpacity(0.12) : const Color(0xFFF0F0F0),
+              isOwn ? Colors.white.withOpacity(0.12) : AppPalette.c(0xFFF0F0F0),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Column(
@@ -392,9 +393,9 @@ class _LinkPreviewCard extends StatelessWidget {
                     Container(
                       width: 46,
                       height: 46,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.black54,
+                        color: AppPalette.black54,
                       ),
                       child: const Icon(Icons.play_arrow_rounded,
                           color: Colors.white, size: 32),
@@ -415,7 +416,7 @@ class _LinkPreviewCard extends StatelessWidget {
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 13,
-                        color: isOwn ? Colors.white : Colors.black87,
+                        color: isOwn ? Colors.white : AppPalette.black87,
                       ),
                     ),
                   if (siteName.isNotEmpty)
@@ -434,7 +435,7 @@ class _LinkPreviewCard extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 11,
-                                color: isOwn ? Colors.white70 : Colors.black54,
+                                color: isOwn ? Colors.white70 : AppPalette.black54,
                               ),
                             ),
                           ),
@@ -859,7 +860,7 @@ class _ChatThreadState extends State<ChatThread> {
     final canUp = total > 0 && _matchPos > 0;
     final canDown = total > 0 && _matchPos < total - 1;
     return Material(
-      color: Colors.white,
+      color: AppPalette.surface,
       elevation: 8,
       child: SafeArea(
         top: false,
@@ -871,20 +872,20 @@ class _ChatThreadState extends State<ChatThread> {
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      color: Colors.black87),
+                      color: AppPalette.black87),
                 ),
               ),
               IconButton(
                 icon: const Icon(Icons.keyboard_arrow_up, size: 28),
-                color: canUp ? Colors.black87 : Colors.black26,
+                color: canUp ? AppPalette.black87 : Colors.black26,
                 onPressed: canUp ? () => _stepMatch(-1) : null,
               ),
               IconButton(
                 icon: const Icon(Icons.keyboard_arrow_down, size: 28),
-                color: canDown ? Colors.black87 : Colors.black26,
+                color: canDown ? AppPalette.black87 : Colors.black26,
                 onPressed: canDown ? () => _stepMatch(1) : null,
               ),
               const SizedBox(width: 6),
@@ -1286,7 +1287,7 @@ class _ChatThreadState extends State<ChatThread> {
 
   Widget _buildSelectionBar() {
     return Material(
-      color: Colors.white,
+      color: AppPalette.surface,
       elevation: 12,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -1311,10 +1312,10 @@ class _ChatThreadState extends State<ChatThread> {
               ),
               Text(
                 '${_selectedMessageIds.length} Selected',
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: Colors.black87),
+                    color: AppPalette.black87),
               ),
               Row(
                 children: [
@@ -1344,8 +1345,8 @@ class _ChatThreadState extends State<ChatThread> {
                   const SizedBox(width: 20),
                   InkWell(
                     onTap: _cancelSelectionMode,
-                    child: const Icon(Icons.close,
-                        color: Colors.black54, size: 22),
+                    child: Icon(Icons.close,
+                        color: AppPalette.black54, size: 22),
                   ),
                 ],
               ),
@@ -1663,7 +1664,7 @@ class _ChatThreadState extends State<ChatThread> {
                 _previewFor(current),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 13, color: Colors.black87),
+                style: TextStyle(fontSize: 13, color: AppPalette.black87),
               ),
             ),
             if (ordered.length > 1)
@@ -1744,7 +1745,10 @@ class _ChatThreadState extends State<ChatThread> {
                       : _wallpaperImage(
                           appearance.wallpaperUrl ?? bundle.wallpaperUrl);
                   final ownBubbleColor = bundle.senderColor;
-                  final otherBubbleColor = bundle.receiverColor;
+                  // Dark mode: received bubbles are dark (their text turns light).
+                  final otherBubbleColor = AppPalette.dark
+                      ? const Color(0xFF202C33)
+                      : bundle.receiverColor;
 
                   return ValueListenableBuilder<List<PendingChatSend>>(
                     valueListenable: pendingChatSendsNotifier,
@@ -2133,7 +2137,7 @@ class _ChatThreadState extends State<ChatThread> {
                                           duration:
                                               const Duration(milliseconds: 180),
                                           child: Material(
-                                            color: Colors.white,
+                                            color: AppPalette.surface,
                                             elevation: 4,
                                             shape: const CircleBorder(),
                                             child: InkWell(
@@ -2286,7 +2290,7 @@ class _CollapsibleMessageTextState extends State<_CollapsibleMessageText> {
             child: Text(
               _expanded ? 'See less' : 'See more',
               style: TextStyle(
-                color: widget.isOwn ? Colors.white : Colors.black87,
+                color: widget.isOwn ? Colors.white : AppPalette.black87,
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 decoration: TextDecoration.underline,
@@ -2490,7 +2494,7 @@ class _ReactionPickerBarState extends State<_ReactionPickerBar>
           constraints: const BoxConstraints(maxWidth: 340),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppPalette.surface,
             borderRadius: BorderRadius.circular(28),
             boxShadow: [
               BoxShadow(
@@ -2509,9 +2513,9 @@ class _ReactionPickerBarState extends State<_ReactionPickerBar>
                 InkWell(
                   borderRadius: BorderRadius.circular(24),
                   onTap: () => setState(() => _showingMore = true),
-                  child: const Padding(
+                  child: Padding(
                     padding: EdgeInsets.all(4),
-                    child: Icon(Icons.add, size: 22, color: Colors.black54),
+                    child: Icon(Icons.add, size: 22, color: AppPalette.black54),
                   ),
                 ),
             ],
@@ -2774,7 +2778,7 @@ class _MessageBubble extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 12,
-                color: isOwn ? Colors.white70 : Colors.black54,
+                color: isOwn ? Colors.white70 : AppPalette.black54,
               ),
             ),
           ],
@@ -2844,7 +2848,7 @@ class _MessageBubble extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontStyle: FontStyle.italic,
-                  color: isOwn ? Colors.white70 : Colors.black54,
+                  color: isOwn ? Colors.white70 : AppPalette.black54,
                 ),
               ),
             ),
@@ -2970,10 +2974,10 @@ class _MessageBubble extends StatelessWidget {
             filterQuality: FilterQuality.high,
             loadingBuilder: (context, child, progress) => progress == null
                 ? child
-                : Container(color: const Color(0xFFE5E7EB)),
+                : Container(color: AppPalette.c(0xFFE5E7EB)),
             errorBuilder: (_, __, ___) => hasThumb
                 ? cachedNetworkImage(url, fit: BoxFit.cover)
-                : Container(color: const Color(0xFFE5E7EB)),
+                : Container(color: AppPalette.c(0xFFE5E7EB)),
           ),
         ),
       ),
@@ -3039,12 +3043,12 @@ class _MessageBubble extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.notifications_active,
-              size: 18, color: isOwn ? Colors.white : Colors.black87),
+              size: 18, color: isOwn ? Colors.white : AppPalette.black87),
           const SizedBox(width: 8),
           Text(
             isOwn ? 'Bimp sent' : 'Bimped',
             style: TextStyle(
-              color: isOwn ? Colors.white : Colors.black87,
+              color: isOwn ? Colors.white : AppPalette.black87,
               fontSize: 14,
             ),
           ),
@@ -3079,13 +3083,13 @@ class _MessageBubble extends StatelessWidget {
           size: 18,
           color: isMissedOrDeclined
               ? (isOwn ? Colors.white70 : const Color(0xFFE91414))
-              : (isOwn ? Colors.white : Colors.black87),
+              : (isOwn ? Colors.white : AppPalette.black87),
         ),
         const SizedBox(width: 8),
         Text(
           label,
           style: TextStyle(
-            color: isOwn ? Colors.white : Colors.black87,
+            color: isOwn ? Colors.white : AppPalette.black87,
             fontSize: 14,
           ),
         ),
@@ -3245,7 +3249,7 @@ class _MessageBubble extends StatelessWidget {
 
   Widget _buildRichContent(BuildContext context, String text) {
     final baseStyle = TextStyle(
-      color: isOwn ? Colors.white : Colors.black87,
+      color: isOwn ? Colors.white : AppPalette.black87,
       fontSize: 15,
     );
 
@@ -3505,7 +3509,7 @@ class _MessageBubble extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppPalette.surface,
                 borderRadius: BorderRadius.circular(12),
                 border: myReacted
                     ? Border.all(color: const Color(0xFF935CCC), width: 1)
@@ -3574,13 +3578,13 @@ class _MessageBubble extends StatelessWidget {
                       child: Text.rich(
                         TextSpan(
                           style: TextStyle(
-                            color: isOwn ? Colors.white : Colors.black87,
+                            color: isOwn ? Colors.white : AppPalette.black87,
                             fontSize: 14,
                           ),
                           children: _searchSpans(
                             message.content!,
                             TextStyle(
-                              color: isOwn ? Colors.white : Colors.black87,
+                              color: isOwn ? Colors.white : AppPalette.black87,
                               fontSize: 14,
                             ),
                             isCurrent: message.id != null &&
@@ -3754,8 +3758,8 @@ class _MultiForwardSheetState extends State<_MultiForwardSheet> {
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.7,
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppPalette.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
@@ -3789,7 +3793,7 @@ class _MultiForwardSheetState extends State<_MultiForwardSheet> {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Container(
               decoration: BoxDecoration(
-                color: const Color(0xFFF0F0F0),
+                color: AppPalette.c(0xFFF0F0F0),
                 borderRadius: BorderRadius.circular(24),
               ),
               child: TextField(
@@ -3975,8 +3979,8 @@ class _ShareSheetState extends State<_ShareSheet> {
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.75,
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppPalette.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
@@ -4016,7 +4020,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF0F0F0),
+                      color: AppPalette.c(0xFFF0F0F0),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     alignment: Alignment.center,
@@ -4034,7 +4038,7 @@ class _ShareSheetState extends State<_ShareSheet> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Container(
               decoration: BoxDecoration(
-                color: const Color(0xFFF0F0F0),
+                color: AppPalette.c(0xFFF0F0F0),
                 borderRadius: BorderRadius.circular(24),
               ),
               child: TextField(
@@ -4472,7 +4476,7 @@ class _VideoPreviewTileState extends State<_VideoPreviewTile> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: Colors.black54,
+                  color: AppPalette.black54,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(

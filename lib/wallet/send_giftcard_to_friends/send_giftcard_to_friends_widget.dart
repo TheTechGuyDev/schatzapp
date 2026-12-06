@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import 'dart:async';
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/supabase/supabase.dart';
@@ -473,7 +474,7 @@ class _SendGiftcardToFriendsWidgetState
                                 ? cachedNetworkImage(_foundAvatar,
                                     fit: BoxFit.cover)
                                 : Container(
-                                    color: const Color(0xFFE4DAEF),
+                                    color: AppPalette.c(0xFFE4DAEF),
                                     child: const Icon(Icons.person,
                                         color: Color(0xFF935CCC)),
                                   ),

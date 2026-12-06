@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/supabase/supabase.dart';
 import '/components/media_library_sheet_component_widget.dart';
@@ -1407,7 +1408,7 @@ class _GroupChatpageWidgetState extends State<GroupChatpageWidget> {
                                               Container(
                                                 height: 70.0,
                                                 decoration: BoxDecoration(
-                                                  color: Colors.white,
+                                                  color: AppPalette.surface,
                                                   borderRadius:
                                                       BorderRadius.only(
                                                     topLeft:

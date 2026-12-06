@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/supabase/supabase.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
@@ -206,7 +207,7 @@ class _PersonalInformationWidgetState extends State<PersonalInformationWidget> {
                                     .secondaryBackground,
                                 borderRadius: BorderRadius.circular(30.0),
                                 border: Border.all(
-                                  color: Color(0xFFEFEBF2),
+                                  color: AppPalette.c(0xFFEFEBF2),
                                 ),
                               ),
                               child: Column(
@@ -1081,7 +1082,7 @@ class _PersonalInformationWidgetState extends State<PersonalInformationWidget> {
                                   .secondaryBackground,
                               borderRadius: BorderRadius.circular(30.0),
                               border: Border.all(
-                                color: Color(0xFFEFEBF2),
+                                color: AppPalette.c(0xFFEFEBF2),
                               ),
                             ),
                             child: FutureBuilder<List<WalletsRow>>(

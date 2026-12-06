@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -114,8 +115,8 @@ class _WebChatImageSendSheetState extends State<WebChatImageSendSheet> {
       width: widget.width,
       height: widget.height,
       child: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
+        decoration: BoxDecoration(
+          color: AppPalette.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: SafeArea(
@@ -157,7 +158,7 @@ class _WebChatImageSendSheetState extends State<WebChatImageSendSheet> {
                       const SizedBox(height: 12),
                       Container(
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF0F0F0),
+                          color: AppPalette.c(0xFFF0F0F0),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: TextField(

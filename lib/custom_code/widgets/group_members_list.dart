@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -207,7 +208,7 @@ class _GroupMembersListState extends State<GroupMembersList> {
       height: 46,
       clipBehavior: Clip.antiAlias,
       decoration:
-          const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFE9DDF5)),
+          BoxDecoration(shape: BoxShape.circle, color: AppPalette.c(0xFFE9DDF5)),
       child: has
           ? cachedNetworkImage(url,
               fit: BoxFit.cover,
@@ -270,7 +271,7 @@ class _GroupMembersListState extends State<GroupMembersList> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE9DDF5),
+                      color: AppPalette.c(0xFFE9DDF5),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(tag,
@@ -309,8 +310,8 @@ class _GroupMembersListState extends State<GroupMembersList> {
                             width: 4.5,
                             height: 4.5,
                             margin: EdgeInsets.only(top: i == 0 ? 0 : 3.5),
-                            decoration: const BoxDecoration(
-                                color: Colors.black54, shape: BoxShape.circle),
+                            decoration: BoxDecoration(
+                                color: AppPalette.black54, shape: BoxShape.circle),
                           ),
                         ),
                       ),

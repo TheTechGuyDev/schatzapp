@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -74,7 +75,7 @@ class _LinkedWebDevicesState extends State<LinkedWebDevices> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: AppPalette.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
         content: Text(body),
@@ -82,7 +83,7 @@ class _LinkedWebDevicesState extends State<LinkedWebDevices> {
           TextButton(
             onPressed: () => Navigator.of(c).pop(false),
             child: Text(tr('Cancel'),
-                style: TextStyle(color: Color(0xFF667781))),
+                style: TextStyle(color: AppPalette.c(0xFF667781))),
           ),
           TextButton(
             onPressed: () => Navigator.of(c).pop(true),
@@ -161,7 +162,7 @@ class _LinkedWebDevicesState extends State<LinkedWebDevices> {
     } else if (_devices.isEmpty) {
       body = Center(
         child: Text(tr('No linked devices yet.'),
-            style: TextStyle(color: Color(0xFF667781))),
+            style: TextStyle(color: AppPalette.c(0xFF667781))),
       );
     } else {
       body = ListView.separated(
@@ -175,9 +176,9 @@ class _LinkedWebDevicesState extends State<LinkedWebDevices> {
           return Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppPalette.surface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFE9EDEF)),
+              border: Border.all(color: AppPalette.c(0xFFE9EDEF)),
             ),
             child: Row(
               children: [
@@ -185,7 +186,7 @@ class _LinkedWebDevicesState extends State<LinkedWebDevices> {
                   width: 42,
                   height: 42,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEFEBF2),
+                    color: AppPalette.c(0xFFEFEBF2),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(Icons.computer, color: _purple),
@@ -203,8 +204,8 @@ class _LinkedWebDevicesState extends State<LinkedWebDevices> {
                         [_ago(d['last_active_at']), location]
                             .where((s) => s.isNotEmpty)
                             .join(' . '),
-                        style: const TextStyle(
-                            fontSize: 12.5, color: Color(0xFF667781)),
+                        style: TextStyle(
+                            fontSize: 12.5, color: AppPalette.c(0xFF667781)),
                       ),
                     ],
                   ),

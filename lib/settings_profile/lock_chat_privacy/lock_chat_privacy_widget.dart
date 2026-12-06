@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/supabase/supabase.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
@@ -149,7 +150,7 @@ class _LockChatPrivacyWidgetState extends State<LockChatPrivacyWidget> {
                             width: double.infinity,
                             height: 90.0,
                             decoration: BoxDecoration(
-                              color: Color(0xFFEFEBF2),
+                              color: AppPalette.c(0xFFEFEBF2),
                               borderRadius: BorderRadius.circular(20.0),
                             ),
                             child: Padding(
@@ -333,7 +334,7 @@ class _LockChatPrivacyWidgetState extends State<LockChatPrivacyWidget> {
                                   .primaryBackground,
                               borderRadius: BorderRadius.circular(20.0),
                               border: Border.all(
-                                color: Color(0xFFEFEBF2),
+                                color: AppPalette.c(0xFFEFEBF2),
                               ),
                             ),
                             child: Padding(
@@ -366,7 +367,7 @@ class _LockChatPrivacyWidgetState extends State<LockChatPrivacyWidget> {
                                                       height: 40.0,
                                                       decoration: BoxDecoration(
                                                         color:
-                                                            Color(0xFFEFEBF2),
+                                                            AppPalette.c(0xFFEFEBF2),
                                                         shape: BoxShape.circle,
                                                       ),
                                                       child: Align(
@@ -587,7 +588,7 @@ class _LockChatPrivacyWidgetState extends State<LockChatPrivacyWidget> {
                                                       height: 40.0,
                                                       decoration: BoxDecoration(
                                                         color:
-                                                            Color(0xFFEFEBF2),
+                                                            AppPalette.c(0xFFEFEBF2),
                                                         shape: BoxShape.circle,
                                                       ),
                                                       child: Align(
@@ -818,7 +819,7 @@ class _LockChatPrivacyWidgetState extends State<LockChatPrivacyWidget> {
                                                       height: 40.0,
                                                       decoration: BoxDecoration(
                                                         color:
-                                                            Color(0xFFEFEBF2),
+                                                            AppPalette.c(0xFFEFEBF2),
                                                         shape: BoxShape.circle,
                                                       ),
                                                       child: Align(
@@ -996,7 +997,7 @@ class _LockChatPrivacyWidgetState extends State<LockChatPrivacyWidget> {
                                                     width: 40.0,
                                                     height: 40.0,
                                                     decoration: BoxDecoration(
-                                                      color: Color(0xFFEFEBF2),
+                                                      color: AppPalette.c(0xFFEFEBF2),
                                                       shape: BoxShape.circle,
                                                     ),
                                                     child: Align(
@@ -1141,7 +1142,7 @@ class _LockChatPrivacyWidgetState extends State<LockChatPrivacyWidget> {
                                 width: double.infinity,
                                 height: 90.0,
                                 decoration: BoxDecoration(
-                                  color: Color(0xFFF2EEF7),
+                                  color: AppPalette.c(0xFFF2EEF7),
                                   borderRadius: BorderRadius.circular(20.0),
                                 ),
                                 child: Padding(
@@ -1157,7 +1158,7 @@ class _LockChatPrivacyWidgetState extends State<LockChatPrivacyWidget> {
                                         width: 50.0,
                                         height: 50.0,
                                         decoration: BoxDecoration(
-                                          color: Color(0xFFE4DAEF),
+                                          color: AppPalette.c(0xFFE4DAEF),
                                           shape: BoxShape.circle,
                                         ),
                                         child: Align(

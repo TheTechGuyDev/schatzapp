@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -82,14 +83,14 @@ class _UserAvatarWidgetState extends State<UserAvatarWidget> {
     if (!hasAvatar) {
       return CircleAvatar(
         radius: r,
-        backgroundColor: const Color(0xFFEFEBF2),
+        backgroundColor: AppPalette.c(0xFFEFEBF2),
         child: Icon(Icons.person_outline,
             color: const Color(0xFF935CCC), size: r * 1.1),
       );
     }
     return CircleAvatar(
       radius: r,
-      backgroundColor: const Color(0xFFEFEBF2),
+      backgroundColor: AppPalette.c(0xFFEFEBF2),
       backgroundImage: cachedNetworkImageProvider(url),
     );
   }

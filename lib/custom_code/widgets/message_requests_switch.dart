@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -82,8 +83,8 @@ class _MessageRequestsSwitchState extends State<MessageRequestsSwitch> {
           Container(
             width: 40,
             height: 40,
-            decoration: const BoxDecoration(
-                color: Color(0xFFEFEBF2), shape: BoxShape.circle),
+            decoration: BoxDecoration(
+                color: AppPalette.c(0xFFEFEBF2), shape: BoxShape.circle),
             child: const Icon(Icons.mark_email_unread_outlined,
                 color: _purple, size: 20),
           ),
@@ -99,7 +100,7 @@ class _MessageRequestsSwitchState extends State<MessageRequestsSwitch> {
                 SizedBox(height: 2),
                 Text(
                   tr('When on, people who are not in your contacts must send a request first.'),
-                  style: TextStyle(fontSize: 11.5, color: Colors.black54),
+                  style: TextStyle(fontSize: 11.5, color: AppPalette.black54),
                 ),
               ],
             ),

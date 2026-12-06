@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/supabase/supabase.dart';
 import '/chat/edit_other_user_contact_info/edit_other_user_contact_info_widget.dart';
@@ -148,11 +149,11 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
               leading: Align(
                 alignment: AlignmentDirectional(0.0, 0.0),
                 child: FlutterFlowIconButton(
-                  borderColor: Color(0xFFE4DAEF),
+                  borderColor: AppPalette.c(0xFFE4DAEF),
                   borderRadius: 20.0,
                   borderWidth: 1.0,
                   buttonSize: 40.0,
-                  fillColor: Color(0xFFE4DAEF),
+                  fillColor: AppPalette.c(0xFFE4DAEF),
                   icon: Icon(
                     Icons.arrow_back_rounded,
                     color: Color(0xFF935CCC),
@@ -199,7 +200,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                         width: 40.0,
                         height: 40.0,
                         decoration: BoxDecoration(
-                          color: Color(0xFFE4DAEF),
+                          color: AppPalette.c(0xFFE4DAEF),
                           shape: BoxShape.circle,
                         ),
                         child: InkWell(
@@ -253,7 +254,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                         width: 40.0,
                         height: 40.0,
                         decoration: BoxDecoration(
-                          color: Color(0xFFE4DAEF),
+                          color: AppPalette.c(0xFFE4DAEF),
                           shape: BoxShape.circle,
                         ),
                         child: InkWell(

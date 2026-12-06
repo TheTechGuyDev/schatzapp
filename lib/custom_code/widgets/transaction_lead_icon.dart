@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -173,7 +174,7 @@ class _TransactionLeadIconState extends State<TransactionLeadIcon> {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.surface,
         shape: BoxShape.circle,
         border: Border.all(color: const Color(0xFFE3E0EA), width: 1.5),
       ),

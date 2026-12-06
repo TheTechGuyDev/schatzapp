@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -56,8 +57,8 @@ class SelectedMemberChip extends StatelessWidget {
                       width: 52,
                       height: 52,
                       clipBehavior: Clip.antiAlias,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFEFEBF2),
+                      decoration: BoxDecoration(
+                        color: AppPalette.c(0xFFEFEBF2),
                         shape: BoxShape.circle,
                       ),
                       child: hasPhoto
@@ -78,7 +79,7 @@ class SelectedMemberChip extends StatelessWidget {
                           width: 22,
                           height: 22,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF667781),
+                            color: AppPalette.c(0xFF667781),
                             shape: BoxShape.circle,
                             border: Border.all(color: Colors.white, width: 1.5),
                           ),

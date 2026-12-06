@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -18,9 +19,9 @@ import 'package:flutter_contacts/flutter_contacts.dart';
 import '/auth/supabase_auth/auth_util.dart';
 
 const _cPurple = Color(0xFF935CCC);
-const _cInk = Color(0xFF111B21);
-const _cSoft = Color(0xFF667781);
-const _cTint = Color(0xFFEFEBF2);
+Color get _cInk => AppPalette.c(0xFF111B21);
+Color get _cSoft => AppPalette.c(0xFF667781);
+Color get _cTint => AppPalette.c(0xFFEFEBF2);
 const _cRed = Color(0xFFE53935);
 
 /// Close Account page:
@@ -253,15 +254,15 @@ class _CloseAccountViewState extends State<CloseAccountView> {
       height: 58,
       padding: const EdgeInsets.only(left: 18, right: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.surface,
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: const Color(0xFFE0E3E7)),
+        border: Border.all(color: AppPalette.c(0xFFE0E3E7)),
       ),
       child: Row(
         children: [
           const Icon(Icons.phone_outlined, color: _cPurple, size: 22),
           const SizedBox(width: 10),
-          const Text('+', style: TextStyle(color: _cInk, fontSize: 16)),
+          Text('+', style: TextStyle(color: _cInk, fontSize: 16)),
           SizedBox(
             width: 48,
             child: TextField(
@@ -271,18 +272,18 @@ class _CloseAccountViewState extends State<CloseAccountView> {
                 FilteringTextInputFormatter.digitsOnly,
                 LengthLimitingTextInputFormatter(4),
               ],
-              style: const TextStyle(color: _cInk, fontSize: 16),
+              style: TextStyle(color: _cInk, fontSize: 16),
               decoration: const InputDecoration(
                   border: InputBorder.none, isDense: true),
             ),
           ),
-          Container(width: 1, height: 26, color: const Color(0xFFE0E3E7)),
+          Container(width: 1, height: 26, color: AppPalette.c(0xFFE0E3E7)),
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
               controller: p.number,
               keyboardType: TextInputType.phone,
-              style: const TextStyle(color: _cInk, fontSize: 16),
+              style: TextStyle(color: _cInk, fontSize: 16),
               decoration: InputDecoration(
                 hintText: tr('Enter phone number'),
                 hintStyle: TextStyle(color: _cSoft),
@@ -342,13 +343,13 @@ class _CloseAccountViewState extends State<CloseAccountView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title,
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: _cInk,
                         fontSize: 22,
                         fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
                 Text(text,
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: _cInk, fontSize: 14.5, height: 1.35)),
               ],
             ),
@@ -380,7 +381,7 @@ class _CloseAccountViewState extends State<CloseAccountView> {
                           fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
                   Text(text,
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: _cInk, fontSize: 14, height: 1.35)),
                 ],
               ),
@@ -396,7 +397,7 @@ class _CloseAccountViewState extends State<CloseAccountView> {
   Widget _label(String t) => Padding(
         padding: const EdgeInsets.only(bottom: 8, top: 4),
         child: Text(t,
-            style: const TextStyle(
+            style: TextStyle(
                 color: _cInk, fontSize: 15.5, fontWeight: FontWeight.w500)),
       );
 
@@ -438,7 +439,7 @@ class _CloseAccountViewState extends State<CloseAccountView> {
               width: 96,
               height: 96,
               decoration:
-                  const BoxDecoration(color: _cTint, shape: BoxShape.circle),
+                  BoxDecoration(color: _cTint, shape: BoxShape.circle),
               child: const Icon(Icons.lock_rounded, color: _cPurple, size: 46),
             ),
           ),
@@ -451,7 +452,7 @@ class _CloseAccountViewState extends State<CloseAccountView> {
           Text(
             'The account +$_lookedUp is now temporarily locked. Nobody can sign in to it. The owner can contact SchatzApp support to unlock it once they have their number back.',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: _cSoft, fontSize: 14.5, height: 1.45),
+            style: TextStyle(color: _cSoft, fontSize: 14.5, height: 1.45),
           ),
           const SizedBox(height: 28),
           _button('Done', () => Navigator.of(context).maybePop(), false),
@@ -472,23 +473,23 @@ class _CloseAccountViewState extends State<CloseAccountView> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 18),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppPalette.surface,
             borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: const Color(0xFFE0E3E7)),
+            border: Border.all(color: AppPalette.c(0xFFE0E3E7)),
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
               value: _reason,
               isExpanded: true,
               borderRadius: BorderRadius.circular(16),
-              icon: const Icon(Icons.keyboard_arrow_down, color: _cSoft),
+              icon: Icon(Icons.keyboard_arrow_down, color: _cSoft),
               items: [
                 for (final r in _reasons)
                   DropdownMenuItem(
                       value: r,
                       child: Text(r,
                           style:
-                              const TextStyle(color: _cInk, fontSize: 15.5))),
+                              TextStyle(color: _cInk, fontSize: 15.5))),
               ],
               onChanged: (v) => setState(() => _reason = v ?? _reason),
             ),
@@ -499,7 +500,7 @@ class _CloseAccountViewState extends State<CloseAccountView> {
             style: TextStyle(
                 color: _cInk, fontSize: 17, fontWeight: FontWeight.w600)),
         const SizedBox(height: 2),
-        const Text(
+        Text(
             "Choose one of the account owner's trusted contacts to send a verification code.",
             style: TextStyle(color: _cInk, fontSize: 13.5)),
         const SizedBox(height: 12),
@@ -532,12 +533,12 @@ class _CloseAccountViewState extends State<CloseAccountView> {
                   height: 58,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppPalette.surface,
                     borderRadius: BorderRadius.circular(30),
                     border: Border.all(
                         color: _slot == c['slot']
                             ? _cPurple
-                            : const Color(0xFFE0E3E7)),
+                            : AppPalette.c(0xFFE0E3E7)),
                   ),
                   child: Row(
                     children: [
@@ -549,13 +550,13 @@ class _CloseAccountViewState extends State<CloseAccountView> {
                       ),
                       Expanded(
                         child: Text('Trusted Contact ${c['slot']}',
-                            style: const TextStyle(
+                            style: TextStyle(
                                 color: _cInk,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500)),
                       ),
                       Text('${c['masked']}',
-                          style: const TextStyle(color: _cInk, fontSize: 14)),
+                          style: TextStyle(color: _cInk, fontSize: 14)),
                     ],
                   ),
                 ),
@@ -602,14 +603,14 @@ class _CloseAccountViewState extends State<CloseAccountView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppPalette.surface,
         surfaceTintColor: Colors.white,
         elevation: 0,
         automaticallyImplyLeading: false,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: _cInk, size: 28),
+          icon: Icon(Icons.arrow_back_rounded, color: _cInk, size: 28),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         centerTitle: true,

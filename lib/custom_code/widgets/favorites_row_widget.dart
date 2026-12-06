@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -167,7 +168,7 @@ class _FavoritesRowWidgetState extends State<FavoritesRowWidget> {
                       final ringColor = hasStatus
                           ? (c.hasUnviewedStatus
                               ? theme.primary
-                              : const Color(0xFF3F4A52))
+                              : AppPalette.c(0xFF3F4A52))
                           : Colors.transparent;
 
                       return Padding(
@@ -218,7 +219,7 @@ class _FavoritesRowWidgetState extends State<FavoritesRowWidget> {
                                     width: 55,
                                     height: 55,
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFEFEBF2),
+                                      color: AppPalette.c(0xFFEFEBF2),
                                       shape: BoxShape.circle,
                                       image: _hasPhoto(c.avatarUrl)
                                           ? DecorationImage(

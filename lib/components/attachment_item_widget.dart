@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
@@ -57,7 +58,7 @@ class _AttachmentItemWidgetState extends State<AttachmentItemWidget> {
           width: 56.0,
           height: 56.0,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppPalette.surface,
             borderRadius: BorderRadius.circular(9999.0),
             shape: BoxShape.rectangle,
             border: Border.all(

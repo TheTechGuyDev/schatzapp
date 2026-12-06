@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -208,8 +209,8 @@ class _PasswordSheetState extends State<_PasswordSheet> {
         width: double.infinity,
         constraints: BoxConstraints(maxHeight: height * 0.8),
         padding: const EdgeInsets.fromLTRB(16, 32, 16, 24),
-        decoration: const BoxDecoration(
-          color: Colors.white,
+        decoration: BoxDecoration(
+          color: AppPalette.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
         ),
         child: SingleChildScrollView(
@@ -222,7 +223,7 @@ class _PasswordSheetState extends State<_PasswordSheet> {
                 style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF111B21)),
+                    color: AppPalette.c(0xFF111B21)),
               ),
               const SizedBox(height: 36),
               TextField(
@@ -233,7 +234,7 @@ class _PasswordSheetState extends State<_PasswordSheet> {
                 style: const TextStyle(fontSize: 16),
                 decoration: InputDecoration(
                   hintText: tr('Enter app password'),
-                  hintStyle: const TextStyle(color: Color(0xFF667781)),
+                  hintStyle: TextStyle(color: AppPalette.c(0xFF667781)),
                   errorText: _error.isEmpty ? null : _error,
                   prefixIcon: const Icon(Icons.lock, color: _purple),
                   suffixIcon: IconButton(
@@ -245,7 +246,7 @@ class _PasswordSheetState extends State<_PasswordSheet> {
                       const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(30),
-                    borderSide: const BorderSide(color: Color(0xFFE9EDEF)),
+                    borderSide: BorderSide(color: AppPalette.c(0xFFE9EDEF)),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(30),

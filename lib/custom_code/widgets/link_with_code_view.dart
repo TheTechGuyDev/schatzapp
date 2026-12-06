@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -32,7 +33,7 @@ class LinkWithCodeView extends StatefulWidget {
 class _LinkWithCodeViewState extends State<LinkWithCodeView> {
   static const _purple = Color(0xFF935CCC);
   static const _ink = Color(0xFF15122B);
-  static const _soft = Color(0xFF6B6480);
+  static Color get _soft => AppPalette.c(0xFF6B6480);
 
   String? _code;
   DateTime? _expiresAt;
@@ -103,7 +104,7 @@ class _LinkWithCodeViewState extends State<LinkWithCodeView> {
       height: widget.height,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: const Color(0xFFECE8F4)),
       ),
@@ -118,7 +119,7 @@ class _LinkWithCodeViewState extends State<LinkWithCodeView> {
                 fontSize: 19, fontWeight: FontWeight.w700, color: _ink),
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'On the computer, choose "Log in with Phone Number", '
             'enter your number, then type this code.',
             textAlign: TextAlign.center,

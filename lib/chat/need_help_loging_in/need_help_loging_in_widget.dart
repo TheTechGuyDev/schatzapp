@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_animations.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -78,9 +79,9 @@ class _NeedHelpLogingInWidgetState extends State<NeedHelpLogingInWidget>
         color: FlutterFlowTheme.of(context).primary.withAlpha(0XFF),
         child: Scaffold(
           key: scaffoldKey,
-          backgroundColor: Color(0xFDF6F6FB),
+          backgroundColor: AppPalette.c(0xFDF6F6FB),
           appBar: AppBar(
-            backgroundColor: Color(0xFDF6F6FB),
+            backgroundColor: AppPalette.c(0xFDF6F6FB),
             automaticallyImplyLeading: false,
             title: Text(
               FFLocalizations.of(context).getText(
@@ -113,7 +114,7 @@ class _NeedHelpLogingInWidgetState extends State<NeedHelpLogingInWidget>
               width: double.infinity,
               height: double.infinity,
               decoration: BoxDecoration(
-                color: Color(0xFDF6F6FB),
+                color: AppPalette.c(0xFDF6F6FB),
               ),
               child: Padding(
                 padding: EdgeInsetsDirectional.fromSTEB(20.0, 10.0, 20.0, 0.0),

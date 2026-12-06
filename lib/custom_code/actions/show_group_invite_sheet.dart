@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -82,8 +83,8 @@ class _GroupInviteSheetState extends State<_GroupInviteSheet> {
     return Container(
       padding: EdgeInsets.fromLTRB(
           20, 20, 20, 24 + MediaQuery.of(context).padding.bottom),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppPalette.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
@@ -96,7 +97,7 @@ class _GroupInviteSheetState extends State<_GroupInviteSheet> {
           Text(widget.groupName,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 13, color: Colors.black54)),
+              style: TextStyle(fontSize: 13, color: AppPalette.black54)),
           const SizedBox(height: 18),
           if (_loading)
             const Padding(
@@ -113,14 +114,14 @@ class _GroupInviteSheetState extends State<_GroupInviteSheet> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppPalette.surface,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFE9DDF5)),
+                  border: Border.all(color: AppPalette.c(0xFFE9DDF5)),
                 ),
                 child: QrImageView(
                   data: _link,
                   size: 210,
-                  backgroundColor: Colors.white,
+                  backgroundColor: AppPalette.surface,
                 ),
               )
             else

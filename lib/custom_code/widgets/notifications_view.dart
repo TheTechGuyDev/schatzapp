@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -30,7 +31,7 @@ class NotificationsView extends StatefulWidget {
 
 class _NotificationsViewState extends State<NotificationsView> {
   static const Color _purple = Color(0xFF935CCC);
-  static const Color _soft = Color(0xFFEFEBF2);
+  static Color get _soft => AppPalette.c(0xFFEFEBF2);
 
   List<Map<String, dynamic>> _items = [];
   bool _loading = true;
@@ -144,7 +145,7 @@ class _NotificationsViewState extends State<NotificationsView> {
     return Container(
       width: 46,
       height: 46,
-      decoration: const BoxDecoration(color: _soft, shape: BoxShape.circle),
+      decoration: BoxDecoration(color: _soft, shape: BoxShape.circle),
       child: Icon(icon, color: _purple, size: 24),
     );
   }
@@ -194,7 +195,7 @@ class _NotificationsViewState extends State<NotificationsView> {
             child: OutlinedButton(
               onPressed: busy ? null : () => _respond(n, false),
               style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.black87,
+                foregroundColor: AppPalette.black87,
                 side: const BorderSide(color: Color(0xFFD9D4DE)),
                 padding: const EdgeInsets.symmetric(horizontal: 22),
                 shape: RoundedRectangleBorder(
@@ -256,7 +257,7 @@ class _NotificationsViewState extends State<NotificationsView> {
                   const SizedBox(height: 2),
                   Text(body,
                       style:
-                          const TextStyle(fontSize: 13, color: Colors.black54)),
+                          TextStyle(fontSize: 13, color: AppPalette.black54)),
                   _actions(n),
                 ],
               ),

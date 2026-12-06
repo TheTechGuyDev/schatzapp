@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -214,7 +215,7 @@ class _AppLockScreenState extends State<_AppLockScreen> {
   Widget build(BuildContext context) {
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
     return Material(
-      color: Colors.white,
+      color: AppPalette.surface,
       child: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(28, 60, 28, 24 + bottom),
@@ -223,22 +224,22 @@ class _AppLockScreenState extends State<_AppLockScreen> {
               Container(
                 width: 92,
                 height: 92,
-                decoration: const BoxDecoration(
-                    color: Color(0xFFEFEBF2), shape: BoxShape.circle),
+                decoration: BoxDecoration(
+                    color: AppPalette.c(0xFFEFEBF2), shape: BoxShape.circle),
                 child: const Icon(Icons.lock_outline_rounded,
                     color: _purple, size: 44),
               ),
               const SizedBox(height: 22),
               Text(tr('SchatzApp is locked'),
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF111B21))),
+                      color: AppPalette.c(0xFF111B21))),
               const SizedBox(height: 8),
               Text(tr('Enter your App Password to continue.'),
                   textAlign: TextAlign.center,
                   style:
-                      const TextStyle(fontSize: 14, color: Color(0xFF667781))),
+                      TextStyle(fontSize: 14, color: AppPalette.c(0xFF667781))),
               const SizedBox(height: 28),
               TextField(
                 controller: _ctrl,
@@ -248,7 +249,7 @@ class _AppLockScreenState extends State<_AppLockScreen> {
                 decoration: InputDecoration(
                   hintText: tr('App Password'),
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: AppPalette.surface,
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                   suffixIcon: IconButton(
@@ -256,12 +257,12 @@ class _AppLockScreenState extends State<_AppLockScreen> {
                         _hide
                             ? Icons.visibility_off_outlined
                             : Icons.visibility_outlined,
-                        color: const Color(0xFF667781)),
+                        color: AppPalette.c(0xFF667781)),
                     onPressed: () => setState(() => _hide = !_hide),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(30),
-                    borderSide: const BorderSide(color: Color(0xFFE0E3E7)),
+                    borderSide: BorderSide(color: AppPalette.c(0xFFE0E3E7)),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(30),

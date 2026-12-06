@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/components/deleting_account_confirmation_widget.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -160,7 +161,7 @@ class _DeleteAccountWidgetState extends State<DeleteAccountWidget> {
                             color: Color(0xFF935CCC),
                             borderRadius: BorderRadius.circular(30.0),
                             border: Border.all(
-                              color: Color(0xFFEFEBF2),
+                              color: AppPalette.c(0xFFEFEBF2),
                             ),
                           ),
                           child: Align(

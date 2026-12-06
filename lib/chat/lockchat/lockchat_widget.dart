@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/chat/finephonenumber/finephonenumber_widget.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
@@ -187,7 +188,7 @@ class _LockchatWidgetState extends State<LockchatWidget> {
                       width: 110.0,
                       height: 110.0,
                       decoration: BoxDecoration(
-                        color: Color(0xFFE4DAEF),
+                        color: AppPalette.c(0xFFE4DAEF),
                         shape: BoxShape.circle,
                       ),
                       child: Padding(
@@ -782,7 +783,7 @@ class _LockchatWidgetState extends State<LockchatWidget> {
                                 width: double.infinity,
                                 height: 100.0,
                                 decoration: BoxDecoration(
-                                  color: Color(0xFFF2EEF7),
+                                  color: AppPalette.c(0xFFF2EEF7),
                                   borderRadius: BorderRadius.circular(20.0),
                                 ),
                                 child: Padding(
@@ -796,7 +797,7 @@ class _LockchatWidgetState extends State<LockchatWidget> {
                                         width: 50.0,
                                         height: 55.0,
                                         decoration: BoxDecoration(
-                                          color: Color(0xFFE4DAEF),
+                                          color: AppPalette.c(0xFFE4DAEF),
                                           borderRadius:
                                               BorderRadius.circular(20.0),
                                         ),

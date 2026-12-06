@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -208,7 +209,7 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
 
   Widget _actionTile(IconData icon, String label, VoidCallback onTap,
       {Color? color}) {
-    final c = color ?? Colors.black87;
+    final c = color ?? AppPalette.black87;
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -245,7 +246,7 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
   }
 
   Widget _content(MessagesRow m, bool isOwn) {
-    final textColor = isOwn ? Colors.white : Colors.black87;
+    final textColor = isOwn ? Colors.white : AppPalette.black87;
     switch (m.messageType) {
       case 'image':
       case 'image_group':
@@ -268,7 +269,7 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                   decoration: BoxDecoration(
-                      color: Colors.black54,
+                      color: AppPalette.black54,
                       borderRadius: BorderRadius.circular(10)),
                   child: Text('+${urls.length - 1}',
                       style:
@@ -377,7 +378,7 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
                 if (msgs.isEmpty) {
                   return Center(
                       child: Text(tr('No messages yet'),
-                          style: TextStyle(color: Colors.black54)));
+                          style: TextStyle(color: AppPalette.black54)));
                 }
                 return ListView.builder(
                   reverse: true,
@@ -531,10 +532,10 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
     final np = TextPainter(
       text: TextSpan(
           text: name,
-          style: const TextStyle(
+          style: TextStyle(
               fontSize: 48,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF1B1230))),
+              color: AppPalette.c(0xFF1B1230))),
       textDirection: ui.TextDirection.ltr,
       maxLines: 1,
       ellipsis: '...',
@@ -645,7 +646,7 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
           width: widget.width ?? MediaQuery.of(context).size.width * 0.86,
           constraints: BoxConstraints(maxHeight: maxH),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppPalette.surface,
             borderRadius: BorderRadius.circular(22),
             boxShadow: const [
               BoxShadow(color: Colors.black26, blurRadius: 18),
@@ -668,7 +669,7 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
                       children: [
                         CircleAvatar(
                           radius: 18,
-                          backgroundColor: const Color(0xFFEFEBF2),
+                          backgroundColor: AppPalette.c(0xFFEFEBF2),
                           backgroundImage: (widget.displayAvatar
                                       .toLowerCase()
                                       .startsWith('http') &&

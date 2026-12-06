@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/supabase/supabase.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
@@ -720,7 +721,7 @@ Schatz Gift Cards */
                                                     1000
                                                 ? FlutterFlowTheme.of(context)
                                                     .tertiary
-                                                : Color(0xFFE2E0E4),
+                                                : AppPalette.c(0xFFE2E0E4),
                                             borderRadius:
                                                 BorderRadius.circular(10.0),
                                             border: Border.all(
@@ -730,7 +731,7 @@ Schatz Gift Cards */
                                                       ? FlutterFlowTheme.of(
                                                               context)
                                                           .primary
-                                                      : Color(0xFFE2E0E4),
+                                                      : AppPalette.c(0xFFE2E0E4),
                                             ),
                                           ),
                                           child: Padding(
@@ -927,7 +928,7 @@ Schatz Gift Cards */
                                                     5000
                                                 ? FlutterFlowTheme.of(context)
                                                     .tertiary
-                                                : Color(0xFFE2E0E4),
+                                                : AppPalette.c(0xFFE2E0E4),
                                             borderRadius:
                                                 BorderRadius.circular(10.0),
                                             border: Border.all(
@@ -937,7 +938,7 @@ Schatz Gift Cards */
                                                       ? FlutterFlowTheme.of(
                                                               context)
                                                           .primary
-                                                      : Color(0xFFE2E0E4),
+                                                      : AppPalette.c(0xFFE2E0E4),
                                             ),
                                           ),
                                           child: Padding(
@@ -1134,7 +1135,7 @@ Schatz Gift Cards */
                                                     10000
                                                 ? FlutterFlowTheme.of(context)
                                                     .tertiary
-                                                : Color(0xFFE2E0E4),
+                                                : AppPalette.c(0xFFE2E0E4),
                                             borderRadius:
                                                 BorderRadius.circular(10.0),
                                             border: Border.all(
@@ -1144,7 +1145,7 @@ Schatz Gift Cards */
                                                       ? FlutterFlowTheme.of(
                                                               context)
                                                           .primary
-                                                      : Color(0xFFE2E0E4),
+                                                      : AppPalette.c(0xFFE2E0E4),
                                             ),
                                           ),
                                           child: Padding(
@@ -1341,7 +1342,7 @@ Schatz Gift Cards */
                                                     25000
                                                 ? FlutterFlowTheme.of(context)
                                                     .tertiary
-                                                : Color(0xFFE2E0E4),
+                                                : AppPalette.c(0xFFE2E0E4),
                                             borderRadius:
                                                 BorderRadius.circular(10.0),
                                             border: Border.all(
@@ -1351,7 +1352,7 @@ Schatz Gift Cards */
                                                       ? FlutterFlowTheme.of(
                                                               context)
                                                           .primary
-                                                      : Color(0xFFE2E0E4),
+                                                      : AppPalette.c(0xFFE2E0E4),
                                             ),
                                           ),
                                           child: Padding(
@@ -1548,7 +1549,7 @@ Schatz Gift Cards */
                                                     50000
                                                 ? FlutterFlowTheme.of(context)
                                                     .tertiary
-                                                : Color(0xFFE2E0E4),
+                                                : AppPalette.c(0xFFE2E0E4),
                                             borderRadius:
                                                 BorderRadius.circular(10.0),
                                             border: Border.all(
@@ -1558,7 +1559,7 @@ Schatz Gift Cards */
                                                       ? FlutterFlowTheme.of(
                                                               context)
                                                           .primary
-                                                      : Color(0xFFE2E0E4),
+                                                      : AppPalette.c(0xFFE2E0E4),
                                             ),
                                           ),
                                           child: Padding(
@@ -1755,7 +1756,7 @@ Schatz Gift Cards */
                                                     100000
                                                 ? FlutterFlowTheme.of(context)
                                                     .tertiary
-                                                : Color(0xFFE2E0E4),
+                                                : AppPalette.c(0xFFE2E0E4),
                                             borderRadius:
                                                 BorderRadius.circular(10.0),
                                             border: Border.all(
@@ -1765,7 +1766,7 @@ Schatz Gift Cards */
                                                       ? FlutterFlowTheme.of(
                                                               context)
                                                           .primary
-                                                      : Color(0xFFE2E0E4),
+                                                      : AppPalette.c(0xFFE2E0E4),
                                             ),
                                           ),
                                           child: Padding(

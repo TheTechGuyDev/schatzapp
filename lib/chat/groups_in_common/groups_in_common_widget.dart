@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
@@ -237,8 +238,7 @@ class _GroupsInCommonWidgetState extends State<GroupsInCommonWidget> {
                                                           )
                                                         : null,
                                                     decoration: BoxDecoration(
-                                                      color: const Color(
-                                                          0xFFEFEBF2),
+                                                      color: AppPalette.c(0xFFEFEBF2),
                                                       image: (groupsListViewItem
                                                                       .groupAvatarUrl ??
                                                                   '')

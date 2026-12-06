@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -51,7 +52,7 @@ class _MediaQualityWidgetState extends State<MediaQualityWidget> {
             key: scaffoldKey,
             backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
             appBar: AppBar(
-              backgroundColor: Colors.white,
+              backgroundColor: AppPalette.surface,
               surfaceTintColor: Colors.white,
               automaticallyImplyLeading: false,
               leading: FlutterFlowIconButton(
@@ -61,7 +62,7 @@ class _MediaQualityWidgetState extends State<MediaQualityWidget> {
                 buttonSize: 60.0,
                 icon: Icon(
                   Icons.arrow_back_rounded,
-                  color: Color(0xFF111B21),
+                  color: AppPalette.c(0xFF111B21),
                   size: 30.0,
                 ),
                 onPressed: () async {
@@ -81,7 +82,7 @@ class _MediaQualityWidgetState extends State<MediaQualityWidget> {
                             .headlineMedium
                             .fontStyle,
                       ),
-                      color: Color(0xFF111B21),
+                      color: AppPalette.c(0xFF111B21),
                       fontSize: 22.0,
                       letterSpacing: 0.0,
                       fontWeight: FlutterFlowTheme.of(context)

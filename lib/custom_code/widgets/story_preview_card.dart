@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -96,7 +97,7 @@ class _StoryPreviewCardState extends State<StoryPreviewCard> {
         alignment: Alignment.center,
         fit: StackFit.expand,
         children: [
-          Container(color: Colors.black87),
+          Container(color: AppPalette.black87),
           if (poster.isNotEmpty)
             cachedNetworkImage(
               poster,

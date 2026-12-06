@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -63,8 +64,8 @@ class DisappearingMessagesSheet extends StatefulWidget {
 
 class _DisappearingMessagesSheetState extends State<DisappearingMessagesSheet> {
   static const _purple = Color(0xFF935CCC);
-  static const _ink = Color(0xFF111B21);
-  static const _soft = Color(0xFF667781);
+  static Color get _ink => AppPalette.c(0xFF111B21);
+  static Color get _soft => AppPalette.c(0xFF667781);
 
   int _value = 0;
   bool _loading = true;
@@ -117,8 +118,8 @@ class _DisappearingMessagesSheetState extends State<DisappearingMessagesSheet> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppPalette.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       padding: EdgeInsets.fromLTRB(
@@ -142,8 +143,8 @@ class _DisappearingMessagesSheetState extends State<DisappearingMessagesSheet> {
               Container(
                 width: 44,
                 height: 44,
-                decoration: const BoxDecoration(
-                    color: Color(0xFFEFEBF2), shape: BoxShape.circle),
+                decoration: BoxDecoration(
+                    color: AppPalette.c(0xFFEFEBF2), shape: BoxShape.circle),
                 child: const Icon(Icons.timer_outlined,
                     color: _purple, size: 22),
               ),
@@ -180,7 +181,7 @@ class _DisappearingMessagesSheetState extends State<DisappearingMessagesSheet> {
                     children: [
                       Expanded(
                         child: Text(e.value,
-                            style: const TextStyle(
+                            style: TextStyle(
                                 color: _ink,
                                 fontSize: 15.5,
                                 fontWeight: FontWeight.w500)),

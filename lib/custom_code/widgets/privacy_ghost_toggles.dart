@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -46,8 +47,8 @@ class PrivacyGhostToggles extends StatefulWidget {
 
 class _PrivacyGhostTogglesState extends State<PrivacyGhostToggles> {
   static const _purple = Color(0xFF935CCC);
-  static const _ink = Color(0xFF111B21);
-  static const _soft = Color(0xFF667781);
+  static Color get _ink => AppPalette.c(0xFF111B21);
+  static Color get _soft => AppPalette.c(0xFF667781);
 
   bool _bio = true; // default ON
   bool _ghost = false; // default OFF
@@ -171,7 +172,7 @@ class _PrivacyGhostTogglesState extends State<PrivacyGhostToggles> {
                   title,
                   const SizedBox(height: 2),
                   Text(text,
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: _soft, fontSize: 14, height: 1.3)),
                 ],
               ),
@@ -201,12 +202,12 @@ class _PrivacyGhostTogglesState extends State<PrivacyGhostToggles> {
   }
 
   Widget _title(String t) => Text(t,
-      style: const TextStyle(
+      style: TextStyle(
           color: _ink, fontSize: 17, fontWeight: FontWeight.w600));
 
-  Widget _divider() => const Padding(
+  Widget _divider() => Padding(
         padding: EdgeInsets.only(left: 60),
-        child: Divider(height: 1, color: Color(0xFFE6E6E6)),
+        child: Divider(height: 1, color: AppPalette.c(0xFFE6E6E6)),
       );
 
   @override
@@ -228,7 +229,7 @@ class _PrivacyGhostTogglesState extends State<PrivacyGhostToggles> {
           '• Your message read receipts won\'t be visible to others.\n'
           '• Others won\'t know when you\'ve viewed their Stories.\n\n'
           'Stay invisible, stay private, and enjoy SchatzApp on your terms.',
-      child: const Padding(
+      child: Padding(
         padding: EdgeInsets.all(4),
         child: Icon(Icons.info_outline_rounded, size: 18, color: _soft),
       ),
@@ -239,7 +240,7 @@ class _PrivacyGhostTogglesState extends State<PrivacyGhostToggles> {
       children: [
         _row(
           key: 'bio',
-          icon: const Icon(Icons.contact_page_outlined, color: _ink, size: 26),
+          icon: Icon(Icons.contact_page_outlined, color: _ink, size: 26),
           title: _title('Bio'),
           text: 'When turned off, other users won\'t be able to see your bio.',
           value: _full ? false : _bio,
@@ -249,7 +250,7 @@ class _PrivacyGhostTogglesState extends State<PrivacyGhostToggles> {
         _divider(),
         _row(
           key: 'ghost',
-          icon: const FaIcon(FontAwesomeIcons.robot, color: _ink, size: 20),
+          icon: FaIcon(FontAwesomeIcons.robot, color: _ink, size: 20),
           title: Row(children: [_title('Ghost Mode'), ghostInfo]),
           text:
               'When you turn on Ghost Mode, other users won\'t be able to see your online trace.',
@@ -260,7 +261,7 @@ class _PrivacyGhostTogglesState extends State<PrivacyGhostToggles> {
         _divider(),
         _row(
           key: 'full',
-          icon: const FaIcon(FontAwesomeIcons.ghost, color: _ink, size: 22),
+          icon: FaIcon(FontAwesomeIcons.ghost, color: _ink, size: 22),
           title: _title('Full Ghost Mode'),
           text:
               'When Full Ghost Mode is turned on, all your SchatzApp privacy settings will automatically switch to private.',
@@ -271,7 +272,7 @@ class _PrivacyGhostTogglesState extends State<PrivacyGhostToggles> {
         _divider(),
         _row(
           key: 'applock',
-          icon: const Icon(Icons.lock_outline_rounded, color: _ink, size: 26),
+          icon: Icon(Icons.lock_outline_rounded, color: _ink, size: 26),
           title: _title('App Lock'),
           text:
               'Ask for your App Password every time SchatzApp opens and after 1 minute away.',
@@ -325,8 +326,8 @@ class _ConfirmPasswordSheetState extends State<_ConfirmPasswordSheet> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppPalette.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: const EdgeInsets.fromLTRB(22, 12, 22, 22),
@@ -339,7 +340,7 @@ class _ConfirmPasswordSheetState extends State<_ConfirmPasswordSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                  color: const Color(0xFFD9D9D9),
+                  color: AppPalette.c(0xFFD9D9D9),
                   borderRadius: BorderRadius.circular(2)),
             ),
             const SizedBox(height: 16),
@@ -348,7 +349,7 @@ class _ConfirmPasswordSheetState extends State<_ConfirmPasswordSheet> {
                     const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
             Text(tr('Enter your App Password to continue.'),
-                style: const TextStyle(color: Color(0xFF667781))),
+                style: TextStyle(color: AppPalette.c(0xFF667781))),
             const SizedBox(height: 16),
             TextField(
               controller: _ctrl,

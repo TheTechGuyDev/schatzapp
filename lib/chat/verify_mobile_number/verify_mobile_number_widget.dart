@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/flutter_flow/flutter_flow_animations.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
@@ -86,9 +87,9 @@ class _VerifyMobileNumberWidgetState extends State<VerifyMobileNumberWidget>
         color: FlutterFlowTheme.of(context).primary.withAlpha(0XFF),
         child: Scaffold(
           key: scaffoldKey,
-          backgroundColor: Color(0xFDF6F6FB),
+          backgroundColor: AppPalette.c(0xFDF6F6FB),
           appBar: AppBar(
-            backgroundColor: Color(0xFDF6F6FB),
+            backgroundColor: AppPalette.c(0xFDF6F6FB),
             automaticallyImplyLeading: false,
             leading: FlutterFlowIconButton(
               borderColor: Colors.transparent,

@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -33,7 +34,7 @@ class _ServerStatusPanelState extends State<ServerStatusPanel> {
       height: widget.height,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.black87,
+        color: AppPalette.black87,
         borderRadius: BorderRadius.circular(8),
       ),
       child: const Text(

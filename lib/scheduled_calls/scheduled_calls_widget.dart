@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -50,7 +51,7 @@ class _ScheduledCallsWidgetState extends State<ScheduledCallsWidget> {
           },
           child: Scaffold(
             key: scaffoldKey,
-            backgroundColor: Colors.white,
+            backgroundColor: AppPalette.surface,
             body: SafeArea(
               top: true,
               child: Container(

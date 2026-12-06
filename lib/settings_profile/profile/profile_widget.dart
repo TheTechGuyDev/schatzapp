@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/supabase/supabase.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
@@ -210,7 +211,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                       .secondaryBackground,
                                   borderRadius: BorderRadius.circular(30.0),
                                   border: Border.all(
-                                    color: Color(0xFFEFEBF2),
+                                    color: AppPalette.c(0xFFEFEBF2),
                                   ),
                                 ),
                                 child: Padding(
@@ -252,7 +253,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                                   width: 50.0,
                                                   height: 50.0,
                                                   decoration: BoxDecoration(
-                                                    color: Color(0xFFEFEBF2),
+                                                    color: AppPalette.c(0xFFEFEBF2),
                                                     shape: BoxShape.circle,
                                                   ),
                                                   child: Padding(
@@ -398,8 +399,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                                                   height: 30.0,
                                                                   decoration:
                                                                       BoxDecoration(
-                                                                    color: Color(
-                                                                        0xFFEFEBF2),
+                                                                    color: AppPalette.c(0xFFEFEBF2),
                                                                     shape: BoxShape
                                                                         .circle,
                                                                   ),
@@ -480,7 +480,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                                     width: 50.0,
                                                     height: 50.0,
                                                     decoration: BoxDecoration(
-                                                      color: Color(0xFFEFEBF2),
+                                                      color: AppPalette.c(0xFFEFEBF2),
                                                       shape: BoxShape.circle,
                                                     ),
                                                     child: Icon(
@@ -623,8 +623,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                                                 height: 30.0,
                                                                 decoration:
                                                                     BoxDecoration(
-                                                                  color: Color(
-                                                                      0xFFEFEBF2),
+                                                                  color: AppPalette.c(0xFFEFEBF2),
                                                                   shape: BoxShape
                                                                       .circle,
                                                                 ),
@@ -713,7 +712,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                                   width: 50.0,
                                                   height: 50.0,
                                                   decoration: BoxDecoration(
-                                                    color: Color(0xFFEFEBF2),
+                                                    color: AppPalette.c(0xFFEFEBF2),
                                                     shape: BoxShape.circle,
                                                   ),
                                                   child: Padding(
@@ -912,7 +911,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                                 width: 50.0,
                                                 height: 50.0,
                                                 decoration: BoxDecoration(
-                                                  color: Color(0xFFEFEBF2),
+                                                  color: AppPalette.c(0xFFEFEBF2),
                                                   shape: BoxShape.circle,
                                                 ),
                                                 child: Padding(
@@ -1107,7 +1106,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                                     width: 50.0,
                                                     height: 50.0,
                                                     decoration: BoxDecoration(
-                                                      color: Color(0xFFEFEBF2),
+                                                      color: AppPalette.c(0xFFEFEBF2),
                                                       shape: BoxShape.circle,
                                                     ),
                                                     child: Align(
@@ -1295,10 +1294,10 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                   width: double.infinity,
                                   height: 60.0,
                                   decoration: BoxDecoration(
-                                    color: Color(0xFFEFEBF2),
+                                    color: AppPalette.c(0xFFEFEBF2),
                                     borderRadius: BorderRadius.circular(20.0),
                                     border: Border.all(
-                                      color: Color(0xFFEFEBF2),
+                                      color: AppPalette.c(0xFFEFEBF2),
                                     ),
                                   ),
                                   child: Padding(

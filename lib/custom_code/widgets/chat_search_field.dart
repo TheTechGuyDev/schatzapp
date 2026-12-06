@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -65,15 +66,15 @@ class _ChatSearchFieldState extends State<ChatSearchField> {
       height: widget.height ?? 45,
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFFF1F5F9),
+          color: AppPalette.c(0xFFF1F5F9),
           borderRadius: BorderRadius.circular(22),
           border: Border.all(color: Colors.black26),
         ),
         child: Row(
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: 10),
-              child: Icon(Icons.search, color: Colors.black54, size: 24),
+              child: Icon(Icons.search, color: AppPalette.black54, size: 24),
             ),
             Expanded(
               child: TextField(
@@ -82,7 +83,7 @@ class _ChatSearchFieldState extends State<ChatSearchField> {
                 maxLength: 150,
                 textInputAction: TextInputAction.search,
                 onChanged: (v) => widget.onQueryChanged(v),
-                style: const TextStyle(fontSize: 15, color: Colors.black87),
+                style: TextStyle(fontSize: 15, color: AppPalette.black87),
                 decoration: InputDecoration(
                   isDense: true,
                   counterText: '',
@@ -101,7 +102,7 @@ class _ChatSearchFieldState extends State<ChatSearchField> {
                   shape: BoxShape.circle,
                   color: Colors.black12,
                 ),
-                child: const Icon(Icons.close, size: 16, color: Colors.black87),
+                child: Icon(Icons.close, size: 16, color: AppPalette.black87),
               ),
             ),
           ],

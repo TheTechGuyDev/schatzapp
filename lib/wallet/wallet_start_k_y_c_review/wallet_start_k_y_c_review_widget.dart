@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_animations.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
@@ -166,7 +167,7 @@ class _WalletStartKYCReviewWidgetState extends State<WalletStartKYCReviewWidget>
                               FlutterFlowTheme.of(context).secondaryBackground,
                           borderRadius: BorderRadius.circular(30.0),
                           border: Border.all(
-                            color: Color(0xFFEFEBF2),
+                            color: AppPalette.c(0xFFEFEBF2),
                           ),
                         ),
                         child: Padding(
@@ -185,7 +186,7 @@ class _WalletStartKYCReviewWidgetState extends State<WalletStartKYCReviewWidget>
                                           width: 40.0,
                                           height: 40.0,
                                           decoration: BoxDecoration(
-                                            color: Color(0xFFEFEBF2),
+                                            color: AppPalette.c(0xFFEFEBF2),
                                             shape: BoxShape.circle,
                                           ),
                                           child: Align(
@@ -320,7 +321,7 @@ class _WalletStartKYCReviewWidgetState extends State<WalletStartKYCReviewWidget>
                                           width: 40.0,
                                           height: 40.0,
                                           decoration: BoxDecoration(
-                                            color: Color(0xFFEFEBF2),
+                                            color: AppPalette.c(0xFFEFEBF2),
                                             shape: BoxShape.circle,
                                           ),
                                           child: Align(
@@ -453,7 +454,7 @@ class _WalletStartKYCReviewWidgetState extends State<WalletStartKYCReviewWidget>
                                           width: 40.0,
                                           height: 40.0,
                                           decoration: BoxDecoration(
-                                            color: Color(0xFFEFEBF2),
+                                            color: AppPalette.c(0xFFEFEBF2),
                                             shape: BoxShape.circle,
                                           ),
                                           child: Align(
@@ -587,7 +588,7 @@ class _WalletStartKYCReviewWidgetState extends State<WalletStartKYCReviewWidget>
                                       width: 40.0,
                                       height: 40.0,
                                       decoration: BoxDecoration(
-                                        color: Color(0xFFEFEBF2),
+                                        color: AppPalette.c(0xFFEFEBF2),
                                         shape: BoxShape.circle,
                                       ),
                                       child: Align(

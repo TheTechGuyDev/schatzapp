@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -98,7 +99,7 @@ Future<bool> linkWebDevice(String qr, {bool confirm = true}) async {
     useRootNavigator: true,
     barrierDismissible: false,
     builder: (dialogContext) => AlertDialog(
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: const Text('Link this device?',
           style: TextStyle(fontWeight: FontWeight.w600)),
@@ -120,9 +121,9 @@ Future<bool> linkWebDevice(String qr, {bool confirm = true}) async {
           const SizedBox(height: 4),
           Text('Linked devices: $active of $max'),
           const SizedBox(height: 12),
-          const Text(
+          Text(
             'Only link a device that you are using right now. This device will be able to see your chats and wallet.',
-            style: TextStyle(fontSize: 13, color: Color(0xFF667781)),
+            style: TextStyle(fontSize: 13, color: AppPalette.c(0xFF667781)),
           ),
         ],
       ),
@@ -130,7 +131,7 @@ Future<bool> linkWebDevice(String qr, {bool confirm = true}) async {
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(false),
           child:
-              const Text('Cancel', style: TextStyle(color: Color(0xFF667781))),
+              Text('Cancel', style: TextStyle(color: AppPalette.c(0xFF667781))),
         ),
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(true),

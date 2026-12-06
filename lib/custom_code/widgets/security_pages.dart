@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -20,9 +21,9 @@ import '/auth/supabase_auth/auth_util.dart';
 // ---------------------------------------------------------------- styling
 
 const _kPurple = Color(0xFF935CCC);
-const _kInk = Color(0xFF111B21);
-const _kSoft = Color(0xFF667781);
-const _kTint = Color(0xFFEFEBF2);
+Color get _kInk => AppPalette.c(0xFF111B21);
+Color get _kSoft => AppPalette.c(0xFF667781);
+Color get _kTint => AppPalette.c(0xFFEFEBF2);
 
 /// Plain white page with a back arrow and centered title, like the app's
 /// other settings pages.
@@ -45,21 +46,21 @@ class SchatzSimplePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppPalette.surface,
         surfaceTintColor: Colors.white,
         elevation: 0,
         automaticallyImplyLeading: false,
         leading: canGoBack
             ? IconButton(
-                icon: const Icon(Icons.arrow_back, color: _kInk),
+                icon: Icon(Icons.arrow_back, color: _kInk),
                 onPressed: () => Navigator.of(context).maybePop(),
               )
             : null,
         centerTitle: true,
         title: Text(title,
-            style: const TextStyle(
+            style: TextStyle(
                 color: _kInk, fontSize: 20, fontWeight: FontWeight.w700)),
       ),
       body: SafeArea(child: child),
@@ -71,7 +72,7 @@ Widget _heroIcon(IconData icon) => Center(
       child: Container(
         width: 96,
         height: 96,
-        decoration: const BoxDecoration(color: _kTint, shape: BoxShape.circle),
+        decoration: BoxDecoration(color: _kTint, shape: BoxShape.circle),
         child: Icon(icon, color: _kPurple, size: 44),
       ),
     );
@@ -104,14 +105,14 @@ Widget _primaryButton(String label, VoidCallback? onTap, {bool busy = false}) =>
 
 InputDecoration _pillField(String hint, {Widget? prefix}) => InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(color: _kSoft),
+      hintStyle: TextStyle(color: _kSoft),
       prefixIcon: prefix,
       filled: true,
-      fillColor: Colors.white,
+      fillColor: AppPalette.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(30),
-        borderSide: const BorderSide(color: Color(0xFFE0E3E7)),
+        borderSide: BorderSide(color: AppPalette.c(0xFFE0E3E7)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(30),
@@ -168,7 +169,7 @@ class _CodeField extends StatelessWidget {
                   ),
                   child: Text(
                     i < v.text.length ? (obscure ? '●' : v.text[i]) : '',
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: _kInk,
                         fontSize: 22,
                         fontWeight: FontWeight.w700),
@@ -277,7 +278,7 @@ class _TwoStepVerificationPageState extends State<TwoStepVerificationPage> {
                       padding: const EdgeInsets.all(24),
                       child: Text(_error!,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: _kSoft)),
+                          style: TextStyle(color: _kSoft)),
                     )
                   : const CircularProgressIndicator(color: _kPurple))
           : ListView(
@@ -290,7 +291,7 @@ class _TwoStepVerificationPageState extends State<TwoStepVerificationPage> {
                       ? 'Two-step verification is on'
                       : 'Add an extra layer of protection',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                       color: _kInk, fontSize: 20, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 10),
@@ -300,13 +301,13 @@ class _TwoStepVerificationPageState extends State<TwoStepVerificationPage> {
                       : 'Create a 6-digit PIN. SchatzApp will ask for it when your number signs in on a phone, so nobody can take over your account with just an SMS code.',
                   textAlign: TextAlign.center,
                   style:
-                      const TextStyle(color: _kSoft, fontSize: 14, height: 1.45),
+                      TextStyle(color: _kSoft, fontSize: 14, height: 1.45),
                 ),
                 if (s.enabled && s.email.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Text('Recovery email: ${s.email}',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: _kSoft, fontSize: 13)),
+                      style: TextStyle(color: _kSoft, fontSize: 13)),
                 ],
                 const SizedBox(height: 32),
                 if (!s.enabled)
@@ -348,8 +349,8 @@ Future<String?> _askPin(BuildContext context, String title) {
     builder: (ctx) => Padding(
       padding: MediaQuery.viewInsetsOf(ctx),
       child: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
+        decoration: BoxDecoration(
+          color: AppPalette.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
         padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
@@ -357,7 +358,7 @@ Future<String?> _askPin(BuildContext context, String title) {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(title,
-                style: const TextStyle(
+                style: TextStyle(
                     color: _kInk, fontSize: 17, fontWeight: FontWeight.w700)),
             const SizedBox(height: 20),
             _CodeField(
@@ -460,7 +461,7 @@ class _TwoStepSetupPageState extends State<_TwoStepSetupPage> {
           const SizedBox(height: 20),
           Text(titles[_step],
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                   color: _kInk, fontSize: 20, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           Text(
@@ -468,7 +469,7 @@ class _TwoStepSetupPageState extends State<_TwoStepSetupPage> {
                 ? 'Optional. Used to help you if you forget your PIN.'
                 : "You'll be asked for this PIN when you sign in on a phone.",
             textAlign: TextAlign.center,
-            style: const TextStyle(color: _kSoft, fontSize: 14),
+            style: TextStyle(color: _kSoft, fontSize: 14),
           ),
           const SizedBox(height: 28),
           if (_step < 3)
@@ -753,7 +754,7 @@ class _ChangePhoneNumberPageState extends State<ChangePhoneNumberPage> {
           const SizedBox(height: 20),
           Text(_codeSent ? 'Enter the code' : 'Move to a new number',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                   color: _kInk, fontSize: 20, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           Text(
@@ -761,7 +762,7 @@ class _ChangePhoneNumberPageState extends State<ChangePhoneNumberPage> {
                 ? 'We sent a 6-digit code by SMS to $_e164.'
                 : 'Your chats, groups, wallet and settings move with you. ${_current.isEmpty ? '' : 'Current number: $_current.'}',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: _kSoft, fontSize: 14, height: 1.45),
+            style: TextStyle(color: _kSoft, fontSize: 14, height: 1.45),
           ),
           const SizedBox(height: 28),
           if (!_codeSent) ...[
@@ -774,7 +775,7 @@ class _ChangePhoneNumberPageState extends State<ChangePhoneNumberPage> {
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     decoration: _pillField('Code',
-                        prefix: const Padding(
+                        prefix: Padding(
                           padding: EdgeInsets.only(left: 18, right: 4),
                           child: Text('+',
                               style: TextStyle(

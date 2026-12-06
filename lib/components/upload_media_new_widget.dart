@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/components/attachment_item_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -40,7 +41,7 @@ class _UploadMediaNewWidgetState extends State<UploadMediaNewWidget> {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.surface,
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(32.0),
           topRight: Radius.circular(32.0),

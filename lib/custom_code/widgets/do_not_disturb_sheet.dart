@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -29,9 +30,9 @@ class DoNotDisturbSheet extends StatefulWidget {
 
 class _DoNotDisturbSheetState extends State<DoNotDisturbSheet> {
   static const _purple = Color(0xFF935CCC);
-  static const _ink = Color(0xFF111B21);
-  static const _soft = Color(0xFF667781);
-  static const _tint = Color(0xFFEFEBF2);
+  static Color get _ink => AppPalette.c(0xFF111B21);
+  static Color get _soft => AppPalette.c(0xFF667781);
+  static Color get _tint => AppPalette.c(0xFFEFEBF2);
 
   bool _enabled = false;
   TimeOfDay _start = const TimeOfDay(hour: 22, minute: 0);
@@ -124,7 +125,7 @@ class _DoNotDisturbSheetState extends State<DoNotDisturbSheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: const TextStyle(color: _soft, fontSize: 13)),
+              Text(label, style: TextStyle(color: _soft, fontSize: 13)),
               const SizedBox(height: 4),
               Text(
                 t.format(context),
@@ -144,8 +145,8 @@ class _DoNotDisturbSheetState extends State<DoNotDisturbSheet> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppPalette.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       padding: EdgeInsets.fromLTRB(
@@ -174,7 +175,7 @@ class _DoNotDisturbSheetState extends State<DoNotDisturbSheet> {
                     Container(
                       width: 44,
                       height: 44,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                           color: _tint, shape: BoxShape.circle),
                       child: const Icon(Icons.nightlight_round,
                           color: _purple, size: 22),
@@ -216,7 +217,7 @@ class _DoNotDisturbSheetState extends State<DoNotDisturbSheet> {
                   _enabled
                       ? 'Calls and messages stay silent every day from ${_start.format(context)} to ${_end.format(context)}.'
                       : 'Turn on to choose quiet hours.',
-                  style: const TextStyle(color: _soft, fontSize: 12.5),
+                  style: TextStyle(color: _soft, fontSize: 12.5),
                 ),
                 const SizedBox(height: 22),
                 SizedBox(

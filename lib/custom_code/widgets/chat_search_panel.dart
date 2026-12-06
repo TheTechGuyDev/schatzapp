@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -336,9 +337,9 @@ class _ChatSearchPanelState extends State<ChatSearchPanel> {
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 child: Row(
                   children: [
-                    const CircleAvatar(
+                    CircleAvatar(
                       radius: 24,
-                      backgroundColor: Color(0xFFEFEBF2),
+                      backgroundColor: AppPalette.c(0xFFEFEBF2),
                       child: Icon(Icons.lock_outline,
                           color: Color(0xFF935CCC), size: 26),
                     ),
@@ -392,7 +393,7 @@ class _ChatSearchPanelState extends State<ChatSearchPanel> {
                       }
                       final avatar = CircleAvatar(
                         radius: 24,
-                        backgroundColor: const Color(0xFFEFEBF2),
+                        backgroundColor: AppPalette.c(0xFFEFEBF2),
                         backgroundImage:
                             (avatarUrl.toLowerCase().startsWith('http') &&
                                     !avatarUrl
@@ -456,7 +457,7 @@ class _ChatSearchPanelState extends State<ChatSearchPanel> {
                       else
                       CircleAvatar(
                         radius: 24,
-                        backgroundColor: const Color(0xFFEFEBF2),
+                        backgroundColor: AppPalette.c(0xFFEFEBF2),
                         backgroundImage:
                             (match.avatarUrl.toLowerCase().startsWith('http') &&
                                     !match.avatarUrl

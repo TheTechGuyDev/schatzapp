@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/schema/structs/index.dart';
 import '/backend/supabase/supabase.dart';
@@ -835,8 +836,7 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                                                                 Clip.antiAlias,
                                                             decoration:
                                                                 BoxDecoration(
-                                                              color: Color(
-                                                                  0xFFEFEBF2),
+                                                              color: AppPalette.c(0xFFEFEBF2),
                                                               shape: BoxShape
                                                                   .circle,
                                                             ),
@@ -913,8 +913,7 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                                                                 height: 18.0,
                                                                 decoration:
                                                                     BoxDecoration(
-                                                                  color: Color(
-                                                                      0xFF667781),
+                                                                  color: AppPalette.c(0xFF667781),
                                                                   shape: BoxShape
                                                                       .circle,
                                                                   border: Border.all(

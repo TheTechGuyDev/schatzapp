@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -20,8 +21,8 @@ import '/auth/supabase_auth/auth_util.dart';
 
 const _kPurple = Color(0xFF935CCC);
 const _kPurpleDark = Color(0xFF6E3FA8);
-const _kInk = Color(0xFF111B21);
-const _kSoft = Color(0xFF667781);
+Color get _kInk => AppPalette.c(0xFF111B21);
+Color get _kSoft => AppPalette.c(0xFF667781);
 const _kTint = Color(0xFFF3EEF9);
 
 /// Start a scheduled call from anywhere (list or reminder).
@@ -408,7 +409,7 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
   Widget _header() {
     // Material (not a coloured Container) so the Ink button paints on top.
     return Material(
-      color: Colors.white,
+      color: AppPalette.surface,
       child: Padding(
       padding: const EdgeInsets.fromLTRB(8, 6, 16, 16),
       child: Column(
@@ -417,7 +418,7 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
           Row(
             children: [
               IconButton(
-                icon: const Icon(Icons.arrow_back_rounded,
+                icon: Icon(Icons.arrow_back_rounded,
                     color: _kInk, size: 28),
                 onPressed: () => Navigator.of(context).maybePop(),
               ),
@@ -511,7 +512,7 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
                   fontSize: 18, fontWeight: FontWeight.w700, color: _kInk)),
         ),
         const SizedBox(height: 6),
-        const Padding(
+        Padding(
           padding: EdgeInsets.symmetric(horizontal: 40),
           child: Text(
             'Calls you or your chats schedule show up here, and you get a reminder when it\'s time.',
@@ -535,7 +536,7 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
         children.add(Padding(
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
           child: Text(day.toUpperCase(),
-              style: const TextStyle(
+              style: TextStyle(
                   color: _kSoft,
                   fontSize: 12.5,
                   letterSpacing: 0.8,
@@ -564,7 +565,7 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.surface,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
             color: dueSoon ? _kPurple : const Color(0xFFECE7F3),
@@ -628,7 +629,7 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
                           child: Text(chatName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                   color: _kSoft, fontSize: 13.5)),
                         ),
                       ],
@@ -644,7 +645,7 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
                             color: _kPurple),
                         const SizedBox(width: 4),
                         Text(DateFormat('h:mm a').format(at),
-                            style: const TextStyle(
+                            style: TextStyle(
                                 color: _kInk,
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w600)),
@@ -672,7 +673,7 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
                       const SizedBox(height: 6),
                       Text('Scheduled by $creator',
                           style:
-                              const TextStyle(color: _kSoft, fontSize: 12.5)),
+                              TextStyle(color: _kSoft, fontSize: 12.5)),
                     ],
                   ],
                 ),
@@ -689,7 +690,7 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
                     child: OutlinedButton(
                       onPressed: () => _cancel(item),
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFFE3DCEC)),
+                        side: BorderSide(color: AppPalette.c(0xFFE3DCEC)),
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(30)),
                       ),
@@ -869,7 +870,7 @@ class _ScheduleSheetState extends State<_ScheduleSheet> {
               color: on ? _kPurple : Colors.white,
               borderRadius: BorderRadius.circular(30),
               border:
-                  Border.all(color: on ? _kPurple : const Color(0xFFE3DCEC)),
+                  Border.all(color: on ? _kPurple : AppPalette.c(0xFFE3DCEC)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -895,7 +896,7 @@ class _ScheduleSheetState extends State<_ScheduleSheet> {
   Widget _label(String t) => Padding(
         padding: const EdgeInsets.only(top: 18, bottom: 8),
         child: Text(t,
-            style: const TextStyle(
+            style: TextStyle(
                 color: _kInk, fontSize: 15, fontWeight: FontWeight.w700)),
       );
 
@@ -940,23 +941,23 @@ class _ScheduleSheetState extends State<_ScheduleSheet> {
               controller: _search,
               decoration: InputDecoration(
                 hintText: tr('Search chats'),
-                prefixIcon: const Icon(Icons.search, color: _kSoft),
+                prefixIcon: Icon(Icons.search, color: _kSoft),
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: AppPalette.surface,
                 contentPadding: const EdgeInsets.symmetric(vertical: 10),
                 border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(30),
-                    borderSide: const BorderSide(color: Color(0xFFE3DCEC))),
+                    borderSide: BorderSide(color: AppPalette.c(0xFFE3DCEC))),
                 enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(30),
-                    borderSide: const BorderSide(color: Color(0xFFE3DCEC))),
+                    borderSide: BorderSide(color: AppPalette.c(0xFFE3DCEC))),
               ),
             ),
             const SizedBox(height: 8),
             Container(
               constraints: const BoxConstraints(maxHeight: 210),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppPalette.surface,
                 borderRadius: BorderRadius.circular(18),
               ),
               child: chats.isEmpty
@@ -1045,16 +1046,16 @@ class _ScheduleSheetState extends State<_ScheduleSheet> {
                 height: 50,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppPalette.surface,
                   borderRadius: BorderRadius.circular(30),
-                  border: Border.all(color: const Color(0xFFE3DCEC)),
+                  border: Border.all(color: AppPalette.c(0xFFE3DCEC)),
                 ),
                 child: Row(
                   children: [
                     const Icon(Icons.schedule_rounded, color: _kPurple),
                     const SizedBox(width: 10),
                     Text(_time.format(context),
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: _kInk,
                             fontSize: 16,
                             fontWeight: FontWeight.w600)),
@@ -1074,13 +1075,13 @@ class _ScheduleSheetState extends State<_ScheduleSheet> {
                 hintText: tr('e.g. Weekly catch-up'),
                 counterText: '',
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: AppPalette.surface,
                 border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(30),
-                    borderSide: const BorderSide(color: Color(0xFFE3DCEC))),
+                    borderSide: BorderSide(color: AppPalette.c(0xFFE3DCEC))),
                 enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(30),
-                    borderSide: const BorderSide(color: Color(0xFFE3DCEC))),
+                    borderSide: BorderSide(color: AppPalette.c(0xFFE3DCEC))),
               ),
             ),
             if (_error != null)
@@ -1093,7 +1094,7 @@ class _ScheduleSheetState extends State<_ScheduleSheet> {
             const SizedBox(height: 18),
             Text(
               '${DateFormat('EEEE d MMMM').format(_when)} at ${_time.format(context)}',
-              style: const TextStyle(color: _kSoft, fontSize: 13.5),
+              style: TextStyle(color: _kSoft, fontSize: 13.5),
             ),
             const SizedBox(height: 10),
             SizedBox(

@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/custom_code/actions/index.dart' as actions;
@@ -81,7 +82,7 @@ class _ActiveCallScreenWidgetState extends State<ActiveCallScreenWidget> {
           },
           child: Scaffold(
             key: scaffoldKey,
-            backgroundColor: Color(0xFDF6F6FB),
+            backgroundColor: AppPalette.c(0xFDF6F6FB),
             body: Container(
               width: double.infinity,
               height: double.infinity,

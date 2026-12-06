@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/supabase/supabase.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
@@ -136,7 +137,7 @@ class _SetAppPasswordWidgetState extends State<SetAppPasswordWidget> {
                                 boxShadow: [
                                   BoxShadow(
                                     blurRadius: 40.0,
-                                    color: Color(0xFFEFEBF2),
+                                    color: AppPalette.c(0xFFEFEBF2),
                                     offset: Offset(
                                       0.0,
                                       0.0,
@@ -242,7 +243,7 @@ class _SetAppPasswordWidgetState extends State<SetAppPasswordWidget> {
                                     .secondaryBackground,
                                 borderRadius: BorderRadius.circular(30.0),
                                 border: Border.all(
-                                  color: Color(0xFFEFEBF2),
+                                  color: AppPalette.c(0xFFEFEBF2),
                                 ),
                               ),
                               child: Padding(
@@ -453,7 +454,7 @@ class _SetAppPasswordWidgetState extends State<SetAppPasswordWidget> {
                                     .secondaryBackground,
                                 borderRadius: BorderRadius.circular(30.0),
                                 border: Border.all(
-                                  color: Color(0xFFEFEBF2),
+                                  color: AppPalette.c(0xFFEFEBF2),
                                 ),
                               ),
                               child: Padding(

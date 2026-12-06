@@ -149,3 +149,4 @@ export 'selected_member_chip.dart' show SelectedMemberChip;
 export 'keyboard_lift.dart' show KeyboardLift;
 export 'story_share_sheet.dart' show showStoryShareSheet;
 export 'appearance_page.dart' show AppearancePage;
+export 'app_palette.dart' show AppPalette, AppPaletteScope;

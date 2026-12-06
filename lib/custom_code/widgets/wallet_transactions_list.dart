@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -259,14 +260,14 @@ class _WalletTransactionsListState extends State<WalletTransactionsList> {
           child: shown.isEmpty
               ? Center(
                   child: Text(tr('No transactions yet'),
-                      style: TextStyle(color: Color(0xFF6B7280))))
+                      style: TextStyle(color: AppPalette.c(0xFF6B7280))))
               : RefreshIndicator(
                   onRefresh: _load,
                   child: ListView.separated(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                     itemCount: shown.length,
                     separatorBuilder: (_, __) =>
-                        const Divider(height: 1, color: Color(0xFFE5E7EB)),
+                        Divider(height: 1, color: AppPalette.c(0xFFE5E7EB)),
                     itemBuilder: (context, i) {
                       final r = shown[i];
                       final type = (r['type'] ?? '').toString();
@@ -407,7 +408,7 @@ class _SubtitleState extends State<_Subtitle> {
       _text,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+      style: TextStyle(fontSize: 12, color: AppPalette.c(0xFF6B7280)),
     );
   }
 }

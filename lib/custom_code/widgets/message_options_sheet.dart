@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -271,7 +272,7 @@ class _MessageOptionsSheetState extends State<MessageOptionsSheet> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppPalette.surface,
                 borderRadius: BorderRadius.circular(10),
                 boxShadow: const [
                   BoxShadow(color: Colors.black26, blurRadius: 10),
@@ -279,8 +280,8 @@ class _MessageOptionsSheetState extends State<MessageOptionsSheet> {
               ),
               child: Text(message,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      color: Colors.black87, fontWeight: FontWeight.w600)),
+                  style: TextStyle(
+                      color: AppPalette.black87, fontWeight: FontWeight.w600)),
             ),
           ),
         ),
@@ -300,10 +301,10 @@ class _MessageOptionsSheetState extends State<MessageOptionsSheet> {
         padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
         child: Row(
           children: [
-            Icon(icon, size: 19, color: color ?? Colors.black87),
+            Icon(icon, size: 19, color: color ?? AppPalette.black87),
             const SizedBox(width: 12),
             Text(label,
-                style: TextStyle(fontSize: 14, color: color ?? Colors.black87)),
+                style: TextStyle(fontSize: 14, color: color ?? AppPalette.black87)),
           ],
         ),
       ),

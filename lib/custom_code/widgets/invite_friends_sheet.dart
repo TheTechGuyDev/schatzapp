@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -37,7 +38,7 @@ class InviteFriendsSheet extends StatefulWidget {
 
 class _InviteFriendsSheetState extends State<InviteFriendsSheet> {
   static const _purple = Color(0xFF935CCC);
-  static const _ink = Color(0xFF111B21);
+  static Color get _ink => AppPalette.c(0xFF111B21);
   String _link = InviteFriendsSheet.baseLink;
   String _name = '';
 
@@ -124,8 +125,8 @@ class _InviteFriendsSheetState extends State<InviteFriendsSheet> {
     return Container(
       padding: EdgeInsets.fromLTRB(
           20, 12, 20, 20 + MediaQuery.of(context).padding.bottom),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppPalette.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
@@ -142,8 +143,8 @@ class _InviteFriendsSheetState extends State<InviteFriendsSheet> {
           Container(
             width: 64,
             height: 64,
-            decoration: const BoxDecoration(
-                color: Color(0xFFEFEBF2), shape: BoxShape.circle),
+            decoration: BoxDecoration(
+                color: AppPalette.c(0xFFEFEBF2), shape: BoxShape.circle),
             child: const Icon(Icons.group_add_rounded,
                 color: _purple, size: 32),
           ),
@@ -155,7 +156,7 @@ class _InviteFriendsSheetState extends State<InviteFriendsSheet> {
           Text(
             tr('Share your link so friends can download SchatzApp and chat with you.'),
             textAlign: TextAlign.center,
-            style: TextStyle(color: Color(0xFF667781), fontSize: 14),
+            style: TextStyle(color: AppPalette.c(0xFF667781), fontSize: 14),
           ),
           const SizedBox(height: 18),
           InkWell(
@@ -176,7 +177,7 @@ class _InviteFriendsSheetState extends State<InviteFriendsSheet> {
                     child: Text(_link,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: _ink,
                             fontSize: 14.5,
                             fontWeight: FontWeight.w500)),

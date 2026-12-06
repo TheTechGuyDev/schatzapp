@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -31,8 +32,8 @@ class StoriesSearchPage extends StatefulWidget {
 
 class _StoriesSearchPageState extends State<StoriesSearchPage> {
   static const _purple = Color(0xFF935CCC);
-  static const _ink = Color(0xFF111B21);
-  static const _soft = Color(0xFF667781);
+  static Color get _ink => AppPalette.c(0xFF111B21);
+  static Color get _soft => AppPalette.c(0xFF667781);
 
   final _ctrl = TextEditingController();
   final Map<String, Map<String, dynamic>> _profiles = {};
@@ -113,13 +114,13 @@ class _StoriesSearchPageState extends State<StoriesSearchPage> {
     final q = _ctrl.text.trim().toLowerCase();
     final results = _groups.where((g) => _matches(g, q)).toList();
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppPalette.surface,
         surfaceTintColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: _ink, size: 28),
+          icon: Icon(Icons.arrow_back_rounded, color: _ink, size: 28),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         titleSpacing: 0,
@@ -129,15 +130,15 @@ class _StoriesSearchPageState extends State<StoriesSearchPage> {
             controller: _ctrl,
             autofocus: true,
             textInputAction: TextInputAction.search,
-            style: const TextStyle(color: _ink, fontSize: 16),
+            style: TextStyle(color: _ink, fontSize: 16),
             decoration: InputDecoration(
               hintText: tr('Search name, username or phone'),
-              hintStyle: const TextStyle(color: _soft),
-              prefixIcon: const Icon(Icons.search, color: _soft),
+              hintStyle: TextStyle(color: _soft),
+              prefixIcon: Icon(Icons.search, color: _soft),
               suffixIcon: _ctrl.text.isEmpty
                   ? null
                   : IconButton(
-                      icon: const Icon(Icons.close_rounded, color: _soft),
+                      icon: Icon(Icons.close_rounded, color: _soft),
                       onPressed: _ctrl.clear,
                     ),
               filled: true,
@@ -160,7 +161,7 @@ class _StoriesSearchPageState extends State<StoriesSearchPage> {
                       ? 'No stories from your friends right now.'
                       : 'No stories found for "${_ctrl.text.trim()}".',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: _soft, fontSize: 15),
+                  style: TextStyle(color: _soft, fontSize: 15),
                 ),
               ),
             )
@@ -189,7 +190,7 @@ class _StoriesSearchPageState extends State<StoriesSearchPage> {
                     ),
                     child: CircleAvatar(
                       radius: 24,
-                      backgroundColor: const Color(0xFFEFEBF2),
+                      backgroundColor: AppPalette.c(0xFFEFEBF2),
                       backgroundImage: g.avatarUrl.isNotEmpty
                           ? cachedNetworkImageProvider(g.avatarUrl)
                           : null,
@@ -200,12 +201,12 @@ class _StoriesSearchPageState extends State<StoriesSearchPage> {
                   ),
                   title: Text(
                     g.fullName.isNotEmpty ? g.fullName : 'SchatzApp user',
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: _ink, fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
                     '${user.isNotEmpty ? '@$user · ' : ''}$count ${count == 1 ? 'post' : 'posts'}',
-                    style: const TextStyle(color: _soft, fontSize: 13.5),
+                    style: TextStyle(color: _soft, fontSize: 13.5),
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded,
                       color: Color(0xFFB0B0B0)),

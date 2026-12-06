@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -101,7 +102,7 @@ class _AppPasswordGateWidgetState extends State<AppPasswordGateWidget> {
                                 .secondaryBackground,
                             borderRadius: BorderRadius.circular(30.0),
                             border: Border.all(
-                              color: Color(0xFFEFEBF2),
+                              color: AppPalette.c(0xFFEFEBF2),
                             ),
                           ),
                           child: Padding(

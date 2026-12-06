@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/supabase/supabase.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
@@ -220,7 +221,7 @@ class _EditNamePageWidgetState extends State<EditNamePageWidget> {
                                   .secondaryBackground,
                               borderRadius: BorderRadius.circular(20.0),
                               border: Border.all(
-                                color: Color(0xFFEFEBF2),
+                                color: AppPalette.c(0xFFEFEBF2),
                               ),
                             ),
                             child: Padding(
@@ -238,7 +239,7 @@ class _EditNamePageWidgetState extends State<EditNamePageWidget> {
                                       width: 40.0,
                                       height: 40.0,
                                       decoration: BoxDecoration(
-                                        color: Color(0xFFEFEBF2),
+                                        color: AppPalette.c(0xFFEFEBF2),
                                         shape: BoxShape.circle,
                                       ),
                                       child: Icon(
@@ -468,7 +469,7 @@ class _EditNamePageWidgetState extends State<EditNamePageWidget> {
                                   .secondaryBackground,
                               borderRadius: BorderRadius.circular(20.0),
                               border: Border.all(
-                                color: Color(0xFFEFEBF2),
+                                color: AppPalette.c(0xFFEFEBF2),
                               ),
                             ),
                             child: Padding(
@@ -486,7 +487,7 @@ class _EditNamePageWidgetState extends State<EditNamePageWidget> {
                                       width: 40.0,
                                       height: 40.0,
                                       decoration: BoxDecoration(
-                                        color: Color(0xFFEFEBF2),
+                                        color: AppPalette.c(0xFFEFEBF2),
                                         shape: BoxShape.circle,
                                       ),
                                       child: Icon(
@@ -766,7 +767,7 @@ class _EditNamePageWidgetState extends State<EditNamePageWidget> {
                                 color: Color(0xFF935CCC),
                                 borderRadius: BorderRadius.circular(30.0),
                                 border: Border.all(
-                                  color: Color(0xFFEFEBF2),
+                                  color: AppPalette.c(0xFFEFEBF2),
                                 ),
                               ),
                               child: Align(

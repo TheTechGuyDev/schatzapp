@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -21,8 +22,8 @@ import 'package:share_plus/share_plus.dart';
 import '/auth/supabase_auth/auth_util.dart';
 
 const _cxPurple = Color(0xFF935CCC);
-const _cxInk = Color(0xFF111B21);
-const _cxSoft = Color(0xFF667781);
+Color get _cxInk => AppPalette.c(0xFF111B21);
+Color get _cxSoft => AppPalette.c(0xFF667781);
 const _cxLine = Color(0xFFECE7F3);
 
 void _cxSay(BuildContext context, String t) {
@@ -289,8 +290,8 @@ class _ContactPickerSheetState extends State<_ContactPickerSheet> {
       height: MediaQuery.sizeOf(context).height * 0.75,
       padding: EdgeInsets.fromLTRB(
           16, 10, 16, MediaQuery.of(context).viewInsets.bottom + 12),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppPalette.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
       child: Column(
@@ -310,7 +311,7 @@ class _ContactPickerSheetState extends State<_ContactPickerSheet> {
             controller: _search,
             decoration: InputDecoration(
               hintText: tr('Search name or number'),
-              prefixIcon: const Icon(Icons.search, color: _cxSoft),
+              prefixIcon: Icon(Icons.search, color: _cxSoft),
               filled: true,
               fillColor: const Color(0xFFF2F0F5),
               contentPadding: const EdgeInsets.symmetric(vertical: 10),
@@ -454,8 +455,8 @@ class _ScheduleMessageSheetState extends State<_ScheduleMessageSheet> {
     return Container(
       padding: EdgeInsets.fromLTRB(
           20, 10, 20, MediaQuery.of(context).viewInsets.bottom + 20),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppPalette.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
       child: SingleChildScrollView(
@@ -507,7 +508,7 @@ class _ScheduleMessageSheetState extends State<_ScheduleMessageSheet> {
                     icon: const Icon(Icons.calendar_today_rounded,
                         size: 18, color: _cxPurple),
                     label: Text(df.format(_date),
-                        style: const TextStyle(color: _cxInk)),
+                        style: TextStyle(color: _cxInk)),
                     style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(48),
                         side: const BorderSide(color: _cxLine)),
@@ -524,7 +525,7 @@ class _ScheduleMessageSheetState extends State<_ScheduleMessageSheet> {
                     icon: const Icon(Icons.schedule_rounded,
                         size: 18, color: _cxPurple),
                     label: Text(_time.format(context),
-                        style: const TextStyle(color: _cxInk)),
+                        style: TextStyle(color: _cxInk)),
                     style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(48),
                         side: const BorderSide(color: _cxLine)),

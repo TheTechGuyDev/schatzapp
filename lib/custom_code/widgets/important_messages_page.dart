@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -429,7 +430,7 @@ class _ImportantMessagesPageState extends State<ImportantMessagesPage> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: Colors.black54,
+                        color: AppPalette.black54,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text('+$extra',

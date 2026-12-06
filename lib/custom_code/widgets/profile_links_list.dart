@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -198,8 +199,8 @@ class _ProfileLinksListState extends State<ProfileLinksList> {
                       width: 36,
                       height: 36,
                       alignment: Alignment.center,
-                      decoration: const BoxDecoration(
-                          color: Color(0xFFEFEBF2), shape: BoxShape.circle),
+                      decoration: BoxDecoration(
+                          color: AppPalette.c(0xFFEFEBF2), shape: BoxShape.circle),
                       child: profileLinkIcon(url),
                     ),
                     const SizedBox(width: 12),

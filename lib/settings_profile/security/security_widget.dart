@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/supabase/supabase.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
@@ -152,7 +153,7 @@ class _SecurityWidgetState extends State<SecurityWidget> {
                               boxShadow: [
                                 BoxShadow(
                                   blurRadius: 40.0,
-                                  color: Color(0xFFEFEBF2),
+                                  color: AppPalette.c(0xFFEFEBF2),
                                   offset: Offset(
                                     0.0,
                                     0.0,
@@ -258,7 +259,7 @@ class _SecurityWidgetState extends State<SecurityWidget> {
                                   .secondaryBackground,
                               borderRadius: BorderRadius.circular(30.0),
                               border: Border.all(
-                                color: Color(0xFFEFEBF2),
+                                color: AppPalette.c(0xFFEFEBF2),
                               ),
                             ),
                             child: Padding(
@@ -308,7 +309,7 @@ class _SecurityWidgetState extends State<SecurityWidget> {
                                                 width: 40.0,
                                                 height: 40.0,
                                                 decoration: BoxDecoration(
-                                                  color: Color(0xFFEFEBF2),
+                                                  color: AppPalette.c(0xFFEFEBF2),
                                                   shape: BoxShape.circle,
                                                 ),
                                                 child: Align(
@@ -494,7 +495,7 @@ class _SecurityWidgetState extends State<SecurityWidget> {
                                               width: 40.0,
                                               height: 40.0,
                                               decoration: BoxDecoration(
-                                                color: Color(0xFFEFEBF2),
+                                                color: AppPalette.c(0xFFEFEBF2),
                                                 shape: BoxShape.circle,
                                               ),
                                               child: Align(
@@ -686,7 +687,7 @@ class _SecurityWidgetState extends State<SecurityWidget> {
                                               width: 40.0,
                                               height: 40.0,
                                               decoration: BoxDecoration(
-                                                color: Color(0xFFEFEBF2),
+                                                color: AppPalette.c(0xFFEFEBF2),
                                                 shape: BoxShape.circle,
                                               ),
                                               child: Padding(
@@ -877,7 +878,7 @@ class _SecurityWidgetState extends State<SecurityWidget> {
                                                 width: 40.0,
                                                 height: 40.0,
                                                 decoration: BoxDecoration(
-                                                  color: Color(0xFFEFEBF2),
+                                                  color: AppPalette.c(0xFFEFEBF2),
                                                   shape: BoxShape.circle,
                                                 ),
                                                 child: Padding(
@@ -1065,7 +1066,7 @@ class _SecurityWidgetState extends State<SecurityWidget> {
                                                 width: 40.0,
                                                 height: 40.0,
                                                 decoration: BoxDecoration(
-                                                  color: Color(0xFFEFEBF2),
+                                                  color: AppPalette.c(0xFFEFEBF2),
                                                   shape: BoxShape.circle,
                                                 ),
                                                 child: Align(

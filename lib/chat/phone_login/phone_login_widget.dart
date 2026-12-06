@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/chat/list_of_countries/list_of_countries_widget.dart';
 import '/flutter_flow/flutter_flow_animations.dart';
 import '/flutter_flow/flutter_flow_language_selector.dart';
@@ -86,7 +87,7 @@ class _PhoneLoginWidgetState extends State<PhoneLoginWidget>
               width: double.infinity,
               height: double.infinity,
               decoration: BoxDecoration(
-                color: Color(0xFDF6F6FB),
+                color: AppPalette.c(0xFDF6F6FB),
               ),
               child: Padding(
                 padding: EdgeInsetsDirectional.fromSTEB(20.0, 0.0, 20.0, 0.0),

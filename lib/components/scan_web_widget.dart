@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/custom_code/actions/index.dart' as actions;
@@ -101,7 +102,7 @@ class _ScanWebWidgetState extends State<ScanWebWidget> {
     final denied =
         error.errorCode == MobileScannerErrorCode.permissionDenied;
     return Container(
-      color: const Color(0xFF111B21),
+      color: AppPalette.c(0xFF111B21),
       padding: const EdgeInsets.all(24.0),
       alignment: Alignment.center,
       child: Column(
@@ -151,7 +152,7 @@ class _ScanWebWidgetState extends State<ScanWebWidget> {
             ),
             if (_linking)
               Container(
-                color: Colors.black54,
+                color: AppPalette.black54,
                 alignment: Alignment.center,
                 child: const Column(
                   mainAxisSize: MainAxisSize.min,

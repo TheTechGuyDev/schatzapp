@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -108,7 +109,7 @@ class _JoinGroupViewState extends State<JoinGroupView> {
       height: 110,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: const Color(0xFFE9DDF5),
+        color: AppPalette.c(0xFFE9DDF5),
         borderRadius: BorderRadius.circular(28),
       ),
       child: has
@@ -142,8 +143,8 @@ class _JoinGroupViewState extends State<JoinGroupView> {
                               fontSize: 20, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 6),
                       Text('$_count members',
-                          style: const TextStyle(
-                              fontSize: 13, color: Colors.black54)),
+                          style: TextStyle(
+                              fontSize: 13, color: AppPalette.black54)),
                       const SizedBox(height: 24),
                       SizedBox(
                         width: 220,

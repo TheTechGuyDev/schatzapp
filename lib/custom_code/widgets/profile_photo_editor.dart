@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -34,7 +35,7 @@ class ProfilePhotoEditor extends StatefulWidget {
 
 class _ProfilePhotoEditorState extends State<ProfilePhotoEditor> {
   static const Color _purple = Color(0xFF935CCC);
-  static const Color _soft = Color(0xFFEFEBF2);
+  static Color get _soft => AppPalette.c(0xFFEFEBF2);
 
   String _url = '';
   bool _busy = false;

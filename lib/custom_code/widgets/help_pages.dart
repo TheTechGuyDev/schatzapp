@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -17,19 +18,19 @@ import 'package:image_picker/image_picker.dart';
 import '/auth/supabase_auth/auth_util.dart';
 
 const _hPurple = Color(0xFF935CCC);
-const _hInk = Color(0xFF111B21);
-const _hSoft = Color(0xFF667781);
-const _hTint = Color(0xFFEFEBF2);
+Color get _hInk => AppPalette.c(0xFF111B21);
+Color get _hSoft => AppPalette.c(0xFF667781);
+Color get _hTint => AppPalette.c(0xFFEFEBF2);
 
 InputDecoration _boxField(String hint) => InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(color: _hSoft),
+      hintStyle: TextStyle(color: _hSoft),
       filled: true,
-      fillColor: Colors.white,
+      fillColor: AppPalette.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(20),
-        borderSide: const BorderSide(color: Color(0xFFE0E3E7)),
+        borderSide: BorderSide(color: AppPalette.c(0xFFE0E3E7)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(20),
@@ -165,7 +166,7 @@ class _FaqsPageState extends State<FaqsPage> {
           TextField(
             onChanged: (v) => setState(() => _q = v),
             decoration: _boxField('Search questions').copyWith(
-              prefixIcon: const Icon(Icons.search, color: _hSoft),
+              prefixIcon: Icon(Icons.search, color: _hSoft),
             ),
           ),
           const SizedBox(height: 16),
@@ -181,7 +182,7 @@ class _FaqsPageState extends State<FaqsPage> {
             Container(
               margin: const EdgeInsets.only(bottom: 10),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppPalette.surface,
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: const Color(0xFFEFEFF2)),
               ),
@@ -194,7 +195,7 @@ class _FaqsPageState extends State<FaqsPage> {
                   iconColor: _hPurple,
                   collapsedIconColor: _hSoft,
                   title: Text(f[0],
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: _hInk,
                           fontSize: 15,
                           fontWeight: FontWeight.w600)),
@@ -202,7 +203,7 @@ class _FaqsPageState extends State<FaqsPage> {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: Text(f[1],
-                          style: const TextStyle(
+                          style: TextStyle(
                               color: _hSoft, fontSize: 14, height: 1.5)),
                     ),
                   ],
@@ -289,9 +290,9 @@ class _ContactSupportPageState extends State<ContactSupportPage> {
                   selected: _topic == t,
                   onSelected: (_) => setState(() => _topic = t),
                   selectedColor: _hTint,
-                  backgroundColor: Colors.white,
+                  backgroundColor: AppPalette.surface,
                   side: BorderSide(
-                      color: _topic == t ? _hPurple : const Color(0xFFE0E3E7)),
+                      color: _topic == t ? _hPurple : AppPalette.c(0xFFE0E3E7)),
                   labelStyle: TextStyle(
                       color: _topic == t ? _hPurple : _hInk,
                       fontWeight: FontWeight.w600),
@@ -414,9 +415,9 @@ class _ReportProblemPageState extends State<ReportProblemPage> {
                   selected: _area == a,
                   onSelected: (_) => setState(() => _area = a),
                   selectedColor: _hTint,
-                  backgroundColor: Colors.white,
+                  backgroundColor: AppPalette.surface,
                   side: BorderSide(
-                      color: _area == a ? _hPurple : const Color(0xFFE0E3E7)),
+                      color: _area == a ? _hPurple : AppPalette.c(0xFFE0E3E7)),
                   labelStyle: TextStyle(
                       color: _area == a ? _hPurple : _hInk,
                       fontWeight: FontWeight.w600),
@@ -460,13 +461,13 @@ class _ReportProblemPageState extends State<ReportProblemPage> {
                       _shot != null
                           ? 'Screenshot added (tap to change)'
                           : 'Add a screenshot (optional)',
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: _hInk, fontWeight: FontWeight.w500),
                     ),
                   ),
                   if (_shot != null)
                     IconButton(
-                      icon: const Icon(Icons.close, color: _hSoft),
+                      icon: Icon(Icons.close, color: _hSoft),
                       onPressed: () => setState(() => _shot = null),
                     ),
                 ],
@@ -530,16 +531,16 @@ class TermsPage extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(22, 8, 22, 32),
         children: [
-          const Text('Last updated: 30 November 2026',
+          Text('Last updated: 30 November 2026',
               style: TextStyle(color: _hSoft, fontSize: 13)),
           const SizedBox(height: 16),
           for (final s in _sections) ...[
             Text(s[0],
-                style: const TextStyle(
+                style: TextStyle(
                     color: _hInk, fontSize: 16, fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
             Text(s[1],
-                style: const TextStyle(
+                style: TextStyle(
                     color: _hSoft, fontSize: 14.5, height: 1.55)),
             const SizedBox(height: 18),
           ],

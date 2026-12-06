@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -60,7 +61,7 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
   static const _ok = Color(0xFF1FA45B);
   Color get _green => FlutterFlowTheme.of(context).primary;
   static const _ink = Color(0xFF111827);
-  static const _muted = Color(0xFF6B7280);
+  static Color get _muted => AppPalette.c(0xFF6B7280);
 
   @override
   void initState() {
@@ -422,7 +423,7 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
           SizedBox(
             width: 104,
             child: Text(label,
-                style: const TextStyle(fontSize: 13, color: _muted)),
+                style: TextStyle(fontSize: 13, color: _muted)),
           ),
           Expanded(
             child: Column(
@@ -441,7 +442,7 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
                     child: Text(
                       handle,
                       textAlign: TextAlign.right,
-                      style: const TextStyle(fontSize: 12, color: _muted),
+                      style: TextStyle(fontSize: 12, color: _muted),
                     ),
                   ),
                 if (extra.trim().isNotEmpty)
@@ -450,7 +451,7 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
                     child: Text(
                       extra,
                       textAlign: TextAlign.right,
-                      style: const TextStyle(fontSize: 12, color: _muted),
+                      style: TextStyle(fontSize: 12, color: _muted),
                     ),
                   ),
               ],
@@ -471,7 +472,7 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
           SizedBox(
             width: 104,
             child: Text(label,
-                style: const TextStyle(fontSize: 13, color: _muted)),
+                style: TextStyle(fontSize: 13, color: _muted)),
           ),
           Expanded(
             child: Text(
@@ -498,7 +499,7 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: const Color(0xFFF3F4F6),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: AppPalette.c(0xFFE5E7EB)),
       ),
       clipBehavior: Clip.antiAlias,
       child: url.isEmpty
@@ -520,7 +521,7 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
     if (_error != null || _tx == null) {
       return Center(
         child: Text(_error ?? 'Transaction not found',
-            style: const TextStyle(color: _muted)),
+            style: TextStyle(color: _muted)),
       );
     }
     final tx = _tx!;
@@ -562,9 +563,9 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppPalette.surface,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: const Color(0xFFE5E7EB)),
+                border: Border.all(color: AppPalette.c(0xFFE5E7EB)),
               ),
               child: Column(
                 children: [
@@ -622,7 +623,7 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  const Divider(height: 1, color: Color(0xFFE5E7EB)),
+                  Divider(height: 1, color: AppPalette.c(0xFFE5E7EB)),
                   const SizedBox(height: 6),
                   if (isTransfer) ...[
                     _partyRow('Sender', _senderName, _senderAccount,
@@ -752,8 +753,8 @@ class _FriendPickerSheetState extends State<_FriendPickerSheet> {
       height: MediaQuery.of(context).size.height * 0.75,
       padding:
           EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppPalette.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: Column(
@@ -795,7 +796,7 @@ class _FriendPickerSheetState extends State<_FriendPickerSheet> {
                 : shown.isEmpty
                     ? Center(
                         child: Text(tr('No SchatzApp friends found'),
-                            style: TextStyle(color: Color(0xFF6B7280))))
+                            style: TextStyle(color: AppPalette.c(0xFF6B7280))))
                     : ListView.builder(
                         itemCount: shown.length,
                         itemBuilder: (_, i) {
@@ -808,7 +809,7 @@ class _FriendPickerSheetState extends State<_FriendPickerSheet> {
                             onTap: () => setState(() =>
                                 on ? _selected.remove(id) : _selected.add(id)),
                             leading: CircleAvatar(
-                              backgroundColor: const Color(0xFFE5E7EB),
+                              backgroundColor: AppPalette.c(0xFFE5E7EB),
                               backgroundImage: avatar.isEmpty
                                   ? null
                                   : cachedNetworkImageProvider(buildImageProxyUrl(avatar)),

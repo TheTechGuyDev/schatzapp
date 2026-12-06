@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_styled_border.dart';
@@ -146,7 +147,7 @@ class _WalletStart3VerifyWidgetState extends State<WalletStart3VerifyWidget> {
                               FlutterFlowTheme.of(context).secondaryBackground,
                           borderRadius: BorderRadius.circular(30.0),
                           border: Border.all(
-                            color: Color(0xFFEFEBF2),
+                            color: AppPalette.c(0xFFEFEBF2),
                           ),
                         ),
                         child: Padding(
@@ -185,7 +186,7 @@ class _WalletStart3VerifyWidgetState extends State<WalletStart3VerifyWidget> {
                                             width: 40.0,
                                             height: 40.0,
                                             decoration: BoxDecoration(
-                                              color: Color(0xFFEFEBF2),
+                                              color: AppPalette.c(0xFFEFEBF2),
                                               shape: BoxShape.circle,
                                             ),
                                             child: Align(
@@ -267,7 +268,7 @@ class _WalletStart3VerifyWidgetState extends State<WalletStart3VerifyWidget> {
                                                 shape: CircleBorder(),
                                               ),
                                               unselectedWidgetColor:
-                                                  Color(0xFFEFEBF2),
+                                                  AppPalette.c(0xFFEFEBF2),
                                             ),
                                             child: Checkbox(
                                               value: _model.ninCheckboxValue ??=
@@ -277,10 +278,10 @@ class _WalletStart3VerifyWidgetState extends State<WalletStart3VerifyWidget> {
                                                     _model.ninCheckboxValue =
                                                         newValue!);
                                               },
-                                              side: (Color(0xFFEFEBF2) != null)
+                                              side: (AppPalette.c(0xFFEFEBF2) != null)
                                                   ? BorderSide(
                                                       width: 2,
-                                                      color: Color(0xFFEFEBF2),
+                                                      color: AppPalette.c(0xFFEFEBF2),
                                                     )
                                                   : null,
                                               activeColor: Color(0xFF935CCC),
@@ -313,7 +314,7 @@ class _WalletStart3VerifyWidgetState extends State<WalletStart3VerifyWidget> {
                                           width: 40.0,
                                           height: 40.0,
                                           decoration: BoxDecoration(
-                                            color: Color(0xFFEFEBF2),
+                                            color: AppPalette.c(0xFFEFEBF2),
                                             shape: BoxShape.circle,
                                           ),
                                           child: Align(
@@ -396,7 +397,7 @@ class _WalletStart3VerifyWidgetState extends State<WalletStart3VerifyWidget> {
                                               shape: CircleBorder(),
                                             ),
                                             unselectedWidgetColor:
-                                                Color(0xFFEFEBF2),
+                                                AppPalette.c(0xFFEFEBF2),
                                           ),
                                           child: Checkbox(
                                             value:
@@ -407,10 +408,10 @@ class _WalletStart3VerifyWidgetState extends State<WalletStart3VerifyWidget> {
                                                   _model.passportCheckboxValue =
                                                       newValue!);
                                             },
-                                            side: (Color(0xFFEFEBF2) != null)
+                                            side: (AppPalette.c(0xFFEFEBF2) != null)
                                                 ? BorderSide(
                                                     width: 2,
-                                                    color: Color(0xFFEFEBF2),
+                                                    color: AppPalette.c(0xFFEFEBF2),
                                                   )
                                                 : null,
                                             activeColor: Color(0xFF935CCC),
@@ -442,7 +443,7 @@ class _WalletStart3VerifyWidgetState extends State<WalletStart3VerifyWidget> {
                                           width: 40.0,
                                           height: 40.0,
                                           decoration: BoxDecoration(
-                                            color: Color(0xFFEFEBF2),
+                                            color: AppPalette.c(0xFFEFEBF2),
                                             shape: BoxShape.circle,
                                           ),
                                           child: Align(
@@ -525,7 +526,7 @@ class _WalletStart3VerifyWidgetState extends State<WalletStart3VerifyWidget> {
                                               shape: CircleBorder(),
                                             ),
                                             unselectedWidgetColor:
-                                                Color(0xFFEFEBF2),
+                                                AppPalette.c(0xFFEFEBF2),
                                           ),
                                           child: Checkbox(
                                             value: _model
@@ -536,10 +537,10 @@ class _WalletStart3VerifyWidgetState extends State<WalletStart3VerifyWidget> {
                                                       .driversLicenseCheckboxValue =
                                                   newValue!);
                                             },
-                                            side: (Color(0xFFEFEBF2) != null)
+                                            side: (AppPalette.c(0xFFEFEBF2) != null)
                                                 ? BorderSide(
                                                     width: 2,
-                                                    color: Color(0xFFEFEBF2),
+                                                    color: AppPalette.c(0xFFEFEBF2),
                                                   )
                                                 : null,
                                             activeColor: Color(0xFF935CCC),
@@ -580,7 +581,7 @@ class _WalletStart3VerifyWidgetState extends State<WalletStart3VerifyWidget> {
                           borderRadius: BorderRadius.circular(30.0),
                           border: FlutterFlowStyledBorder(
                             side: BorderSide(
-                              color: Color(0xFFEFEBF2),
+                              color: AppPalette.c(0xFFEFEBF2),
                             ),
                             style: FlutterFlowDashStyle.dashed,
                             dashLength: 6.0,
@@ -644,7 +645,7 @@ class _WalletStart3VerifyWidgetState extends State<WalletStart3VerifyWidget> {
                             borderRadius: BorderRadius.circular(30.0),
                             border: FlutterFlowStyledBorder(
                               side: BorderSide(
-                                color: Color(0xFFEFEBF2),
+                                color: AppPalette.c(0xFFEFEBF2),
                               ),
                               style: FlutterFlowDashStyle.dashed,
                               dashLength: 6.0,

@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -115,7 +116,7 @@ class _ThemeSelectorWidgetState extends State<ThemeSelectorWidget> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(
-              color: Colors.black87,
+              color: AppPalette.black87,
               borderRadius: BorderRadius.circular(24),
             ),
             alignment: Alignment.center,

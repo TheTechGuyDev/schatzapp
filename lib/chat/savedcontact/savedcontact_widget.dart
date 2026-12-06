@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/flutter_flow/flutter_flow_animations.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -300,7 +301,7 @@ class _SavedcontactWidgetState extends State<SavedcontactWidget>
                                               width: 70.0,
                                               height: 70.0,
                                               decoration: BoxDecoration(
-                                                color: Color(0xFFE4DAEF),
+                                                color: AppPalette.c(0xFFE4DAEF),
                                                 image: DecorationImage(
                                                   fit: BoxFit.cover,
                                                   image: cachedNetworkImage(
@@ -318,7 +319,7 @@ class _SavedcontactWidgetState extends State<SavedcontactWidget>
                                               width: 70.0,
                                               height: 70.0,
                                               decoration: BoxDecoration(
-                                                color: Color(0xFFE4DAEF),
+                                                color: AppPalette.c(0xFFE4DAEF),
                                                 shape: BoxShape.circle,
                                               ),
                                               child: Align(

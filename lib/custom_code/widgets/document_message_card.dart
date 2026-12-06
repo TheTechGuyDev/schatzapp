@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -72,7 +73,7 @@ class DocumentMessageCard extends StatelessWidget {
       case 'PPTX':
         return const Color(0xFFEA580C);
       default:
-        return const Color(0xFF6B7280);
+        return AppPalette.c(0xFF6B7280);
     }
   }
 
@@ -157,8 +158,8 @@ class DocumentMessageCard extends StatelessWidget {
                           _subtitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              fontSize: 11.5, color: Color(0xFF6B7280)),
+                          style: TextStyle(
+                              fontSize: 11.5, color: AppPalette.c(0xFF6B7280)),
                         ),
                       ],
                     ),

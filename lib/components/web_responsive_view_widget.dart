@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -94,7 +95,7 @@ class _WebResponsiveViewWidgetState extends State<WebResponsiveViewWidget> {
                         Container(
                           height: 50.0,
                           decoration: BoxDecoration(
-                            color: Color(0xFFE4DAEF),
+                            color: AppPalette.c(0xFFE4DAEF),
                             borderRadius: BorderRadius.circular(24.0),
                           ),
                           child: Padding(

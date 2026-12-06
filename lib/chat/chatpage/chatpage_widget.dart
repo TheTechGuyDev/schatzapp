@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/schema/structs/index.dart';
 import '/backend/supabase/supabase.dart';
@@ -1646,7 +1647,7 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                       Container(
                                         height: 70.0,
                                         decoration: BoxDecoration(
-                                          color: Colors.white,
+                                          color: AppPalette.surface,
                                           borderRadius: BorderRadius.only(
                                             topLeft: Radius.circular(20.0),
                                             topRight: Radius.circular(20.0),

@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -176,7 +177,7 @@ class _ViewerMoreButtonState extends State<ViewerMoreButton> {
         child: PopupMenuButton<String>(
           padding: EdgeInsets.zero,
           tooltip: 'Message request',
-          icon: Icon(Icons.more_horiz, color: Colors.black87, size: 26),
+          icon: Icon(Icons.more_horiz, color: AppPalette.black87, size: 26),
           onSelected: (v) => _respond(v == 'accept'),
           itemBuilder: (_) => [
             PopupMenuItem<String>(value: 'accept', child: Text(tr('Accept'))),
@@ -194,11 +195,11 @@ class _ViewerMoreButtonState extends State<ViewerMoreButton> {
         tooltip: 'Message',
         onPressed: _openChat,
         // Same chat icon as the Chats tab.
-        icon: const FaIcon(
+        icon: FaIcon(
             FaIconData(IconData(0xf075,
                 fontFamily: 'FontAwesomeRegular',
                 fontPackage: 'font_awesome_flutter')),
-            color: Color(0xFF111B21),
+            color: AppPalette.c(0xFF111B21),
             size: 23),
       ),
     );

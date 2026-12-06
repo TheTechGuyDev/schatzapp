@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -115,7 +116,7 @@ class _HelpSupportWidgetState extends State<HelpSupportWidget> {
                           boxShadow: [
                             BoxShadow(
                               blurRadius: 40.0,
-                              color: Color(0xFFEFEBF2),
+                              color: AppPalette.c(0xFFEFEBF2),
                               offset: Offset(
                                 0.0,
                                 0.0,
@@ -203,7 +204,7 @@ class _HelpSupportWidgetState extends State<HelpSupportWidget> {
                               FlutterFlowTheme.of(context).secondaryBackground,
                           borderRadius: BorderRadius.circular(30.0),
                           border: Border.all(
-                            color: Color(0xFFEFEBF2),
+                            color: AppPalette.c(0xFFEFEBF2),
                           ),
                         ),
                         child: Padding(
@@ -233,7 +234,7 @@ class _HelpSupportWidgetState extends State<HelpSupportWidget> {
                                           width: 45.0,
                                           height: 45.0,
                                           decoration: BoxDecoration(
-                                            color: Color(0xFFEFEBF2),
+                                            color: AppPalette.c(0xFFEFEBF2),
                                             shape: BoxShape.circle,
                                           ),
                                           child: Align(
@@ -428,7 +429,7 @@ class _HelpSupportWidgetState extends State<HelpSupportWidget> {
                                           width: 45.0,
                                           height: 45.0,
                                           decoration: BoxDecoration(
-                                            color: Color(0xFFEFEBF2),
+                                            color: AppPalette.c(0xFFEFEBF2),
                                             shape: BoxShape.circle,
                                           ),
                                           child: Padding(
@@ -603,7 +604,7 @@ class _HelpSupportWidgetState extends State<HelpSupportWidget> {
                                           width: 45.0,
                                           height: 45.0,
                                           decoration: BoxDecoration(
-                                            color: Color(0xFFEFEBF2),
+                                            color: AppPalette.c(0xFFEFEBF2),
                                             shape: BoxShape.circle,
                                           ),
                                           child: Padding(
@@ -791,7 +792,7 @@ class _HelpSupportWidgetState extends State<HelpSupportWidget> {
                                             width: 45.0,
                                             height: 45.0,
                                             decoration: BoxDecoration(
-                                              color: Color(0xFFEFEBF2),
+                                              color: AppPalette.c(0xFFEFEBF2),
                                               shape: BoxShape.circle,
                                             ),
                                             child: Align(

@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -23,8 +24,8 @@ import '/auth/supabase_auth/auth_util.dart';
 import '/wallet/wallet_p_i_n/wallet_p_i_n_widget.dart';
 
 const _wPurple = Color(0xFF935CCC);
-const _wInk = Color(0xFF111B21);
-const _wSoft = Color(0xFF667781);
+Color get _wInk => AppPalette.c(0xFF111B21);
+Color get _wSoft => AppPalette.c(0xFF667781);
 const _wTint = Color(0xFFF3EEF9);
 const _wLine = Color(0xFFECE7F3);
 
@@ -152,7 +153,7 @@ class _WalletDonationViewState extends State<WalletDonationView> {
   Future<bool> _confirmDonation(String cause, double v) async {
     final ok = await showModalBottomSheet<bool>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.surface,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (c) => SafeArea(
@@ -172,7 +173,7 @@ class _WalletDonationViewState extends State<WalletDonationView> {
                   color: _wPurple, size: 40),
               const SizedBox(height: 10),
               Text(tr('Confirm donation'),
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 18, fontWeight: FontWeight.w700, color: _wInk)),
               const SizedBox(height: 16),
               _confirmRow(tr('Cause'), cause),
@@ -181,7 +182,7 @@ class _WalletDonationViewState extends State<WalletDonationView> {
               const SizedBox(height: 8),
               Text(tr('Donations cannot be reversed once sent.'),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: _wSoft, fontSize: 12.5)),
+                  style: TextStyle(color: _wSoft, fontSize: 12.5)),
               const SizedBox(height: 18),
               Row(
                 children: [
@@ -193,7 +194,7 @@ class _WalletDonationViewState extends State<WalletDonationView> {
                           shape: const StadiumBorder(),
                           side: const BorderSide(color: _wLine)),
                       child: Text(tr('Recheck'),
-                          style: const TextStyle(color: _wInk)),
+                          style: TextStyle(color: _wInk)),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -222,12 +223,12 @@ class _WalletDonationViewState extends State<WalletDonationView> {
         padding: const EdgeInsets.symmetric(vertical: 7),
         child: Row(
           children: [
-            Text(label, style: const TextStyle(color: _wSoft, fontSize: 14)),
+            Text(label, style: TextStyle(color: _wSoft, fontSize: 14)),
             const Spacer(),
             Flexible(
               child: Text(value,
                   textAlign: TextAlign.right,
-                  style: const TextStyle(
+                  style: TextStyle(
                       color: _wInk, fontSize: 15, fontWeight: FontWeight.w600)),
             ),
           ],
@@ -361,13 +362,13 @@ class _WalletDonationViewState extends State<WalletDonationView> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(c.$2,
-                              style: const TextStyle(
+                              style: TextStyle(
                                   color: _wInk,
                                   fontSize: 15,
                                   fontWeight: FontWeight.w600)),
                           Text(c.$3,
                               style:
-                                  const TextStyle(color: _wSoft, fontSize: 13)),
+                                  TextStyle(color: _wSoft, fontSize: 13)),
                         ],
                       ),
                     ),
@@ -436,7 +437,7 @@ class _WalletDonationViewState extends State<WalletDonationView> {
               hintText: tr('Enter amount'),
               suffixText: 'SFZ',
               filled: true,
-              fillColor: Colors.white,
+              fillColor: AppPalette.surface,
               border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(30),
                   borderSide: const BorderSide(color: _wLine)),
@@ -448,7 +449,7 @@ class _WalletDonationViewState extends State<WalletDonationView> {
         ],
         const SizedBox(height: 8),
         Text('≈ €${(_value / 100).toStringAsFixed(2)}',
-            style: const TextStyle(color: _wSoft, fontSize: 13)),
+            style: TextStyle(color: _wSoft, fontSize: 13)),
         const SizedBox(height: 22),
         _wButton(_value > 0 ? 'Donate ${_sfz(_value)} SFZ' : 'Donate', _donate,
             busy: _busy),
@@ -726,7 +727,7 @@ class _WalletStatementViewState extends State<WalletStatementView> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppPalette.surface,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: _wLine),
           ),
@@ -740,7 +741,7 @@ class _WalletStatementViewState extends State<WalletStatementView> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('${df.format(p.start)} - ${df.format(p.end)}',
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: _wInk,
                             fontSize: 15,
                             fontWeight: FontWeight.w600)),
@@ -771,7 +772,7 @@ class _WalletStatementViewState extends State<WalletStatementView> {
           children: [
             Expanded(
                 child: Text(k,
-                    style: const TextStyle(color: _wSoft, fontSize: 14))),
+                    style: TextStyle(color: _wSoft, fontSize: 14))),
             Text(v,
                 style: TextStyle(
                     color: color ?? _wInk,
@@ -840,7 +841,7 @@ class WalletHelpView extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Material(
-              color: Colors.white,
+              color: AppPalette.surface,
               borderRadius: BorderRadius.circular(18),
               child: ListTile(
                 shape: RoundedRectangleBorder(
@@ -851,9 +852,9 @@ class WalletHelpView extends StatelessWidget {
                     backgroundColor: _wTint,
                     child: Icon(r.$1, color: _wPurple)),
                 title: Text(r.$2,
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: _wInk, fontWeight: FontWeight.w600)),
-                subtitle: Text(r.$3, style: const TextStyle(color: _wSoft)),
+                subtitle: Text(r.$3, style: TextStyle(color: _wSoft)),
                 trailing: const Icon(Icons.chevron_right_rounded,
                     color: Color(0xFFB0B0B0)),
               ),
@@ -911,9 +912,9 @@ class _WalletLimitsViewState extends State<WalletLimitsView> {
             children: [
               Expanded(
                   child: Text(label,
-                      style: const TextStyle(color: _wInk, fontSize: 14.5))),
+                      style: TextStyle(color: _wInk, fontSize: 14.5))),
               Text('${_sfz(limit)} SFZ',
-                  style: const TextStyle(
+                  style: TextStyle(
                       color: _wInk,
                       fontSize: 14.5,
                       fontWeight: FontWeight.w700)),
@@ -924,10 +925,10 @@ class _WalletLimitsViewState extends State<WalletLimitsView> {
               Expanded(
                 child: Text(
                     used == null ? 'Per transaction' : 'Used ${_sfz(used)} SFZ',
-                    style: const TextStyle(color: _wSoft, fontSize: 12.5)),
+                    style: TextStyle(color: _wSoft, fontSize: 12.5)),
               ),
               Text('≈ €${_sfz(limit / 100)}',
-                  style: const TextStyle(color: _wSoft, fontSize: 12.5)),
+                  style: TextStyle(color: _wSoft, fontSize: 12.5)),
             ],
           ),
           if (pct != null) ...[
@@ -951,7 +952,7 @@ class _WalletLimitsViewState extends State<WalletLimitsView> {
         margin: const EdgeInsets.only(bottom: 14),
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppPalette.surface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: _wLine),
         ),
@@ -1003,7 +1004,7 @@ class _WalletLimitsViewState extends State<WalletLimitsView> {
                     verified
                         ? 'Verified account: you have the higher limits.'
                         : 'Your limits increase once your identity is verified.',
-                    style: const TextStyle(color: _wInk, fontSize: 13.5),
+                    style: TextStyle(color: _wInk, fontSize: 13.5),
                   ),
                 ),
               ],

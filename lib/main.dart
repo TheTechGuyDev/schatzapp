@@ -14,6 +14,7 @@ import 'flutter_flow/flutter_flow_theme.dart';
 import 'flutter_flow/internationalization.dart';
 import '/custom_code/actions/init_offline_store.dart' show initOfflineStore;
 import '/custom_code/widgets/app_lock.dart' show AppLock, AppLockOverlay;
+import '/custom_code/widgets/app_palette.dart' show AppPaletteScope;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -171,7 +172,9 @@ class _MyAppState extends State<MyApp> {
       builder: (context, child) => MediaQuery.withClampedTextScaling(
         minScaleFactor: 0.85,
         maxScaleFactor: 1.15,
-        child: AppLockOverlay(child: child ?? const SizedBox.shrink()),
+        child: AppPaletteScope(
+          child: AppLockOverlay(child: child ?? const SizedBox.shrink()),
+        ),
       ),
     );
   }

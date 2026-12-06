@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -175,7 +176,7 @@ class _BynumberorusersnameWidgetState extends State<BynumberorusersnameWidget> {
                               width: 90.0,
                               height: 90.0,
                               decoration: BoxDecoration(
-                                color: Color(0xFFE4DAEF),
+                                color: AppPalette.c(0xFFE4DAEF),
                                 image: DecorationImage(
                                   fit: BoxFit.cover,
                                   image: Image.asset(
@@ -197,7 +198,7 @@ class _BynumberorusersnameWidgetState extends State<BynumberorusersnameWidget> {
                         width: double.infinity,
                         height: 55.0,
                         decoration: BoxDecoration(
-                          color: Color(0xFFF2EEF7),
+                          color: AppPalette.c(0xFFF2EEF7),
                           borderRadius: BorderRadius.circular(10.0),
                           border: Border.all(
                             color: Color(0xFFD0BFF2),
@@ -322,7 +323,7 @@ class _BynumberorusersnameWidgetState extends State<BynumberorusersnameWidget> {
                           EdgeInsetsDirectional.fromSTEB(0.0, 40.0, 0.0, 40.0),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: Color(0xFFF2EEF7),
+                          color: AppPalette.c(0xFFF2EEF7),
                           borderRadius: BorderRadius.circular(20.0),
                         ),
                         child: Padding(

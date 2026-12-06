@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/chat/list_of_countries/list_of_countries_widget.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
@@ -189,7 +190,7 @@ class _AddbynumberWidgetState extends State<AddbynumberWidget> {
                       width: 110.0,
                       height: 110.0,
                       decoration: BoxDecoration(
-                        color: Color(0xFFE4DAEF),
+                        color: AppPalette.c(0xFFE4DAEF),
                         shape: BoxShape.circle,
                       ),
                       alignment: AlignmentDirectional(0.0, 0.0),
@@ -850,7 +851,7 @@ class _AddbynumberWidgetState extends State<AddbynumberWidget> {
                                 width: double.infinity,
                                 height: 100.0,
                                 decoration: BoxDecoration(
-                                  color: Color(0xFFF2EEF7),
+                                  color: AppPalette.c(0xFFF2EEF7),
                                   borderRadius: BorderRadius.circular(20.0),
                                 ),
                                 child: Padding(
@@ -864,7 +865,7 @@ class _AddbynumberWidgetState extends State<AddbynumberWidget> {
                                         width: 50.0,
                                         height: 55.0,
                                         decoration: BoxDecoration(
-                                          color: Color(0xFFE4DAEF),
+                                          color: AppPalette.c(0xFFE4DAEF),
                                           borderRadius:
                                               BorderRadius.circular(20.0),
                                         ),
