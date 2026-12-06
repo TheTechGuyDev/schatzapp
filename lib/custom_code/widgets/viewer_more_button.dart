@@ -196,7 +196,7 @@ class _ViewerMoreButtonState extends State<ViewerMoreButton> {
         onPressed: _openChat,
         // Same chat icon as the Chats tab.
         icon: FaIcon(
-            FaIconData(IconData(0xf075,
+            FaIconData(const IconData(0xf075,
                 fontFamily: 'FontAwesomeRegular',
                 fontPackage: 'font_awesome_flutter')),
             color: AppPalette.c(0xFF111B21),
