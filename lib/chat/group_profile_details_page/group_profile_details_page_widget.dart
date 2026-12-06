@@ -147,7 +147,9 @@ class _GroupProfileDetailsPageWidgetState
         if (!snapshot.hasData) {
           return Scaffold(
             backgroundColor: FlutterFlowTheme.of(context).secondaryBackground,
-            body: Center(
+            body: SafeArea(
+              bottom: false,
+              child: Center(
               child: SizedBox(
                 width: 50.0,
                 height: 50.0,
@@ -157,6 +159,7 @@ class _GroupProfileDetailsPageWidgetState
                   ),
                 ),
               ),
+            ),
             ),
           );
         }

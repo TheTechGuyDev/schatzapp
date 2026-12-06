@@ -41,6 +41,7 @@ class ChatPreviewCard extends StatefulWidget {
     required this.pinnedCount,
     required this.onOpenChat,
     required this.onChanged,
+    this.onPinLocal,
   });
 
   final double? width;
@@ -56,6 +57,9 @@ class ChatPreviewCard extends StatefulWidget {
   final int pinnedCount;
   final Future Function() onOpenChat;
   final Future Function() onChanged;
+
+  /// Shows the pin change in the list straight away (before the server).
+  final void Function(bool pin)? onPinLocal;
 
   @override
   State<ChatPreviewCard> createState() => _ChatPreviewCardState();
@@ -164,6 +168,7 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
     }
     final onChanged = widget.onChanged;
     final pinned = widget.isPinned;
+    widget.onPinLocal?.call(!pinned);
     if (mounted) Navigator.pop(context);
     await SupaFlow.client
         .from('conversation_participants')

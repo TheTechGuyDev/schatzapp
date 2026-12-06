@@ -77,18 +77,6 @@ class _AgoraVideoRendererState extends State<AgoraVideoRenderer> {
                 canvas: const VideoCanvas(uid: 0),
               ),
             ),
-            Positioned(
-              left: 4,
-              bottom: 4,
-              child: Container(
-                color: Colors.black54,
-                padding: const EdgeInsets.all(4),
-                child: Text(
-                  AgoraCallManager.lastLocalVideoState,
-                  style: const TextStyle(color: Colors.white, fontSize: 8),
-                ),
-              ),
-            ),
           ],
         ),
       ),

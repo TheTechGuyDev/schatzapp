@@ -10,6 +10,7 @@ import 'auth/supabase_auth/auth_util.dart';
 
 import '/backend/supabase/supabase.dart';
 import 'flutter_flow/flutter_flow_util.dart';
+import 'flutter_flow/flutter_flow_theme.dart';
 import 'flutter_flow/internationalization.dart';
 import '/custom_code/actions/init_offline_store.dart' show initOfflineStore;
 import '/custom_code/widgets/app_lock.dart' show AppLock, AppLockOverlay;
@@ -30,6 +31,7 @@ void main() async {
   await appState.initializePersistedState();
   // Lock before the first frame when this user has an App Password.
   await AppLock.preload();
+  await FlutterFlowTheme.initialize();
 
   runApp(ChangeNotifierProvider(
     create: (context) => appState,
@@ -58,7 +60,7 @@ class MyAppScrollBehavior extends MaterialScrollBehavior {
 class _MyAppState extends State<MyApp> {
   Locale? _locale = FFLocalizations.getStoredLocale();
 
-  ThemeMode _themeMode = ThemeMode.system;
+  ThemeMode _themeMode = FlutterFlowTheme.themeMode;
 
   late AppStateNotifier _appStateNotifier;
   late GoRouter _router;
@@ -101,7 +103,37 @@ class _MyAppState extends State<MyApp> {
 
   void setThemeMode(ThemeMode mode) => safeSetState(() {
         _themeMode = mode;
+        FlutterFlowTheme.saveThemeMode(mode);
       });
+
+  ThemeData _appTheme(Brightness b) => ThemeData(
+        brightness: b,
+        useMaterial3: false,
+        // Same rounded (pill) shape for every button in the app.
+        elevatedButtonTheme: ElevatedButtonThemeData(
+            style: ElevatedButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30)))),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+            style: OutlinedButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30)))),
+        textButtonTheme: TextButtonThemeData(
+            style: TextButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30)))),
+        filledButtonTheme: FilledButtonThemeData(
+            style: FilledButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30)))),
+        dialogTheme: DialogThemeData(
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20))),
+        scaffoldBackgroundColor:
+            b == Brightness.dark ? const Color(0xFF0B141A) : Colors.white,
+        canvasColor:
+            b == Brightness.dark ? const Color(0xFF111B21) : Colors.white,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -129,27 +161,18 @@ class _MyAppState extends State<MyApp> {
         Locale('ko'),
         Locale('ja'),
       ],
-      theme: ThemeData(
-        brightness: Brightness.light,
-        useMaterial3: false,
-        // Same rounded (pill) shape for every button in the app.
-        elevatedButtonTheme: ElevatedButtonThemeData(
-            style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)))),
-        outlinedButtonTheme: OutlinedButtonThemeData(
-            style: OutlinedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)))),
-        textButtonTheme: TextButtonThemeData(
-            style: TextButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)))),
-        filledButtonTheme: FilledButtonThemeData(
-            style: FilledButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)))),
-        dialogTheme: DialogThemeData(
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20))),
-      ),
+      theme: _appTheme(Brightness.light),
+      darkTheme: _appTheme(Brightness.dark),
       themeMode: _themeMode,
       routerConfig: _router,
       // App Password lock screen on top of every page.
-      builder: (context, child) =>
-          AppLockOverlay(child: child ?? const SizedBox.shrink()),
+      // Very large or very small phone font sizes are kept within a range
+      // the layouts fit (some Android phones scale text a lot).
+      builder: (context, child) => MediaQuery.withClampedTextScaling(
+        minScaleFactor: 0.85,
+        maxScaleFactor: 1.15,
+        child: AppLockOverlay(child: child ?? const SizedBox.shrink()),
+      ),
     );
   }
 }

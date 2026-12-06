@@ -26,6 +26,10 @@ bool useGlassNavBar() =>
 /// minimum.
 double bottomSafeGap(BuildContext context) {
   final pad = MediaQuery.viewPaddingOf(context).bottom;
+  // Android buttons / gesture bar: stay fully above them.
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    return pad > 0 ? pad : 6.0;
+  }
   if (pad > 0) return pad * 0.75;
   return kIsWeb ? 20.0 : 6.0;
 }

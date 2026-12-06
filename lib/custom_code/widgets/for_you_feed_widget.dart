@@ -840,7 +840,16 @@ class _ForYouCardState extends State<_ForYouCard> {
                       ),
                     ),
                   ),
-                  Padding(
+                  InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () {
+                      final it = _item;
+                      if (it != null) {
+                        showStoryShareSheet(context, it,
+                            ownerName: widget.group.fullName);
+                      }
+                    },
+                    child: Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -879,6 +888,7 @@ class _ForYouCardState extends State<_ForYouCard> {
                         ),
                       ],
                     ),
+                  ),
                   ),
                 ],
               ),
@@ -1172,6 +1182,8 @@ class _ForYouStoryViewerPageState extends State<_ForYouStoryViewerPage> {
                     key: ValueKey(currentItem.id),
                     statusId: currentItem.id,
                     viewerId: widget.viewerId,
+                    item: currentItem,
+                    ownerName: widget.group.fullName,
                   ),
                 ),
               ),
@@ -1187,10 +1199,14 @@ class _ReactionRail extends StatefulWidget {
     super.key,
     required this.statusId,
     required this.viewerId,
+    this.item,
+    this.ownerName = '',
   });
 
   final String statusId;
   final String viewerId;
+  final StoryItemStruct? item;
+  final String ownerName;
 
   @override
   State<_ReactionRail> createState() => _ReactionRailState();
@@ -1247,7 +1263,12 @@ class _ReactionRailState extends State<_ReactionRail> {
             type: 'share',
             active: false,
             count: null,
-            onTap: () {},
+            onTap: () {
+              final it = widget.item;
+              if (it != null) {
+                showStoryShareSheet(context, it, ownerName: widget.ownerName);
+              }
+            },
           ),
         ],
       ),

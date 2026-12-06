@@ -16,6 +16,7 @@ class StoryVideoEdit {
     this.text = '',
     this.textY = 0.75,
     this.textColor = 0xFFFFFFFF,
+    this.cropAspect = 0,
   });
 
   bool muted;
@@ -30,11 +31,16 @@ class StoryVideoEdit {
   double textY;
   int textColor;
 
+  /// Crop shape as width / height (1 = square, 0.8 = 4:5, 16/9 = wide).
+  /// 0 keeps the whole video.
+  double cropAspect;
+
   bool get isEmpty =>
       !muted &&
       trimStartMs <= 0 &&
       trimEndMs <= 0 &&
       quarterTurns % 4 == 0 &&
+      cropAspect <= 0 &&
       text.trim().isEmpty;
 
   StoryVideoEdit copy() => StoryVideoEdit(
@@ -45,6 +51,7 @@ class StoryVideoEdit {
         text: text,
         textY: textY,
         textColor: textColor,
+        cropAspect: cropAspect,
       );
 
   Map<String, dynamic> toJson() => {
@@ -55,6 +62,7 @@ class StoryVideoEdit {
         'text': text.trim(),
         'text_y': textY,
         'text_color': textColor,
+        'crop_aspect': cropAspect,
       };
 
   static StoryVideoEdit fromJson(dynamic j) {
@@ -70,6 +78,7 @@ class StoryVideoEdit {
       text: (j['text'] ?? '').toString(),
       textY: d(j['text_y'], 0.75).clamp(0.05, 0.95),
       textColor: j['text_color'] == null ? 0xFFFFFFFF : i(j['text_color']),
+      cropAspect: d(j['crop_aspect'], 0).clamp(0.0, 4.0),
     );
   }
 }
@@ -116,4 +125,41 @@ class StoryVideoEdits {
       }
     });
   }
+}
+
+/// The video with its rotation and crop applied. [w] x [h] is the video's
+/// own size; the result is the cropped size (centre part kept).
+Widget storyVideoFrame({
+  required StoryVideoEdit edit,
+  required double w,
+  required double h,
+  required Widget video,
+}) {
+  final rotated = RotatedBox(
+    quarterTurns: edit.quarterTurns,
+    child: SizedBox(width: w, height: h, child: video),
+  );
+  final a = edit.cropAspect;
+  if (a <= 0) return rotated;
+  final rw = edit.quarterTurns.isOdd ? h : w;
+  final rh = edit.quarterTurns.isOdd ? w : h;
+  var cw = rw;
+  var ch = rw / a;
+  if (ch > rh) {
+    ch = rh;
+    cw = rh * a;
+  }
+  return SizedBox(
+    width: cw,
+    height: ch,
+    child: ClipRect(
+      child: OverflowBox(
+        minWidth: rw,
+        maxWidth: rw,
+        minHeight: rh,
+        maxHeight: rh,
+        child: rotated,
+      ),
+    ),
+  );
 }

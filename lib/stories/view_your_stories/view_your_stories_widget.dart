@@ -1,3 +1,5 @@
+import 'dart:async';
+import '/backend/supabase/supabase.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/flutter_flow_styled_border.dart';
@@ -57,6 +59,9 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget> {
       }
       _model.isMyStoryReady = true;
       safeSetState(() {});
+      // Viewers of the first story show straight away, and stay live.
+      await _loadViewers();
+      _startViewersLive();
     });
 
     _model.textController ??= TextEditingController();
@@ -65,8 +70,53 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget> {
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
 
+  Timer? _viewersTimer;
+  RealtimeChannel? _viewersChannel;
+  bool _viewersBusy = false;
+
+  /// Loads who viewed the story on screen now.
+  Future<void> _loadViewers() async {
+    if (_viewersBusy) return;
+    final items = FFAppState().myStoryGroup.items.isNotEmpty
+        ? FFAppState().myStoryGroup.items
+        : (_model.myStoryGroup?.items ?? []);
+    final item = items.elementAtOrNull(_model.currentStoryIndex);
+    if (item == null || item.id.isEmpty) return;
+    _viewersBusy = true;
+    try {
+      final list = await actions.getStatusViewers(item.id);
+      if (!mounted) return;
+      _model.statusViewers = list.toList().cast<StatusViewerStruct>();
+      safeSetState(() {});
+    } catch (_) {
+    } finally {
+      _viewersBusy = false;
+    }
+  }
+
+  /// New views appear by themselves (live, plus a check every 10 seconds).
+  void _startViewersLive() {
+    _viewersTimer?.cancel();
+    _viewersTimer =
+        Timer.periodic(const Duration(seconds: 10), (_) => _loadViewers());
+    try {
+      _viewersChannel = SupaFlow.client
+          .channel('my-story-views-${DateTime.now().millisecondsSinceEpoch}')
+          .onPostgresChanges(
+            event: PostgresChangeEvent.insert,
+            schema: 'public',
+            table: 'status_views',
+            callback: (_) => _loadViewers(),
+          )
+          .subscribe();
+    } catch (_) {}
+  }
+
   @override
   void dispose() {
+    _viewersTimer?.cancel();
+    final ch = _viewersChannel;
+    if (ch != null) SupaFlow.client.removeChannel(ch);
     _model.dispose();
 
     super.dispose();
@@ -87,7 +137,9 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget> {
           child: Scaffold(
             key: scaffoldKey,
             backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
-            body: Column(
+            body: SafeArea(
+              bottom: false,
+              child: Column(
               mainAxisSize: MainAxisSize.max,
               children: [
                 Padding(
@@ -1595,6 +1647,7 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget> {
                     ),
                   ),
               ],
+            ),
             ),
           ),
         ));

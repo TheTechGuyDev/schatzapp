@@ -246,4 +246,4 @@ export '/custom_code/actions/save_story_with_watermark.dart' show saveStoryWithW
 export '/custom_code/actions/server_error_text.dart'
     show serverErrorText, showServerError, isBannedAuthError, kAccountSuspendedMessage;
 export '/custom_code/actions/story_video_edits.dart'
-    show StoryVideoEdit, StoryVideoEdits;
+    show StoryVideoEdit, StoryVideoEdits, storyVideoFrame;

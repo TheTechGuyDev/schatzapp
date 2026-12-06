@@ -394,13 +394,11 @@ class _StoryPlayerState extends State<StoryPlayer>
                               : null,
                           child: FittedBox(
                           fit: BoxFit.contain,
-                          child: RotatedBox(
-                            quarterTurns: _edit.quarterTurns,
-                            child: SizedBox(
-                              width: _videoController!.value.size.width,
-                              height: _videoController!.value.size.height,
-                              child: VideoPlayer(_videoController!),
-                            ),
+                          child: storyVideoFrame(
+                            edit: _edit,
+                            w: _videoController!.value.size.width,
+                            h: _videoController!.value.size.height,
+                            video: VideoPlayer(_videoController!),
                           ),
                         ))
                       : (_videoFailed

@@ -90,8 +90,8 @@ Future<ProfileStatsStruct> getProfileStats(
   int mutualContactsCount = 0;
   try {
     final r = await SupaFlow.client
-        .rpc('mutual_contacts', params: {'p_other': otherUserId});
-    if (r is List) mutualContactsCount = r.length;
+        .rpc('mutual_contacts_count', params: {'p_other': otherUserId});
+    if (r is num) mutualContactsCount = r.toInt();
   } catch (_) {}
 
   return ProfileStatsStruct(

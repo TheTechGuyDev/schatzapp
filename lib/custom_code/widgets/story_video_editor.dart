@@ -7,7 +7,7 @@ import 'app_tr.dart';
 
 import 'dart:convert';
 import 'package:video_player/video_player.dart';
-import '/custom_code/actions/index.dart' show StoryVideoEdit, StoryVideoEdits;
+import '/custom_code/actions/index.dart' show StoryVideoEdit, StoryVideoEdits, storyVideoFrame;
 import 'draft_video_source.dart';
 
 const Color _kPurple = Color(0xFF935CCC);
@@ -155,6 +155,21 @@ class _StoryVideoEditorState extends State<StoryVideoEditor> {
 
   void _rotate() => setState(() => _edit.quarterTurns = (_edit.quarterTurns + 1) % 4);
 
+  static const _crops = <double>[0, 1, 4 / 5, 16 / 9];
+
+  String _cropLabel(double a) {
+    if (a <= 0) return tr('Crop');
+    if ((a - 1).abs() < 0.01) return '1:1';
+    if ((a - 0.8).abs() < 0.01) return '4:5';
+    return '16:9';
+  }
+
+  /// Crop: Original -> square -> 4:5 -> wide, then back to Original.
+  void _crop() => setState(() {
+        final i = _crops.indexWhere((x) => (x - _edit.cropAspect).abs() < 0.01);
+        _edit.cropAspect = _crops[(i + 1) % _crops.length];
+      });
+
   Future<void> _editText() async {
     final ctrl = TextEditingController(text: _edit.text);
     final result = await showDialog<String>(
@@ -255,10 +270,8 @@ class _StoryVideoEditorState extends State<StoryVideoEditor> {
           children: [
             FittedBox(
               fit: BoxFit.contain,
-              child: RotatedBox(
-                quarterTurns: _edit.quarterTurns,
-                child: SizedBox(width: w, height: h, child: VideoPlayer(c)),
-              ),
+              child: storyVideoFrame(
+                  edit: _edit, w: w, h: h, video: VideoPlayer(c)),
             ),
             if (_edit.text.trim().isNotEmpty)
               Align(
@@ -394,6 +407,9 @@ class _StoryVideoEditorState extends State<StoryVideoEditor> {
                       active: _edit.muted),
                   _tool(Icons.rotate_right_rounded, tr('Rotate'), _rotate,
                       active: _edit.quarterTurns != 0),
+                  _tool(Icons.crop_rounded, _cropLabel(_edit.cropAspect),
+                      _crop,
+                      active: _edit.cropAspect > 0),
                   _tool(Icons.text_fields_rounded, tr('Text'), _editText,
                       active: _edit.text.isNotEmpty),
                   if (_edit.text.isNotEmpty)

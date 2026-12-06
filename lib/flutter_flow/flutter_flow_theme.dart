@@ -2,10 +2,33 @@
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const _kThemeModeKey = '__theme_mode__';
+SharedPreferences? _prefs;
 
 abstract class FlutterFlowTheme {
+  /// Loads the saved Appearance choice (light, dark or system).
+  static Future initialize() async =>
+      _prefs = await SharedPreferences.getInstance();
+
+  static ThemeMode get themeMode {
+    final darkMode = _prefs?.getBool(_kThemeModeKey);
+    return darkMode == null
+        ? ThemeMode.system
+        : darkMode
+            ? ThemeMode.dark
+            : ThemeMode.light;
+  }
+
+  static void saveThemeMode(ThemeMode mode) => mode == ThemeMode.system
+      ? _prefs?.remove(_kThemeModeKey)
+      : _prefs?.setBool(_kThemeModeKey, mode == ThemeMode.dark);
+
   static FlutterFlowTheme of(BuildContext context) {
-    return LightModeTheme();
+    return Theme.of(context).brightness == Brightness.dark
+        ? DarkModeTheme()
+        : LightModeTheme();
   }
 
   @Deprecated('Use primary instead')
@@ -177,6 +200,53 @@ class LightModeTheme extends FlutterFlowTheme {
   late Color onInfo = const Color(0xFFFFFFFF);
   late Color transparent = const Color(0x00000000);
   late Color fullContrast = const Color(0xFF000000);
+  late Color customColor1 = const Color(0xFFCCE825);
+}
+
+class DarkModeTheme extends FlutterFlowTheme {
+  @Deprecated('Use primary instead')
+  Color get primaryColor => primary;
+  @Deprecated('Use secondary instead')
+  Color get secondaryColor => secondary;
+  @Deprecated('Use tertiary instead')
+  Color get tertiaryColor => tertiary;
+
+  late Color primary = const Color(0xFFA678E0);
+  late Color secondary = const Color(0xFF39D2C0);
+  late Color tertiary = const Color(0xFF2A2535);
+  late Color alternate = const Color(0xFF2A3942);
+  late Color primaryText = const Color(0xFFE9EDEF);
+  late Color secondaryText = const Color(0xFF8696A0);
+  late Color primaryBackground = const Color(0xFF0B141A);
+  late Color secondaryBackground = const Color(0xFF111B21);
+  late Color accent1 = const Color(0x4C4B39EF);
+  late Color accent2 = const Color(0x4D39D2C0);
+  late Color accent3 = const Color(0xFF8696A0);
+  late Color accent4 = const Color(0xCC111B21);
+  late Color success = const Color(0xFF25D366);
+  late Color warning = const Color(0xFFFFC107);
+  late Color error = const Color(0xFFEA3323);
+  late Color info = const Color(0xFF34B7F1);
+
+  late Color onPrimary = const Color(0xFFFFFFFF);
+  late Color primaryContainer = const Color(0x1A075E54);
+  late Color onPrimaryContainer = const Color(0xFFE9EDEF);
+  late Color onSecondary = const Color(0xFFFFFFFF);
+  late Color secondaryContainer = const Color(0x1A25D366);
+  late Color onSecondaryContainer = const Color(0xFFE9EDEF);
+  late Color onAccent = const Color(0xFFFFFFFF);
+  late Color accentContainer = const Color(0x1A128C7E);
+  late Color onAccentContainer = const Color(0xFFE9EDEF);
+  late Color onBackground = const Color(0xFFE9EDEF);
+  late Color onSurface = const Color(0xFFE9EDEF);
+  late Color surfaceVariant = const Color(0xFF2A3942);
+  late Color onSurfaceVariant = const Color(0xFF8696A0);
+  late Color onSuccess = const Color(0xFFFFFFFF);
+  late Color onWarning = const Color(0xFF000000);
+  late Color onError = const Color(0xFFFFFFFF);
+  late Color onInfo = const Color(0xFFFFFFFF);
+  late Color transparent = const Color(0x00000000);
+  late Color fullContrast = const Color(0xFFFFFFFF);
   late Color customColor1 = const Color(0xFFCCE825);
 }
 

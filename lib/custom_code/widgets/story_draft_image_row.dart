@@ -138,13 +138,11 @@ class _DraftVideoPreviewState extends State<_DraftVideoPreview> {
             FittedBox(
               fit: BoxFit.cover,
               clipBehavior: Clip.hardEdge,
-              child: RotatedBox(
-                quarterTurns: edit.quarterTurns,
-                child: SizedBox(
-                  width: c.value.size.width > 0 ? c.value.size.width : 1,
-                  height: c.value.size.height > 0 ? c.value.size.height : 1,
-                  child: VideoPlayer(c),
-                ),
+              child: storyVideoFrame(
+                edit: edit,
+                w: c.value.size.width > 0 ? c.value.size.width : 1,
+                h: c.value.size.height > 0 ? c.value.size.height : 1,
+                video: VideoPlayer(c),
               ),
             ),
           if (edit.text.trim().isNotEmpty)

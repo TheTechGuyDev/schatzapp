@@ -49,7 +49,9 @@ class _StorySettingsWidgetState extends State<StorySettingsWidget> {
           child: Scaffold(
             key: scaffoldKey,
             backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
-            body: Container(
+            body: SafeArea(
+              bottom: false,
+              child: Container(
               width: double.infinity,
               height: double.infinity,
               child: custom_widgets.StorySettingsPage(
@@ -57,6 +59,7 @@ class _StorySettingsWidgetState extends State<StorySettingsWidget> {
                 height: double.infinity,
                 currentUserId: currentUserUid,
               ),
+            ),
             ),
           ),
         ));

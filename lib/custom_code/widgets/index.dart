@@ -145,6 +145,7 @@ export 'story_video_editor.dart' show StoryTextLabel, StoryVideoEditor, openStor
 export 'active_device_guard.dart' show ActiveDeviceGuard;
 export 'app_lock.dart' show AppLock, AppLockOverlay;
 export 'presence.dart' show PresenceStore, PresenceWatch;
-export 'mutual_contacts_sheet.dart' show showMutualContacts, fetchMutualContacts;
 export 'selected_member_chip.dart' show SelectedMemberChip;
 export 'keyboard_lift.dart' show KeyboardLift;
+export 'story_share_sheet.dart' show showStoryShareSheet;
+export 'appearance_page.dart' show AppearancePage;

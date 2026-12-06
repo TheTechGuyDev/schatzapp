@@ -198,7 +198,9 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
           child: Scaffold(
             key: scaffoldKey,
             backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
-            body: Column(
+            body: SafeArea(
+              bottom: false,
+              child: Column(
               mainAxisSize: MainAxisSize.max,
               children: [
                 Expanded(
@@ -1227,6 +1229,7 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                   ),
                 ),
               ],
+            ),
             ),
           ),
         ));

@@ -431,14 +431,33 @@ class _ChatListPanelState extends State<ChatListPanel> {
     return toPin > 0 && pinned.length + toPin <= _maxPinnedChats;
   }
 
+  /// Pin/unpin shows at once; the server is updated right after.
+  void _pinLocal(Iterable<String> ids, bool pin) {
+    final set = ids.toSet();
+    var i = 0;
+    for (final r in _rows) {
+      if (set.contains(r['conversation_id'])) {
+        r['is_pinned'] = pin;
+        // Newest pin on top (a few microseconds apart keeps their order).
+        r['pinned_at'] = pin
+            ? DateTime.now().toUtc().add(Duration(microseconds: i++)).toIso8601String()
+            : null;
+      }
+    }
+    if (mounted) setState(() => _rows = sortChatRowsLocal(_rows));
+  }
+
   Future<void> _setPinnedSelected(bool pin) async {
     final ids = _selectedIds.toList();
-    await SupaFlow.client
-        .from('conversation_participants')
-        .update({'is_pinned': pin})
-        .eq('user_id', widget.currentUserId)
-        .inFilter('conversation_id', ids);
+    _pinLocal(ids, pin);
     _cancelSelection();
+    try {
+      await SupaFlow.client
+          .from('conversation_participants')
+          .update({'is_pinned': pin})
+          .eq('user_id', widget.currentUserId)
+          .inFilter('conversation_id', ids);
+    } catch (_) {}
     await _refresh();
   }
 
@@ -466,6 +485,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
         onChanged: () async {
           await _refresh();
         },
+        onPinLocal: (pin) => _pinLocal([conversationId], pin),
       ),
     );
   }

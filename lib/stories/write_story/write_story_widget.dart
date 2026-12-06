@@ -52,7 +52,9 @@ class _WriteStoryWidgetState extends State<WriteStoryWidget> {
           child: Scaffold(
             key: scaffoldKey,
             backgroundColor: FlutterFlowTheme.of(context).secondaryBackground,
-            body: Container(
+            body: SafeArea(
+              bottom: false,
+              child: Container(
               width: double.infinity,
               height: double.infinity,
               child: custom_widgets.WriteStoryComposer(
@@ -115,6 +117,7 @@ class _WriteStoryWidgetState extends State<WriteStoryWidget> {
                   context.pushNamed(CreateAStoryWidget.routeName);
                 },
               ),
+            ),
             ),
           ),
         ));

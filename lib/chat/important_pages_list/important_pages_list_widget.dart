@@ -55,7 +55,9 @@ class _ImportantPagesListWidgetState extends State<ImportantPagesListWidget> {
           child: Scaffold(
             key: scaffoldKey,
             backgroundColor: FlutterFlowTheme.of(context).secondaryBackground,
-            body: Container(
+            body: SafeArea(
+              bottom: false,
+              child: Container(
               width: double.infinity,
               height: double.infinity,
               child: custom_widgets.ChatImportantView(
@@ -64,6 +66,7 @@ class _ImportantPagesListWidgetState extends State<ImportantPagesListWidget> {
                 conversationId: widget.conversationId!,
                 currentUserId: currentUserUid,
               ),
+            ),
             ),
           ),
         ));

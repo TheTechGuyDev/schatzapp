@@ -80,7 +80,9 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
           child: Scaffold(
             key: scaffoldKey,
             backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
-            body: Column(
+            body: SafeArea(
+              bottom: false,
+              child: Column(
               mainAxisSize: MainAxisSize.max,
               children: [
                 if (_model.isMyStoryReady == true)
@@ -673,6 +675,7 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                     ),
                   ),
               ],
+            ),
             ),
           ),
         ));

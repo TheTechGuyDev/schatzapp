@@ -2465,11 +2465,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                                   0.0,
                                                                   15.0,
                                                                   0.0),
-                                                      child: GestureDetector(
-  behavior: HitTestBehavior.opaque,
-  onTap: () => custom_widgets.showMutualContacts(
-      context, widget.otherUserId ?? ''),
-  child: Row(
+                                                      child: Row(
                                                         mainAxisSize:
                                                             MainAxisSize.max,
                                                         mainAxisAlignment:
@@ -2568,7 +2564,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                                 width: 20.0)),
                                                           ),
                                                         ],
-                                                      )),
+                                                      ),
                                                     ),
                                                   ],
                                                 ),

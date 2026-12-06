@@ -346,11 +346,106 @@ class _BubbleBodyState extends State<_BubbleBody> {
     await endCall(widget.callId);
   }
 
+  bool get _videoPip =>
+      widget.callType == 'video' &&
+      _CallClock.start.containsKey(widget.callId) &&
+      AgoraCallManager.remoteUid != null;
+
+  /// Video call: a small live video window (the other person), draggable.
+  Widget _pip(Size size, double top) {
+    const w = 118.0, h = 168.0;
+    _pos = Offset(
+      _pos!.dx.clamp(8.0, size.width - w - 8),
+      _pos!.dy.clamp(top + 8, size.height - h - 20),
+    );
+    return Positioned(
+      left: _pos!.dx,
+      top: _pos!.dy,
+      child: GestureDetector(
+        onPanUpdate: (d) {
+          final n = _pos! + d.delta;
+          setState(() {
+            _pos = Offset(
+              n.dx.clamp(8.0, size.width - w - 8),
+              n.dy.clamp(top + 8, size.height - h - 20),
+            );
+          });
+        },
+        onTap: _open,
+        child: Material(
+          color: Colors.transparent,
+          child: Container(
+            width: w,
+            height: h,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: Colors.black,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: Colors.white, width: 2),
+              boxShadow: [
+                BoxShadow(
+                    color: Colors.black.withOpacity(0.35),
+                    blurRadius: 14,
+                    offset: const Offset(0, 5))
+              ],
+            ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                const IgnorePointer(
+                    child: RemoteVideoRenderer(width: w, height: h)),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(8, 14, 6, 6),
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Colors.transparent, Colors.black54],
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(_label(),
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 12)),
+                        ),
+                        GestureDetector(
+                          onTap: _end,
+                          child: Container(
+                            width: 30,
+                            height: 30,
+                            decoration: const BoxDecoration(
+                                color: Color(0xFFE5484D),
+                                shape: BoxShape.circle),
+                            child: const Icon(Icons.call_end_rounded,
+                                color: Colors.white, size: 16),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     final top = MediaQuery.of(context).padding.top;
     _pos ??= Offset(size.width - 200, top + 70);
+    if (_videoPip) return _pip(size, top);
     final initial = widget.name.isNotEmpty ? widget.name[0].toUpperCase() : '?';
     return Positioned(
       left: _pos!.dx,
@@ -940,16 +1035,23 @@ class _ModernCallViewState extends State<ModernCallView>
     router.goNamed('HomePage');
   }
 
+  /// Opens the chat with the call minimized into the floating window, so
+  /// the user can go anywhere in the app; tapping the window brings the
+  /// call back.
   void _openChat() {
     if (widget.conversationId.isEmpty) {
       _toast('This call has no chat');
       return;
     }
-    context.pushNamed('chatpage', queryParameters: {
-      'conversationId': widget.conversationId,
-      'otherUserId': '',
-      'displayName': widget.otherUserName,
-      'displayAvatar': widget.otherUserAvatar,
+    final router = GoRouter.of(context);
+    _minimize();
+    Future.delayed(const Duration(milliseconds: 60), () {
+      router.pushNamed('chatpage', queryParameters: {
+        'conversationId': widget.conversationId,
+        'otherUserId': '',
+        'displayName': widget.otherUserName,
+        'displayAvatar': widget.otherUserAvatar,
+      });
     });
   }
 
