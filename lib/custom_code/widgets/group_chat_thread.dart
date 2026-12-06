@@ -3471,43 +3471,63 @@ class _MessageBubble extends StatelessWidget {
               child: amountBlock,
             ),
           ),
-          // Centred inside the white "SCHATZ CODE" box (below its label).
-          Align(
-            alignment: const Alignment(0.0, 0.60),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  code,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 11,
-                    color: Colors.black,
-                  ),
-                ),
-                const SizedBox(width: 16.0),
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () {
-                    Clipboard.setData(ClipboardData(text: code));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(tr('Code copied'))),
-                    );
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10.0, vertical: 4.0),
-                    child: FaIcon(
-                      FaIconData(const IconData(0xf0c5,
-                          fontFamily: 'FontAwesomeRegular',
-                          fontPackage: 'font_awesome_flutter')),
-                      color: FlutterFlowTheme.of(context).primary,
-                      size: 12.0,
+          // The code sits in the middle of the white code field and the copy
+          // icon in the middle of the small box on its right (measured on
+          // the card picture, so it stays right at any bubble size).
+          Positioned.fill(
+            child: LayoutBuilder(builder: (context, box) {
+              final w = box.maxWidth, h = box.maxHeight;
+              final top = h * 0.839 - h * 0.055;
+              final fieldH = h * 0.11;
+              return Stack(
+                children: [
+                  Positioned(
+                    left: w * 0.066,
+                    width: w * 0.773,
+                    top: top,
+                    height: fieldH,
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          code,
+                          maxLines: 1,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
+                  Positioned(
+                    left: w * 0.839,
+                    width: w * 0.096,
+                    top: top,
+                    height: fieldH,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        Clipboard.setData(ClipboardData(text: code));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(tr('Code copied'))),
+                        );
+                      },
+                      child: Center(
+                        child: FaIcon(
+                          FaIconData(const IconData(0xf0c5,
+                              fontFamily: 'FontAwesomeRegular',
+                              fontPackage: 'font_awesome_flutter')),
+                          color: FlutterFlowTheme.of(context).primary,
+                          size: 12.0,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            }),
           ),
         ],
       ),
