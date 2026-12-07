@@ -190,40 +190,18 @@ class _AddPeopleSheetState extends State<_AddPeopleSheet> {
       _error = '';
     });
     try {
-      final mine = await SupaFlow.client
-          .from('profiles')
-          .select('full_name, avatar_url')
-          .eq('id', _me)
-          .single();
-      final nowIso = DateTime.now().toUtc().toIso8601String();
-      if (_upgrade) {
-        await SupaFlow.client
-            .rpc('make_call_group', params: {'p_call_id': widget.callId});
-        _upgrade = false;
-      }
-      await SupaFlow.client.from('active_incoming_calls').upsert([
-        for (final id in _picked)
-          {
-            'user_id': id,
-            'call_id': widget.callId,
-            'conversation_id': null,
-            'caller_id': _me,
-            'caller_name': mine['full_name'],
-            'caller_avatar': mine['avatar_url'],
-            'call_type': _callType,
-            'status': 'ringing',
-            'agora_channel_name': widget.channelName,
-            'updated_at': nowIso,
-          }
-      ]);
-      final all = <String>{..._alreadyInvited, ..._picked}.toList();
-      await SupaFlow.client
-          .from('calls')
-          .update({'invited_user_ids': all}).eq('id', widget.callId);
+      // The server does it all in one step (makes a one-to-one call a
+      // group call, rings the people picked, records the invite).
+      await SupaFlow.client.rpc('add_people_to_call', params: {
+        'p_call_id': widget.callId,
+        'p_user_ids': _picked.toList(),
+      });
+      _upgrade = false;
       if (mounted) Navigator.of(context).pop();
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
-        setState(() => _error = 'Could not add people, please try again.');
+        setState(() => _error = serverErrorText(e,
+            fallback: 'Could not add people, please try again.'));
       }
     } finally {
       if (mounted) setState(() => _busy = false);

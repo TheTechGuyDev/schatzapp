@@ -441,6 +441,7 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                                           .fontStyle,
                                                 ),
                                                 color: Colors.white,
+ shadows: kOnMediaTextShadows,
                                                 fontSize: 17.0,
                                                 letterSpacing: 0.0,
                                                 fontWeight: FontWeight.w500,

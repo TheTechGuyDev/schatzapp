@@ -11,8 +11,13 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
 Future<List<CallHistoryEntryStruct>> getCallHistory(
-  String currentUserId,
+  String currentUserIdIn,
 ) async {
+  // Right after a fresh install the id can arrive empty; use the session.
+  final currentUserId = currentUserIdIn.isNotEmpty
+      ? currentUserIdIn
+      : (SupaFlow.client.auth.currentUser?.id ?? '');
+  if (currentUserId.isEmpty) return [];
   // Same calls the Calls tab lists: 1:1 calls, plus group/link calls I was
   // invited to or joined (so the ⋮ menu shows with group-only history).
   final joinedIds = <String>{};

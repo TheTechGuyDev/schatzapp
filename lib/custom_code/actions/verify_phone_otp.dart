@@ -38,7 +38,7 @@ Future<bool> verifyPhoneOtp(String phone, String token) async {
     // Wait for FlutterFlow's own auth state to catch up with the new
     // session before returning, avoids navigating to a gated route
     // (Home) before currentUserUid is actually populated.
-    for (var i = 0; i < 20; i++) {
+    for (var i = 0; i < 80; i++) {
       if (currentUserUid.isNotEmpty) {
         return true;
       }

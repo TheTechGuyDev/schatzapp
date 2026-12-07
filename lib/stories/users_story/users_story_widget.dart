@@ -357,9 +357,7 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                                                 .bodyMedium
                                                                 .fontStyle,
                                                       ),
-                                                      color: FlutterFlowTheme
-                                                              .of(context)
-                                                          .secondaryBackground,
+                                                      color: Colors.white,
                                                       fontSize: 16.0,
                                                       letterSpacing: 0.0,
                                                       fontWeight:
@@ -369,16 +367,7 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                                                   context)
                                                               .bodyMedium
                                                               .fontStyle,
-                                                      shadows: [
-                                                        Shadow(
-                                                          color: FlutterFlowTheme
-                                                                  .of(context)
-                                                              .secondaryText,
-                                                          offset:
-                                                              Offset(1.0, 1.0),
-                                                          blurRadius: 2.0,
-                                                        )
-                                                      ],
+                                                      shadows: kOnMediaTextShadows,
                                                     ),
                                                   ),
                                                 ),

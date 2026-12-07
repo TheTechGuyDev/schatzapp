@@ -69,9 +69,34 @@ class _ChatListPanelState extends State<ChatListPanel> {
   int _lastSelectRequest = chatListSelectModeRequest.value;
   int _lastReadAllRequest = chatListReadAllRequest.value;
 
+  /// Signed-in user (right after a fresh install the page can open a
+  /// moment before sign-in has finished; then the live session is used).
+  String get _me => widget.currentUserId.isNotEmpty
+      ? widget.currentUserId
+      : (SupaFlow.client.auth.currentUser?.id ?? '');
+
+  Timer? _waitSignIn;
+
+  /// Fresh install: load as soon as sign-in has finished.
+  void _loadWhenSignedIn() {
+    if (_me.isNotEmpty) return;
+    var tries = 0;
+    _waitSignIn?.cancel();
+    _waitSignIn = Timer.periodic(const Duration(milliseconds: 400), (t) {
+      tries++;
+      if (_me.isNotEmpty) {
+        t.cancel();
+        if (mounted) _refresh();
+      } else if (tries > 50) {
+        t.cancel();
+      }
+    });
+  }
+
   @override
   void initState() {
     super.initState();
+    _loadWhenSignedIn();
     chatListSelectModeRequest.addListener(_onSelectModeRequest);
     chatListReadAllRequest.addListener(_onReadAllRequest);
     _restoreFromCache();
@@ -85,7 +110,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
   }
 
   bool _gotRemote = false;
-  String get _cacheKey => 'chatlist:${widget.currentUserId}';
+  String get _cacheKey => 'chatlist:${_me}';
 
   // Opens instantly from the saved copy, like WhatsApp does offline.
   Future<void> _restoreFromCache() async {
@@ -140,6 +165,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
 
   @override
   void dispose() {
+    _waitSignIn?.cancel();
     chatListSelectModeRequest.removeListener(_onSelectModeRequest);
     chatListReadAllRequest.removeListener(_onReadAllRequest);
     _sub?.cancel();
@@ -173,7 +199,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
     await SupaFlow.client
         .from('conversation_participants')
         .update({'last_read_at': DateTime.now().toUtc().toIso8601String()})
-        .eq('user_id', widget.currentUserId)
+        .eq('user_id', _me)
         .inFilter('conversation_id', unreadIds);
     await _refresh();
   }
@@ -212,7 +238,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
       final contactRows = await SupaFlow.client
           .from('contacts')
           .select('contact_user_id, saved_name')
-          .eq('owner_id', widget.currentUserId)
+          .eq('owner_id', _me)
           .inFilter('contact_user_id', otherUserIds);
       for (final row in contactRows) {
         final id = row['contact_user_id'] as String?;
@@ -238,7 +264,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
     // Seen / online info for chats where I sent the last message.
     final sentRows = rows.where((r) =>
         r['type'] != 'group' &&
-        r['last_message_sender_id'] == widget.currentUserId &&
+        r['last_message_sender_id'] == _me &&
         ((r['last_message_type'] as String?) ?? '').isNotEmpty);
     final sentConvIds =
         sentRows.map((r) => r['conversation_id'] as String).toList();
@@ -255,7 +281,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
             .from('conversation_participants')
             .select('conversation_id, user_id, last_read_at')
             .inFilter('conversation_id', sentConvIds)
-            .neq('user_id', widget.currentUserId);
+            .neq('user_id', _me);
         for (final row in partRows) {
           final convId = row['conversation_id'] as String?;
           final readAt = DateTime.tryParse('${row['last_read_at'] ?? ''}');
@@ -353,7 +379,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
   // purple = they have seen it.
   Widget? _sentStatusIcon(Map<String, dynamic> row) {
     if (row['type'] == 'group') return null;
-    if (row['last_message_sender_id'] != widget.currentUserId) return null;
+    if (row['last_message_sender_id'] != _me) return null;
     if (((row['last_message_type'] as String?) ?? '').isEmpty) return null;
     final convId = row['conversation_id'] as String;
     final otherId = (row['other_user_id'] as String?) ?? '';
@@ -402,7 +428,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
     await SupaFlow.client
         .from('conversation_participants')
         .update({'is_archived': archive})
-        .eq('user_id', widget.currentUserId)
+        .eq('user_id', _me)
         .inFilter('conversation_id', _selectedIds.toList());
     _cancelSelection();
     await _refresh();
@@ -410,7 +436,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
 
   Future<void> _deleteSelected() async {
     await deleteSelectedConversations(
-        _selectedIds.toList(), widget.currentUserId);
+        _selectedIds.toList(), _me);
     _cancelSelection();
     await _refresh();
   }
@@ -456,7 +482,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
       await SupaFlow.client
           .from('conversation_participants')
           .update({'is_pinned': pin})
-          .eq('user_id', widget.currentUserId)
+          .eq('user_id', _me)
           .inFilter('conversation_id', ids);
     } catch (_) {}
     await _refresh();
@@ -470,7 +496,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
       context: context,
       barrierColor: Colors.black54,
       builder: (dialogContext) => ChatPreviewCard(
-        currentUserId: widget.currentUserId,
+        currentUserId: _me,
         conversationId: conversationId,
         otherUserId: otherUserId,
         displayName: displayName,

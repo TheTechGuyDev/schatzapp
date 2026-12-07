@@ -136,3 +136,10 @@ class _AppPaletteScopeState extends State<AppPaletteScope> {
     return widget.child;
   }
 }
+
+/// Sharp dark outline + soft glow, so white text stays readable on any
+/// photo or video (light or dark).
+const List<Shadow> kOnMediaTextShadows = [
+  Shadow(offset: Offset(0, 1), blurRadius: 1.5, color: Color(0xE6000000)),
+  Shadow(offset: Offset(0, 0), blurRadius: 6, color: Color(0x99000000)),
+];

@@ -79,6 +79,7 @@ export '/custom_code/widgets/document_message_card.dart'
 export '/custom_code/widgets/video_link_screen.dart' show VideoLinkScreen;
 export '/custom_code/widgets/contact_avatar.dart' show ContactAvatar;
 export '/custom_code/widgets/edit_contact_sheet.dart' show EditContactSheet;
+export '/custom_code/widgets/edit_group_sheet.dart' show EditGroupSheet;
 export '/custom_code/widgets/chat_important_view.dart' show ChatImportantView;
 export '/custom_code/widgets/chat_drawer_list.dart' show ChatDrawerList;
 export '/custom_code/widgets/modern_call_view.dart' show ModernCallView;
@@ -149,4 +150,4 @@ export 'selected_member_chip.dart' show SelectedMemberChip;
 export 'keyboard_lift.dart' show KeyboardLift;
 export 'story_share_sheet.dart' show showStoryShareSheet;
 export 'appearance_page.dart' show AppearancePage;
-export 'app_palette.dart' show AppPalette, AppPaletteScope;
+export 'app_palette.dart' show AppPalette, AppPaletteScope, kOnMediaTextShadows;

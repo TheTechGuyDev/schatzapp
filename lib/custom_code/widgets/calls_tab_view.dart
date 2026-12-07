@@ -12,6 +12,8 @@ import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
+import 'dart:async';
+
 import '/custom_code/actions/index.dart';
 import '/app_state.dart';
 import 'package:intl/intl.dart';
@@ -50,9 +52,34 @@ class _CallsTabViewState extends State<CallsTabView> {
   Color get _ink => _dark ? Colors.white : const Color(0xFF1B1230);
   Color get _soft => _dark ? Colors.white70 : const Color(0xFF6B6480);
 
+  /// Signed-in user (right after a fresh install the page can open a
+  /// moment before sign-in has finished; then the live session is used).
+  String get _me => widget.currentUserId.isNotEmpty
+      ? widget.currentUserId
+      : (SupaFlow.client.auth.currentUser?.id ?? '');
+
+  Timer? _waitSignIn;
+
+  /// Fresh install: load as soon as sign-in has finished.
+  void _loadWhenSignedIn() {
+    if (_me.isNotEmpty) return;
+    var tries = 0;
+    _waitSignIn?.cancel();
+    _waitSignIn = Timer.periodic(const Duration(milliseconds: 400), (t) {
+      tries++;
+      if (_me.isNotEmpty) {
+        t.cancel();
+        if (mounted) _load();
+      } else if (tries > 50) {
+        t.cancel();
+      }
+    });
+  }
+
   @override
   void initState() {
     super.initState();
+    _loadWhenSignedIn();
     FFAppState().addListener(_onApp);
     _searchFocus.addListener(_onSearchFocus);
     _load();
@@ -68,6 +95,7 @@ class _CallsTabViewState extends State<CallsTabView> {
 
   @override
   void dispose() {
+    _waitSignIn?.cancel();
     FFAppState().removeListener(_onApp);
     _searchFocus.removeListener(_onSearchFocus);
     _searchFocus.dispose();
@@ -106,7 +134,7 @@ class _CallsTabViewState extends State<CallsTabView> {
   }
 
   Future<void> _load() async {
-    final me = widget.currentUserId;
+    final me = _me;
     try {
       // Calls I joined (this also finds link calls and group calls).
       final joinedIds = <String>{};
@@ -293,10 +321,10 @@ class _CallsTabViewState extends State<CallsTabView> {
     try {
       var cid = convoId;
       if (cid.isEmpty) {
-        cid = await findOrCreateConversation(widget.currentUserId, otherId);
+        cid = await findOrCreateConversation(_me, otherId);
       }
       if (type == 'bimp') {
-        final sent = await sendBimp(cid, widget.currentUserId);
+        final sent = await sendBimp(cid, _me);
         _toast(sent ? 'Bimp sent' : 'Could not send Bimp');
         return;
       }
@@ -304,7 +332,7 @@ class _CallsTabViewState extends State<CallsTabView> {
         _toast('Calls are disabled in a Private Chat Lock chat');
         return;
       }
-      final result = await startCall(cid, widget.currentUserId, type);
+      final result = await startCall(cid, _me, type);
       if (result == null) {
         _toast('Could not start the call, please try again');
         return;

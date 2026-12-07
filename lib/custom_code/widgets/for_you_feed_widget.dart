@@ -721,8 +721,8 @@ class _ForYouCardState extends State<_ForYouCard> {
                                                   .bodyMedium
                                                   .fontStyle,
                                         ),
-                                        color: FlutterFlowTheme.of(context)
-                                            .secondaryBackground,
+                                        color: Colors.white,
+                                        shadows: kOnMediaTextShadows,
                                         letterSpacing: 0.0,
                                         fontWeight: FontWeight.bold,
                                         fontStyle: FlutterFlowTheme.of(context)
@@ -744,8 +744,8 @@ class _ForYouCardState extends State<_ForYouCard> {
                                             .bodyMedium
                                             .fontStyle,
                                       ),
-                                      color: FlutterFlowTheme.of(context)
-                                          .secondaryBackground,
+                                      color: Colors.white,
+                                      shadows: kOnMediaTextShadows,
                                       letterSpacing: 0.0,
                                       fontWeight: FlutterFlowTheme.of(context)
                                           .bodyMedium
@@ -1163,6 +1163,7 @@ class _ForYouStoryViewerPageState extends State<_ForYouStoryViewerPage> {
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
+                        shadows: kOnMediaTextShadows,
                       ),
                     ),
                   ),

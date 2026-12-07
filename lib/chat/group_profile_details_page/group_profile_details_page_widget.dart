@@ -397,17 +397,58 @@ class _GroupProfileDetailsPageWidgetState
                                                 ),
                                               ),
                                               if (_model.isAdmin == true)
-                                                FaIcon(
-                                                  FaIconData(const IconData(
-                                                      /* pen */ 0xf304,
-                                                      fontFamily:
-                                                          'FontAwesomeSolid',
-                                                      fontPackage:
-                                                          'font_awesome_flutter')),
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .primaryText,
-                                                  size: 15.0,
+                                                InkWell(
+                                                  borderRadius:
+                                                      BorderRadius.circular(20),
+                                                  onTap: () async {
+                                                    final saved =
+                                                        await showModalBottomSheet<
+                                                            bool>(
+                                                      context: context,
+                                                      isScrollControlled: true,
+                                                      backgroundColor:
+                                                          Colors.transparent,
+                                                      builder: (ctx) => Padding(
+                                                        padding: MediaQuery
+                                                                .of(ctx)
+                                                            .viewInsets,
+                                                        child: custom_widgets
+                                                            .EditGroupSheet(
+                                                          conversationId: widget
+                                                                  .groupConversationId ??
+                                                              '',
+                                                          initialName:
+                                                              groupProfileDetailsPageConversationsRow
+                                                                      ?.name ??
+                                                                  '',
+                                                          initialBio:
+                                                              groupProfileDetailsPageConversationsRow
+                                                                      ?.description ??
+                                                                  '',
+                                                        ),
+                                                      ),
+                                                    );
+                                                    if (saved == true) {
+                                                      safeSetState(() {});
+                                                    }
+                                                  },
+                                                  child: Padding(
+                                                    padding:
+                                                        const EdgeInsets.all(
+                                                            6.0),
+                                                    child: FaIcon(
+                                                      FaIconData(const IconData(
+                                                          /* pen */ 0xf304,
+                                                          fontFamily:
+                                                              'FontAwesomeSolid',
+                                                          fontPackage:
+                                                              'font_awesome_flutter')),
+                                                      color: FlutterFlowTheme
+                                                              .of(context)
+                                                          .primaryText,
+                                                      size: 15.0,
+                                                    ),
+                                                  ),
                                                 ),
                                             ],
                                           ),
@@ -423,7 +464,7 @@ class _GroupProfileDetailsPageWidgetState
                                               child: Padding(
                                                 padding: EdgeInsetsDirectional
                                                     .fromSTEB(
-                                                        25.0, 5.0, 10.0, 0.0),
+                                                        20.0, 5.0, 20.0, 0.0),
                                                 child: Text(
                                                   valueOrDefault<String>(
                                                     groupProfileDetailsPageConversationsRow
@@ -463,24 +504,6 @@ class _GroupProfileDetailsPageWidgetState
                                                 ),
                                               ),
                                             ),
-                                            if (_model.isAdmin == true)
-                                              Padding(
-                                                padding: EdgeInsetsDirectional
-                                                    .fromSTEB(
-                                                        0.0, 0.0, 10.0, 0.0),
-                                                child: FaIcon(
-                                                  FaIconData(const IconData(
-                                                      /* pen */ 0xf304,
-                                                      fontFamily:
-                                                          'FontAwesomeSolid',
-                                                      fontPackage:
-                                                          'font_awesome_flutter')),
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .primaryText,
-                                                  size: 15.0,
-                                                ),
-                                              ),
                                           ],
                                         ),
                                       ),
@@ -509,28 +532,10 @@ class _GroupProfileDetailsPageWidgetState
                                                 ),
                                               ),
                                               builder: (context, snapshot) {
-                                                // Customize what your widget looks like when it's loading.
-                                                if (!snapshot.hasData) {
-                                                  return Center(
-                                                    child: SizedBox(
-                                                      width: 50.0,
-                                                      height: 50.0,
-                                                      child:
-                                                          CircularProgressIndicator(
-                                                        valueColor:
-                                                            AlwaysStoppedAnimation<
-                                                                Color>(
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .primary,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  );
-                                                }
-                                                List<ProfilesRow>
+                                                // Show the badge immediately; the creator name fills in when ready.
+                                                final List<ProfilesRow>
                                                     rowProfilesRowList =
-                                                    snapshot.data!;
+                                                    snapshot.data ?? const [];
 
                                                 final rowProfilesRow =
                                                     rowProfilesRowList
@@ -546,7 +551,10 @@ class _GroupProfileDetailsPageWidgetState
                                                       MainAxisAlignment.center,
                                                   children: [
                                                     Text(
-                                                      rowProfilesRow?.id ==
+                                                      (groupProfileDetailsPageConversationsRow
+                                                                      ?.createdBy ??
+                                                                  rowProfilesRow
+                                                                      ?.id) ==
                                                               currentUserUid
                                                           ? 'Created by you'
                                                           : 'Created by ${valueOrDefault<String>(
