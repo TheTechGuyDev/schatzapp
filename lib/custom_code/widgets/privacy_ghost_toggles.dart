@@ -326,6 +326,9 @@ class _ConfirmPasswordSheetState extends State<_ConfirmPasswordSheet> {
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: double.infinity,
+      height: double.infinity,
+      margin: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 30.0),
       decoration: BoxDecoration(
         color: AppPalette.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -333,6 +336,7 @@ class _ConfirmPasswordSheetState extends State<_ConfirmPasswordSheet> {
       padding: const EdgeInsets.fromLTRB(22, 12, 22, 22),
       child: SafeArea(
         top: false,
+        child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -393,6 +397,7 @@ class _ConfirmPasswordSheetState extends State<_ConfirmPasswordSheet> {
               ),
             ),
           ],
+        ),
         ),
       ),
     );

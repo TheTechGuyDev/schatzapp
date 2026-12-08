@@ -52,8 +52,12 @@ class _AppPasswordGateWidgetState extends State<AppPasswordGateWidget> {
   Widget build(BuildContext context) {
     // A compact card that sits right above the keyboard (the sheet adds
     // the keyboard space), so it no longer gets pushed to the top.
+    // Tall sheet with a fixed top, like Edit contact, so it does not jump
+    // when the keyboard opens.
     return Container(
             width: double.infinity,
+            height: double.infinity,
+            margin: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 30.0),
             decoration: BoxDecoration(
               color: FlutterFlowTheme.of(context).secondaryBackground,
               borderRadius: BorderRadius.only(

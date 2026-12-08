@@ -187,9 +187,7 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                                                 .bodyMedium
                                                                 .fontStyle,
                                                       ),
-                                                      color: FlutterFlowTheme
-                                                              .of(context)
-                                                          .secondaryBackground,
+                                                      color: Colors.white,
                                                       fontSize: 16.0,
                                                       letterSpacing: 0.0,
                                                       fontWeight:
@@ -199,16 +197,7 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                                                   context)
                                                               .bodyMedium
                                                               .fontStyle,
-                                                      shadows: [
-                                                        Shadow(
-                                                          color: FlutterFlowTheme
-                                                                  .of(context)
-                                                              .secondaryText,
-                                                          offset:
-                                                              Offset(1.0, 1.0),
-                                                          blurRadius: 2.0,
-                                                        )
-                                                      ],
+                                                      shadows: kOnMediaTextShadows,
                                                     ),
                                                   ),
                                                 ),
@@ -245,9 +234,7 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                                               .bodyMedium
                                                               .fontStyle,
                                                     ),
-                                                    color: FlutterFlowTheme.of(
-                                                            context)
-                                                        .secondaryBackground,
+                                                    color: Colors.white,
                                                     fontSize: 12.0,
                                                     letterSpacing: 0.0,
                                                     fontWeight:
@@ -260,17 +247,7 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                                                 context)
                                                             .bodyMedium
                                                             .fontStyle,
-                                                    shadows: [
-                                                      Shadow(
-                                                        color:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .secondaryText,
-                                                        offset:
-                                                            Offset(1.0, 1.0),
-                                                        blurRadius: 2.0,
-                                                      )
-                                                    ],
+                                                    shadows: kOnMediaTextShadows,
                                                   ),
                                                 ),
                                               ].divide(SizedBox(height: 5.0)),

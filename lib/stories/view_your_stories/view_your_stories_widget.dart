@@ -37,8 +37,22 @@ class ViewYourStoriesWidget extends StatefulWidget {
   State<ViewYourStoriesWidget> createState() => _ViewYourStoriesWidgetState();
 }
 
-class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget> {
-  bool _viewersExpanded = false;
+class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget>
+    with SingleTickerProviderStateMixin {
+  // 0 = viewers sheet at rest, 1 = sheet fully open. Follows the finger.
+  late final AnimationController _sheetCtl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 320),
+  )..addListener(() => safeSetState(() {}));
+  double get _t => Curves.easeOut.transform(_sheetCtl.value.clamp(0.0, 1.0));
+
+  void _sheetTo(bool open, {double velocity = 0}) {
+    if (velocity.abs() > 1.0) {
+      _sheetCtl.fling(velocity: open ? 2.0 : -2.0);
+    } else {
+      _sheetCtl.animateTo(open ? 1.0 : 0.0, curve: Curves.easeOutCubic);
+    }
+  }
 
   late ViewYourStoriesModel _model;
 
@@ -115,6 +129,7 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget> {
 
   @override
   void dispose() {
+    _sheetCtl.dispose();
     _viewersTimer?.cancel();
     final ch = _viewersChannel;
     if (ch != null) SupaFlow.client.removeChannel(ch);
@@ -353,12 +368,13 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget> {
                     child: Column(
                       mainAxisSize: MainAxisSize.max,
                       children: [
-                        AnimatedSize(
-                            duration: const Duration(milliseconds: 250),
-                            curve: Curves.easeOutCubic,
-                            child: _viewersExpanded
-                                ? const SizedBox(width: double.infinity)
-                                : SingleChildScrollView(
+                        ClipRect(
+                            child: Align(
+                            alignment: Alignment.topCenter,
+                            heightFactor: 1.0 - _t,
+                            child: Opacity(
+                            opacity: 1.0 - _t,
+                            child: SingleChildScrollView(
                                     primary: false,
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
@@ -563,7 +579,7 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget> {
                                         ),
                                       ],
                                     ),
-                                  )),
+                                  )))),
                         Expanded(
                           child: Align(
                             alignment: AlignmentDirectional(0.0, 1.0),
@@ -575,16 +591,15 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget> {
                                     if (n.metrics.axis != Axis.vertical) {
                                       return false;
                                     }
+                                    if (_sheetCtl.isAnimating) return false;
                                     if (n is ScrollUpdateNotification &&
                                         n.metrics.pixels > 8 &&
-                                        !_viewersExpanded) {
-                                      safeSetState(
-                                          () => _viewersExpanded = true);
+                                        _sheetCtl.value < 1.0) {
+                                      _sheetTo(true);
                                     } else if (n is OverscrollNotification &&
                                         n.overscroll < 0 &&
-                                        _viewersExpanded) {
-                                      safeSetState(
-                                          () => _viewersExpanded = false);
+                                        _sheetCtl.value > 0.0) {
+                                      _sheetTo(false);
                                     }
                                     return false;
                                   },
@@ -593,10 +608,16 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget> {
             // the list is too short to scroll).
             behavior: HitTestBehavior.translucent,
             onVerticalDragUpdate: (d) {
-              if (d.delta.dy < -3 && !_viewersExpanded) {
-                safeSetState(() => _viewersExpanded = true);
-              } else if (d.delta.dy > 3 && _viewersExpanded) {
-                safeSetState(() => _viewersExpanded = false);
+              _sheetCtl.stop();
+              _sheetCtl.value = (_sheetCtl.value - d.delta.dy / 380.0)
+                  .clamp(0.0, 1.0);
+            },
+            onVerticalDragEnd: (d) {
+              final v = d.primaryVelocity ?? 0;
+              if (v.abs() > 400) {
+                _sheetTo(v < 0, velocity: v);
+              } else {
+                _sheetTo(_sheetCtl.value > 0.5);
               }
             },
             child: Material(
@@ -610,14 +631,12 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget> {
                                         bottomRight: Radius.circular(30.0),
                                       ),
                                     ),
-                                    child: AnimatedContainer(
-                                      duration:
-                                          const Duration(milliseconds: 250),
-                                      curve: Curves.easeOutCubic,
+                                    child: Container(
                                       width: double.infinity,
-                                      height: _viewersExpanded
-                                          ? MediaQuery.sizeOf(context).height
-                                          : 445.0,
+                                      height: 445.0 +
+                                          (MediaQuery.sizeOf(context).height -
+                                                  445.0) *
+                                              _t,
                                       decoration: BoxDecoration(
                                         color: FlutterFlowTheme.of(context)
                                             .secondaryBackground,

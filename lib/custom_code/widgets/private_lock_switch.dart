@@ -202,12 +202,12 @@ class _PasswordSheetState extends State<_PasswordSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.sizeOf(context).height;
     return KeyboardLift(
       // Sits right on top of the keyboard, whole and visible.
       child: Container(
         width: double.infinity,
-        constraints: BoxConstraints(maxHeight: height * 0.8),
+        height: double.infinity,
+        margin: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 30.0),
         padding: const EdgeInsets.fromLTRB(16, 32, 16, 24),
         decoration: BoxDecoration(
           color: AppPalette.surface,

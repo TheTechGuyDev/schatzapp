@@ -91,8 +91,12 @@ class _EditGroupSheetState extends State<EditGroupSheet> {
   @override
   Widget build(BuildContext context) {
     final bg = Theme.of(context).scaffoldBackgroundColor;
+    // Tall sheet with a fixed top (same as Edit contact), so it stays put
+    // when the keyboard opens.
     return Container(
       width: double.infinity,
+      height: double.infinity,
+      margin: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 30.0),
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
       decoration: BoxDecoration(
         color: bg,
