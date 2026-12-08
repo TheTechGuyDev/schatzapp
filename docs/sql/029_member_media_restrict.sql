@@ -51,10 +51,9 @@ update storage.buckets
    and file_size_limit < 52428800;
 
 update storage.buckets
-   set allowed_mime_types = (
-         select array(select distinct unnest(
-           allowed_mime_types || array['video/quicktime', 'video/mp4', 'image/jpeg']::text[])))
-       )
+   set allowed_mime_types = array(
+         select distinct unnest(
+           allowed_mime_types || array['video/quicktime', 'video/mp4', 'image/jpeg']::text[]))
  where id = 'chat-media'
    and allowed_mime_types is not null
    and not (allowed_mime_types @> array['video/quicktime', 'video/mp4']::text[]);
