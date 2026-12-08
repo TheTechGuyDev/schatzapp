@@ -12,6 +12,7 @@ import 'package:flutter/material.dart' hide RepeatMode;
 import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
+import 'private_screen_guard.dart';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
@@ -26,12 +27,14 @@ class DocumentPreviewScreen extends StatefulWidget {
     this.height,
     required this.url,
     required this.name,
+    this.restricted = false,
   });
 
   final double? width;
   final double? height;
   final String url;
   final String name;
+  final bool restricted;
 
   @override
   State<DocumentPreviewScreen> createState() => _DocumentPreviewScreenState();
@@ -161,7 +164,7 @@ class _DocumentPreviewScreenState extends State<DocumentPreviewScreen> {
               style: TextStyle(fontSize: 13, color: AppPalette.c(0xFF6B7280)),
             ),
             const SizedBox(height: 18),
-            ElevatedButton.icon(
+            if (!widget.restricted) ElevatedButton.icon(
               onPressed: _openExternal,
               icon: const Icon(Icons.open_in_new_rounded, size: 18),
               label: Text(tr('Open file')),
@@ -209,14 +212,22 @@ class _DocumentPreviewScreenState extends State<DocumentPreviewScreen> {
                 ),
               ),
             ),
-          IconButton(
-            tooltip: 'Open in browser',
-            icon: const Icon(Icons.open_in_new_rounded),
-            onPressed: _openExternal,
-          ),
+          if (!widget.restricted)
+            IconButton(
+              tooltip: 'Open in browser',
+              icon: const Icon(Icons.open_in_new_rounded),
+              onPressed: _openExternal,
+            ),
         ],
       ),
-      body: _body(),
+      body: Stack(children: [
+        Positioned.fill(child: _body()),
+        if (widget.restricted)
+          SizedBox(
+              width: 1,
+              height: 1,
+              child: PrivateScreenGuard(enabled: true)),
+      ]),
     );
   }
 }

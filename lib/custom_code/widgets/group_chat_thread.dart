@@ -1494,7 +1494,7 @@ class _GroupChatThreadState extends State<GroupChatThread> {
       a.hour == b.hour &&
       a.minute == b.minute;
 
-  void _openFullView(List<String> urls, int startIndex) {
+  void _openFullView(List<String> urls, int startIndex, {String? senderId}) {
     Navigator.of(context).push(
       PageRouteBuilder(
         opaque: false,
@@ -1505,6 +1505,7 @@ class _GroupChatThreadState extends State<GroupChatThread> {
             initialIndex: startIndex,
             conversationId: widget.conversationId,
             currentUserId: widget.currentUserId,
+            senderId: senderId,
           );
         },
       ),
@@ -2219,8 +2220,13 @@ class _GroupChatThreadState extends State<GroupChatThread> {
                                                                 conversationId:
                                                                     widget
                                                                         .conversationId,
-                                                                onImageTap:
-                                                                    _openFullView,
+                                                                onImageTap: (urls,
+                                                                        i) =>
+                                                                    _openFullView(
+                                                                        urls,
+                                                                        i,
+                                                                        senderId:
+                                                                            message.senderId),
                                                                 onReply:
                                                                     _emitReply,
                                                                 selectionMode:
@@ -3282,6 +3288,8 @@ class _MessageBubble extends StatelessWidget {
     return AbsorbPointer(
       absorbing: selectionMode,
       child: custom_widgets.DocumentMessageCard(
+        restricted:
+            GroupMediaRestrict.blocks(conversationId, message.senderId),
         width: 244,
         url: message.mediaUrl ?? '',
         name: name,
@@ -3680,7 +3688,10 @@ class _MessageBubble extends StatelessWidget {
           ? null
           : () => Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) => _FullVideoViewer(url: message.mediaUrl ?? ''),
+                  builder: (_) => _FullVideoViewer(
+                      url: message.mediaUrl ?? '',
+                      restricted: GroupMediaRestrict.blocks(
+                          conversationId, message.senderId)),
                 ),
               ),
       child: ClipRRect(
@@ -4437,11 +4448,13 @@ class _FullImageViewer extends StatefulWidget {
     required this.initialIndex,
     this.conversationId,
     this.currentUserId,
+    this.senderId,
   });
   final List<String> urls;
   final int initialIndex;
   final String? conversationId;
   final String? currentUserId;
+  final String? senderId;
 
   @override
   State<_FullImageViewer> createState() => _FullImageViewerState();
@@ -4495,6 +4508,15 @@ class _FullImageViewerState extends State<_FullImageViewer> {
       body: SafeArea(
         child: Stack(
           children: [
+            // Restricted media: block screenshots while it is open.
+            SizedBox(
+              width: 1,
+              height: 1,
+              child: PrivateScreenGuard(
+                enabled: GroupMediaRestrict.blocks(
+                    widget.conversationId ?? '', widget.senderId),
+              ),
+            ),
             PageView.builder(
               controller: _controller,
               itemCount: widget.urls.length,
@@ -4526,7 +4548,8 @@ class _FullImageViewerState extends State<_FullImageViewer> {
                 ),
               ),
             ),
-            if (!GroupMediaRestrict.cached(widget.conversationId ?? ''))
+            if (!GroupMediaRestrict.blocks(
+                widget.conversationId ?? '', widget.senderId))
             Positioned(
               top: 12,
               right: 12,
@@ -4856,7 +4879,8 @@ class _StatusPreviewVideoState extends State<_StatusPreviewVideo> {
 }
 
 class _FullVideoViewer extends StatefulWidget {
-  const _FullVideoViewer({required this.url});
+  const _FullVideoViewer({required this.url, this.restricted = false});
+  final bool restricted;
   final String url;
 
   @override
@@ -4891,6 +4915,11 @@ class _FullVideoViewerState extends State<_FullVideoViewer> {
       body: SafeArea(
         child: Stack(
           children: [
+            SizedBox(
+              width: 1,
+              height: 1,
+              child: PrivateScreenGuard(enabled: widget.restricted),
+            ),
             Center(
               child: _ready
                   ? AspectRatio(

@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'package:video_player/video_player.dart';
 import '/custom_code/actions/index.dart' show StoryVideoEdit, StoryVideoEdits, storyVideoFrame;
 import 'draft_video_source.dart';
+import 'story_draft_image_row.dart' show paintFirstFrame;
 
 const Color _kPurple = Color(0xFF935CCC);
 
@@ -104,6 +105,8 @@ class _StoryVideoEditorState extends State<StoryVideoEditor> {
       await c.setLooping(false);
       await c.setVolume(_edit.muted ? 0 : 1);
       await c.seekTo(Duration(milliseconds: _edit.trimStartMs));
+      await paintFirstFrame(c, atMs: _edit.trimStartMs);
+      await c.setVolume(_edit.muted ? 0 : 1);
       c.addListener(_onTick);
       if (mounted) setState(() => _ready = true);
     } catch (_) {

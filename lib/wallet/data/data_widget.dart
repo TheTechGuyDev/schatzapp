@@ -57,6 +57,13 @@ class _DataWidgetState extends State<DataWidget> {
   // Finds the network for the typed number (also used after picking
   // a contact).
   Future<void> _onPhoneChanged() async {
+    // A number with another country's code (e.g. 233...) switches the
+    // country, so the network can be found.
+    final switched = actions.countryFromNumber(
+        _model.textController.text, FFAppState().selectedCountry.isoCode);
+    if (switched != null) {
+      FFAppState().update(() => FFAppState().selectedCountry = switched);
+    }
                                       await Future.delayed(
                                         Duration(
                                           milliseconds: 100,
@@ -546,18 +553,27 @@ class _DataWidgetState extends State<DataWidget> {
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                               ),
-                              child: cachedNetworkImage(
-                                valueOrDefault<String>(
-                                  '${functions.buildImageProxyUrl(_model.operatorLogoUrl)}',
-                                  'https://images.unsplash.com/photo-1602934445884-da0fa1c9d3b3?q=80&w=658&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-                                ),
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    Image.asset(
-                                  'assets/images/error_image.jpeg',
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
+                              child: (!_model.operatorLogoUrl.trim().startsWith('http'))
+                                ? Container(
+                                    color: const Color(0xFF935CCC)
+                                        .withOpacity(0.15),
+                                    child: const Icon(Icons.cell_tower_rounded,
+                                        color: Color(0xFF935CCC), size: 18),
+                                  )
+                                : cachedNetworkImage(
+                                    functions.buildImageProxyUrl(
+                                        _model.operatorLogoUrl.trim()),
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) =>
+                                        Container(
+                                      color: const Color(0xFF935CCC)
+                                          .withOpacity(0.15),
+                                      child: const Icon(
+                                          Icons.cell_tower_rounded,
+                                          color: Color(0xFF935CCC),
+                                          size: 18),
+                                    ),
+                                  ),
                             ),
                             Text(
                               valueOrDefault<String>(

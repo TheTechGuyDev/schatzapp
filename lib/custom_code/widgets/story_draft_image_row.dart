@@ -81,6 +81,7 @@ class _DraftVideoPreviewState extends State<_DraftVideoPreview> {
       await c.setLooping(true);
       // Nudging the position makes Safari paint the first frame.
       await c.seekTo(const Duration(milliseconds: 1));
+      await paintFirstFrame(c);
       c.addListener(_onTick);
       if (mounted) setState(() => _ready = true);
     } catch (_) {
@@ -497,3 +498,18 @@ class _StoryDraftImageRowState extends State<StoryDraftImageRow> {
 }
 // Set your widget name, define your parameter, and then add the
 // boilerplate code using the `</>` button on the right!
+
+/// iPhone Safari does not draw a video's first frame until it has played a
+/// little. Play it muted for a moment, then pause at the start.
+Future<void> paintFirstFrame(VideoPlayerController c, {int atMs = 0}) async {
+  if (!kIsWeb) return;
+  try {
+    final vol = c.value.volume;
+    await c.setVolume(0);
+    await c.play();
+    await Future.delayed(const Duration(milliseconds: 220));
+    await c.pause();
+    await c.seekTo(Duration(milliseconds: atMs));
+    await c.setVolume(vol);
+  } catch (_) {}
+}

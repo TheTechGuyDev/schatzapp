@@ -21,20 +21,67 @@ class GroupMediaRestrict {
 
   static bool cached(String id) => values.value[id] ?? false;
 
+  /// Members who turned on "Restrict Media" for their own media, per group.
+  static final ValueNotifier<Map<String, Set<String>>> senders =
+      ValueNotifier<Map<String, Set<String>>>({});
+
+  /// True when [senderId]'s media in this chat must not be saved or
+  /// screenshotted by me: the whole group is restricted by an admin, or the
+  /// sender restricted their own media. My own media is never blocked.
+  static bool blocks(String conversationId, String? senderId) {
+    final me = SupaFlow.client.auth.currentUser?.id;
+    if (senderId != null && senderId.isNotEmpty && senderId == me) {
+      return false;
+    }
+    if (cached(conversationId)) return true;
+    return senderId != null &&
+        (senders.value[conversationId]?.contains(senderId) ?? false);
+  }
+
+  static bool myMediaRestricted(String conversationId) {
+    final me = SupaFlow.client.auth.currentUser?.id ?? '';
+    return senders.value[conversationId]?.contains(me) ?? false;
+  }
+
   static Future<bool> load(String conversationId) async {
     if (conversationId.isEmpty) return false;
     try {
-      final r = await SupaFlow.client
-          .from('conversations')
-          .select('restrict_media')
-          .eq('id', conversationId)
-          .maybeSingle();
-      final on = r?['restrict_media'] == true;
+      final r = await SupaFlow.client.rpc('get_media_restrictions',
+          params: {'p_conversation_id': conversationId});
+      final m = (r is List && r.isNotEmpty) ? r.first : r;
+      final on = (m is Map) && m['group_restricted'] == true;
+      final ids = (m is Map && m['restricted_senders'] is List)
+          ? {for (final x in m['restricted_senders'] as List) '$x'}
+          : <String>{};
       values.value = {...values.value, conversationId: on};
+      senders.value = {...senders.value, conversationId: ids};
       return on;
     } catch (_) {
-      return cached(conversationId);
+      try {
+        final r = await SupaFlow.client
+            .from('conversations')
+            .select('restrict_media')
+            .eq('id', conversationId)
+            .maybeSingle();
+        final on = r?['restrict_media'] == true;
+        values.value = {...values.value, conversationId: on};
+        return on;
+      } catch (_) {
+        return cached(conversationId);
+      }
     }
+  }
+
+  /// "Restrict Media" for my own photos, videos and documents in a group.
+  static Future<void> setMine(String conversationId, bool on) async {
+    await SupaFlow.client.rpc('set_my_media_restricted', params: {
+      'p_conversation_id': conversationId,
+      'p_on': on,
+    });
+    final me = SupaFlow.client.auth.currentUser?.id ?? '';
+    final set = {...(senders.value[conversationId] ?? <String>{})};
+    on ? set.add(me) : set.remove(me);
+    senders.value = {...senders.value, conversationId: set};
   }
 
   static Future<void> set(String conversationId, bool on) async {
@@ -107,6 +154,19 @@ class _GroupMoreSheet extends StatefulWidget {
 class _GroupMoreSheetState extends State<_GroupMoreSheet> {
   static const _purple = Color(0xFF935CCC);
   bool _busy = false;
+
+  Future<void> _run(Future<void> Function() f) async {
+    setState(() => _busy = true);
+    try {
+      await f();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Could not change this. Please try again.')));
+      }
+    }
+    if (mounted) setState(() => _busy = false);
+  }
 
   Widget _row(
       {required IconData icon,
@@ -188,35 +248,40 @@ class _GroupMoreSheetState extends State<_GroupMoreSheet> {
               await ChatExtras.exportChat(widget.host, id, widget.groupName);
             },
           ),
-          ValueListenableBuilder<Map<String, bool>>(
-            valueListenable: GroupMediaRestrict.values,
-            builder: (_, v, __) {
-              final on = v[id] ?? false;
+          if (widget.isAdmin)
+            ValueListenableBuilder<Map<String, bool>>(
+              valueListenable: GroupMediaRestrict.values,
+              builder: (_, v, __) {
+                final on = v[id] ?? false;
+                return _row(
+                  icon: Icons.no_photography_outlined,
+                  title: 'Restrict Group Media',
+                  subtitle:
+                      'Nobody can save or screenshot photos, videos or documents in this group',
+                  trailing: Switch.adaptive(
+                    value: on,
+                    activeColor: _purple,
+                    onChanged: _busy
+                        ? null
+                        : (val) => _run(() => GroupMediaRestrict.set(id, val)),
+                  ),
+                );
+              },
+            ),
+          ValueListenableBuilder<Map<String, Set<String>>>(
+            valueListenable: GroupMediaRestrict.senders,
+            builder: (_, __, ___) {
+              final on = GroupMediaRestrict.myMediaRestricted(id);
               return _row(
-                icon: Icons.no_photography_outlined,
-                title: 'Restrict images',
-                subtitle: widget.isAdmin
-                    ? 'Members cannot save or screenshot group media'
-                    : 'Only group admins can change this',
+                icon: Icons.shield_outlined,
+                title: 'Restrict Media',
+                subtitle: "Members can't save or screenshot your media",
                 trailing: Switch.adaptive(
                   value: on,
                   activeColor: _purple,
-                  onChanged: !widget.isAdmin || _busy
+                  onChanged: _busy
                       ? null
-                      : (val) async {
-                          setState(() => _busy = true);
-                          try {
-                            await GroupMediaRestrict.set(id, val);
-                          } catch (e) {
-                            if (mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                      content: Text(
-                                          'Could not change this. Please try again.')));
-                            }
-                          }
-                          if (mounted) setState(() => _busy = false);
-                        },
+                      : (val) => _run(() => GroupMediaRestrict.setMine(id, val)),
                 ),
               );
             },

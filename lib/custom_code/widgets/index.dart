@@ -21,7 +21,7 @@ export '/custom_code/widgets/multi_image_edit_post.dart'
 export '/custom_code/widgets/hide_from_picker.dart' show HideFromPicker;
 export '/custom_code/widgets/share_to_contact.dart' show ShareToContact;
 export '/custom_code/widgets/story_draft_image_row.dart'
-    show StoryDraftImageRow;
+    show StoryDraftImageRow, paintFirstFrame;
 export '/custom_code/widgets/tag_friends_picker.dart' show TagFriendsPicker;
 export '/custom_code/widgets/chat_thread.dart' show ChatThread;
 export '/custom_code/widgets/web_chat_image_send_sheet.dart'

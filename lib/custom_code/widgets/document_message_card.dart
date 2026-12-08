@@ -25,7 +25,11 @@ class DocumentMessageCard extends StatelessWidget {
     this.sizeBytes,
     this.pages,
     this.thumbnailUrl,
+    this.restricted = false,
   });
+
+  /// Sender or admin blocked saving: view only, no download or screenshots.
+  final bool restricted;
 
   final double? width;
   final double? height;
@@ -81,10 +85,11 @@ class DocumentMessageCard extends StatelessWidget {
     if (url.isEmpty) return;
     // In the app every file opens in the built-in viewer (file name as the
     // title); in a browser it opens in a new tab.
-    if (!kIsWeb) {
+    if (!kIsWeb || restricted) {
       await Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (_) => DocumentPreviewScreen(url: url, name: name),
+          builder: (_) =>
+              DocumentPreviewScreen(url: url, name: name, restricted: restricted),
         ),
       );
       return;

@@ -70,6 +70,8 @@ class _HomeTabBadgesState extends State<HomeTabBadges> {
       }
     }
     _poll = Timer.periodic(const Duration(seconds: 60), (_) => _schedule());
+    // The Stories list (and what I have viewed) lives in app state.
+    FFAppState().addListener(_onAppState);
     _refresh();
   }
 
@@ -81,12 +83,31 @@ class _HomeTabBadgesState extends State<HomeTabBadges> {
 
   @override
   void dispose() {
+    FFAppState().removeListener(_onAppState);
     for (final s in _subs) {
       s.cancel();
     }
     _debounce?.cancel();
     _poll?.cancel();
     super.dispose();
+  }
+
+  int _storiesCount() {
+    final me = SupaFlow.client.auth.currentUser?.id ?? '';
+    return FFAppState()
+        .friendsStoriesList
+        .where((g) =>
+            g.hasUnviewed &&
+            g.userId != me &&
+            g.items.isNotEmpty &&
+            !g.items.every((it) => viewedStoryIds.contains(it.id)))
+        .length;
+  }
+
+  // Cheap, local: only the Stories badge depends on app state.
+  void _onAppState() {
+    final n = _storiesCount();
+    if (mounted && n != _stories) setState(() => _stories = n);
   }
 
   void _schedule() {
@@ -201,15 +222,12 @@ class _HomeTabBadgesState extends State<HomeTabBadges> {
       _markSeen('wallet_seen_at');
     }
 
-    // Stories: friends who have stories you have not viewed.
+    // Stories: people in the Stories list with stories I have not viewed.
+    // Uses the same list the Stories tab shows (expired, hidden and
+    // privacy-blocked stories are already left out there).
     var stories = 0;
     try {
-      final rows = await SupaFlow.client
-          .from('story_ring_view')
-          .select('user_id, has_unviewed');
-      stories = rows
-          .where((r) => r['has_unviewed'] == true && r['user_id'] != me)
-          .length;
+      stories = _storiesCount();
     } catch (e) {
       debugPrint('HomeTabBadges stories failed: $e');
     }

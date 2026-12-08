@@ -137,9 +137,12 @@ Future<String?> _uploadVideo(String base64Video, String quality) async {
   final path = 'status_media/$baseName.${mov ? 'mov' : 'mp4'}';
   final bucket = SupaFlow.client.storage.from('chat-media');
   await Future.wait([
-    bucket.uploadBinary(path, bytes,
-        fileOptions: FileOptions(
-            upsert: true, contentType: mov ? 'video/quicktime' : 'video/mp4')),
+    _uploadWithRetry(
+        () => bucket.uploadBinary(path, bytes,
+            fileOptions: FileOptions(
+                upsert: true,
+                contentType: mov ? 'video/quicktime' : 'video/mp4')),
+        bytes.length),
     if (thumb != null && thumb.isNotEmpty)
       bucket
           .uploadBinary('status_media/${baseName}_thumb.jpg', thumb,
@@ -148,6 +151,43 @@ Future<String?> _uploadVideo(String base64Video, String quality) async {
           .catchError((_) => ''),
   ]);
   return bucket.getPublicUrl(path);
+}
+
+/// Uploads can drop on a weak connection (Safari reports "Load failed").
+/// Try up to 3 times, then explain in plain words.
+Future<T> _uploadWithRetry<T>(Future<T> Function() run, int size) async {
+  Object? last;
+  for (var attempt = 0; attempt < 3; attempt++) {
+    try {
+      return await run();
+    } catch (e) {
+      last = e;
+      final t = e.toString().toLowerCase();
+      // Not a connection problem (e.g. too large, not allowed): stop now.
+      if (t.contains('payload too large') ||
+          t.contains('exceeded the maximum') ||
+          t.contains('413') ||
+          t.contains('mime type')) {
+        break;
+      }
+      await Future.delayed(Duration(seconds: 2 * (attempt + 1)));
+    }
+  }
+  final t = '$last'.toLowerCase();
+  final mb = (size / (1024 * 1024)).toStringAsFixed(1);
+  if (t.contains('load failed') ||
+      t.contains('failed to fetch') ||
+      t.contains('clientexception') ||
+      t.contains('socket') ||
+      t.contains('connection')) {
+    throw Exception(
+        'Could not upload this video ($mb MB). Check your connection, or trim the video, and try again.');
+  }
+  if (t.contains('413') || t.contains('too large') || t.contains('maximum')) {
+    throw Exception(
+        'This video ($mb MB) is larger than the upload limit. Trim it and try again.');
+  }
+  throw last ?? Exception('Upload failed');
 }
 
 /// Starts compressing + uploading a draft video in the background.

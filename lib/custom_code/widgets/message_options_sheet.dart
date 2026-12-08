@@ -346,10 +346,15 @@ class _MessageOptionsSheetState extends State<MessageOptionsSheet> {
                       widget.messageId, widget.messageContent, widget.isOwn);
                   if (mounted) Navigator.pop(context);
                 }),
-                _optionTile(Icons.reply_all_outlined, 'Forward', () async {
-                  Navigator.pop(context);
-                  await widget.onEnterSelection(widget.messageId, 'forward');
-                }),
+                // Restricted media cannot be forwarded either.
+                if (!(const {'image', 'image_group', 'video', 'document'}
+                        .contains(widget.messageType) &&
+                    GroupMediaRestrict.blocks(
+                        widget.conversationId, widget.otherUserId)))
+                  _optionTile(Icons.reply_all_outlined, 'Forward', () async {
+                    Navigator.pop(context);
+                    await widget.onEnterSelection(widget.messageId, 'forward');
+                  }),
                 _optionTile(Icons.copy, 'Copy', () async {
                   await Clipboard.setData(
                       ClipboardData(text: widget.messageContent));

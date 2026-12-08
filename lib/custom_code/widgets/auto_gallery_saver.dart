@@ -87,7 +87,8 @@ class _AutoGallerySaverState extends State<AutoGallerySaver> {
       if (urls.isEmpty) return;
       // Group admins can block saving media ("Restrict images").
       final convId = (m['conversation_id'] ?? '').toString();
-      if (await GroupMediaRestrict.load(convId)) return;
+      await GroupMediaRestrict.load(convId);
+      if (GroupMediaRestrict.blocks(convId, m['sender_id']?.toString())) return;
 
       final id = (m['id'] ?? '').toString();
       final fresh = urls.where((u) => !_done.contains('$id|$u')).toList();
