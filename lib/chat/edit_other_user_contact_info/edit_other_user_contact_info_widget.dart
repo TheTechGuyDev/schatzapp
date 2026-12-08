@@ -47,7 +47,8 @@ class _EditOtherUserContactInfoWidgetState
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(0.0, 30.0, 0.0, 0.0),
+      padding: EdgeInsetsDirectional.fromSTEB(
+          0.0, MediaQuery.sizeOf(context).height * 0.16, 0.0, 0.0),
       child: Container(
         height: double.infinity,
         decoration: BoxDecoration(

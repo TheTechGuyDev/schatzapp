@@ -114,9 +114,17 @@ class _MessageOptionsSheetState extends State<MessageOptionsSheet> {
       }
     }
 
-    await SupaFlow.client
-        .from('messages')
-        .update({'is_pinned': !widget.isPinned}).eq('id', widget.messageId);
+    // Server function: any member can pin any message in the chat,
+    // including the other person's messages, photos and videos.
+    try {
+      await SupaFlow.client.rpc('set_messages_pinned', params: {
+        'p_ids': [widget.messageId],
+        'p_pin': !widget.isPinned,
+      });
+    } catch (e) {
+      if (mounted) _showToast(context, 'Could not pin this message. Try again.');
+      return;
+    }
     if (!mounted) return;
     Navigator.pop(context);
   }
@@ -355,7 +363,9 @@ class _MessageOptionsSheetState extends State<MessageOptionsSheet> {
                   _optionTile(Icons.flag_outlined, 'Report', _reportMessage,
                       color: const Color(0xFFE91414)),
                 _optionTile(
-                    widget.isImportant ? Icons.star : Icons.star_border,
+                    widget.isImportant
+                        ? Icons.label_important_rounded
+                        : Icons.label_important_outline_sharp,
                     widget.isImportant
                         ? 'Unmark as important'
                         : 'Mark as important',

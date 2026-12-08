@@ -61,7 +61,7 @@ export '/custom_code/widgets/group_chat_thread.dart'
     show GroupChatThread, groupReplyAuthor;
 export '/custom_code/widgets/home_tab_badges.dart' show HomeTabBadges;
 export '/custom_code/widgets/media_links_files_view.dart'
-    show MediaLinksFilesView;
+    show MediaLinksFilesView, MediaLinksFilesCountText, loadMediaLinksFilesCounts;
 export '/custom_code/widgets/transaction_lead_icon.dart'
     show TransactionLeadIcon;
 export '/custom_code/widgets/transaction_amount_time.dart'
@@ -148,6 +148,9 @@ export 'app_lock.dart' show AppLock, AppLockOverlay;
 export 'presence.dart' show PresenceStore, PresenceWatch;
 export 'selected_member_chip.dart' show SelectedMemberChip;
 export 'keyboard_lift.dart' show KeyboardLift;
-export 'story_share_sheet.dart' show showStoryShareSheet;
+export 'story_share_sheet.dart' show showStoryShareSheet, StoryShareCounts;
 export 'appearance_page.dart' show AppearancePage;
 export 'app_palette.dart' show AppPalette, AppPaletteScope, kOnMediaTextShadows;
+export '/custom_code/widgets/group_media_restrict.dart' show GroupMediaRestrict, GroupRestrictGuard, showGroupMoreSheet;
+export '/custom_code/widgets/wallet_notifications.dart' show WalletNotifications, WalletNotificationBell, WalletNotificationsPage;
+export '/custom_code/widgets/reaction_alerts.dart' show ReactionAlerts, ReactionAlert;

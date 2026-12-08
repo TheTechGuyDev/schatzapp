@@ -166,12 +166,7 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                               children: [
                                                 Expanded(
                                                   child: Text(
-                                                    valueOrDefault<String>(
-                                                      FFAppState()
-                                                          .myStoryGroup
-                                                          .fullName,
-                                                      'Mr Kesta Wealth',
-                                                    ),
+                                                    'My Story',
                                                     maxLines: 1,
                                                     style: FlutterFlowTheme.of(
                                                             context)
@@ -513,8 +508,8 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                                   // Same round button as Share
                                                   // (bigger, easier to tap).
                                                   child: Container(
-                                                    width: 40.0,
-                                                    height: 40.0,
+                                                    width: 32.0,
+                                                    height: 32.0,
                                                     decoration: BoxDecoration(
                                                       color: const Color(
                                                           0x7FE0E3E7),
@@ -528,7 +523,7 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                                     child: const Icon(
                                                       Icons.remove_red_eye,
                                                       color: Colors.white,
-                                                      size: 22.0,
+                                                      size: 17.0,
                                                     ),
                                                   ),
                                                 ),
@@ -590,8 +585,8 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                                     .value = false;
                                               },
                                               child: Container(
-                                                width: 40.0,
-                                                height: 40.0,
+                                                width: 32.0,
+                                                height: 32.0,
                                                 decoration: BoxDecoration(
                                                   color: const Color(0x7FE0E3E7),
                                                   shape: BoxShape.circle,
@@ -608,11 +603,11 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                                     padding:
                                                         EdgeInsetsDirectional
                                                             .fromSTEB(0.0, 0.0,
-                                                                0.0, 5.0),
+                                                                0.0, 3.0),
                                                     child: Icon(
                                                       Icons.ios_share,
                                                       color: Colors.white,
-                                                      size: 24.0,
+                                                      size: 18.0,
                                                     ),
                                                   ),
                                                 ),

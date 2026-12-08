@@ -58,6 +58,8 @@ class _HomeTabBadgesState extends State<HomeTabBadges> {
       'status_views',
       'profiles',
       'wallets',
+      'reaction_alerts',
+      'wallet_notifications',
     ]) {
       try {
         _subs.add(SupaFlow.client
@@ -142,6 +144,20 @@ class _HomeTabBadgesState extends State<HomeTabBadges> {
     } catch (e) {
       debugPrint('HomeTabBadges chats failed: $e');
     }
+    // Chats that only have new reactions to my messages count too.
+    try {
+      await ReactionAlerts.refresh();
+      final rows = await SupaFlow.client
+          .from('chat_list_view')
+          .select('conversation_id, unread_count');
+      final unreadIds = {
+        for (final r in rows)
+          if (((r['unread_count'] as int?) ?? 0) > 0) '${r['conversation_id']}'
+      };
+      chats += ReactionAlerts.byChat.value.keys
+          .where((id) => !unreadIds.contains(id))
+          .length;
+    } catch (_) {}
 
     // Calls: missed calls since the Calls tab was last opened.
     var calls = 0;
@@ -175,6 +191,11 @@ class _HomeTabBadgesState extends State<HomeTabBadges> {
     } catch (e) {
       debugPrint('HomeTabBadges wallet failed: $e');
     }
+    // Unread wallet notifications (admin news, features, Support).
+    try {
+      await WalletNotifications.refreshUnread();
+      wallet += WalletNotifications.unread.value;
+    } catch (_) {}
     if (widget.selectedTab == 2 && wallet > 0) {
       wallet = 0;
       _markSeen('wallet_seen_at');

@@ -138,8 +138,12 @@ class _TopupwalletWidgetState extends State<TopupwalletWidget> {
                               FlutterFlowTheme.of(context).secondaryBackground,
                           borderRadius: BorderRadius.circular(16.0),
                           border: Border.all(
-                            color:
-                                FlutterFlowTheme.of(context).primaryBackground,
+                            color: Theme.of(context).brightness ==
+                                    Brightness.dark
+                                ? FlutterFlowTheme.of(context)
+                                    .secondaryBackground
+                                : FlutterFlowTheme.of(context)
+                                    .primaryBackground,
                             width: 2.0,
                           ),
                         ),
@@ -898,9 +902,11 @@ class _TopupwalletWidgetState extends State<TopupwalletWidget> {
                                   Align(
                                     alignment: AlignmentDirectional(0.0, 0.0),
                                     child: Text(
-                                      FFLocalizations.of(context).getText(
-                                        '1x1dcame' /* Click to Continue Top Up */,
-                                      ),
+                                      _model.sfzAmount > 0
+                                          ? FFLocalizations.of(context).getText(
+                                              '1x1dcame' /* Click to Continue Top Up */,
+                                            )
+                                          : 'Enter amount',
                                       style: FlutterFlowTheme.of(context)
                                           .bodyMedium
                                           .override(
@@ -911,7 +917,7 @@ class _TopupwalletWidgetState extends State<TopupwalletWidget> {
                                                       .bodyMedium
                                                       .fontStyle,
                                             ),
-                                            color: AppPalette.c(0xFFD4DEE4),
+                                            color: Colors.white,
                                             fontSize: 15.0,
                                             letterSpacing: 0.0,
                                             fontWeight: FontWeight.bold,

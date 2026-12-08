@@ -240,11 +240,24 @@ class _GroupProfileDetailsPageWidgetState
                                     ),
                                     child: Padding(
                                       padding: EdgeInsets.all(5.0),
-                                      child: Icon(
-                                        Icons.keyboard_control,
-                                        color: FlutterFlowTheme.of(context)
-                                            .primary,
-                                        size: 30.0,
+                                      child: InkWell(
+                                        onTap: () => custom_widgets
+                                            .showGroupMoreSheet(
+                                          context,
+                                          conversationId:
+                                              widget.groupConversationId ?? '',
+                                          groupName:
+                                              groupProfileDetailsPageConversationsRow
+                                                      ?.name ??
+                                                  'Group',
+                                          isAdmin: _model.isAdmin == true,
+                                        ),
+                                        child: Icon(
+                                          Icons.keyboard_control,
+                                          color: FlutterFlowTheme.of(context)
+                                              .primary,
+                                          size: 30.0,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -521,29 +534,19 @@ class _GroupProfileDetailsPageWidgetState
                                             padding:
                                                 EdgeInsetsDirectional.fromSTEB(
                                                     10.0, 5.0, 10.0, 5.0),
-                                            child: FutureBuilder<
-                                                List<ProfilesRow>>(
-                                              future: ProfilesTable()
-                                                  .querySingleRow(
-                                                queryFn: (q) => q.eqOrNull(
-                                                  'id',
+                                            child: FutureBuilder<String>(
+                                              future: actions.contactDisplayName(
                                                   groupProfileDetailsPageConversationsRow
-                                                      ?.createdBy,
-                                                ),
-                                              ),
+                                                          ?.createdBy ??
+                                                      ''),
+                                              initialData: actions
+                                                      .contactDisplayNameCache[
+                                                  groupProfileDetailsPageConversationsRow
+                                                          ?.createdBy ??
+                                                      ''],
                                               builder: (context, snapshot) {
-                                                // Show the badge immediately; the creator name fills in when ready.
-                                                final List<ProfilesRow>
-                                                    rowProfilesRowList =
-                                                    snapshot.data ?? const [];
-
-                                                final rowProfilesRow =
-                                                    rowProfilesRowList
-                                                            .isNotEmpty
-                                                        ? rowProfilesRowList
-                                                            .first
-                                                        : null;
-
+                                                final creatorName =
+                                                    snapshot.data ?? '';
                                                 return Row(
                                                   mainAxisSize:
                                                       MainAxisSize.min,
@@ -551,17 +554,11 @@ class _GroupProfileDetailsPageWidgetState
                                                       MainAxisAlignment.center,
                                                   children: [
                                                     Text(
-                                                      (groupProfileDetailsPageConversationsRow
-                                                                      ?.createdBy ??
-                                                                  rowProfilesRow
-                                                                      ?.id) ==
+                                                      groupProfileDetailsPageConversationsRow
+                                                                  ?.createdBy ==
                                                               currentUserUid
                                                           ? 'Created by you'
-                                                          : 'Created by ${valueOrDefault<String>(
-                                                              rowProfilesRow
-                                                                  ?.fullName,
-                                                              'a member',
-                                                            )}',
+                                                          : 'Created by ${creatorName.isEmpty ? 'a member' : creatorName}',
                                                       style:
                                                           FlutterFlowTheme.of(
                                                                   context)
@@ -2144,7 +2141,7 @@ class _GroupProfileDetailsPageWidgetState
                                                                   5.0,
                                                                   0.0,
                                                                   5.0),
-                                                      child: Row(
+                                                      child: InkWell(onTap: () => context.pushNamed(MediaLinksFileWidget.routeName, queryParameters: {'conversationId': serializeParam(widget.groupConversationId, ParamType.String)}.withoutNulls), child: Row(
                                                         mainAxisSize:
                                                             MainAxisSize.max,
                                                         mainAxisAlignment:
@@ -2223,8 +2220,8 @@ class _GroupProfileDetailsPageWidgetState
                                                                 MainAxisSize
                                                                     .max,
                                                             children: [
-                                                              Text(
-                                                                '23 items',
+                                                              custom_widgets.MediaLinksFilesCountText(
+                                                                conversationId: widget.groupConversationId ?? '',
                                                                 style: FlutterFlowTheme.of(
                                                                         context)
                                                                     .bodyMedium
@@ -2266,7 +2263,7 @@ class _GroupProfileDetailsPageWidgetState
                                                             ],
                                                           ),
                                                         ],
-                                                      ),
+                                                      ),)
                                                     ),
                                                   ],
                                                 ),
@@ -2677,22 +2674,7 @@ class _GroupProfileDetailsPageWidgetState
                                                   builder: (context, snapshot) {
                                                     // Customize what your widget looks like when it's loading.
                                                     if (!snapshot.hasData) {
-                                                      return Center(
-                                                        child: SizedBox(
-                                                          width: 50.0,
-                                                          height: 50.0,
-                                                          child:
-                                                              CircularProgressIndicator(
-                                                            valueColor:
-                                                                AlwaysStoppedAnimation<
-                                                                    Color>(
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .primary,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      );
+                                                      return const SizedBox.shrink();
                                                     }
                                                     List<ConversationParticipantsRow>
                                                         containerConversationParticipantsRowList =
@@ -2719,6 +2701,7 @@ class _GroupProfileDetailsPageWidgetState
                                                                       ?.isPrivateGroup !=
                                                                   true))
                                                             Divider(
+                                                              height: 32.0,
                                                               thickness: 1.0,
                                                               color: FlutterFlowTheme
                                                                       .of(context)
@@ -2839,8 +2822,7 @@ class _GroupProfileDetailsPageWidgetState
                                                                         15.0)),
                                                               ),
                                                             ),
-                                                        ].divide(SizedBox(
-                                                            height: 12.0)),
+                                                        ],
                                                       ),
                                                     );
                                                   },

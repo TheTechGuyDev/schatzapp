@@ -13,6 +13,8 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
 import '/app_state.dart';
+import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class RecentContactsRow extends StatefulWidget {
   const RecentContactsRow({
@@ -61,28 +63,64 @@ class _RecentContactsRowState extends State<RecentContactsRow> {
 
       final txRows = await SupaFlow.client
           .from('wallet_transactions')
-          .select('metadata, type')
+          .select('metadata, type, created_at')
           .eq('user_id', widget.currentUserId)
           .inFilter('type', ['airtime', 'data'])
           .order('created_at', ascending: false)
-          .limit(200);
+          .limit(300);
 
-      // Most recent first. Keep the number exactly as it was typed.
+      // Numbers removed with a long press stay hidden until bought for again.
+      final hidden = await _loadHidden();
+
+      // Walk purchases oldest to newest and keep at most [_max] numbers. When
+      // the list is full, a new number replaces one that was only bought for
+      // once (the oldest of those); if none, the least used, oldest number.
+      final rows = List<Map<String, dynamic>>.from(txRows).reversed;
       final rawByKey = <String, String>{};
-      final order = <String>[];
-      for (final row in List<Map<String, dynamic>>.from(txRows)) {
+      final count = <String, int>{};
+      final lastUse = <String, int>{};
+      final kept = <String>[];
+      var seq = 0;
+      for (final row in rows) {
         final metadata = row['metadata'];
         if (metadata is! Map) continue;
         final raw = (metadata['recipientPhone'] ?? '').toString().trim();
         if (raw.isEmpty) continue;
         final k = _key(raw);
         if (k.length < 7) continue;
-        if (!rawByKey.containsKey(k)) {
-          rawByKey[k] = raw;
-          order.add(k);
+        final at = DateTime.tryParse('${row['created_at'] ?? ''}')
+                ?.millisecondsSinceEpoch ??
+            0;
+        final hiddenAt = hidden[k];
+        if (hiddenAt != null && at <= hiddenAt) continue;
+        seq++;
+        rawByKey[k] = raw;
+        count[k] = (count[k] ?? 0) + 1;
+        lastUse[k] = seq;
+        if (kept.contains(k)) continue;
+        if (kept.length >= _max) {
+          final onceOnly = kept.where((x) => (count[x] ?? 0) <= 1).toList()
+            ..sort((x, y) => (lastUse[x] ?? 0).compareTo(lastUse[y] ?? 0));
+          String victim;
+          if (onceOnly.isNotEmpty) {
+            victim = onceOnly.first;
+          } else {
+            final all = List<String>.from(kept)
+              ..sort((x, y) {
+                final c = (count[x] ?? 0).compareTo(count[y] ?? 0);
+                return c != 0
+                    ? c
+                    : (lastUse[x] ?? 0).compareTo(lastUse[y] ?? 0);
+              });
+            victim = all.first;
+          }
+          kept.remove(victim);
         }
-        if (order.length >= 8) break;
+        kept.add(k);
       }
+      // Most recent first.
+      final order = List<String>.from(kept)
+        ..sort((x, y) => (lastUse[y] ?? 0).compareTo(lastUse[x] ?? 0));
 
       // Find registered users for these numbers (match on the last digits).
       final profileByKey = <String, Map<String, dynamic>>{};
@@ -105,6 +143,7 @@ class _RecentContactsRowState extends State<RecentContactsRow> {
         final raw = rawByKey[k]!;
         if (ownKey.isNotEmpty && k == ownKey) {
           resolved.add(_RecentContact(
+            key: k,
             phoneNumber: raw,
             displayName: 'Me',
             avatarUrl: (ownProfile?['avatar_url'] ?? '').toString(),
@@ -120,6 +159,7 @@ class _RecentContactsRowState extends State<RecentContactsRow> {
             if (resolvedName.trim().isNotEmpty) name = resolvedName;
           } catch (_) {}
           resolved.add(_RecentContact(
+            key: k,
             phoneNumber: raw,
             displayName: name,
             avatarUrl: (match['avatar_url'] ?? '').toString(),
@@ -127,6 +167,7 @@ class _RecentContactsRowState extends State<RecentContactsRow> {
         } else {
           // Not on SchatzApp: show the number itself.
           resolved.add(_RecentContact(
+            key: k,
             phoneNumber: raw,
             displayName: raw,
             avatarUrl: '',
@@ -144,6 +185,37 @@ class _RecentContactsRowState extends State<RecentContactsRow> {
       if (!mounted) return;
       setState(() => _loading = false);
     }
+  }
+
+  static const int _max = 6;
+  String? _deleting; // key showing the delete icon
+
+  String get _prefsKey => 'recent_contacts_hidden_${widget.currentUserId}';
+
+  Future<Map<String, int>> _loadHidden() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      final raw = p.getString(_prefsKey);
+      if (raw == null || raw.isEmpty) return {};
+      final m = jsonDecode(raw);
+      if (m is! Map) return {};
+      return m.map((k, v) => MapEntry('$k', (v as num).toInt()));
+    } catch (_) {
+      return {};
+    }
+  }
+
+  Future<void> _remove(_RecentContact c) async {
+    setState(() {
+      _contacts.removeWhere((x) => x.key == c.key);
+      _deleting = null;
+    });
+    try {
+      final p = await SharedPreferences.getInstance();
+      final m = await _loadHidden();
+      m[c.key] = DateTime.now().millisecondsSinceEpoch;
+      await p.setString(_prefsKey, jsonEncode(m));
+    } catch (_) {}
   }
 
   void _handleTap(String phone) {
@@ -171,10 +243,20 @@ class _RecentContactsRowState extends State<RecentContactsRow> {
               padding:
                   const EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 15.0, 0.0),
               child: GestureDetector(
-                onTap: () => _handleTap(contact.phoneNumber),
+                onTap: () {
+                  if (_deleting != null) {
+                    setState(() => _deleting = null);
+                    return;
+                  }
+                  _handleTap(contact.phoneNumber);
+                },
+                onLongPress: () => setState(() => _deleting = contact.key),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: [
                     CircleAvatar(
                       radius: 24.5,
                       backgroundColor: AppPalette.c(0xFFEFEBF2),
@@ -194,9 +276,31 @@ class _RecentContactsRowState extends State<RecentContactsRow> {
                               : const Icon(Icons.person_outline,
                                   color: Color(0xFF935CCC), size: 28),
                     ),
+                        if (_deleting == contact.key)
+                          Positioned(
+                            top: -6,
+                            right: -6,
+                            child: GestureDetector(
+                              onTap: () => _remove(contact),
+                              child: Container(
+                                width: 24,
+                                height: 24,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFE53935),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                      color: AppPalette.surface, width: 2),
+                                ),
+                                child: const Icon(Icons.delete_outline,
+                                    color: Colors.white, size: 13),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                     const SizedBox(height: 6),
                     SizedBox(
-                      width: 72,
+                      width: 68,
                       child: Text(
                         contact.displayName,
                         textAlign: TextAlign.center,
@@ -221,12 +325,14 @@ class _RecentContactsRowState extends State<RecentContactsRow> {
 
 class _RecentContact {
   _RecentContact({
+    required this.key,
     required this.phoneNumber,
     required this.displayName,
     required this.avatarUrl,
     this.isUnknown = false,
   });
 
+  final String key;
   final String phoneNumber;
   final String displayName;
   final String avatarUrl;

@@ -344,7 +344,7 @@ class _WalletDonationViewState extends State<WalletDonationView> {
               child: Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: _cause == c.$1 ? _wTint : Colors.white,
+                  color: _cause == c.$1 ? _wTint : AppPalette.surface,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
                       color: _cause == c.$1 ? _wPurple : _wLine,
@@ -444,7 +444,11 @@ class _WalletDonationViewState extends State<WalletDonationView> {
               enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(30),
                   borderSide: BorderSide(color: _wLine)),
+              focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(30),
+                  borderSide: const BorderSide(color: _wPurple, width: 1.6)),
             ),
+            cursorColor: _wPurple,
           ),
         ],
         const SizedBox(height: 8),

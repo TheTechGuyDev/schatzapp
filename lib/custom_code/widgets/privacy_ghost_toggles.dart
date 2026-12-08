@@ -328,7 +328,7 @@ class _ConfirmPasswordSheetState extends State<_ConfirmPasswordSheet> {
     return Container(
       width: double.infinity,
       height: double.infinity,
-      margin: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 30.0),
+      margin: EdgeInsets.only(top: MediaQuery.sizeOf(context).height * 0.16),
       decoration: BoxDecoration(
         color: AppPalette.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),

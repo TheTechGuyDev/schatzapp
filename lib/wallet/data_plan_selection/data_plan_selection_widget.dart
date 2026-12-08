@@ -348,7 +348,7 @@ class _DataPlanSelectionWidgetState extends State<DataPlanSelectionWidget> {
                                   alignment: AlignmentDirectional(0.0, 0.0),
                                   child: Text(
                                     valueOrDefault<String>(
-                                      '₦${functions.parseDataPlanField(dataItem, 'price')}',
+                                      '${dataItem.split(' - ').first.replaceAll(RegExp(r'[0-9.,]'), '')}${functions.parseDataPlanField(dataItem, 'price')}',
                                       '50,000',
                                     ),
                                     style: FlutterFlowTheme.of(context)

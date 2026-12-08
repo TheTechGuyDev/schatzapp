@@ -2115,17 +2115,12 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                               ),
                                                             ),
                                                           ),
-                                                          FaIcon(
-                                                            FaIconData(const IconData(
-                                                                /* bell */ 0xf0f3,
-                                                                fontFamily:
-                                                                    'FontAwesomeRegular',
-                                                                fontPackage:
-                                                                    'font_awesome_flutter')),
+                                                          custom_widgets
+                                                              .WalletNotificationBell(
                                                             color: FlutterFlowTheme
                                                                     .of(context)
                                                                 .primaryText,
-                                                            size: 24.0,
+                                                            size: 26.0,
                                                           ),
                                                         ].divide(SizedBox(
                                                             width: 30.0)),

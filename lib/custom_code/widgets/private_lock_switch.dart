@@ -207,7 +207,7 @@ class _PasswordSheetState extends State<_PasswordSheet> {
       child: Container(
         width: double.infinity,
         height: double.infinity,
-        margin: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 30.0),
+        margin: EdgeInsets.only(top: MediaQuery.sizeOf(context).height * 0.16),
         padding: const EdgeInsets.fromLTRB(16, 32, 16, 24),
         decoration: BoxDecoration(
           color: AppPalette.surface,

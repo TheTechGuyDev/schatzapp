@@ -947,9 +947,15 @@ class _GroupChatThreadState extends State<GroupChatThread> {
   _ThemeBundle _bundleFor(String? themeKey) =>
       _themeBundles[themeKey] ?? _themeBundles['theme5']!;
 
+  // Message to land on when the chat was opened from a reaction.
+  String? _reactionJump;
+  String? get _initialTarget => widget.initialTargetMessageId ?? _reactionJump;
+
   @override
   void initState() {
     super.initState();
+    _reactionJump = ReactionAlerts.takeJump(widget.conversationId);
+    ReactionAlerts.markSeen(widget.conversationId);
     _loadAppearanceCache().then((_) {
       if (mounted) setState(() {});
     });
@@ -1318,7 +1324,7 @@ class _GroupChatThreadState extends State<GroupChatThread> {
     if (changed && _searchHolding) return;
     if (changed) {
       final firstLoad = !_didFirstScroll && newCount > 0;
-      if (firstLoad && widget.initialTargetMessageId != null) {
+      if (firstLoad && _initialTarget != null) {
         _didFirstScroll = true;
         _stickToBottom = false;
         return;
@@ -1975,11 +1981,11 @@ class _GroupChatThreadState extends State<GroupChatThread> {
               .toList();
 
           if (!_didInitialTargetJump &&
-              widget.initialTargetMessageId != null &&
+              _initialTarget != null &&
               messages.isNotEmpty) {
             _didInitialTargetJump = true;
             WidgetsBinding.instance.addPostFrameCallback((_) {
-              _scrollToMessage(widget.initialTargetMessageId, highlight: true);
+              _scrollToMessage(_initialTarget, highlight: true);
             });
           }
 
@@ -3930,8 +3936,8 @@ class _MessageBubble extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (isStarred) ...[
-                      const Icon(Icons.star,
-                          size: 10, color: Color(0xFFF2B705)),
+                      Icon(Icons.label_important_rounded,
+                          size: 11, color: Colors.white),
                       const SizedBox(width: 3),
                     ],
                     if (showTimestamp) ...[
@@ -4520,6 +4526,7 @@ class _FullImageViewerState extends State<_FullImageViewer> {
                 ),
               ),
             ),
+            if (!GroupMediaRestrict.cached(widget.conversationId ?? ''))
             Positioned(
               top: 12,
               right: 12,

@@ -665,7 +665,9 @@ class _DataWidgetState extends State<DataWidget> {
                       },
                       child: Container(
                         width: double.infinity,
-                        height: 60.0,
+                        constraints: const BoxConstraints(minHeight: 60.0),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16.0, vertical: 8.0),
                         decoration: BoxDecoration(
                           color:
                               FlutterFlowTheme.of(context).secondaryBackground,
@@ -678,6 +680,9 @@ class _DataWidgetState extends State<DataWidget> {
                         child: Align(
                           alignment: AlignmentDirectional(0.0, 0.0),
                           child: Text(
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             _model.selectedPlanLabel.trim().isEmpty
                                 ? custom_widgets.tr('Tap to choose a plan')
                                 : _model.selectedPlanLabel,

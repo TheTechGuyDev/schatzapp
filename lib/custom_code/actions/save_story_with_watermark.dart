@@ -69,60 +69,76 @@ Future<ui.Image> _decode(Uint8List bytes) async {
   return (await codec.getNextFrame()).image;
 }
 
-/// Watermark pill: [logo] SchatzApp, white text on a soft dark pill.
+/// Watermark like TikTok / Instagram: a white SchatzApp logo and the word
+/// "SchatzApp" in white, no background, with a soft shadow so it reads on
+/// light and dark pictures.
 Future<ui.Image> _watermark(double targetWidth) async {
   final logo = await _decode((await rootBundle
           .load('assets/images/schatzapp_watermark_logo.png'))
       .buffer
       .asUint8List());
 
-  final h = (targetWidth * 0.26).clamp(40.0, 220.0);
-  final pad = h * 0.18;
-  final logoH = h - pad * 2;
+  final h = (targetWidth * 0.24).clamp(28.0, 200.0);
+  final logoH = h;
   final logoW = logoH * logo.width / logo.height;
+  final gap = h * 0.22;
 
   final tp = TextPainter(
     text: TextSpan(
       text: 'SchatzApp',
       style: TextStyle(
         color: Colors.white,
-        fontSize: logoH * 0.62,
+        fontSize: h * 0.62,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.2,
-        shadows: const [
-          Shadow(color: Color(0x66000000), blurRadius: 4),
+        shadows: [
+          Shadow(color: const Color(0x99000000), blurRadius: h * 0.12),
+          Shadow(
+              color: const Color(0x66000000),
+              offset: Offset(0, h * 0.03),
+              blurRadius: h * 0.04),
         ],
       ),
     ),
     textDirection: ui.TextDirection.ltr,
   )..layout();
 
-  final w = pad + logoW + pad * 0.7 + tp.width + pad * 1.2;
+  final shadowPad = h * 0.15;
+  final w = shadowPad + logoW + gap + tp.width + shadowPad;
+  final fullH = h + shadowPad * 2;
   final rec = ui.PictureRecorder();
   final c = Canvas(rec);
-  c.drawRRect(
-    RRect.fromRectAndRadius(Rect.fromLTWH(0, 0, w, h), Radius.circular(h / 2)),
-    Paint()..color = const Color(0x59000000),
-  );
+  final logoRect = Rect.fromLTWH(shadowPad, shadowPad, logoW, logoH);
+  // Soft shadow under the logo.
+  c.saveLayer(logoRect.inflate(shadowPad),
+      Paint()
+        ..colorFilter =
+            const ColorFilter.mode(Color(0x80000000), BlendMode.srcIn)
+        ..imageFilter = ui.ImageFilter.blur(sigmaX: h * 0.06, sigmaY: h * 0.06));
+  paintImage(canvas: c, rect: logoRect, image: logo);
+  c.restore();
+  // White logo.
+  c.saveLayer(logoRect,
+      Paint()..colorFilter = const ColorFilter.mode(Colors.white, BlendMode.srcIn));
   paintImage(
-    canvas: c,
-    rect: Rect.fromLTWH(pad, pad, logoW, logoH),
-    image: logo,
-    filterQuality: FilterQuality.high,
-  );
-  tp.paint(c, Offset(pad + logoW + pad * 0.7, (h - tp.height) / 2));
-  return rec.endRecording().toImage(w.ceil(), h.ceil());
+      canvas: c, rect: logoRect, image: logo, filterQuality: FilterQuality.high);
+  c.restore();
+  tp.paint(c, Offset(shadowPad + logoW + gap, shadowPad + (h - tp.height) / 2));
+  return rec.endRecording().toImage(w.ceil(), fullH.ceil());
 }
 
 Future<Uint8List> _stampImage(ui.Image base) async {
-  final wm = await _watermark(base.width * 0.42);
-  final margin = base.width * 0.035;
+  final wm = await _watermark(base.width * 0.30);
+  final right = base.width * 0.035;
+  // Same spot as on videos: bottom-right, about 100 px (on a 1920 px tall
+  // picture) above the bottom edge.
+  final bottom = base.height * (100 / 1920);
   final rec = ui.PictureRecorder();
   final c = Canvas(rec);
   c.drawImage(base, Offset.zero, Paint());
   c.drawImage(
     wm,
-    Offset(base.width - wm.width - margin, base.height - wm.height - margin),
+    Offset(base.width - wm.width - right, base.height - wm.height - bottom),
     Paint()..filterQuality = FilterQuality.high,
   );
   final out = await rec.endRecording().toImage(base.width, base.height);
@@ -170,7 +186,7 @@ Future<ui.Image> _renderTextStory(String text, String? bg) async {
   return rec.endRecording().toImage(w.toInt(), h.toInt());
 }
 
-/// Burns the watermark into the video (bottom-right, ~42% of width).
+/// Burns the watermark into the video (bottom-right, ~30% of width).
 /// Returns the new file path, or null if FFmpeg failed (the original is
 /// saved instead so the user still gets their video).
 Future<String?> _watermarkVideo(String input) async {
@@ -184,13 +200,15 @@ Future<String?> _watermarkVideo(String input) async {
   final data = await wm.toByteData(format: ui.ImageByteFormat.png);
   await File(wmPath).writeAsBytes(data!.buffer.asUint8List(), flush: true);
 
+  // Bottom-right, 100 px above the bottom edge, no movement.
+  // Shows for 5 seconds, hides for 5 seconds, and repeats.
   final cmd = [
     '-y',
     '-i', '"$input"',
     '-i', '"$wmPath"',
     '-filter_complex',
-    '"[1:v][0:v]scale2ref=w=iw*0.42:h=ow/mdar[wm][base];'
-        '[base][wm]overlay=W-w-W*0.035:H-h-W*0.035"',
+    '"[1:v][0:v]scale2ref=w=iw*0.30:h=ow/mdar[wm][base];'
+        "[base][wm]overlay=x=W-w-W*0.035:y=H-h-100:enable='lt(mod(t,10),5)'\"",
     '-c:v', 'mpeg4', '-q:v', '3',
     '-c:a', 'copy',
     '"$outPath"',

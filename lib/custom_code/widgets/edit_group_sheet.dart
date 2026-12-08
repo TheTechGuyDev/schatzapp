@@ -96,7 +96,7 @@ class _EditGroupSheetState extends State<EditGroupSheet> {
     return Container(
       width: double.infinity,
       height: double.infinity,
-      margin: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 30.0),
+      margin: EdgeInsets.only(top: MediaQuery.sizeOf(context).height * 0.16),
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
       decoration: BoxDecoration(
         color: bg,

@@ -88,6 +88,7 @@ class ProfileLinksList extends StatefulWidget {
 class _ProfileLinksListState extends State<ProfileLinksList> {
   static const Color _purple = Color(0xFF935CCC);
   List<Map<String, dynamic>> _links = [];
+  static final Map<String, List<Map<String, dynamic>>> _cache = {};
 
   bool get _isMine =>
       widget.userId.isNotEmpty && widget.userId == currentUserUid;
@@ -96,6 +97,7 @@ class _ProfileLinksListState extends State<ProfileLinksList> {
   void initState() {
     super.initState();
     ProfileLinksList.refresh.addListener(_load);
+    _links = _cache[widget.userId] ?? [];
     _load();
   }
 
@@ -124,7 +126,7 @@ class _ProfileLinksListState extends State<ProfileLinksList> {
           : await SupaFlow.client
               .rpc('get_user_links', params: {'p_user': widget.userId});
       if (!mounted) return;
-      setState(() => _links = (res as List)
+      setState(() => _links = _cache[widget.userId] = (res as List)
           .map((e) => Map<String, dynamic>.from(e as Map))
           .toList());
     } catch (_) {}
@@ -169,8 +171,15 @@ class _ProfileLinksListState extends State<ProfileLinksList> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (_links.isEmpty) return const SizedBox.shrink();
+  Widget build(BuildContext context) => AnimatedSize(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+        alignment: Alignment.topCenter,
+        child: _content(context),
+      );
+
+  Widget _content(BuildContext context) {
+    if (_links.isEmpty) return const SizedBox(width: double.infinity);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
       child: Column(

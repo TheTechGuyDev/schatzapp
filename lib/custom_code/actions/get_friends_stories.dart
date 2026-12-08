@@ -226,6 +226,7 @@ Future<List<StoryGroupStruct>> getFriendsStories(
       .inFilter('status_id', statusRows.map((r) => r['id'] as String).toList());
   final viewedStatusIds =
       viewedRows.map((row) => row['status_id'] as String).toSet();
+  viewedStoryIds.addAll(viewedStatusIds);
 
   final Map<String, List<StoryItemStruct>> itemsByUser = {};
   for (final row in statusRows) {

@@ -16,6 +16,8 @@ import 'dart:io';
 import 'dart:convert';
 
 Future<void> initStoryDraftFromPending() async {
+  // A new story always starts from the default in Story Settings.
+  await resetStoryDraftDuration();
   final List<String> originals = [];
   final List<String> mediaTypes = [];
 

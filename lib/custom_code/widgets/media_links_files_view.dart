@@ -1040,3 +1040,84 @@ class _PagerVideoState extends State<_PagerVideo> {
 }
 // Set your widget name, define your parameter, and then add the
 // boilerplate code using the `</>` button on the right!
+
+/// Real counts for the "Media, Links and Files" row: [media, links, files].
+/// Cached per conversation for this app session so the row shows at once.
+final Map<String, List<int>> mediaLinksFilesCountCache = {};
+
+Future<List<int>> loadMediaLinksFilesCounts(String conversationId) async {
+  final me = SupaFlow.client.auth.currentUser?.id ?? '';
+  if (conversationId.isEmpty) return const [0, 0, 0];
+  var media = 0, links = 0, files = 0;
+  try {
+    final rows = await SupaFlow.client
+        .from('messages')
+        .select('message_type, media_url, media_urls, deleted_for_user_ids')
+        .eq('conversation_id', conversationId)
+        .inFilter('message_type', ['image', 'image_group', 'video', 'document'])
+        .not('is_deleted', 'eq', true);
+    for (final m in rows) {
+      if ((m['deleted_for_user_ids'] as List?)?.contains(me) == true) continue;
+      final t = (m['message_type'] as String?) ?? '';
+      final single = (m['media_url'] as String?) ?? '';
+      final list = (m['media_urls'] as List?)
+              ?.where((e) => e.toString().isNotEmpty)
+              .length ??
+          0;
+      if (t == 'image' || t == 'image_group') {
+        media += list > 0 ? list : (single.isNotEmpty ? 1 : 0);
+      } else if (t == 'video') {
+        if (single.isNotEmpty) media++;
+      } else if (t == 'document') {
+        if (single.isNotEmpty) files++;
+      }
+    }
+    final textRows = await SupaFlow.client
+        .from('messages')
+        .select('content, deleted_for_user_ids')
+        .eq('conversation_id', conversationId)
+        .eq('message_type', 'text')
+        .not('is_deleted', 'eq', true)
+        .or('content.ilike.%http%,content.ilike.%www.%');
+    final pattern =
+        RegExp(r'((https?:\/\/)|(www\.))[^\s]+', caseSensitive: false);
+    for (final m in textRows) {
+      if ((m['deleted_for_user_ids'] as List?)?.contains(me) == true) continue;
+      links += pattern.allMatches((m['content'] as String?) ?? '').length;
+    }
+  } catch (_) {}
+  final out = [media, links, files];
+  mediaLinksFilesCountCache[conversationId] = out;
+  return out;
+}
+
+/// Small text like "12 Media, 3 Links, 1 Files" that appears immediately
+/// (cached) and refreshes quietly.
+class MediaLinksFilesCountText extends StatefulWidget {
+  const MediaLinksFilesCountText(
+      {super.key, required this.conversationId, this.style});
+  final String conversationId;
+  final TextStyle? style;
+  @override
+  State<MediaLinksFilesCountText> createState() =>
+      _MediaLinksFilesCountTextState();
+}
+
+class _MediaLinksFilesCountTextState extends State<MediaLinksFilesCountText> {
+  List<int>? _c;
+  @override
+  void initState() {
+    super.initState();
+    _c = mediaLinksFilesCountCache[widget.conversationId];
+    loadMediaLinksFilesCounts(widget.conversationId).then((v) {
+      if (mounted) setState(() => _c = v);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = _c ?? const [0, 0, 0];
+    return Text('${c[0]} Media, ${c[1]} Links, ${c[2]} Files',
+        style: widget.style);
+  }
+}

@@ -57,7 +57,7 @@ class _AppPasswordGateWidgetState extends State<AppPasswordGateWidget> {
     return Container(
             width: double.infinity,
             height: double.infinity,
-            margin: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 30.0),
+            margin: EdgeInsets.only(top: MediaQuery.sizeOf(context).height * 0.16),
             decoration: BoxDecoration(
               color: FlutterFlowTheme.of(context).secondaryBackground,
               borderRadius: BorderRadius.only(

@@ -50,9 +50,10 @@ class _StatementDownloadWidgetState extends State<StatementDownloadWidget> {
           },
           child: Scaffold(
             key: scaffoldKey,
-            backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
+            backgroundColor: FlutterFlowTheme.of(context).secondaryBackground,
             appBar: AppBar(
-              backgroundColor: Color(0xFF935CCC),
+              backgroundColor: FlutterFlowTheme.of(context).secondaryBackground,
+              surfaceTintColor: Colors.transparent,
               automaticallyImplyLeading: false,
               leading: FlutterFlowIconButton(
                 borderColor: Colors.transparent,
@@ -79,7 +80,7 @@ class _StatementDownloadWidgetState extends State<StatementDownloadWidget> {
                             .headlineMedium
                             .fontStyle,
                       ),
-                      color: Colors.white,
+                      color: FlutterFlowTheme.of(context).primaryText,
                       fontSize: 22.0,
                       letterSpacing: 0.0,
                       fontWeight: FlutterFlowTheme.of(context)
@@ -91,7 +92,7 @@ class _StatementDownloadWidgetState extends State<StatementDownloadWidget> {
               ),
               actions: [],
               centerTitle: true,
-              elevation: 2.0,
+              elevation: 0.0,
             ),
             body: SafeArea(
               top: true,

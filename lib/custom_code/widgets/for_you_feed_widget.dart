@@ -707,10 +707,13 @@ class _ForYouCardState extends State<_ForYouCard> {
                                 padding: const EdgeInsetsDirectional.fromSTEB(
                                     0.0, 0.0, 0.0, 5.0),
                                 child: Text(
-                                  valueOrDefault<String>(
-                                    widget.group.fullName,
-                                    'SchatzApp user',
-                                  ),
+                                  widget.group.userId ==
+                                          SupaFlow.client.auth.currentUser?.id
+                                      ? 'My Story'
+                                      : valueOrDefault<String>(
+                                          widget.group.fullName,
+                                          'SchatzApp user',
+                                        ),
                                   style: FlutterFlowTheme.of(context)
                                       .bodyMedium
                                       .override(
@@ -861,10 +864,10 @@ class _ForYouCardState extends State<_ForYouCard> {
                           size: 24.0,
                         ),
                         const SizedBox(width: 10.0),
-                        Text(
-                          FFLocalizations.of(context).getText(
-                            '7udrbfcq' /* Share */,
-                          ),
+                        ValueListenableBuilder<Map<String, int>>(
+                          valueListenable: StoryShareCounts.values,
+                          builder: (_, __, ___) => Text(
+                          '${StoryShareCounts.of(_item?.id ?? '')}',
                           style: FlutterFlowTheme.of(context)
                               .bodyMedium
                               .override(
@@ -886,7 +889,7 @@ class _ForYouCardState extends State<_ForYouCard> {
                                     .bodyMedium
                                     .fontStyle,
                               ),
-                        ),
+                        )),
                       ],
                     ),
                   ),
@@ -1158,7 +1161,10 @@ class _ForYouStoryViewerPageState extends State<_ForYouStoryViewerPage> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      widget.group.fullName,
+                      widget.group.userId ==
+                              SupaFlow.client.auth.currentUser?.id
+                          ? 'My Story'
+                          : widget.group.fullName,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: Colors.white,
@@ -1261,16 +1267,19 @@ class _ReactionRailState extends State<_ReactionRail> {
             ),
             const SizedBox(height: 10),
           ],
-          _railButton(
+          ValueListenableBuilder<Map<String, int>>(
+            valueListenable: StoryShareCounts.values,
+            builder: (_, __, ___) => _railButton(
             type: 'share',
             active: false,
-            count: null,
+            count: StoryShareCounts.of(widget.item?.id ?? ''),
             onTap: () {
               final it = widget.item;
               if (it != null) {
                 showStoryShareSheet(context, it, ownerName: widget.ownerName);
               }
             },
+          ),
           ),
         ],
       ),

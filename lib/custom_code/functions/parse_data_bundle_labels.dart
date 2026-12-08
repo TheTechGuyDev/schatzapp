@@ -36,11 +36,26 @@ List<String> parseDataBundleLabels(
   return decodedAmounts.map((a) {
     final amountValue = (a as num).toDouble();
     final lookupKey = amountValue.toStringAsFixed(2);
-    final priceLabel = '$currencyCode${a.toString()}';
+    final priceLabel = '${_currencySymbol(currencyCode)}${a.toString()}';
     final desc = descMap[lookupKey];
     if (desc != null && desc.toString().trim().isNotEmpty) {
       return '$priceLabel - ${desc.toString()}';
     }
     return priceLabel;
   }).toList();
+}
+
+/// Symbol for a currency code (₦, GH₵, KSh...). Falls back to the code.
+String _currencySymbol(String code) {
+  const m = {
+    'NGN': '₦', 'GHS': 'GH₵', 'KES': 'KSh', 'ZAR': 'R', 'UGX': 'USh',
+    'TZS': 'TSh', 'RWF': 'FRw', 'XOF': 'CFA', 'XAF': 'FCFA', 'EGP': 'E£',
+    'MAD': 'MAD ', 'ETB': 'Br', 'ZMW': 'ZK', 'MWK': 'MK', 'USD': '\$',
+    'EUR': '€', 'GBP': '£', 'INR': '₹', 'PKR': 'Rs', 'BDT': '৳',
+    'PHP': '₱', 'IDR': 'Rp', 'BRL': 'R\$', 'MXN': 'MX\$', 'CAD': 'CA\$',
+    'AUD': 'A\$', 'CNY': '¥', 'JPY': '¥', 'TRY': '₺', 'AED': 'AED ',
+    'SAR': 'SAR ', 'CMR': 'FCFA',
+  };
+  final c = code.trim().toUpperCase();
+  return m[c] ?? (c.isEmpty ? '' : '$c ');
 }

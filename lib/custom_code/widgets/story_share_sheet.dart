@@ -132,6 +132,7 @@ class _StoryShareSheetState extends State<_StoryShareSheet> {
         caption: widget.item.caption,
       );
       _sent.add(other);
+      StoryShareCounts.record(widget.item.id);
     } catch (_) {
       _toast(tr('Could not send. Try again.'));
     }
@@ -165,6 +166,7 @@ class _StoryShareSheetState extends State<_StoryShareSheet> {
           if (edits != null && !edits.isEmpty) 'media_edits': edits.toJson(),
         }).eq('id', id);
       } catch (_) {}
+      StoryShareCounts.record(item.id);
       _toast(tr('Shared to your story'));
     } catch (_) {
       _toast(tr('Could not share. Try again.'));
@@ -188,6 +190,7 @@ class _StoryShareSheetState extends State<_StoryShareSheet> {
     if (url.isEmpty) {
       try {
         await Share.share(text, subject: 'SchatzApp', sharePositionOrigin: origin);
+        StoryShareCounts.record(item.id);
       } catch (_) {}
       return;
     }
@@ -213,6 +216,7 @@ class _StoryShareSheetState extends State<_StoryShareSheet> {
       if (mounted) setState(() => _preparing = false);
       await Share.shareXFiles([file],
           text: text, subject: 'SchatzApp', sharePositionOrigin: origin);
+      StoryShareCounts.record(item.id);
     } catch (_) {
       if (mounted) setState(() => _preparing = false);
       _toast(tr('Could not share this file. Try again.'));
@@ -399,3 +403,46 @@ class _StoryShareSheetState extends State<_StoryShareSheet> {
 }
 // Set your widget name, define your parameter, and then add the
 // boilerplate code using the `</>` button on the right!
+
+
+/// How many times each story was shared. Counted on the server.
+class StoryShareCounts {
+  StoryShareCounts._();
+  static final ValueNotifier<Map<String, int>> values =
+      ValueNotifier<Map<String, int>>({});
+  static final Set<String> _loading = {};
+
+  static int of(String statusId) {
+    if (statusId.isEmpty) return 0;
+    if (!values.value.containsKey(statusId)) load(statusId);
+    return values.value[statusId] ?? 0;
+  }
+
+  static Future<void> load(String statusId) async {
+    if (statusId.isEmpty || !_loading.add(statusId)) return;
+    try {
+      final r = await SupaFlow.client
+          .from('statuses')
+          .select('share_count')
+          .eq('id', statusId)
+          .maybeSingle();
+      values.value = {
+        ...values.value,
+        statusId: (r?['share_count'] as num?)?.toInt() ?? 0,
+      };
+    } catch (_) {
+    } finally {
+      _loading.remove(statusId);
+    }
+  }
+
+  static Future<void> record(String statusId) async {
+    if (statusId.isEmpty) return;
+    values.value = {...values.value, statusId: (values.value[statusId] ?? 0) + 1};
+    try {
+      final n = await SupaFlow.client
+          .rpc('record_status_share', params: {'p_status_id': statusId});
+      if (n is num) values.value = {...values.value, statusId: n.toInt()};
+    } catch (_) {}
+  }
+}

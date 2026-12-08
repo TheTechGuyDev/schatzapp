@@ -10,7 +10,30 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
+/// Stories this person has seen (filled when stories load, and as they view).
+final Set<String> viewedStoryIds = <String>{};
+
+/// Moves a person from "Recent" to "Viewed" as soon as all their stories
+/// have been seen, without waiting for a reload.
+void _refreshViewedGroups(String statusId) {
+  try {
+    final list = FFAppState().friendsStoriesList;
+    final i = list.indexWhere((g) => g.items.any((it) => it.id == statusId));
+    if (i < 0) return;
+    final g = list[i];
+    final allSeen = g.items.every((it) => viewedStoryIds.contains(it.id));
+    if (allSeen && g.hasUnviewed) {
+      FFAppState().update(() {
+        FFAppState().updateFriendsStoriesListAtIndex(
+            i, (e) => e..hasUnviewed = false);
+      });
+    }
+  } catch (_) {}
+}
+
 Future<void> markStatusViewed(String statusId, String viewerId) async {
+  viewedStoryIds.add(statusId);
+  _refreshViewedGroups(statusId);
   try {
     await SupaFlow.client.from('status_views').upsert(
       {

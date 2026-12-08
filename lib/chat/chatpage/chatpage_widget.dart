@@ -801,10 +801,10 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                 borderRadius:
                                                     BorderRadius.circular(30.0),
                                                 border: Border.all(
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .primaryBackground,
-                                                  width: 2.0,
+                                                  color: Theme.of(context).brightness == Brightness.dark
+                                                      ? Colors.white.withOpacity(0.14)
+                                                      : Colors.black.withOpacity(0.08),
+                                                  width: 1.0,
                                                 ),
                                               ),
                                               child: Column(
@@ -842,10 +842,10 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                                 width: double
                                                                     .infinity,
                                                                 height: 57.0,
-                                                                decoration:
+                                                                margin: const EdgeInsets.fromLTRB(6.0, 6.0, 6.0, 0.0),
+                                                                  decoration:
                                                                     BoxDecoration(
-                                                                  color: Color(
-                                                                      0xFFD2E5F8),
+                                                                  color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF243447) : const Color(0xFFD2E5F8),
                                                                   borderRadius:
                                                                       BorderRadius
                                                                           .circular(
@@ -888,7 +888,7 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                                                       fontWeight: FontWeight.bold,
                                                                                       fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
                                                                                     ),
-                                                                                    color: Color(0xFF071496),
+                                                                                    color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFFB9D3FF) : const Color(0xFF071496),
                                                                                     letterSpacing: 0.0,
                                                                                     fontWeight: FontWeight.bold,
                                                                                     fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
@@ -918,7 +918,7 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                                             child:
                                                                                 Icon(
                                                                               Icons.close,
-                                                                              color: FlutterFlowTheme.of(context).primaryText,
+                                                                              color: Theme.of(context).brightness == Brightness.dark ? Colors.white70 : Colors.black87,
                                                                               size: 24.0,
                                                                             ),
                                                                           ),
@@ -946,6 +946,7 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                                                   fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
                                                                                   fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
                                                                                 ),
+                                                                                color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black87,
                                                                                 letterSpacing: 0.0,
                                                                                 fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
                                                                                 fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,

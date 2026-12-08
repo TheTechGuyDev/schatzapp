@@ -86,7 +86,20 @@ class _EditContactSheetState extends State<EditContactSheet> {
       } else if (prof.isNotEmpty) {
         _nameCtrl.text = ((prof.first['full_name'] as String?) ?? '').trim();
       }
-      // Contacts saved by username only: show the username, not a number.
+      // Saved by username only, but their number is visible to me (I have
+      // it, or their privacy allows it): show the number.
+      if (_origPhone.isEmpty) {
+        try {
+          final mutual = (await getMutualPhone(
+                  widget.currentUserId, widget.otherUserId))
+              .trim();
+          if (mutual.isNotEmpty) {
+            _origPhone = mutual;
+            _phoneCtrl.text = mutual;
+          }
+        } catch (_) {}
+      }
+      // Username only when their number is not visible to me.
       _showPhone = _origPhone.isNotEmpty || _username.isEmpty;
     } catch (_) {}
     if (mounted) setState(() => _loading = false);

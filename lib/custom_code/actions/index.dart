@@ -49,7 +49,7 @@ export '/custom_code/actions/get_other_participant_id.dart'
     show getOtherParticipantId;
 export '/custom_code/actions/get_friends_stories.dart' show getFriendsStories;
 export '/custom_code/actions/get_my_stories.dart' show getMyStories;
-export '/custom_code/actions/mark_status_viewed.dart' show markStatusViewed;
+export '/custom_code/actions/mark_status_viewed.dart' show markStatusViewed, viewedStoryIds;
 export '/custom_code/actions/post_story.dart' show postStory;
 export '/custom_code/actions/archive_selected_conversations.dart'
     show archiveSelectedConversations;
@@ -249,3 +249,4 @@ export '/custom_code/actions/server_error_text.dart'
 export '/custom_code/actions/story_video_edits.dart'
     show StoryVideoEdit, StoryVideoEdits, storyVideoFrame;
 export 'story_prefs.dart' show StoryOwnerPrefs, defaultStoryHours, resetStoryDraftDuration, tagStoryLocation, storyLocation;
+export '/custom_code/actions/contact_display_name.dart' show contactDisplayName, contactDisplayNameCache;

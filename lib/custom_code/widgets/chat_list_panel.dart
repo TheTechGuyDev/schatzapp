@@ -107,6 +107,20 @@ class _ChatListPanelState extends State<ChatListPanel> {
     // The other person opening the chat updates last_read_at: refresh then.
     _partSub = SupaFlow.client.from('conversation_participants').stream(
         primaryKey: ['id']).listen((_) => _scheduleRefresh(), onError: (_) {});
+    // Reactions to my messages: chip + badge on the chat row, live.
+    ReactionAlerts.byChat.addListener(_onReactionAlerts);
+    ReactionAlerts.refresh();
+    try {
+      _raSub = SupaFlow.client
+          .from('reaction_alerts')
+          .stream(primaryKey: ['id']).listen((_) => ReactionAlerts.refresh(),
+              onError: (_) {});
+    } catch (_) {}
+  }
+
+  StreamSubscription? _raSub;
+  void _onReactionAlerts() {
+    if (mounted) setState(() {});
   }
 
   bool _gotRemote = false;
@@ -165,6 +179,8 @@ class _ChatListPanelState extends State<ChatListPanel> {
 
   @override
   void dispose() {
+    ReactionAlerts.byChat.removeListener(_onReactionAlerts);
+    _raSub?.cancel();
     _waitSignIn?.cancel();
     chatListSelectModeRequest.removeListener(_onSelectModeRequest);
     chatListReadAllRequest.removeListener(_onReadAllRequest);
@@ -610,8 +626,13 @@ class _ChatListPanelState extends State<ChatListPanel> {
                           : ((row['display_avatar'] as String?) ?? '');
                       final lastMessageType =
                           (row['last_message_type'] as String?) ?? '';
+                      final reactionNow = isBlockedPeer
+                          ? null
+                          : ReactionAlerts.byChat.value[conversationId];
                       final lastMessage = isBlockedPeer
                           ? 'Blocked'
+                          : reactionNow != null
+                          ? reactionNow.preview
                           : _formatLastMessage(
                               lastMessageType,
                               (row['last_message_content'] as String?) ?? '',
@@ -619,7 +640,11 @@ class _ChatListPanelState extends State<ChatListPanel> {
                       final lastMessageIconWidget = isBlockedPeer
                           ? null
                           : _lastMessageIconWidget(lastMessageType);
-                      final unread = (row['unread_count'] as int?) ?? 0;
+                      final reaction = isBlockedPeer
+                          ? null
+                          : ReactionAlerts.byChat.value[conversationId];
+                      final unread = ((row['unread_count'] as int?) ?? 0) +
+                          (reaction?.count ?? 0);
                       final isPinned = row['is_pinned'] == true;
                       final sentStatus =
                           isBlockedPeer ? null : _sentStatusIcon(row);
@@ -631,6 +656,13 @@ class _ChatListPanelState extends State<ChatListPanel> {
                           if (_selectionMode) {
                             _toggleSelection(conversationId);
                           } else {
+                            // Opened from a reaction: land on that message
+                            // (only when it is recent, see canJump).
+                            if (reaction != null && reaction.canJump) {
+                              ReactionAlerts.pendingJump[conversationId] =
+                                  reaction.messageId;
+                            }
+                            ReactionAlerts.markSeen(conversationId);
                             widget.onOpenChat(
                               conversationId,
                               (row['other_user_id'] as String?) ?? '',
@@ -773,6 +805,28 @@ class _ChatListPanelState extends State<ChatListPanel> {
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
+                                          if (reaction != null) ...[
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 5,
+                                                      vertical: 1),
+                                              decoration: BoxDecoration(
+                                                color: const Color(0xFF935CCC)
+                                                    .withOpacity(0.18),
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
+                                                border: Border.all(
+                                                    color: const Color(
+                                                            0xFF935CCC)
+                                                        .withOpacity(0.5)),
+                                              ),
+                                              child: Text(reaction.emoji,
+                                                  style: const TextStyle(
+                                                      fontSize: 13)),
+                                            ),
+                                            const SizedBox(width: 6),
+                                          ],
                                           Container(
                                             padding: const EdgeInsets.symmetric(
                                                 horizontal: 7, vertical: 2),

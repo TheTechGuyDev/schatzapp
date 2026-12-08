@@ -186,7 +186,11 @@ class _SendmoneyWidgetState extends State<SendmoneyWidget> {
                       child: Container(
                         width: double.infinity,
                         decoration: BoxDecoration(
-                          color: FlutterFlowTheme.of(context).primaryBackground,
+                          // Dark mode: same shade as the page (no dark block).
+                          color: Theme.of(context).brightness ==
+                                  Brightness.dark
+                              ? FlutterFlowTheme.of(context).secondaryBackground
+                              : FlutterFlowTheme.of(context).primaryBackground,
                           borderRadius: BorderRadius.circular(22.0),
                         ),
                         child: Padding(
@@ -912,7 +916,11 @@ class _SendmoneyWidgetState extends State<SendmoneyWidget> {
                       child: Container(
                         width: double.infinity,
                         decoration: BoxDecoration(
-                          color: FlutterFlowTheme.of(context).primaryBackground,
+                          // Dark mode: same shade as the page (no dark block).
+                          color: Theme.of(context).brightness ==
+                                  Brightness.dark
+                              ? FlutterFlowTheme.of(context).secondaryBackground
+                              : FlutterFlowTheme.of(context).primaryBackground,
                           borderRadius: BorderRadius.circular(22.0),
                         ),
                         child: Padding(

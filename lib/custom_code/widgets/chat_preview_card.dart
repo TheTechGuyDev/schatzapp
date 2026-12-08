@@ -321,7 +321,12 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
           padding: EdgeInsets.all(isMedia ? 3 : 8),
           constraints: const BoxConstraints(maxWidth: 220),
           decoration: BoxDecoration(
-            color: isOwn ? t.sender : t.receiver,
+            // Dark mode: the other person's bubbles are dark grey.
+            color: isOwn
+                ? t.sender
+                : (Theme.of(context).brightness == Brightness.dark
+                    ? const Color(0xFF2A3942)
+                    : t.receiver),
             borderRadius: BorderRadius.only(
               topLeft: const Radius.circular(16),
               topRight: const Radius.circular(16),

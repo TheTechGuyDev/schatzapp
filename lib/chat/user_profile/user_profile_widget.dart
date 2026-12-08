@@ -1,3 +1,4 @@
+import '/backend/schema/structs/index.dart';
 import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/supabase/supabase.dart';
@@ -34,6 +35,10 @@ class UserProfileWidget extends StatefulWidget {
   State<UserProfileWidget> createState() => _UserProfileWidgetState();
 }
 
+/// Last known profile settings per person, so the page shows them at once
+/// on the next visit while fresh values load.
+final Map<String, Map<String, dynamic>> _userProfileCache = {};
+
 class _UserProfileWidgetState extends State<UserProfileWidget> {
   late UserProfileModel _model;
 
@@ -52,19 +57,30 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
       _model.isPrivateLocked = cachedLock;
       _model.lockKnown = true;
     }
+    final cached = _userProfileCache[widget.otherUserId ?? ''];
+    if (cached != null) {
+      _model.profileStats = cached['stats'] as ProfileStatsStruct?;
+      _model.resolvedName = (cached['name'] as String?) ?? _model.resolvedName;
+      _model.myLock = cached['myLock'] as bool? ?? false;
+      _model.saveGallery = cached['save'] as bool? ?? true;
+      _model.switchValue = _model.saveGallery;
+      _model.settingsLoaded = true;
+    }
 
     // On page load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
-      _model.resolvedNameResult = await actions.getResolvedDisplayName(
+      // Name and stats load together.
+      final nameF = actions.getResolvedDisplayName(
         currentUserUid,
         widget.otherUserId!,
       );
+      final statsF = actions.getProfileStats(
+        currentUserUid,
+        widget.otherUserId!,
+      );
+      _model.resolvedNameResult = await nameF;
       _model.resolvedName = _model.resolvedNameResult!;
-      safeSetState(() {});
-      _model.profileStatsResult = await actions.getProfileStats(
-        currentUserUid,
-        widget.otherUserId!,
-      );
+      _model.profileStatsResult = await statsF;
       _model.profileStats = _model.profileStatsResult;
       safeSetState(() {});
       // Lock state first, so nothing private flashes on screen.
@@ -77,18 +93,26 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
       }
       _model.lockKnown = true;
       safeSetState(() {});
-      _model.myLockResult = await actions.isMyPrivateLock(
+      // Both settings at the same time, then show the rows together.
+      final myLockF = actions.isMyPrivateLock(
         (_model.profileStats?.conversationId ?? ''),
       );
-      _model.myLock = _model.myLockResult!;
-      safeSetState(() {});
-      _model.saveResult = await actions.saveToGallerySetting(
+      final saveF = actions.saveToGallerySetting(
         (_model.profileStats?.conversationId ?? ''),
         'get',
       );
+      _model.myLockResult = await myLockF;
+      _model.myLock = _model.myLockResult!;
+      _model.saveResult = await saveF;
       _model.saveGallery = _model.saveResult!;
-      safeSetState(() {});
+      _model.switchValue = _model.saveGallery;
       _model.settingsLoaded = true;
+      _userProfileCache[widget.otherUserId ?? ''] = {
+        'stats': _model.profileStats,
+        'name': _model.resolvedName,
+        'myLock': _model.myLock,
+        'save': _model.saveGallery,
+      };
       safeSetState(() {});
       _model.lockResult = await actions.isPrivateLocked(
         (_model.profileStats?.conversationId ?? ''),
@@ -111,7 +135,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
       }
     });
 
-    _model.switchValue = _model.saveGallery;
+    _model.switchValue ??= _model.saveGallery;
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
 

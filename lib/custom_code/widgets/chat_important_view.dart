@@ -487,7 +487,7 @@ class _ChatImportantViewState extends State<ChatImportantView> {
                           const SizedBox(width: 8),
                           GestureDetector(
                             onTap: () => _unstar(m),
-                            child: Icon(Icons.star_rounded,
+                            child: Icon(Icons.label_important_rounded,
                                 size: 18,
                                 color: own
                                     ? Colors.white
