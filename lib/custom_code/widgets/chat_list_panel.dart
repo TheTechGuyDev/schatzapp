@@ -384,6 +384,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
       return _cleanName((row['display_name'] as String?) ?? 'Unknown');
     }
     final otherUserId = (row['other_user_id'] as String?) ?? '';
+    if (otherUserId.isNotEmpty && otherUserId == _me) return MySpace.name;
     return _cleanName(_savedNameByUser[otherUserId] ??
         _usernameByUser[otherUserId] ??
         (row['display_name'] as String?) ??
@@ -441,12 +442,14 @@ class _ChatListPanelState extends State<ChatListPanel> {
 
   Future<void> _archiveSelected() async {
     final archive = !_allSelectedArchived;
+    final ids = _selectedIds.toList();
+    _archiveLocal(ids, archive);
+    _cancelSelection();
     await SupaFlow.client
         .from('conversation_participants')
         .update({'is_archived': archive})
         .eq('user_id', _me)
-        .inFilter('conversation_id', _selectedIds.toList());
-    _cancelSelection();
+        .inFilter('conversation_id', ids);
     await _refresh();
   }
 
@@ -475,6 +478,14 @@ class _ChatListPanelState extends State<ChatListPanel> {
   }
 
   /// Pin/unpin shows at once; the server is updated right after.
+  void _archiveLocal(Iterable<String> ids, bool archive) {
+    final set = ids.toSet();
+    for (final r in _rows) {
+      if (set.contains(r['conversation_id'])) r['is_archived'] = archive;
+    }
+    if (mounted) setState(() {});
+  }
+
   void _pinLocal(Iterable<String> ids, bool pin) {
     final set = ids.toSet();
     var i = 0;
@@ -529,6 +540,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
           await _refresh();
         },
         onPinLocal: (pin) => _pinLocal([conversationId], pin),
+        onArchiveLocal: (archive) => _archiveLocal([conversationId], archive),
       ),
     );
   }
@@ -563,6 +575,8 @@ class _ChatListPanelState extends State<ChatListPanel> {
         return 'Photo';
       case 'video':
         return 'Video';
+      case 'sticker':
+        return '🙂 Sticker';
       case 'gift_card':
         try {
           final data = jsonDecode(content) as Map<String, dynamic>;
@@ -663,6 +677,18 @@ class _ChatListPanelState extends State<ChatListPanel> {
                                   reaction.messageId;
                             }
                             ReactionAlerts.markSeen(conversationId);
+                            final isMySpace = row['type'] != 'group' &&
+                                row['other_user_id'] == _me;
+                            if (isMySpace) {
+                              // My Space asks for the App Password first.
+                              MySpace.unlock(context).then((ok) {
+                                if (ok && mounted) {
+                                  widget.onOpenChat(conversationId, _me,
+                                      MySpace.name, '');
+                                }
+                              });
+                              return;
+                            }
                             widget.onOpenChat(
                               conversationId,
                               (row['other_user_id'] as String?) ?? '',
@@ -696,7 +722,10 @@ class _ChatListPanelState extends State<ChatListPanel> {
                                         : AppPalette.black26,
                                   ),
                                 ),
-                              if (row['type'] == 'group')
+                              if (row['type'] != 'group' &&
+                                  row['other_user_id'] == _me)
+                                MySpace.avatar(26)
+                              else if (row['type'] == 'group')
                                 GroupAvatar(
                                   imageUrl: displayAvatar
                                           .toLowerCase()

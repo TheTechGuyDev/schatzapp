@@ -93,10 +93,21 @@ class _EditGroupSheetState extends State<EditGroupSheet> {
     final bg = Theme.of(context).scaffoldBackgroundColor;
     // Tall sheet with a fixed top (same as Edit contact), so it stays put
     // when the keyboard opens.
-    return Container(
+    return Column(
+      children: [
+        // Tapping the dimmed area above the sheet closes it.
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => Navigator.of(context).maybePop(),
+          child: SizedBox(
+              width: double.infinity,
+              height: MediaQuery.sizeOf(context).height * 0.16),
+        ),
+        Expanded(
+          child: Container(
       width: double.infinity,
       height: double.infinity,
-      margin: EdgeInsets.only(top: MediaQuery.sizeOf(context).height * 0.16),
+      
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
       decoration: BoxDecoration(
         color: bg,
@@ -167,6 +178,9 @@ class _EditGroupSheetState extends State<EditGroupSheet> {
           ),
         ),
       ),
+    ),
+        ),
+      ],
     );
   }
 }

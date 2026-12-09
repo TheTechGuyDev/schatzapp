@@ -1016,7 +1016,7 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                               }
                               List<ContactsDirectoryRow>
                                   columnContactsDirectoryRowList =
-                                  snapshot.data!;
+                                  custom_widgets.dedupeContacts(snapshot.data!, currentUserUid);
 
                               return Column(
                                 mainAxisSize: MainAxisSize.max,

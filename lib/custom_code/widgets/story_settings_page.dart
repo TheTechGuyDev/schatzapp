@@ -42,6 +42,24 @@ class _StorySettingsPageState extends State<StorySettingsPage> {
     _load();
   }
 
+  int _customCount = 0;
+
+  Future<void> _loadCustomCount() async {
+    try {
+      final rows = await SupaFlow.client
+          .from('story_custom_viewers')
+          .select('viewer_id')
+          .eq('owner_id', widget.currentUserId);
+      if (mounted) setState(() => _customCount = rows.length);
+    } catch (_) {}
+  }
+
+  void _toast(String t) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(t)));
+  }
+
   Future<void> _load() async {
     final settings = await getOrCreateStorySettings(widget.currentUserId);
     if (!mounted) return;
@@ -49,6 +67,7 @@ class _StorySettingsPageState extends State<StorySettingsPage> {
       _settings = settings;
       _loading = false;
     });
+    _loadCustomCount();
   }
 
   Future<void> _updateSettings(Map<String, dynamic> data) async {
@@ -62,22 +81,35 @@ class _StorySettingsPageState extends State<StorySettingsPage> {
   }
 
   Future<void> _openCustomViewersPicker() async {
-    if (_settings?.viewVisibility != 'custom') {
-      await _updateSettings({'view_visibility': 'custom'});
+    List<Map<String, dynamic>> contactsRows;
+    Set<String> selectedIds;
+    try {
+      if (_settings?.viewVisibility != 'custom') {
+        await _updateSettings({'view_visibility': 'custom'});
+      }
+      final rows = await SupaFlow.client
+          .from('contacts')
+          .select('contact_user_id, saved_name, phone_number')
+          .eq('owner_id', widget.currentUserId)
+          .not('contact_user_id', 'is', null);
+      // One row per person, even if saved twice.
+      final seen = <String>{};
+      contactsRows = [
+        for (final r in rows)
+          if (seen.add('${r['contact_user_id']}')) Map<String, dynamic>.from(r)
+      ]..sort((a, b) => '${a['saved_name'] ?? ''}'
+          .toLowerCase()
+          .compareTo('${b['saved_name'] ?? ''}'.toLowerCase()));
+      final selectedRows = await SupaFlow.client
+          .from('story_custom_viewers')
+          .select('viewer_id')
+          .eq('owner_id', widget.currentUserId);
+      selectedIds =
+          selectedRows.map((r) => r['viewer_id'] as String).toSet();
+    } catch (e) {
+      _toast(tr('Could not open your contacts. Please try again.'));
+      return;
     }
-
-    final contactsRows = await SupaFlow.client
-        .from('contacts')
-        .select('contact_user_id, saved_name, phone_number')
-        .eq('owner_id', widget.currentUserId)
-        .not('contact_user_id', 'is', null);
-
-    final selectedRows = await SupaFlow.client
-        .from('story_custom_viewers')
-        .select('viewer_id')
-        .eq('owner_id', widget.currentUserId);
-    final selectedIds =
-        selectedRows.map((r) => r['viewer_id'] as String).toSet();
 
     if (!mounted) return;
     final theme = FlutterFlowTheme.of(context);
@@ -198,6 +230,7 @@ class _StorySettingsPageState extends State<StorySettingsPage> {
                                   ),
                                 ),
                                 onChanged: (val) async {
+                                  try {
                                   if (val == true) {
                                     await SupaFlow.client
                                         .from('story_custom_viewers')
@@ -217,6 +250,10 @@ class _StorySettingsPageState extends State<StorySettingsPage> {
                                         .eq('viewer_id', id);
                                     selectedIds.remove(id);
                                   }
+                                  } catch (_) {
+                                    _toast(tr('Could not save. Try again.'));
+                                  }
+                                  _customCount = selectedIds.length;
                                   setSheetState(() {});
                                 },
                               );
@@ -543,7 +580,10 @@ class _StorySettingsPageState extends State<StorySettingsPage> {
                             children: [
                               Text(tr('Custom'),
                                   style: _titleStyle(theme, fontSize: 13.0)),
-                              Text(tr('Choose specific people'),
+                              Text(
+                                  selected && _customCount > 0
+                                      ? '$_customCount ${_customCount == 1 ? tr('person') : tr('people')}'
+                                      : tr('Choose specific people'),
                                   style: _subtitleStyle(theme)),
                             ],
                           ),
@@ -555,8 +595,19 @@ class _StorySettingsPageState extends State<StorySettingsPage> {
               ),
               Padding(
                 padding: const EdgeInsets.only(right: 5.0),
-                child: Icon(Icons.keyboard_arrow_right,
-                    color: theme.primaryText, size: 24.0),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(
+                      selected
+                          ? Icons.check_circle_rounded
+                          : Icons.radio_button_unchecked,
+                      color: selected
+                          ? theme.primaryText
+                          : theme.secondaryText,
+                      size: 24.0),
+                  const SizedBox(width: 4),
+                  Icon(Icons.keyboard_arrow_right,
+                      color: theme.primaryText, size: 22.0),
+                ]),
               ),
             ],
           ),

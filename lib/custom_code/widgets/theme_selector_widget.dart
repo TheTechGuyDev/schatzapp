@@ -107,8 +107,9 @@ class _ThemeSelectorWidgetState extends State<ThemeSelectorWidget> {
     final overlay = Overlay.of(context);
     late OverlayEntry entry;
     entry = OverlayEntry(
+      // Shown at the top so it never covers the theme sheet.
       builder: (context) => Positioned(
-        bottom: 110,
+        top: MediaQuery.of(context).padding.top + 16,
         left: 40,
         right: 40,
         child: Material(
@@ -278,7 +279,7 @@ class _ThemeSelectorWidgetState extends State<ThemeSelectorWidget> {
                   height: 20,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: isSelected ? bundle.senderColor : Colors.white,
+                    color: isSelected ? bundle.senderColor : AppPalette.surface,
                     border: Border.all(
                       color: isSelected
                           ? bundle.senderColor
@@ -335,9 +336,10 @@ class _ThemeSelectorWidgetState extends State<ThemeSelectorWidget> {
                     width: double.infinity,
                     height: 55,
                     decoration: BoxDecoration(
-                      color: theme.secondaryBackground,
+                      color: AppPalette.c(0xFFF7F4FA),
                       borderRadius: BorderRadius.circular(30),
-                      border: Border.all(color: theme.alternate, width: 1),
+                      border: Border.all(
+                          color: AppPalette.c(0xFFE3DCEC), width: 1),
                     ),
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Row(
@@ -346,7 +348,7 @@ class _ThemeSelectorWidgetState extends State<ThemeSelectorWidget> {
                         Row(
                           children: [
                             Icon(Icons.photo_library_outlined,
-                                color: theme.primaryText, size: 24),
+                                color: const Color(0xFF935CCC), size: 24),
                             const SizedBox(width: 10),
                             Text(
                               _uploading
@@ -357,7 +359,7 @@ class _ThemeSelectorWidgetState extends State<ThemeSelectorWidget> {
                               style: TextStyle(
                                 fontWeight: FontWeight.w600,
                                 fontSize: 15,
-                                color: theme.primaryText,
+                                color: AppPalette.ink,
                               ),
                             ),
                           ],

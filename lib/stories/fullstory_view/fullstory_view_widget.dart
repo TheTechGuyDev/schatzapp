@@ -508,22 +508,27 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                                   // Same round button as Share
                                                   // (bigger, easier to tap).
                                                   child: Container(
-                                                    width: 32.0,
-                                                    height: 32.0,
-                                                    decoration: BoxDecoration(
+                                                    width: 42.0,
+                                                height: 42.0,
+                                                // Eye and Share: same size,
+                                                // colour and shadow.
+                                                decoration: BoxDecoration(
+                                                  color: const Color(0x7FE0E3E7),
+                                                  shape: BoxShape.circle,
+                                                  border: Border.all(
                                                       color: const Color(
-                                                          0x7FE0E3E7),
-                                                      shape: BoxShape.circle,
-                                                      border: Border.all(
-                                                        color:
-                                                            const Color(
-                                                                0x2CE0E3E7),
-                                                      ),
-                                                    ),
+                                                          0x2CE0E3E7)),
+                                                  boxShadow: const [
+                                                    BoxShadow(
+                                                        color: Color(0x40000000),
+                                                        blurRadius: 10.0,
+                                                        offset: Offset(0, 2)),
+                                                  ],
+                                                ),
                                                     child: const Icon(
                                                       Icons.remove_red_eye,
                                                       color: Colors.white,
-                                                      size: 17.0,
+                                                      size: 22.0,
                                                     ),
                                                   ),
                                                 ),
@@ -585,15 +590,22 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                                     .value = false;
                                               },
                                               child: Container(
-                                                width: 32.0,
-                                                height: 32.0,
+                                                width: 42.0,
+                                                height: 42.0,
+                                                // Eye and Share: same size,
+                                                // colour and shadow.
                                                 decoration: BoxDecoration(
                                                   color: const Color(0x7FE0E3E7),
                                                   shape: BoxShape.circle,
                                                   border: Border.all(
-                                                    color:
-                                                        const Color(0x2CE0E3E7),
-                                                  ),
+                                                      color: const Color(
+                                                          0x2CE0E3E7)),
+                                                  boxShadow: const [
+                                                    BoxShadow(
+                                                        color: Color(0x40000000),
+                                                        blurRadius: 10.0,
+                                                        offset: Offset(0, 2)),
+                                                  ],
                                                 ),
                                                 child: Align(
                                                   alignment:
@@ -607,7 +619,7 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                                     child: Icon(
                                                       Icons.ios_share,
                                                       color: Colors.white,
-                                                      size: 18.0,
+                                                      size: 22.0,
                                                     ),
                                                   ),
                                                 ),

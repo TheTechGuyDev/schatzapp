@@ -11,6 +11,7 @@ import 'app_tr.dart';
 
 import 'package:google_fonts/google_fonts.dart';
 import '/custom_code/actions/index.dart' as actions;
+import 'hidden_stories_section.dart' show HiddenStoriesSection;
 
 /// ⋮ menu on someone else's story: Get notifications, Repost, Save, Hide.
 /// Every option closes the menu right away. Pops with 'hidden' after Hide
@@ -164,6 +165,7 @@ class _OtherStoryMenuState extends State<OtherStoryMenu> {
               .removeWhere((g) => g.userId == widget.ownerId);
         });
       });
+      HiddenStoriesSection.refresh.value++;
       _toast('${tr('Stories from')} $_name ${tr('are hidden')}');
     } catch (_) {
       _toast(tr('Could not save. Try again.'));

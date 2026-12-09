@@ -222,7 +222,17 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                               .friendsStoriesList
                               .elementAtOrNull(widget.groupIndex!)!
                               .items,
-                          startIndex: 0,
+                          // Start at the first story not seen yet; if all
+                          // were seen, start from the beginning.
+                          startIndex: () {
+                            final items = FFAppState()
+                                .friendsStoriesList
+                                .elementAtOrNull(widget.groupIndex!)!
+                                .items;
+                            final i = items.indexWhere((it) =>
+                                !actions.viewedStoryIds.contains(it.id));
+                            return i < 0 ? 0 : i;
+                          }(),
                           isOwnStory: false,
                           onFinishedGroup: () async {
                             if (functions.hasNextGroup(widget.groupIndex!,

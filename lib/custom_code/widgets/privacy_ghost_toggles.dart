@@ -325,10 +325,21 @@ class _ConfirmPasswordSheetState extends State<_ConfirmPasswordSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return Column(
+      children: [
+        // Tapping the dimmed area above the sheet closes it.
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => Navigator.of(context).maybePop(),
+          child: SizedBox(
+              width: double.infinity,
+              height: MediaQuery.sizeOf(context).height * 0.16),
+        ),
+        Expanded(
+          child: Container(
       width: double.infinity,
       height: double.infinity,
-      margin: EdgeInsets.only(top: MediaQuery.sizeOf(context).height * 0.16),
+      
       decoration: BoxDecoration(
         color: AppPalette.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -400,6 +411,9 @@ class _ConfirmPasswordSheetState extends State<_ConfirmPasswordSheet> {
         ),
         ),
       ),
+    ),
+        ),
+      ],
     );
   }
 }

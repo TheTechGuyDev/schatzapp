@@ -54,10 +54,21 @@ class _AppPasswordGateWidgetState extends State<AppPasswordGateWidget> {
     // the keyboard space), so it no longer gets pushed to the top.
     // Tall sheet with a fixed top, like Edit contact, so it does not jump
     // when the keyboard opens.
-    return Container(
+    return Column(
+      children: [
+        // Tapping the dimmed area above the sheet closes it.
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => Navigator.of(context).maybePop(),
+          child: SizedBox(
+              width: double.infinity,
+              height: MediaQuery.sizeOf(context).height * 0.16),
+        ),
+        Expanded(
+          child: Container(
             width: double.infinity,
             height: double.infinity,
-            margin: EdgeInsets.only(top: MediaQuery.sizeOf(context).height * 0.16),
+            
             decoration: BoxDecoration(
               color: FlutterFlowTheme.of(context).secondaryBackground,
               borderRadius: BorderRadius.only(
@@ -362,6 +373,9 @@ class _AppPasswordGateWidgetState extends State<AppPasswordGateWidget> {
                 ].divide(SizedBox(height: 15.0)),
               ),
             ),
-          );
+          ),
+        ),
+      ],
+    );
   }
 }

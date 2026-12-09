@@ -34,6 +34,15 @@ class DocumentPreviewScreen extends StatefulWidget {
   final double? height;
   final String url;
   final String name;
+
+  /// Storage links get the real file name, so the browser or the phone saves
+  /// and shows "Report.pdf" instead of the long storage path.
+  static String namedUrl(String url, String name) {
+    final n = name.trim();
+    if (n.isEmpty || !url.contains('/storage/v1/object/')) return url;
+    final sep = url.contains('?') ? '&' : '?';
+    return '$url${sep}download=${Uri.encodeQueryComponent(n)}';
+  }
   final bool restricted;
 
   @override
@@ -112,7 +121,7 @@ class _DocumentPreviewScreenState extends State<DocumentPreviewScreen> {
   }
 
   Future<void> _openExternal() async {
-    final uri = Uri.tryParse(widget.url);
+    final uri = Uri.tryParse(DocumentPreviewScreen.namedUrl(widget.url, widget.name));
     if (uri == null) return;
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   }

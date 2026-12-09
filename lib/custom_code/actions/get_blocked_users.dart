@@ -65,7 +65,10 @@ Future<List<BlockedUserStructStruct>> getBlockedUsers(
     return BlockedUserStructStruct(
       blockedUserId: id,
       fullName: name,
-      phoneNumber: phone,
+      // No number visible (not saved / hidden): show the username.
+      phoneNumber: phone.isNotEmpty
+          ? phone
+          : (username.isNotEmpty ? '@$username' : ''),
       avatarUrl: (profile?['avatar_url'] as String?) ?? '',
     );
   }).toList();

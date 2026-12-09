@@ -67,13 +67,15 @@ class _ContactsListWidgetState extends State<ContactsListWidget> {
       final ids = <String>{
         for (final r in blocked as List) r['blocked_id'] as String
       };
-      if (ids.isEmpty) return rows;
-      return rows
-          .where(
-              (r) => r.contactUserId == null || !ids.contains(r.contactUserId))
-          .toList();
+      if (ids.isEmpty) return dedupeContacts(rows, widget.currentUserId);
+      return dedupeContacts(
+          rows
+              .where((r) =>
+                  r.contactUserId == null || !ids.contains(r.contactUserId))
+              .toList(),
+          widget.currentUserId);
     } catch (_) {
-      return rows;
+      return dedupeContacts(rows, widget.currentUserId);
     }
   }
 
@@ -112,7 +114,9 @@ class _ContactsListWidgetState extends State<ContactsListWidget> {
             }).toList();
           }
 
-          if (rows.isEmpty) {
+          final showMySpace = query.isEmpty ||
+              MySpace.name.toLowerCase().contains(query);
+          if (rows.isEmpty && !showMySpace) {
             return Center(
               child: Text(
                 query.isNotEmpty ? 'No contacts found' : 'No contacts yet',
@@ -122,6 +126,7 @@ class _ContactsListWidgetState extends State<ContactsListWidget> {
           }
 
           final items = <Object>[];
+          if (showMySpace) items.add(const MySpaceTile());
           String? lastLetter;
           for (final row in rows) {
             final name = (row.savedName ?? '').trim();
@@ -136,9 +141,27 @@ class _ContactsListWidgetState extends State<ContactsListWidget> {
           return ListView.builder(
             padding: EdgeInsets.zero,
             shrinkWrap: true,
-            itemCount: items.length,
+            itemCount: items.length + 1,
             itemBuilder: (context, index) {
+              if (index == items.length) {
+                // Total at the bottom, e.g. "10,483 Friends".
+                final total = snapshot.data!.length;
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 18, 4, 40),
+                  child: Center(
+                    child: Text(
+                      '${NumberFormat.decimalPattern().format(total)} '
+                      '${total == 1 ? tr('Friend') : tr('Friends')}',
+                      style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: theme.secondaryText),
+                    ),
+                  ),
+                );
+              }
               final item = items[index];
+              if (item is Widget) return item;
 
               if (item is String) {
                 return Container(
@@ -205,7 +228,7 @@ class _ContactsListWidgetState extends State<ContactsListWidget> {
                           shape: BoxShape.circle,
                           color: theme.alternate,
                         ),
-                        child: row.avatarUrl != null
+                        child: (row.avatarUrl ?? '').startsWith('http')
                             ? cachedNetworkImage(row.avatarUrl!, fit: BoxFit.cover)
                             : Icon(Icons.person,
                                 color: theme.secondaryText, size: 26),
@@ -274,6 +297,40 @@ class _ContactsListWidgetState extends State<ContactsListWidget> {
       ),
     );
   }
+}
+/// Last 10 digits of a phone number, so 0903..., 903... and 234903...
+/// count as the same person.
+String phoneKey(String? phone) {
+  final d = (phone ?? '').replaceAll(RegExp(r'[^0-9]'), '');
+  return d.length > 10 ? d.substring(d.length - 10) : d;
+}
+
+/// One row per person: the same SchatzApp user or the same number saved
+/// twice shows once, keeping the saved name. Your own number is left out
+/// (it is My Space, shown at the top).
+List<ContactsDirectoryRow> dedupeContacts(
+    List<ContactsDirectoryRow> rows, String me) {
+  final seen = <String, int>{};
+  final out = <ContactsDirectoryRow>[];
+  for (final r in rows) {
+    if (r.contactUserId != null && r.contactUserId == me) continue;
+    final key = r.contactUserId ?? 'p:${phoneKey(r.phoneNumber)}';
+    final pKey = 'p:${phoneKey(r.phoneNumber)}';
+    final at = seen[key] ?? (pKey != 'p:' ? seen[pKey] : null);
+    if (at != null) {
+      final cur = out[at];
+      final curNamed = (cur.savedName ?? '').trim().isNotEmpty;
+      final newNamed = (r.savedName ?? '').trim().isNotEmpty;
+      if (!curNamed && newNamed) out[at] = r;
+      seen[key] = at;
+      if (pKey != 'p:') seen[pKey] = at;
+      continue;
+    }
+    seen[key] = out.length;
+    if (pKey != 'p:') seen[pKey] = out.length;
+    out.add(r);
+  }
+  return out;
 }
 // Set your widget name, define your parameter, and then add the
 // boilerplate code using the `</>` button on the right!

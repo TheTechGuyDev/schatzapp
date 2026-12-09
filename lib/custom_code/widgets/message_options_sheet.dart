@@ -346,6 +346,16 @@ class _MessageOptionsSheetState extends State<MessageOptionsSheet> {
                       widget.messageId, widget.messageContent, widget.isOwn);
                   if (mounted) Navigator.pop(context);
                 }),
+                if (widget.messageType == 'sticker' &&
+                    !widget.mediaUrl.startsWith('asset:'))
+                  _optionTile(Icons.add_reaction_outlined, 'Add to my stickers',
+                      () async {
+                    final err = await Stickers.save(widget.mediaUrl);
+                    if (!mounted) return;
+                    Navigator.pop(context);
+                    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+                        content: Text(err ?? 'Added to your stickers')));
+                  }),
                 // Restricted media cannot be forwarded either.
                 if (!(const {'image', 'image_group', 'video', 'document'}
                         .contains(widget.messageType) &&

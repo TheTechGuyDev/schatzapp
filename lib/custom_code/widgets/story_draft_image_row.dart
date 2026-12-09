@@ -9,6 +9,7 @@ import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
 import 'app_tr.dart';
+import 'app_palette.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -465,7 +466,7 @@ class _StoryDraftImageRowState extends State<StoryDraftImageRow> {
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF0F0F0),
+                    color: AppPalette.c(0xFFF0F0F0),
                     borderRadius: BorderRadius.circular(24),
                   ),
                   child: IndexedStack(
@@ -477,8 +478,10 @@ class _StoryDraftImageRowState extends State<StoryDraftImageRow> {
                         controller: _controllerFor(i, initialText),
                         onChanged: (value) => _updateCaption(i, value),
                         maxLength: 300,
+                        style: TextStyle(color: AppPalette.ink),
                         decoration: InputDecoration(
                           hintText: tr('Write a caption...'),
+                          hintStyle: TextStyle(color: AppPalette.black45),
                           border: InputBorder.none,
                           counterText: '',
                           contentPadding: EdgeInsets.symmetric(

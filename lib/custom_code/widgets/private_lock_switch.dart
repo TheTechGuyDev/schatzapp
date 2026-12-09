@@ -204,10 +204,21 @@ class _PasswordSheetState extends State<_PasswordSheet> {
   Widget build(BuildContext context) {
     return KeyboardLift(
       // Sits right on top of the keyboard, whole and visible.
-      child: Container(
+      child: Column(
+      children: [
+        // Tapping the dimmed area above the sheet closes it.
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => Navigator.of(context).maybePop(),
+          child: SizedBox(
+              width: double.infinity,
+              height: MediaQuery.sizeOf(context).height * 0.16),
+        ),
+        Expanded(
+          child: Container(
         width: double.infinity,
         height: double.infinity,
-        margin: EdgeInsets.only(top: MediaQuery.sizeOf(context).height * 0.16),
+        
         padding: const EdgeInsets.fromLTRB(16, 32, 16, 24),
         decoration: BoxDecoration(
           color: AppPalette.surface,
@@ -290,6 +301,9 @@ class _PasswordSheetState extends State<_PasswordSheet> {
           ),
         ),
       ),
+        ),
+      ],
+    ),
     );
   }
 }

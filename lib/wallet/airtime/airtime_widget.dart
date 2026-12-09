@@ -1119,6 +1119,10 @@ class _AirtimeWidgetState extends State<AirtimeWidget> {
                                                 FFAppState()
                                                     .recentContactSelectedPhone;
                                           });
+                                          // Find the network straight away.
+                                          EasyDebounce.cancel(
+                                              '_model.phoneTextFieldTextController');
+                                          await _onPhoneChanged();
                                         },
                                       ),
                                     ),

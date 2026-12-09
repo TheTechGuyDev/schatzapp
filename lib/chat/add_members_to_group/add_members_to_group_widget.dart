@@ -464,7 +464,7 @@ class _AddMembersToGroupWidgetState extends State<AddMembersToGroupWidget> {
                                 }
                                 List<ContactsDirectoryRow>
                                     columnContactsDirectoryRowList =
-                                    snapshot.data!;
+                                    custom_widgets.dedupeContacts(snapshot.data!, currentUserUid);
 
                                 return Column(
                                   mainAxisSize: MainAxisSize.max,

@@ -14,6 +14,7 @@ import 'app_tr.dart';
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
 import 'dart:convert';
+import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:geolocator/geolocator.dart';
@@ -203,21 +204,125 @@ class ChatExtras {
   }
 
   // ------------------------------------------------ share contact profile
+  static final Map<String, String> _shareText = {};
+
+  static Future<String> _buildShareText(String userId) async {
+    final p = await SupaFlow.client
+        .from('profiles_public')
+        .select('full_name, username')
+        .eq('id', userId)
+        .maybeSingle();
+    final name = '${p?['full_name'] ?? 'A SchatzApp user'}';
+    final user = '${p?['username'] ?? ''}'.trim();
+    final link = user.isNotEmpty
+        ? 'https://schatzapp.com/?u=${Uri.encodeComponent(user)}'
+        : 'https://schatzapp.com/';
+    return '$name is on SchatzApp${user.isNotEmpty ? ' (@$user)' : ''}. '
+        'Chat with them here: $link';
+  }
+
+  /// Loads the share text early, so the share sheet opens straight from the
+  /// tap (browsers block sharing that starts after a network wait).
+  static Future<void> prefetchShare(String userId) async {
+    if (userId.isEmpty || _shareText.containsKey(userId)) return;
+    try {
+      _shareText[userId] = await _buildShareText(userId);
+    } catch (_) {}
+  }
+
   static Future<void> shareProfile(BuildContext context, String userId) async {
     try {
-      final p = await SupaFlow.client
-          .from('profiles_public')
-          .select('full_name, username')
-          .eq('id', userId)
-          .maybeSingle();
-      final name = '${p?['full_name'] ?? 'A SchatzApp user'}';
-      final user = '${p?['username'] ?? ''}'.trim();
-      final link = user.isNotEmpty
-          ? 'https://schatzapp.com/?u=${Uri.encodeComponent(user)}'
-          : 'https://schatzapp.com/';
-      await Share.share(
-          '$name is on SchatzApp${user.isNotEmpty ? ' (@$user)' : ''}. Chat with them here: $link',
-          subject: '$name on SchatzApp');
+      final text = _shareText[userId] ?? await _buildShareText(userId);
+      _shareText[userId] = text;
+      try {
+        await Share.share(text, subject: 'SchatzApp contact');
+      } catch (_) {
+        // No share sheet (some browsers): copy the link instead.
+        await Clipboard.setData(ClipboardData(text: text));
+        _cxSay(context, tr('Contact link copied'));
+      }
+    } catch (e) {
+      _cxSay(context, serverErrorText(e));
+    }
+  }
+
+  /// Asks, then blocks the contact.
+  static Future<bool> blockContact(
+      BuildContext context, String userId, String name) async {
+    if (userId.isEmpty) return false;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: Text('${tr('Block')} $name?'),
+        content: Text(tr(
+            'They will not be able to call you or send you messages.')),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(d, false),
+              child: Text(tr('Cancel'))),
+          TextButton(
+              onPressed: () => Navigator.pop(d, true),
+              child: Text(tr('Block'),
+                  style: const TextStyle(color: Color(0xFFE91414)))),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return false;
+    try {
+      final existing = await SupaFlow.client
+          .from('blocked_users')
+          .select('id')
+          .eq('blocker_id', currentUserUid)
+          .eq('blocked_id', userId)
+          .limit(1);
+      if ((existing as List).isEmpty) {
+        await SupaFlow.client.from('blocked_users').insert({
+          'blocker_id': currentUserUid,
+          'blocked_id': userId,
+        });
+      }
+      _cxSay(context, '$name ${tr('is blocked')}');
+      return true;
+    } catch (e) {
+      _cxSay(context, serverErrorText(e));
+      return false;
+    }
+  }
+
+  /// Picks a reason, then reports the contact to SchatzApp.
+  static Future<void> reportContact(
+      BuildContext context, String userId, String name) async {
+    if (userId.isEmpty) return;
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (d) => SimpleDialog(
+        title: Text('${tr('Report')} $name'),
+        children: [
+          for (final r in const [
+            'Spam',
+            'Harassment',
+            'Scam or fraud',
+            'Inappropriate content',
+            'Other'
+          ])
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(d, r),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Text(tr(r)),
+              ),
+            ),
+        ],
+      ),
+    );
+    if (reason == null || !context.mounted) return;
+    try {
+      await SupaFlow.client.from('user_reports').insert({
+        'reporter_id': currentUserUid,
+        'reported_user_id': userId,
+        'reason': reason,
+      });
+      _cxSay(context, tr('Thanks, your report was sent'));
     } catch (e) {
       _cxSay(context, serverErrorText(e));
     }

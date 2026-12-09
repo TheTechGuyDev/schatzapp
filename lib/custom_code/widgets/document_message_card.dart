@@ -94,7 +94,7 @@ class DocumentMessageCard extends StatelessWidget {
       );
       return;
     }
-    final uri = Uri.tryParse(url);
+    final uri = Uri.tryParse(DocumentPreviewScreen.namedUrl(url, name));
     if (uri == null) return;
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   }

@@ -47,7 +47,7 @@ export '/custom_code/actions/get_group_participant_profiles.dart'
     show getGroupParticipantProfiles;
 export '/custom_code/actions/get_other_participant_id.dart'
     show getOtherParticipantId;
-export '/custom_code/actions/get_friends_stories.dart' show getFriendsStories;
+export '/custom_code/actions/get_friends_stories.dart' show getFriendsStories, getHiddenStoryGroups;
 export '/custom_code/actions/get_my_stories.dart' show getMyStories;
 export '/custom_code/actions/mark_status_viewed.dart' show markStatusViewed, viewedStoryIds;
 export '/custom_code/actions/post_story.dart' show postStory;

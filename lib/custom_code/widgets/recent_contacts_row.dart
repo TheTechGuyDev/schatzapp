@@ -138,8 +138,52 @@ class _RecentContactsRowState extends State<RecentContactsRow> {
         } catch (_) {}
       }
 
+      // Saved contacts, matched on the last digits, give the saved name and
+      // photo (numbers are often saved as 0903..., +234 903... and so on).
+      final contactByKey = <String, Map<String, dynamic>>{};
+      try {
+        final saved = await SupaFlow.client
+            .from('contacts_directory')
+            .select('saved_name, phone_number, avatar_url, contact_user_id')
+            .eq('owner_id', widget.currentUserId);
+        for (final c in List<Map<String, dynamic>>.from(saved)) {
+          final k = _key((c['phone_number'] ?? '').toString());
+          if (k.length < 7) continue;
+          final cur = contactByKey[k];
+          final named = ((c['saved_name'] ?? '').toString()).trim().isNotEmpty;
+          if (cur == null ||
+              (((cur['saved_name'] ?? '').toString()).trim().isEmpty &&
+                  named)) {
+            contactByKey[k] = c;
+          }
+        }
+      } catch (_) {}
+
       final resolved = <_RecentContact>[];
+      final seenPeople = <String>{};
       for (final k in order) {
+        // One entry per person, even if bought for in different formats.
+        final personId = (contactByKey[k]?['contact_user_id'] ??
+                profileByKey[k]?['id'] ??
+                '')
+            .toString();
+        if (personId.isNotEmpty && !seenPeople.add(personId)) continue;
+        final saved = contactByKey[k];
+        if (saved != null &&
+            !(ownKey.isNotEmpty && k == ownKey) &&
+            ((saved['saved_name'] ?? '').toString()).trim().isNotEmpty) {
+          var photo = (saved['avatar_url'] ?? '').toString();
+          if (!photo.startsWith('http')) {
+            photo = (profileByKey[k]?['avatar_url'] ?? '').toString();
+          }
+          resolved.add(_RecentContact(
+            key: k,
+            phoneNumber: rawByKey[k]!,
+            displayName: (saved['saved_name'] ?? '').toString().trim(),
+            avatarUrl: photo,
+          ));
+          continue;
+        }
         final raw = rawByKey[k]!;
         if (ownKey.isNotEmpty && k == ownKey) {
           resolved.add(_RecentContact(

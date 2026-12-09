@@ -777,6 +777,34 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
                               Text(tr('Draw'),
                                   style: TextStyle(
                                       color: Colors.white70, fontSize: 14)),
+                              Row(mainAxisSize: MainAxisSize.min, children: [
+                              // Undo: removes only the last stroke.
+                              InkWell(
+                                onTap: _strokes.length >
+                                        _strokesSnapshotBeforeDraw.length
+                                    ? () => setState(() {
+                                          _strokes = List<_Stroke>.from(
+                                              _strokes)
+                                            ..removeLast();
+                                        })
+                                    : null,
+                                child: Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white24,
+                                    borderRadius: BorderRadius.circular(18),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Icon(Icons.undo_rounded,
+                                      color: _strokes.length >
+                                              _strokesSnapshotBeforeDraw.length
+                                          ? Colors.white
+                                          : Colors.white38,
+                                      size: 20),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
                               InkWell(
                                 onTap: _confirmDraw,
                                 child: Container(
@@ -791,6 +819,7 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
                                       color: Colors.white, size: 20),
                                 ),
                               ),
+                              ]),
                             ],
                           )
                         : Row(

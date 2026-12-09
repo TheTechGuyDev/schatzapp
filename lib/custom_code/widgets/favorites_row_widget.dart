@@ -91,6 +91,7 @@ class _FavoritesRowWidgetState extends State<FavoritesRowWidget> {
             !blocked.contains('${r['other_user_id']}') &&
             r['is_archived'] != true &&
             r['other_user_id'] != null &&
+            !MySpace.isMe(r['other_user_id'] as String?) &&
             r['last_message_at'] != null)
         .take(_maxContacts)
         .toList();

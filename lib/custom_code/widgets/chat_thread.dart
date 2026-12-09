@@ -1223,6 +1223,8 @@ class _ChatThreadState extends State<ChatThread> {
         return isVideo ? '🎥 Video call' : '📞 Voice call';
       case 'gift_card':
         return '🎁 Schatz Gift Card';
+      case 'sticker':
+        return '🙂 Sticker';
       default:
         return m.content ?? '';
     }
@@ -3017,6 +3019,8 @@ class _MessageBubble extends StatelessWidget {
         return _videoBubble(context);
       case 'document':
         return _documentBubble(context);
+      case 'sticker':
+        return StickerImage(url: message.mediaUrl ?? '', size: 150);
       case 'voice_note':
         return custom_widgets.VoiceNoteBubble(
           width: 220,
@@ -3418,7 +3422,15 @@ class _MessageBubble extends StatelessWidget {
       barrierLabel: 'options',
       transitionDuration: const Duration(milliseconds: 150),
       pageBuilder: (dialogContext, anim1, anim2) {
-        return SafeArea(
+        // Tapping anywhere outside the menu closes it.
+        return Stack(children: [
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => Navigator.of(dialogContext).maybePop(),
+            ),
+          ),
+          SafeArea(
           child: Align(
             alignment: isOwn ? Alignment.bottomRight : Alignment.bottomLeft,
             child: Padding(
@@ -3461,7 +3473,8 @@ class _MessageBubble extends StatelessWidget {
               ),
             ),
           ),
-        );
+        ),
+        ]);
       },
     );
   }
@@ -3469,6 +3482,10 @@ class _MessageBubble extends StatelessWidget {
   Future<void> _setReaction(String emoji) async {
     if (message.id == null) return;
     final before = _myReactionNow.value[message.id!];
+    if ((before ?? '').isNotEmpty &&
+        await ReactionLock.isLocked(message.id!, currentUserId)) {
+      return;
+    }
     _setMyReactionNow(message.id!, emoji);
     try {
       await SupaFlow.client.from('message_reactions').upsert({
@@ -3484,6 +3501,7 @@ class _MessageBubble extends StatelessWidget {
 
   Future<void> _clearMyReaction() async {
     if (message.id == null) return;
+    if (await ReactionLock.isLocked(message.id!, currentUserId)) return;
     final before = _myReactionNow.value[message.id!];
     _setMyReactionNow(message.id!, '');
     try {
@@ -3584,10 +3602,14 @@ class _MessageBubble extends StatelessWidget {
             highlightToken: highlightToken,
             child: Container(
               margin: const EdgeInsets.symmetric(vertical: 3),
-              padding: EdgeInsets.all(isMedia ? 3 : 8),
+              padding: message.messageType == 'sticker'
+                  ? EdgeInsets.zero
+                  : EdgeInsets.all(isMedia ? 3 : 8),
               constraints: const BoxConstraints(maxWidth: 260),
               decoration: BoxDecoration(
-                color: isOwn ? ownBubbleColor : otherBubbleColor,
+                color: message.messageType == 'sticker'
+                    ? Colors.transparent
+                    : (isOwn ? ownBubbleColor : otherBubbleColor),
                 borderRadius: _radius,
               ),
               child: Column(
@@ -4944,3 +4966,49 @@ class _PhoneNumberActionSheetState extends State<_PhoneNumberActionSheet> {
 // boilerplate code using the `</>` button on the right!
 // Set your widget name, define your parameter, and then add the
 // boilerplate code using the `</>` button on the right!
+
+/// Public wrapper so other screens (chat preview, story share) show the same
+/// video frame as the chat, instead of a black box.
+class ChatVideoPreview extends StatelessWidget {
+  const ChatVideoPreview(
+      {super.key, required this.url, this.thumbnailUrl, this.durationSeconds});
+  final String url;
+  final String? thumbnailUrl;
+  final int? durationSeconds;
+  @override
+  Widget build(BuildContext context) => _VideoPreviewTile(
+        url: url,
+        thumbnailUrl: thumbnailUrl,
+        durationSeconds: durationSeconds,
+      );
+}
+
+/// A reaction can't be removed or changed once it is over 48 hours old.
+class ReactionLock {
+  static const Duration window = Duration(hours: 48);
+
+  static Future<bool> isLocked(String messageId, String userId) async {
+    try {
+      final row = await SupaFlow.client
+          .from('message_reactions')
+          .select('created_at')
+          .eq('message_id', messageId)
+          .eq('user_id', userId)
+          .maybeSingle();
+      final at = DateTime.tryParse('${row?['created_at'] ?? ''}');
+      if (at == null || DateTime.now().toUtc().difference(at.toUtc()) < window) {
+        return false;
+      }
+      final ctx = appNavigatorKey.currentContext;
+      if (ctx != null) {
+        ScaffoldMessenger.of(ctx)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(const SnackBar(
+              content: Text("Reactions can't be removed after 48 hours")));
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+}

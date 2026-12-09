@@ -1245,7 +1245,14 @@ class _GroupChatpageWidgetState extends State<GroupChatpageWidget> {
                                                                             0.0,
                                                                             0.0,
                                                                             8.0),
-                                                                    child:
+                                                                    child: Row(
+                                                                      mainAxisSize: MainAxisSize.min,
+                                                                      children: [
+                                                                        custom_widgets.StickerButton(
+                                                                          conversationId: widget.groupConversationId ?? '',
+                                                                          senderId: currentUserUid,
+                                                                        ),
+                                                                        const SizedBox(width: 14.0),
                                                                         InkWell(
                                                                       splashColor:
                                                                           Colors
@@ -1277,6 +1284,8 @@ class _GroupChatpageWidgetState extends State<GroupChatpageWidget> {
                                                                         size:
                                                                             26.0,
                                                                       ),
+                                                                    ),
+                                                                      ],
                                                                     ),
                                                                   ),
                                                                 if (() {

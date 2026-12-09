@@ -88,9 +88,13 @@ class _LisOfBlockedUsersWidgetState extends State<LisOfBlockedUsersWidget> {
                 },
               ),
               title: Text(
-                FFLocalizations.of(context).getText(
-                  'zfc3hf0t' /* Blocked Users */,
-                ),
+                _model.blockedUsersLists.isEmpty
+                    ? FFLocalizations.of(context).getText(
+                        'zfc3hf0t' /* Blocked Users */,
+                      )
+                    : '${FFLocalizations.of(context).getText(
+                        'zfc3hf0t' /* Blocked Users */,
+                      )} (${_model.blockedUsersLists.length})',
                 style: FlutterFlowTheme.of(context).headlineMedium.override(
                       font: GoogleFonts.plusJakartaSans(
                         fontWeight: FlutterFlowTheme.of(context)
@@ -414,7 +418,7 @@ class _LisOfBlockedUsersWidgetState extends State<LisOfBlockedUsersWidget> {
                                                     valueOrDefault<String>(
                                                       blockedUsersItem
                                                           .phoneNumber,
-                                                      '+49 647 23840172',
+                                                      '',
                                                     ),
                                                     style: FlutterFlowTheme.of(
                                                             context)

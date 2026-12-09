@@ -42,6 +42,8 @@ class HomePageWidget extends StatefulWidget {
   State<HomePageWidget> createState() => _HomePageWidgetState();
 }
 
+List<ProfilesRow>? _settingsProfileCache;
+
 class _HomePageWidgetState extends State<HomePageWidget>
     with TickerProviderStateMixin {
   late HomePageModel _model;
@@ -6280,294 +6282,13 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                 );
                                                               },
                                                             ),
-                                                          if (functions
-                                                              .hasHiddenStories(
-                                                                  FFAppState()
-                                                                      .hiddenList
-                                                                      .toList()))
-                                                            Padding(
-                                                              padding:
-                                                                  EdgeInsetsDirectional
-                                                                      .fromSTEB(
-                                                                          0.0,
-                                                                          0.0,
-                                                                          0.0,
-                                                                          20.0),
-                                                              child: Row(
-                                                                mainAxisSize:
-                                                                    MainAxisSize
-                                                                        .max,
-                                                                mainAxisAlignment:
-                                                                    MainAxisAlignment
-                                                                        .spaceBetween,
-                                                                crossAxisAlignment:
-                                                                    CrossAxisAlignment
-                                                                        .end,
-                                                                children: [
-                                                                  Padding(
-                                                                    padding: EdgeInsetsDirectional
-                                                                        .fromSTEB(
-                                                                            0.0,
-                                                                            40.0,
-                                                                            0.0,
-                                                                            8.0),
-                                                                    child: Text(
-                                                                      FFLocalizations.of(
-                                                                              context)
-                                                                          .getText(
-                                                                        'ps6788uw' /* Hidden stories */,
-                                                                      ),
-                                                                      style: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .bodyMedium
-                                                                          .override(
-                                                                            font:
-                                                                                GoogleFonts.plusJakartaSans(
-                                                                              fontWeight: FontWeight.w600,
-                                                                              fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                            ),
-                                                                            color:
-                                                                                FlutterFlowTheme.of(context).secondaryText,
-                                                                            letterSpacing:
-                                                                                0.0,
-                                                                            fontWeight:
-                                                                                FontWeight.w600,
-                                                                            fontStyle:
-                                                                                FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                          ),
-                                                                    ),
-                                                                  ),
-                                                                  Row(
-                                                                    mainAxisSize:
-                                                                        MainAxisSize
-                                                                            .max,
-                                                                    children: [
-                                                                      if (_model
-                                                                              .showHiddenStories ==
-                                                                          false)
-                                                                        InkWell(
-                                                                          splashColor:
-                                                                              Colors.transparent,
-                                                                          focusColor:
-                                                                              Colors.transparent,
-                                                                          hoverColor:
-                                                                              Colors.transparent,
-                                                                          highlightColor:
-                                                                              Colors.transparent,
-                                                                          onTap:
-                                                                              () async {
-                                                                            _model.showHiddenStories =
-                                                                                true;
-                                                                            safeSetState(() {});
-                                                                          },
-                                                                          child:
-                                                                              Icon(
-                                                                            Icons.keyboard_arrow_down,
-                                                                            color:
-                                                                                FlutterFlowTheme.of(context).primaryText,
-                                                                            size:
-                                                                                24.0,
-                                                                          ),
-                                                                        ),
-                                                                      if (_model
-                                                                              .showHiddenStories ==
-                                                                          true)
-                                                                        InkWell(
-                                                                          splashColor:
-                                                                              Colors.transparent,
-                                                                          focusColor:
-                                                                              Colors.transparent,
-                                                                          hoverColor:
-                                                                              Colors.transparent,
-                                                                          highlightColor:
-                                                                              Colors.transparent,
-                                                                          onTap:
-                                                                              () async {
-                                                                            _model.showHiddenStories =
-                                                                                false;
-                                                                            safeSetState(() {});
-                                                                          },
-                                                                          child:
-                                                                              Icon(
-                                                                            Icons.keyboard_arrow_up,
-                                                                            color:
-                                                                                FlutterFlowTheme.of(context).primaryText,
-                                                                            size:
-                                                                                24.0,
-                                                                          ),
-                                                                        ),
-                                                                    ],
-                                                                  ),
-                                                                ],
-                                                              ),
-                                                            ),
-                                                          Builder(
-                                                            builder: (context) {
-                                                              final hiddenList =
-                                                                  FFAppState()
-                                                                      .hiddenList
-                                                                      .toList();
-
-                                                              return ListView
-                                                                  .builder(
-                                                                padding:
-                                                                    EdgeInsets
-                                                                        .zero,
-                                                                shrinkWrap:
-                                                                    true,
-                                                                scrollDirection:
-                                                                    Axis.vertical,
-                                                                itemCount:
-                                                                    hiddenList
-                                                                        .length,
-                                                                itemBuilder:
-                                                                    (context,
-                                                                        hiddenListIndex) {
-                                                                  final hiddenListItem =
-                                                                      hiddenList[
-                                                                          hiddenListIndex];
-                                                                  return Visibility(
-                                                                    visible:
-                                                                        _model.showHiddenStories ==
-                                                                            true,
-                                                                    child:
-                                                                        Padding(
-                                                                      padding: EdgeInsetsDirectional.fromSTEB(
-                                                                          4.0,
-                                                                          0.0,
-                                                                          0.0,
-                                                                          20.0),
-                                                                      child:
-                                                                          Row(
-                                                                        mainAxisSize:
-                                                                            MainAxisSize.max,
-                                                                        mainAxisAlignment:
-                                                                            MainAxisAlignment.spaceBetween,
-                                                                        children: [
-                                                                          Row(
-                                                                            mainAxisSize:
-                                                                                MainAxisSize.max,
-                                                                            children: [
-                                                                              Container(
-                                                                                width: 60.0,
-                                                                                height: 60.0,
-                                                                                decoration: BoxDecoration(
-                                                                                  image: DecorationImage(
-                                                                                    fit: BoxFit.cover,
-                                                                                    image: cachedNetworkImage(
-                                                                                      valueOrDefault<String>(
-                                                                                        '${hiddenListItem.avatarUrl}',
-                                                                                        'https://plus.unsplash.com/premium_photo-1689551670902-19b441a6afde?q=80&w=387&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-                                                                                      ),
-                                                                                    ).image,
-                                                                                  ),
-                                                                                  boxShadow: [
-                                                                                    BoxShadow(
-                                                                                      blurRadius: 0.0,
-                                                                                      color: FlutterFlowTheme.of(context).alternate,
-                                                                                      offset: Offset(
-                                                                                        0.0,
-                                                                                        0.0,
-                                                                                      ),
-                                                                                      spreadRadius: 2.0,
-                                                                                    )
-                                                                                  ],
-                                                                                  gradient: LinearGradient(
-                                                                                    colors: [
-                                                                                      FlutterFlowTheme.of(context).primary,
-                                                                                      FlutterFlowTheme.of(context).secondary
-                                                                                    ],
-                                                                                    stops: [
-                                                                                      0.0,
-                                                                                      1.0
-                                                                                    ],
-                                                                                    begin: AlignmentDirectional(0.0, -1.0),
-                                                                                    end: AlignmentDirectional(0, 1.0),
-                                                                                  ),
-                                                                                  shape: BoxShape.circle,
-                                                                                  border: Border.all(
-                                                                                    color: FlutterFlowTheme.of(context).secondaryBackground,
-                                                                                    width: 2.0,
-                                                                                  ),
-                                                                                ),
-                                                                              ),
-                                                                              Padding(
-                                                                                padding: EdgeInsetsDirectional.fromSTEB(15.0, 0.0, 0.0, 0.0),
-                                                                                child: Column(
-                                                                                  mainAxisSize: MainAxisSize.max,
-                                                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                                                  children: [
-                                                                                    Padding(
-                                                                                      padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 5.0),
-                                                                                      child: Text(
-                                                                                        valueOrDefault<String>(
-                                                                                          hiddenListItem.fullName,
-                                                                                          'SchatzApp user',
-                                                                                        ),
-                                                                                        style: FlutterFlowTheme.of(context).bodyMedium.override(
-                                                                                              font: GoogleFonts.plusJakartaSans(
-                                                                                                fontWeight: FontWeight.bold,
-                                                                                                fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                                              ),
-                                                                                              letterSpacing: 0.0,
-                                                                                              fontWeight: FontWeight.bold,
-                                                                                              fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                                            ),
-                                                                                      ),
-                                                                                    ),
-                                                                                    Text(
-                                                                                      FFLocalizations.of(context).getText(
-                                                                                        'tx7hrw4u' /* Hidden */,
-                                                                                      ),
-                                                                                      style: FlutterFlowTheme.of(context).bodyMedium.override(
-                                                                                            font: GoogleFonts.plusJakartaSans(
-                                                                                              fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
-                                                                                              fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                                            ),
-                                                                                            color: FlutterFlowTheme.of(context).secondaryText,
-                                                                                            letterSpacing: 0.0,
-                                                                                            fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
-                                                                                            fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                                          ),
-                                                                                    ),
-                                                                                  ],
-                                                                                ),
-                                                                              ),
-                                                                            ],
-                                                                          ),
-                                                                          FlutterFlowIconButton(
-                                                                            borderRadius:
-                                                                                8.0,
-                                                                            buttonSize:
-                                                                                40.0,
-                                                                            icon:
-                                                                                Icon(
-                                                                              Icons.close,
-                                                                              color: Color(0xFFEF3939),
-                                                                              size: 24.0,
-                                                                            ),
-                                                                            onPressed:
-                                                                                () async {
-                                                                              await actions.unhideStatusFrom(
-                                                                                currentUserUid,
-                                                                                hiddenListItem.id,
-                                                                              );
-                                                                              _model.refreshedHiddenResult = await actions.getHiddenFromList(
-                                                                                currentUserUid,
-                                                                              );
-                                                                              FFAppState().hiddenList = _model.refreshedHiddenResult!.toList().cast<HiddenPersonStruct>();
-                                                                              safeSetState(() {});
-
-                                                                              safeSetState(() {});
-                                                                            },
-                                                                          ),
-                                                                        ],
-                                                                      ),
-                                                                    ),
-                                                                  );
-                                                                },
-                                                              );
-                                                            },
+                                                          custom_widgets
+                                                              .HiddenStoriesSection(
+                                                            currentUserId:
+                                                                currentUserUid,
+                                                            isActive: _model
+                                                                    .tabBarCurrentIndex1 ==
+                                                                3,
                                                           ),
                                                         ],
                                                       ),
@@ -6638,13 +6359,20 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                         0.0, 30.0, 0.0, 30.0),
                                                 child: FutureBuilder<
                                                     List<ProfilesRow>>(
+                                                  // Shows the last known profile at
+                                                  // once; fresh data replaces it.
+                                                  initialData:
+                                                      _settingsProfileCache,
                                                   future: ProfilesTable()
                                                       .querySingleRow(
                                                     queryFn: (q) => q.eqOrNull(
                                                       'id',
                                                       currentUserUid,
                                                     ),
-                                                  ),
+                                                  )
+                                                      .then((r) =>
+                                                          _settingsProfileCache =
+                                                              r),
                                                   builder: (context, snapshot) {
                                                     // Customize what your widget looks like when it's loading.
                                                     if (!snapshot.hasData) {
@@ -6758,7 +6486,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                   String>(
                                                                 rowProfilesRow
                                                                     ?.phoneNumber,
-                                                                '+ 49 350 43848329',
+                                                                '',
                                                               ),
                                                               style: FlutterFlowTheme
                                                                       .of(context)

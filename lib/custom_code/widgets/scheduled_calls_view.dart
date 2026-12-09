@@ -867,7 +867,7 @@ class _ScheduleSheetState extends State<_ScheduleSheet> {
             height: 44,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: on ? _kPurple : Colors.white,
+              color: on ? _kPurple : AppPalette.surface,
               borderRadius: BorderRadius.circular(30),
               border:
                   Border.all(color: on ? _kPurple : AppPalette.c(0xFFE3DCEC)),

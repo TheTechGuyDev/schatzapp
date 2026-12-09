@@ -9,6 +9,7 @@ import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
 import 'app_tr.dart';
+import 'app_palette.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -194,18 +195,23 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
         final rows = await SupaFlow.client
             .from('contacts')
             .select(
-                'contact_user_id, profiles!contacts_contact_user_id_fkey(full_name, avatar_url)')
+                'contact_user_id, saved_name, profiles!contacts_contact_user_id_fkey(full_name, avatar_url)')
             .eq('owner_id', widget.currentUserId)
             .not('contact_user_id', 'is', null);
 
-        _friends = rows
-            .where((row) => row['profiles'] != null)
-            .map((row) => {
-                  'id': row['contact_user_id'] as String,
-                  'fullName': (row['profiles']['full_name'] as String?) ?? '',
-                  'avatarUrl': (row['profiles']['avatar_url'] as String?) ?? '',
-                })
-            .toList();
+        final seen = <String>{};
+        _friends = [
+          for (final row in rows)
+            if (row['profiles'] != null &&
+                seen.add(row['contact_user_id'] as String))
+              {
+                'id': row['contact_user_id'] as String,
+                'fullName': ((row['saved_name'] as String?) ?? '').trim().isNotEmpty
+                    ? (row['saved_name'] as String).trim()
+                    : (row['profiles']['full_name'] as String?) ?? '',
+                'avatarUrl': (row['profiles']['avatar_url'] as String?) ?? '',
+              }
+        ];
       } catch (_) {
         _friends = [];
       }
@@ -231,9 +237,9 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
 
             return Container(
               height: MediaQuery.sizeOf(context).height * 0.7,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              decoration: BoxDecoration(
+                color: AppPalette.surface,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
               ),
               child: Column(
                 children: [
@@ -242,7 +248,7 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.black12,
+                      color: AppPalette.black12,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -250,15 +256,17 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                     child: Container(
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF0F0F0),
+                        color: AppPalette.c(0xFFF0F0F0),
                         borderRadius: BorderRadius.circular(24),
                       ),
                       child: TextField(
                         onChanged: (value) =>
                             setModalState(() => searchQuery = value),
+                        style: TextStyle(color: AppPalette.ink),
                         decoration: InputDecoration(
                           hintText: tr('Search viewer...'),
-                          prefixIcon: Icon(Icons.search),
+                          hintStyle: TextStyle(color: AppPalette.black45),
+                          prefixIcon: Icon(Icons.search, color: AppPalette.black54),
                           border: InputBorder.none,
                           contentPadding: EdgeInsets.symmetric(
                               vertical: 12, horizontal: 16),
@@ -270,7 +278,9 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
                     child: _friendsLoading
                         ? const Center(child: CircularProgressIndicator())
                         : filtered.isEmpty
-                            ? Center(child: Text(tr('No friends found')))
+                            ? Center(
+                                child: Text(tr('No friends found'),
+                                    style: TextStyle(color: AppPalette.black54)))
                             : ListView.builder(
                                 padding:
                                     const EdgeInsets.symmetric(horizontal: 8),
@@ -288,12 +298,15 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
                                           ? cachedNetworkImageProvider(friend['avatarUrl'])
                                           : null,
                                     ),
-                                    title: Text(friend['fullName']),
+                                    title: Text(friend['fullName'],
+                                        style: TextStyle(
+                                            color: AppPalette.ink,
+                                            fontWeight: FontWeight.w600)),
                                     trailing: selected
                                         ? const Icon(Icons.check_circle,
                                             color: Color(0xFF935CCC))
-                                        : const Icon(Icons.circle_outlined,
-                                            color: Colors.black26),
+                                        : Icon(Icons.circle_outlined,
+                                            color: AppPalette.black26),
                                     onTap: () {
                                       setModalState(() {
                                         if (selected) {

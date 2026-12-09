@@ -87,7 +87,7 @@ class _AddbyuserNameWidgetState extends State<AddbyuserNameWidget> {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8.0),
                     child: Image.asset(
-                      'assets/images/WhatsApp_Image_2026-08-17_at_6.31.05_PM-removebg-preview.png',
+                      'assets/images/WhatsApp_Image_2026-08-20_at_6.28.58_PM-removebg-preview.png',
                       width: 35.0,
                       height: 35.0,
                       fit: BoxFit.cover,

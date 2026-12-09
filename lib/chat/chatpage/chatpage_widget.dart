@@ -317,7 +317,11 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                 child: Container(
                                                   width: 50.0,
                                                   height: 50.0,
-                                                  child: custom_widgets
+                                                  child: widget.otherUserId ==
+                                                          currentUserUid
+                                                      ? custom_widgets.MySpace
+                                                          .avatar(25)
+                                                      : custom_widgets
                                                       .UserAvatarWidget(
                                                     width: 50.0,
                                                     height: 50.0,
@@ -338,6 +342,8 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                               ),
                                             ),
                                             if (!_presenceHidden &&
+                                                widget.otherUserId !=
+                                                    currentUserUid &&
                                                 custom_widgets.PresenceStore.isOnline(widget.otherUserId))
                                               Container(
                                                 width: 13.0,
@@ -398,7 +404,11 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                   CrossAxisAlignment.start,
                                               children: [
                                                 Text(
-                                                  valueOrDefault<String>(
+                                                  widget.otherUserId ==
+                                                          currentUserUid
+                                                      ? custom_widgets
+                                                          .MySpace.name
+                                                      : valueOrDefault<String>(
                                                     widget.displayName,
                                                     'SchatzApp user',
                                                   ),
@@ -414,7 +424,9 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                         .primaryText,
                                                   ),
                                                 ),
-                                                if (!_presenceHidden) ...[
+                                                if (!_presenceHidden &&
+                                                    widget.otherUserId !=
+                                                        currentUserUid) ...[
                                                   const SizedBox(height: 3),
                                                   Text(
                                                     custom_widgets.PresenceStore.isOnline(widget.otherUserId)
@@ -450,7 +462,8 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                   child: Row(
                                     mainAxisSize: MainAxisSize.max,
                                     children: [
-                                      if (_model.isPrivateLocked == false)
+                                      if (_model.isPrivateLocked == false &&
+                                          widget.otherUserId != currentUserUid)
                                         FlutterFlowIconButton(
                                           borderRadius: 8.0,
                                           buttonSize: 40.0,
@@ -537,7 +550,8 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                             safeSetState(() {});
                                           },
                                         ),
-                                      if (_model.isPrivateLocked == false)
+                                      if (_model.isPrivateLocked == false &&
+                                          widget.otherUserId != currentUserUid)
                                         FlutterFlowIconButton(
                                           borderRadius: 8.0,
                                           buttonSize: 40.0,
@@ -1397,7 +1411,22 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                                         0.0,
                                                                         0.0,
                                                                         10.0),
-                                                            child: InkWell(
+                                                            child: Row(
+                                                              mainAxisSize:
+                                                                  MainAxisSize
+                                                                      .min,
+                                                              children: [
+                                                                custom_widgets
+                                                                    .StickerButton(
+                                                                  conversationId:
+                                                                      widget.conversationId ?? '',
+                                                                  senderId:
+                                                                      currentUserUid,
+                                                                ),
+                                                                const SizedBox(
+                                                                    width:
+                                                                        14.0),
+                                                                InkWell(
                                                               splashColor: Colors
                                                                   .transparent,
                                                               focusColor: Colors
@@ -1422,6 +1451,8 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                                     .primaryText,
                                                                 size: 26.0,
                                                               ),
+                                                            ),
+                                                              ],
                                                             ),
                                                           ),
                                                         if (() {

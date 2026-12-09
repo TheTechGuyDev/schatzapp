@@ -769,6 +769,9 @@ class _DataWidgetState extends State<DataWidget> {
                                   _model.textController?.text =
                                       FFAppState().recentContactSelectedPhone;
                                 });
+                                // Find the network straight away.
+                                EasyDebounce.cancel('_model.textController');
+                                await _onPhoneChanged();
                               },
                             ),
                           ),

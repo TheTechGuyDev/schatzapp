@@ -122,6 +122,26 @@ class _NotificationsViewState extends State<NotificationsView> {
     return '${t.day}/${t.month}/${t.year}';
   }
 
+  /// Opens the poster's stories (from the first one not seen yet).
+  void _openStory(String? userId) {
+    if (userId == null || userId.isEmpty) return;
+    final list = FFAppState().friendsStoriesList;
+    final i = list.indexWhere((g) => g.userId == userId && g.items.isNotEmpty);
+    if (i < 0) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('This story is no longer available.')));
+      return;
+    }
+    context.pushNamed(
+      'users_story',
+      queryParameters: {
+        'groupIndex': serializeParam(i, ParamType.int),
+        'currentUserId': serializeParam(
+            SupaFlow.client.auth.currentUser?.id, ParamType.String),
+      }.withoutNulls,
+    );
+  }
+
   Widget _leading(Map<String, dynamic> n) {
     final type = n['type'];
     final from = n['from_user_id']?.toString();
@@ -222,10 +242,13 @@ class _NotificationsViewState extends State<NotificationsView> {
     } else if (type == 'friend_accepted') {
       body = 'accepted your friend request';
     } else if (type == 'new_story') {
-      body = 'posted a new story';
+      body = 'added a new story. Tap to view.';
     }
     return InkWell(
-      onTap: () => _markRead(n),
+      onTap: () {
+        _markRead(n);
+        if (type == 'new_story') _openStory(n['from_user_id']?.toString());
+      },
       child: Container(
         color: unread ? _purple.withOpacity(0.06) : Colors.transparent,
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),

@@ -36,6 +36,7 @@ class _Profile3dotsWidgetState extends State<Profile3dotsWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => Profile3dotsModel());
+    custom_widgets.ChatExtras.prefetchShare(widget.otherUserId ?? '');
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
@@ -80,9 +81,11 @@ class _Profile3dotsWidgetState extends State<Profile3dotsWidget> {
                             onTap: () async {
                               final host =
                                   appNavigatorKey.currentContext ?? context;
+                              // Share first (straight from the tap), then close.
+                              final share = custom_widgets.ChatExtras
+                                  .shareProfile(host, widget.otherUserId ?? '');
                               Navigator.of(context).maybePop();
-                              await custom_widgets.ChatExtras.shareProfile(
-                                  host, widget.otherUserId ?? '');
+                              await share;
                             },
                             child: Row(
                               mainAxisSize: MainAxisSize.max,
@@ -136,7 +139,15 @@ class _Profile3dotsWidgetState extends State<Profile3dotsWidget> {
               children: [
                 Padding(
                   padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 10.0),
-                  child: Row(
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () async {
+                      final host = appNavigatorKey.currentContext ?? context;
+                      Navigator.of(context).maybePop();
+                      await custom_widgets.ChatExtras.blockContact(
+                          host, widget.otherUserId ?? '', widget.contactName ?? '');
+                    },
+                    child: Row(
                     mainAxisSize: MainAxisSize.max,
                     children: [
                       Icon(
@@ -170,7 +181,7 @@ class _Profile3dotsWidgetState extends State<Profile3dotsWidget> {
                         ),
                       ),
                     ],
-                  ),
+                  )),
                 ),
                 Divider(
                   thickness: 1.0,
@@ -184,7 +195,15 @@ class _Profile3dotsWidgetState extends State<Profile3dotsWidget> {
               children: [
                 Padding(
                   padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 10.0),
-                  child: Row(
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () async {
+                      final host = appNavigatorKey.currentContext ?? context;
+                      Navigator.of(context).maybePop();
+                      await custom_widgets.ChatExtras.reportContact(
+                          host, widget.otherUserId ?? '', widget.contactName ?? '');
+                    },
+                    child: Row(
                     mainAxisSize: MainAxisSize.max,
                     children: [
                       Icon(
@@ -218,7 +237,7 @@ class _Profile3dotsWidgetState extends State<Profile3dotsWidget> {
                         ),
                       ),
                     ],
-                  ),
+                  )),
                 ),
                 Divider(
                   thickness: 1.0,

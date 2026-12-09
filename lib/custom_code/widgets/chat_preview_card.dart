@@ -43,6 +43,7 @@ class ChatPreviewCard extends StatefulWidget {
     required this.onOpenChat,
     required this.onChanged,
     this.onPinLocal,
+    this.onArchiveLocal,
   });
 
   final double? width;
@@ -61,6 +62,7 @@ class ChatPreviewCard extends StatefulWidget {
 
   /// Shows the pin change in the list straight away (before the server).
   final void Function(bool pin)? onPinLocal;
+  final void Function(bool archive)? onArchiveLocal;
 
   @override
   State<ChatPreviewCard> createState() => _ChatPreviewCardState();
@@ -91,7 +93,7 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
 
   // Only the newest messages are shown, so the preview can never scroll
   // through a whole long chat.
-  static const int _previewMessageLimit = 25;
+  static const int _previewMessageLimit = 12;
   final GlobalKey _captureKey = GlobalKey();
   bool _busy = false;
   bool _iBlocked = false;
@@ -153,6 +155,8 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
 
   Future<void> _toggleArchive() async {
     final onChanged = widget.onChanged;
+    // Moves at once; the server catches up in the background.
+    widget.onArchiveLocal?.call(!widget.isArchived);
     if (mounted) Navigator.pop(context);
     await SupaFlow.client
         .from('conversation_participants')
@@ -281,13 +285,14 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
       case 'video':
         return ClipRRect(
           borderRadius: BorderRadius.circular(12),
-          child: Container(
+          child: SizedBox(
             width: 170,
             height: 150,
-            color: Colors.black,
-            alignment: Alignment.center,
-            child: const Icon(Icons.play_circle_fill,
-                color: Colors.white, size: 40),
+            child: ChatVideoPreview(
+              url: m.mediaUrl ?? '',
+              thumbnailUrl: m.thumbnailUrl,
+              durationSeconds: m.mediaDurationSeconds,
+            ),
           ),
         );
       case 'gift_card':
@@ -540,7 +545,7 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
           style: TextStyle(
               fontSize: 48,
               fontWeight: FontWeight.w800,
-              color: AppPalette.c(0xFF1B1230))),
+              color: const Color(0xFF1B1230))),
       textDirection: ui.TextDirection.ltr,
       maxLines: 1,
       ellipsis: '...',

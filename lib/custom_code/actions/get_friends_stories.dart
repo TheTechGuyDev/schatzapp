@@ -15,6 +15,13 @@ import 'dart:math';
 Future<List<StoryGroupStruct>> getFriendsStories(
   String currentUserId,
   bool? privateMode,
+) async =>
+    _friendsStoriesImpl(currentUserId, privateMode, false);
+
+Future<List<StoryGroupStruct>> _friendsStoriesImpl(
+  String currentUserId,
+  bool? privateMode,
+  bool _onlyHiddenStories,
 ) async {
   final addedByMeRows = await SupaFlow.client
       .from('contacts')
@@ -76,7 +83,11 @@ Future<List<StoryGroupStruct>> getFriendsStories(
         .eq('user_id', currentUserId);
     final hidden =
         (hiddenRows as List).map((r) => r['hidden_user_id'] as String).toSet();
-    friendIds.removeWhere(hidden.contains);
+    if (_onlyHiddenStories) {
+      friendIds.retainWhere(hidden.contains);
+    } else {
+      friendIds.removeWhere(hidden.contains);
+    }
   } catch (_) {}
 
   if (friendIds.isEmpty) return [];
@@ -297,3 +308,9 @@ Future<List<StoryGroupStruct>> getFriendsStories(
 // and then add the boilerplate code using the `</>` button on the right!
 // Set your action name, define your arguments and return parameter,
 // and then add the boilerplate code using the `</>` button on the right!
+
+/// Stories of the people I chose to hide (story "..." > Hide), for the
+/// "Hidden stories" section. Same rules as the normal list otherwise.
+Future<List<StoryGroupStruct>> getHiddenStoryGroups(String currentUserId) async {
+  return _friendsStoriesImpl(currentUserId, false, true);
+}

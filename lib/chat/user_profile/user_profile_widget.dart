@@ -65,10 +65,16 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
       _model.saveGallery = cached['save'] as bool? ?? true;
       _model.switchValue = _model.saveGallery;
       _model.settingsLoaded = true;
+      _model.mutualPhone = (cached['phone'] as String?) ?? _model.mutualPhone;
     }
 
     // On page load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
+      // Phone, name and stats all start at once.
+      final phoneF = actions.getMutualPhone(
+        currentUserUid,
+        widget.otherUserId!,
+      );
       // Name and stats load together.
       final nameF = actions.getResolvedDisplayName(
         currentUserUid,
@@ -82,6 +88,8 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
       _model.resolvedName = _model.resolvedNameResult!;
       _model.profileStatsResult = await statsF;
       _model.profileStats = _model.profileStatsResult;
+      _model.phoneResult = await phoneF;
+      _model.mutualPhone = _model.phoneResult!;
       safeSetState(() {});
       // Lock state first, so nothing private flashes on screen.
       final convId = _model.profileStats?.conversationId ?? '';
@@ -119,11 +127,10 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
       );
       _model.isPrivateLocked = _model.lockResult!;
       safeSetState(() {});
-      _model.phoneResult = await actions.getMutualPhone(
-        currentUserUid,
-        widget.otherUserId!,
-      );
-      _model.mutualPhone = _model.phoneResult!;
+      _userProfileCache[widget.otherUserId ?? ''] = {
+        ...?_userProfileCache[widget.otherUserId ?? ''],
+        'phone': _model.mutualPhone,
+      };
       safeSetState(() {});
       if (_model.profileStats?.conversationId != null &&
           _model.profileStats?.conversationId != '') {
@@ -2797,6 +2804,9 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                             ),
                             child: Builder(
                               builder: (context) {
+                                if (widget.otherUserId == currentUserUid) {
+                                  return custom_widgets.MySpace.avatar(75);
+                                }
                                 if (stackProfilesRow?.avatarUrl != null &&
                                     stackProfilesRow?.avatarUrl != '') {
                                   return Container(

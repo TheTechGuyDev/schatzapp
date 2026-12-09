@@ -23,7 +23,7 @@ export '/custom_code/widgets/share_to_contact.dart' show ShareToContact;
 export '/custom_code/widgets/story_draft_image_row.dart'
     show StoryDraftImageRow, paintFirstFrame;
 export '/custom_code/widgets/tag_friends_picker.dart' show TagFriendsPicker;
-export '/custom_code/widgets/chat_thread.dart' show ChatThread;
+export '/custom_code/widgets/chat_thread.dart' show ChatThread, ChatVideoPreview, ReactionLock;
 export '/custom_code/widgets/web_chat_image_send_sheet.dart'
     show WebChatImageSendSheet;
 export '/custom_code/widgets/chat_list_panel.dart' show ChatListPanel;
@@ -154,3 +154,7 @@ export 'app_palette.dart' show AppPalette, AppPaletteScope, kOnMediaTextShadows;
 export '/custom_code/widgets/group_media_restrict.dart' show GroupMediaRestrict, GroupRestrictGuard, showGroupMoreSheet;
 export '/custom_code/widgets/wallet_notifications.dart' show WalletNotifications, WalletNotificationBell, WalletNotificationsPage;
 export '/custom_code/widgets/reaction_alerts.dart' show ReactionAlerts, ReactionAlert;
+export '/custom_code/widgets/stickers.dart' show Stickers, StickerImage, StickerButton, showStickerPicker;
+export '/custom_code/widgets/hidden_stories_section.dart' show HiddenStoriesSection;
+export '/custom_code/widgets/my_space.dart' show MySpace, MySpaceTile;
+export '/custom_code/widgets/contacts_list_widget.dart' show dedupeContacts, phoneKey;

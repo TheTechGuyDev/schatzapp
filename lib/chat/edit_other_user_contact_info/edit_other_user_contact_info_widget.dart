@@ -46,10 +46,16 @@ class _EditOtherUserContactInfoWidgetState
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(
-          0.0, MediaQuery.sizeOf(context).height * 0.16, 0.0, 0.0),
-      child: Container(
+    return Column(
+      children: [
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => Navigator.of(context).maybePop(),
+          child: SizedBox(
+              width: double.infinity,
+              height: MediaQuery.sizeOf(context).height * 0.16),
+        ),
+        Expanded(child: Container(
         height: double.infinity,
         decoration: BoxDecoration(
           color: FlutterFlowTheme.of(context).secondaryBackground,
@@ -71,7 +77,8 @@ class _EditOtherUserContactInfoWidgetState
             ),
           ),
         ),
-      ),
+      )),
+      ],
     );
   }
 }

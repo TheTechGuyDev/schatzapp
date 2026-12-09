@@ -50,18 +50,30 @@ class _HideFromPickerState extends State<HideFromPicker> {
     final rows = await SupaFlow.client
         .from('contacts')
         .select(
-            'contact_user_id, profiles!contacts_contact_user_id_fkey(full_name, avatar_url)')
+            'contact_user_id, saved_name, profiles!contacts_contact_user_id_fkey(full_name, avatar_url)')
         .eq('owner_id', widget.currentUserId)
         .not('contact_user_id', 'is', null);
 
-    final friends = rows
-        .where((row) => row['profiles'] != null)
-        .map((row) => {
-              'id': row['contact_user_id'] as String,
-              'fullName': (row['profiles']['full_name'] as String?) ?? '',
-              'avatarUrl': (row['profiles']['avatar_url'] as String?) ?? '',
-            })
-        .toList();
+    // One row per person (the same person can be saved twice, e.g. as
+    // 090... and 23490...). Prefer the name I saved them under.
+    final seen = <String>{};
+    final friends = <Map<String, dynamic>>[];
+    for (final row in rows) {
+      if (row['profiles'] == null) continue;
+      final id = row['contact_user_id'] as String;
+      if (!seen.add(id)) continue;
+      final saved = ((row['saved_name'] as String?) ?? '').trim();
+      friends.add({
+        'id': id,
+        'fullName': saved.isNotEmpty
+            ? saved
+            : (row['profiles']['full_name'] as String?) ?? '',
+        'avatarUrl': (row['profiles']['avatar_url'] as String?) ?? '',
+      });
+    }
+    friends.sort((a, b) => (a['fullName'] as String)
+        .toLowerCase()
+        .compareTo((b['fullName'] as String).toLowerCase()));
 
     final hiddenList = await getHiddenFromList(widget.currentUserId);
 
@@ -131,7 +143,7 @@ class _HideFromPickerState extends State<HideFromPicker> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(tr('Hide status from'),
+                  Text(tr('Hide story from'),
                       style:
                           TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                   InkWell(
