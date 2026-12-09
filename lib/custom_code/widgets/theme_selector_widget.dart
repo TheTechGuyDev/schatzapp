@@ -107,9 +107,8 @@ class _ThemeSelectorWidgetState extends State<ThemeSelectorWidget> {
     final overlay = Overlay.of(context);
     late OverlayEntry entry;
     entry = OverlayEntry(
-      // Shown at the top so it never covers the theme sheet.
       builder: (context) => Positioned(
-        top: MediaQuery.of(context).padding.top + 16,
+        bottom: 110,
         left: 40,
         right: 40,
         child: Material(
@@ -117,7 +116,10 @@ class _ThemeSelectorWidgetState extends State<ThemeSelectorWidget> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(
-              color: AppPalette.black87,
+              // Dark mode: purple, so it stands out on the dark sheet.
+              color: AppPalette.dark
+                  ? const Color(0xFF935CCC)
+                  : const Color(0xDD000000),
               borderRadius: BorderRadius.circular(24),
             ),
             alignment: Alignment.center,

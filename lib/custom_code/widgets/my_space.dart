@@ -65,13 +65,54 @@ class MySpace {
     return ok;
   }
 
+  static String? _cachedId;
+
+  /// The chat with yourself: the existing one, or a new one.
+  static Future<String?> _conversationId() async {
+    if (_cachedId != null) return _cachedId;
+    final me = currentUserUid;
+    // 1. An existing chat with yourself.
+    try {
+      final row = await SupaFlow.client
+          .from('conversations')
+          .select('id')
+          .eq('user_a_id', me)
+          .eq('user_b_id', me)
+          .limit(1)
+          .maybeSingle();
+      final id = row?['id']?.toString();
+      if (id != null && id.isNotEmpty) return _cachedId = id;
+    } catch (_) {}
+    // 2. Find or create it on the server (SQL 031).
+    try {
+      final id = await SupaFlow.client.rpc('my_space_conversation');
+      if (id != null && '$id'.isNotEmpty) return _cachedId = '$id';
+    } catch (e) {
+      debugPrint('my_space_conversation failed: $e');
+    }
+    // 3. The usual chat opener.
+    try {
+      final id = await findOrCreateConversation(me, me);
+      if (id.isNotEmpty) return _cachedId = id;
+    } catch (e) {
+      debugPrint('My Space open failed: $e');
+    }
+    return null;
+  }
+
   /// Opens My Space (asks for the App Password first when set).
   static Future<void> open(BuildContext context,
       {bool askPassword = true}) async {
     if (askPassword && !await unlock(context)) return;
-    final conversationId =
-        await findOrCreateConversation(currentUserUid, currentUserUid);
+    final conversationId = await _conversationId();
     if (!context.mounted) return;
+    if (conversationId == null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+            content: Text(tr('Could not open My Space. Try again.'))));
+      return;
+    }
     context.pushNamed(
       'chatpage',
       queryParameters: {

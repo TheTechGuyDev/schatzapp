@@ -38,6 +38,7 @@ class OtherStoryMenu extends StatefulWidget {
 
 class _OtherStoryMenuState extends State<OtherStoryMenu> {
   bool? _subscribed;
+  bool _isHidden = false;
 
   String? get _me => SupaFlow.client.auth.currentUser?.id;
 
@@ -46,6 +47,39 @@ class _OtherStoryMenuState extends State<OtherStoryMenu> {
     super.initState();
     actions.StoryOwnerPrefs.tick.addListener(_onPrefs);
     _loadSubscription();
+    _loadHidden();
+  }
+
+  Future<void> _loadHidden() async {
+    final me = _me;
+    if (me == null || widget.ownerId.isEmpty) return;
+    try {
+      final r = await SupaFlow.client
+          .from('story_hidden_users')
+          .select('hidden_user_id')
+          .eq('user_id', me)
+          .eq('hidden_user_id', widget.ownerId)
+          .maybeSingle();
+      if (mounted) setState(() => _isHidden = r != null);
+    } catch (_) {}
+  }
+
+  Future<void> _unhide() async {
+    final me = _me;
+    Navigator.of(context).pop();
+    if (me == null) return;
+    try {
+      await SupaFlow.client
+          .from('story_hidden_users')
+          .delete()
+          .eq('user_id', me)
+          .eq('hidden_user_id', widget.ownerId);
+      HiddenStoriesSection.unhiddenIds.add(widget.ownerId);
+      HiddenStoriesSection.refresh.value++;
+      _toast('${tr('Stories from')} $_name ${tr('are visible again')}');
+    } catch (_) {
+      _toast(tr('Could not save. Try again.'));
+    }
   }
 
   Future<void> _loadSubscription() async {
@@ -247,8 +281,12 @@ class _OtherStoryMenuState extends State<OtherStoryMenu> {
                     _row(Icons.repeat, tr('Repost'), _repost),
                     if (canSave)
                       _row(Icons.file_download_outlined, tr('Save'), _save),
-                    _row(Icons.hide_image_outlined, tr('Hide'), _hide,
-                        color: const Color(0xFFDF1609)),
+                    if (_isHidden)
+                      _row(Icons.visibility_outlined, tr('Unhide'), _unhide,
+                          color: const Color(0xFF935CCC))
+                    else
+                      _row(Icons.hide_image_outlined, tr('Hide'), _hide,
+                          color: const Color(0xFFDF1609)),
                   ],
                 ),
               ),

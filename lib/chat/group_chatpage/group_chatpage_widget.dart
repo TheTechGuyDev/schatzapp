@@ -963,19 +963,14 @@ class _GroupChatpageWidgetState extends State<GroupChatpageWidget> {
                                                                   MainAxisAlignment
                                                                       .start,
                                                               crossAxisAlignment:
-                                                                  CrossAxisAlignment
-                                                                      .end,
+                                                                  CrossAxisAlignment.center,
                                                               children: [
                                                                 if (_model
                                                                         .showMediaPicker ==
                                                                     false)
                                                                   Padding(
                                                                     padding: EdgeInsetsDirectional
-                                                                        .fromSTEB(
-                                                                            0.0,
-                                                                            0.0,
-                                                                            0.0,
-                                                                            8.0),
+                                                                        .fromSTEB(0.0, 0.0, 0.0, 0.0),
                                                                     child:
                                                                         InkWell(
                                                                       splashColor:
@@ -1023,11 +1018,7 @@ class _GroupChatpageWidgetState extends State<GroupChatpageWidget> {
                                                                 }())
                                                                   Padding(
                                                                     padding: EdgeInsetsDirectional
-                                                                        .fromSTEB(
-                                                                            0.0,
-                                                                            0.0,
-                                                                            0.0,
-                                                                            8.0),
+                                                                        .fromSTEB(0.0, 0.0, 0.0, 0.0),
                                                                     child:
                                                                         InkWell(
                                                                       splashColor:
@@ -1240,11 +1231,7 @@ class _GroupChatpageWidgetState extends State<GroupChatpageWidget> {
                                                                     '')
                                                                   Padding(
                                                                     padding: EdgeInsetsDirectional
-                                                                        .fromSTEB(
-                                                                            0.0,
-                                                                            0.0,
-                                                                            0.0,
-                                                                            8.0),
+                                                                        .fromSTEB(0.0, 0.0, 0.0, 0.0),
                                                                     child: Row(
                                                                       mainAxisSize: MainAxisSize.min,
                                                                       children: [
@@ -1307,11 +1294,7 @@ class _GroupChatpageWidgetState extends State<GroupChatpageWidget> {
                                                                 }())
                                                                   Padding(
                                                                     padding: EdgeInsetsDirectional
-                                                                        .fromSTEB(
-                                                                            0.0,
-                                                                            0.0,
-                                                                            0.0,
-                                                                            8.0),
+                                                                        .fromSTEB(0.0, 0.0, 0.0, 0.0),
                                                                     child:
                                                                         InkWell(
                                                                       splashColor:

@@ -56,7 +56,22 @@ class _DataWidgetState extends State<DataWidget> {
 
   // Finds the network for the typed number (also used after picking
   // a contact).
+  String _lastPhoneKey = '';
+
+  /// A different number: the old plan no longer applies, pick again.
+  void _resetPlanIfNewNumber() {
+    final digits = (_model.textController.text).replaceAll(RegExp(r'[^0-9]'), '');
+    final key = digits.length > 9 ? digits.substring(digits.length - 9) : digits;
+    if (key != _lastPhoneKey) {
+      _lastPhoneKey = key;
+      _model.selectedAmount = 0.0;
+      _model.selectedPlanLabel = '';
+      safeSetState(() {});
+    }
+  }
+
   Future<void> _onPhoneChanged() async {
+    _resetPlanIfNewNumber();
     // A number with another country's code (e.g. 233...) switches the
     // country, so the network can be found.
     final switched = actions.countryFromNumber(
@@ -360,11 +375,10 @@ class _DataWidgetState extends State<DataWidget> {
                                 child: TextFormField(
                                   controller: _model.textController,
                                   focusNode: _model.textFieldFocusNode,
-                                  onChanged: (_) => EasyDebounce.debounce(
-                                    '_model.textController',
-                                    Duration(milliseconds: 2000),
-                                    _onPhoneChanged,
-                                  ),
+                                  onChanged: (_) {
+  _resetPlanIfNewNumber();
+  EasyDebounce.debounce('_model.textController', Duration(milliseconds: 700), _onPhoneChanged);
+},
                                   autofocus: false,
                                   enabled: true,
                                   obscureText: false,
@@ -887,39 +901,11 @@ class _DataWidgetState extends State<DataWidget> {
                                               _model.dataPurchaseResult!,
                                               '\$.success') ==
                                           'true') {
-                                        context.pushNamed(
-                                          TransactionDetailsWidget.routeName,
-                                          queryParameters: {
-                                            'transactionId': serializeParam(
-                                              functions.getJsonFieldAsString(
-                                                  _model.dataPurchaseResult!,
-                                                  '\$.transactionId'),
-                                              ParamType.String,
-                                            ),
-                                            'amount': serializeParam(
-                                              _model.selectedAmount,
-                                              ParamType.double,
-                                            ),
-                                            'operatorName': serializeParam(
-                                              _model.operatorName,
-                                              ParamType.String,
-                                            ),
-                                            'recipientPhone': serializeParam(
-                                              _model.textController.text,
-                                              ParamType.String,
-                                            ),
-                                          }.withoutNulls,
-                                          extra: <String, dynamic>{
-                                            '__transition_info__':
-                                                TransitionInfo(
-                                              hasTransition: true,
-                                              transitionType:
-                                                  PageTransitionType.fade,
-                                              duration:
-                                                  Duration(milliseconds: 0),
-                                            ),
-                                          },
-                                        );
+                                        await custom_widgets.openPurchaseResultReceipt(
+                                            context, _model.dataPurchaseResult!);
+                                        // A fresh key, so the next purchase is new.
+                                        _model.purchaseIdempotencyKey =
+                                            await actions.generateUuid();
                                       } else {
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(

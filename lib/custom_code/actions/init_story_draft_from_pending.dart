@@ -13,6 +13,7 @@ import 'package:flutter/material.dart' hide RepeatMode;
 import 'dart:async' show unawaited;
 
 import 'dart:io';
+import 'package:photo_manager/photo_manager.dart';
 import 'dart:convert';
 
 Future<void> initStoryDraftFromPending() async {
@@ -25,7 +26,28 @@ Future<void> initStoryDraftFromPending() async {
   for (final path in nativePaths) {
     try {
       final file = File(path);
-      if (!await file.exists()) continue;
+      if (!await file.exists()) {
+        // The phone's gallery sheet gives media ids, not file paths
+        // (Android): load the picture or video from the gallery.
+        final asset = await AssetEntity.fromId(path);
+        if (asset == null) continue;
+        if (asset.type == AssetType.video) {
+          final f = await asset.file;
+          if (f == null) continue;
+          originals.add(base64Encode(await f.readAsBytes()));
+          mediaTypes.add('video');
+        } else {
+          final bytes = await asset.thumbnailDataWithSize(
+                const ThumbnailSize(2048, 2048),
+                quality: 90,
+              ) ??
+              await asset.originBytes;
+          if (bytes == null) continue;
+          originals.add(base64Encode(bytes));
+          mediaTypes.add('image');
+        }
+        continue;
+      }
       final bytes = await file.readAsBytes();
       originals.add(base64Encode(bytes));
 

@@ -19,6 +19,7 @@ import 'package:video_player/video_player.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:go_router/go_router.dart';
+import 'named_file_opener.dart';
 
 class _MediaEntry {
   _MediaEntry({
@@ -418,7 +419,9 @@ class _MediaLinksFilesViewState extends State<MediaLinksFilesView>
 
   Future<void> _openFile(_FileEntry f) async {
     if (kIsWeb) {
-      await _openExternal(f.url);
+      // Save under the real file name, not the storage link.
+      if (await openNamedFile(f.url, f.name)) return;
+      await _openExternal(DocumentPreviewScreen.namedUrl(f.url, f.name));
       return;
     }
     if (!mounted) return;

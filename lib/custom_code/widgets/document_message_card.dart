@@ -13,6 +13,7 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'named_file_opener.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class DocumentMessageCard extends StatelessWidget {
@@ -94,6 +95,8 @@ class DocumentMessageCard extends StatelessWidget {
       );
       return;
     }
+    // Browser: save under the real file name (not the storage link).
+    if (await openNamedFile(url, name)) return;
     final uri = Uri.tryParse(DocumentPreviewScreen.namedUrl(url, name));
     if (uri == null) return;
     await launchUrl(uri, mode: LaunchMode.externalApplication);

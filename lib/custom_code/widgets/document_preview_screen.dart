@@ -15,6 +15,7 @@ import 'app_tr.dart';
 import 'private_screen_guard.dart';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'named_file_opener.dart';
 import 'package:http/http.dart' as http;
 import 'package:pdfx/pdfx.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -121,6 +122,7 @@ class _DocumentPreviewScreenState extends State<DocumentPreviewScreen> {
   }
 
   Future<void> _openExternal() async {
+    if (kIsWeb && await openNamedFile(widget.url, widget.name)) return;
     final uri = Uri.tryParse(DocumentPreviewScreen.namedUrl(widget.url, widget.name));
     if (uri == null) return;
     await launchUrl(uri, mode: LaunchMode.externalApplication);

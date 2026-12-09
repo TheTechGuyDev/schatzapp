@@ -1046,6 +1046,28 @@ String maskGiftCode(String? code) {
   return '${c[0]}${'*' * (c.length - 2)}${c[c.length - 1]}';
 }
 
+/// Data and Airtime: opens the receipt for this purchase. The receipt
+/// finds the record by the wallet reference (or the provider id).
+Future<void> openPurchaseResultReceipt(
+    BuildContext context, String resultJson) async {
+  String? id;
+  try {
+    final r = jsonDecode(resultJson);
+    if (r is Map) {
+      id = (r['reference'] ?? r['transactionId'])?.toString();
+    }
+  } catch (_) {}
+  if (id == null || id.isEmpty || id == 'null') {
+    await openPurchaseReceipt(context, resultJson);
+    return;
+  }
+  if (!context.mounted) return;
+  GoRouter.of(context).pushNamed(
+    'TransactionDetails',
+    queryParameters: {'transactionId': id},
+  );
+}
+
 Future<void> openPurchaseReceipt(
     BuildContext sheetContext, String resultJson) async {
   final router = GoRouter.of(sheetContext);

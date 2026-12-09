@@ -1027,8 +1027,7 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                           MainAxisAlignment
                                                               .start,
                                                       crossAxisAlignment:
-                                                          CrossAxisAlignment
-                                                              .end,
+                                                          CrossAxisAlignment.center,
                                                       children: [
                                                         if (_model
                                                                 .showMediaPicker ==
@@ -1036,11 +1035,7 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                           Padding(
                                                             padding:
                                                                 EdgeInsetsDirectional
-                                                                    .fromSTEB(
-                                                                        0.0,
-                                                                        0.0,
-                                                                        0.0,
-                                                                        12.0),
+                                                                    .fromSTEB(0.0, 0.0, 0.0, 0.0),
                                                             child: InkWell(
                                                               splashColor: Colors
                                                                   .transparent,
@@ -1100,11 +1095,7 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                           Padding(
                                                             padding:
                                                                 EdgeInsetsDirectional
-                                                                    .fromSTEB(
-                                                                        0.0,
-                                                                        0.0,
-                                                                        0.0,
-                                                                        10.0),
+                                                                    .fromSTEB(0.0, 0.0, 0.0, 0.0),
                                                             child: InkWell(
                                                               splashColor: Colors
                                                                   .transparent,
@@ -1406,11 +1397,7 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                           Padding(
                                                             padding:
                                                                 EdgeInsetsDirectional
-                                                                    .fromSTEB(
-                                                                        0.0,
-                                                                        0.0,
-                                                                        0.0,
-                                                                        10.0),
+                                                                    .fromSTEB(0.0, 0.0, 0.0, 0.0),
                                                             child: Row(
                                                               mainAxisSize:
                                                                   MainAxisSize
@@ -1478,11 +1465,7 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                           Padding(
                                                             padding:
                                                                 EdgeInsetsDirectional
-                                                                    .fromSTEB(
-                                                                        0.0,
-                                                                        0.0,
-                                                                        0.0,
-                                                                        10.0),
+                                                                    .fromSTEB(0.0, 0.0, 0.0, 0.0),
                                                             child: InkWell(
                                                               splashColor: Colors
                                                                   .transparent,

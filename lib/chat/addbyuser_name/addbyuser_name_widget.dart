@@ -88,9 +88,9 @@ class _AddbyuserNameWidgetState extends State<AddbyuserNameWidget> {
                     borderRadius: BorderRadius.circular(8.0),
                     child: Image.asset(
                       'assets/images/WhatsApp_Image_2026-08-20_at_6.28.58_PM-removebg-preview.png',
-                      width: 35.0,
-                      height: 35.0,
-                      fit: BoxFit.cover,
+                      width: 25.0,
+                      height: 25.0,
+                      fit: BoxFit.contain,
                     ),
                   ),
                   Text(
@@ -117,7 +117,7 @@ class _AddbyuserNameWidgetState extends State<AddbyuserNameWidget> {
                               .fontStyle,
                         ),
                   ),
-                ],
+                ].divide(SizedBox(width: 10.0)),
               ),
               actions: [],
               centerTitle: true,

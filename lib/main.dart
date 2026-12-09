@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:provider/provider.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -181,7 +182,56 @@ class _MyAppState extends State<MyApp> {
           // First taps unlock call sounds in the browser.
           child: Listener(
             onPointerDown: (_) => unlockCallTones(),
-            child: AppLockOverlay(child: child ?? const SizedBox.shrink()),
+            child: AppLockOverlay(
+                child: _NarrowPhoneScale(
+                    child: child ?? const SizedBox.shrink())),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Narrow Android phones (under 390 wide, e.g. 360) get the whole app drawn
+/// at a 390-wide layout and scaled down to fit, so every screen keeps the
+/// same proportions instead of overflowing or squeezing.
+class _NarrowPhoneScale extends StatelessWidget {
+  const _NarrowPhoneScale({required this.child});
+  final Widget child;
+
+  static const double _designWidth = 390;
+
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    final w = mq.size.width;
+    if (kIsWeb || w <= 0 || w >= _designWidth - 1) return child;
+    final s = w / _designWidth;
+    final size = mq.size / s;
+    return MediaQuery(
+      data: mq.copyWith(
+        size: size,
+        devicePixelRatio: mq.devicePixelRatio * s,
+        padding: mq.padding / s,
+        viewPadding: mq.viewPadding / s,
+        viewInsets: mq.viewInsets / s,
+        systemGestureInsets: mq.systemGestureInsets / s,
+      ),
+      child: ClipRect(
+        child: OverflowBox(
+          alignment: Alignment.topLeft,
+          minWidth: 0,
+          minHeight: 0,
+          maxWidth: double.infinity,
+          maxHeight: double.infinity,
+          child: Transform.scale(
+            scale: s,
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: size.width,
+              height: size.height,
+              child: child,
+            ),
           ),
         ),
       ),

@@ -30,6 +30,8 @@ class HiddenStoriesSection extends StatefulWidget {
   /// True while the Stories tab is the one on screen.
   final bool isActive;
 
+  /// People unhidden from the story menu while their story was open.
+  static final Set<String> unhiddenIds = <String>{};
   static final ValueNotifier<int> refresh = ValueNotifier<int>(0);
 
   @override
@@ -146,6 +148,14 @@ class _HiddenStoriesSectionState extends State<HiddenStoriesSection> {
             serializeParam(widget.currentUserId, ParamType.String),
       }.withoutNulls,
     );
+    if (!mounted) return;
+    // Unhidden while watching: reload, so their stories stay in the list.
+    if (HiddenStoriesSection.unhiddenIds.remove(id)) {
+      final fresh =
+          await actions.getFriendsStories(widget.currentUserId, false);
+      FFAppState().update(() => FFAppState().friendsStoriesList = fresh);
+      return;
+    }
     FFAppState().update(() {
       FFAppState()
           .friendsStoriesList

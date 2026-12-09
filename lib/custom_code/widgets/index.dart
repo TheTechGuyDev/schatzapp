@@ -137,7 +137,7 @@ export 'privacy_ghost_toggles.dart' show PrivacyGhostToggles, MyBio;
 export 'stories_search_page.dart' show StoriesSearchPage;
 export 'wallet_pin_sign_in.dart' show walletPinSignIn, WalletSession;
 export 'wallet_pages.dart'
-    show WalletDonationView, WalletStatementView, WalletHelpView, WalletLimitsView, openPurchaseReceipt, maskGiftCode;
+    show WalletDonationView, WalletStatementView, WalletHelpView, WalletLimitsView, openPurchaseReceipt, openPurchaseResultReceipt, maskGiftCode;
 export 'chat_extras.dart' show ChatExtras;
 export 'app_tr.dart' show tr;
 export 'story_link_preview.dart' show StoryLinkPreview;

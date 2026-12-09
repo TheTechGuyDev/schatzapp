@@ -95,7 +95,8 @@ Future<String> purchaseAirtime(
     if (debitResult['alreadyProcessed'] == true) {
       if (debitResult['status'] == 'success') {
         return jsonEncode(
-            {'success': true, 'transactionId': debitResult['reference']});
+            {'success': true, 'transactionId': debitResult['reference'],
+             'reference': debitResult['reference']});
       }
       return jsonEncode({
         'success': false,
@@ -156,6 +157,7 @@ Future<String> purchaseAirtime(
     return jsonEncode({
       'success': true,
       'transactionId': purchaseData['transactionId'].toString(),
+      'reference': reference?.toString(),
       'newSchatzBalance': newSchatzBalance,
       'newBalance': newBalance,
     });

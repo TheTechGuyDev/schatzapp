@@ -719,9 +719,7 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                                                             .labelMedium
                                                                             .fontStyle,
                                                                       ),
-                                                                      color: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .secondaryBackground,
+                                                                      color: Colors.white70,
                                                                       letterSpacing:
                                                                           0.0,
                                                                       fontWeight: FlutterFlowTheme.of(
@@ -803,9 +801,7 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                                                           .bodyMedium
                                                                           .fontStyle,
                                                                     ),
-                                                                    color: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .secondaryBackground,
+                                                                    color: Colors.white,
                                                                     letterSpacing:
                                                                         0.0,
                                                                     fontWeight: FlutterFlowTheme.of(
@@ -820,9 +816,7 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                                               maxLines: 3,
                                                               minLines: 1,
                                                               cursorColor:
-                                                                  FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .primaryText,
+                                                                  Colors.white,
                                                               enableInteractiveSelection:
                                                                   true,
                                                               validator: _model

@@ -126,12 +126,14 @@ class _CreateAStoryWidgetState extends State<CreateAStoryWidget>
                         ),
                       ],
                     ),
-                    Container(
-                      width: double.infinity,
-                      height: 450.0,
-                      child: custom_widgets.StoryDraftImageRow(
+                    // The preview takes the room the options leave, so it
+                    // and the Post button fit on every phone size.
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, box) =>
+                      custom_widgets.StoryDraftImageRow(
                         width: double.infinity,
-                        height: 450.0,
+                        height: box.maxHeight.clamp(220.0, 450.0),
                         onImageTap: () async {
                           context.pushNamed(EditPostImageWidget.routeName);
 
@@ -139,6 +141,7 @@ class _CreateAStoryWidgetState extends State<CreateAStoryWidget>
                               FFAppState().storyDraftRefreshTick + 1;
                           safeSetState(() {});
                         },
+                      ),
                       ),
                     ),
                     Container(
@@ -727,8 +730,9 @@ class _CreateAStoryWidgetState extends State<CreateAStoryWidget>
                         ),
                       ),
                     ),
-                    Flexible(
-                      child: Align(
+                    SizedBox(height: 12.0),
+                    Builder(
+                      builder: (context) => Align(
                         alignment: AlignmentDirectional(0.0, 1.0),
                         child: Padding(
                           padding: EdgeInsetsDirectional.fromSTEB(
@@ -758,7 +762,7 @@ class _CreateAStoryWidgetState extends State<CreateAStoryWidget>
                               height: 50.0,
                               decoration: BoxDecoration(
                                 color: Color(0xFF935CCC),
-                                borderRadius: BorderRadius.circular(20.0),
+                                borderRadius: BorderRadius.circular(30.0),
                               ),
                               child: Padding(
                                 padding: EdgeInsets.all(5.0),
@@ -790,9 +794,7 @@ class _CreateAStoryWidgetState extends State<CreateAStoryWidget>
                                                             .bodyMedium
                                                             .fontStyle,
                                                   ),
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .secondaryBackground,
+                                                  color: Colors.white,
                                                   fontSize: 16.0,
                                                   letterSpacing: 0.0,
                                                   fontWeight: FontWeight.w600,

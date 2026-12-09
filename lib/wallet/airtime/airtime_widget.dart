@@ -62,7 +62,21 @@ class _AirtimeWidgetState extends State<AirtimeWidget> {
 
   // Finds the network for the typed number (also used after picking
   // a contact).
+  String _lastPhoneKey = '';
+
+  /// A different number: the old plan no longer applies, pick again.
+  void _resetPlanIfNewNumber() {
+    final digits = (_model.phoneTextFieldTextController?.text ?? '').replaceAll(RegExp(r'[^0-9]'), '');
+    final key = digits.length > 9 ? digits.substring(digits.length - 9) : digits;
+    if (key != _lastPhoneKey) {
+      _lastPhoneKey = key;
+      _model.selectedAmount = 0.0;
+      safeSetState(() {});
+    }
+  }
+
   Future<void> _onPhoneChanged() async {
+    _resetPlanIfNewNumber();
     // A number with another country's code (e.g. 233...) switches the
     // country, so the network can be found.
     final switched = actions.countryFromNumber(
@@ -380,12 +394,10 @@ class _AirtimeWidgetState extends State<AirtimeWidget> {
                                                   .phoneTextFieldTextController,
                                               focusNode: _model
                                                   .phoneTextFieldFocusNode,
-                                              onChanged: (_) =>
-                                                  EasyDebounce.debounce(
-                                                '_model.phoneTextFieldTextController',
-                                                Duration(milliseconds: 2000),
-                                                _onPhoneChanged,
-                                              ),
+                                              onChanged: (_) {
+  _resetPlanIfNewNumber();
+  EasyDebounce.debounce('_model.phoneTextFieldTextController', Duration(milliseconds: 700), _onPhoneChanged);
+},
                                               autofocus: false,
                                               enabled: true,
                                               obscureText: false,
@@ -1303,47 +1315,11 @@ class _AirtimeWidgetState extends State<AirtimeWidget> {
                                                                 .purchaseResult!,
                                                             '\$.success') ==
                                                     'true') {
-                                                  context.pushNamed(
-                                                    TransactionDetailsWidget
-                                                        .routeName,
-                                                    queryParameters: {
-                                                      'transactionId':
-                                                          serializeParam(
-                                                        functions.getJsonFieldAsString(
-                                                            _model
-                                                                .purchaseResult!,
-                                                            '\$.transactionId'),
-                                                        ParamType.String,
-                                                      ),
-                                                      'amount': serializeParam(
-                                                        _model.selectedAmount,
-                                                        ParamType.double,
-                                                      ),
-                                                      'operatorName':
-                                                          serializeParam(
-                                                        _model.operatorName,
-                                                        ParamType.String,
-                                                      ),
-                                                      'recipientPhone':
-                                                          serializeParam(
-                                                        _model
-                                                            .phoneTextFieldTextController
-                                                            .text,
-                                                        ParamType.String,
-                                                      ),
-                                                    }.withoutNulls,
-                                                    extra: <String, dynamic>{
-                                                      '__transition_info__':
-                                                          TransitionInfo(
-                                                        hasTransition: true,
-                                                        transitionType:
-                                                            PageTransitionType
-                                                                .fade,
-                                                        duration: Duration(
-                                                            milliseconds: 0),
-                                                      ),
-                                                    },
-                                                  );
+                                                  await custom_widgets.openPurchaseResultReceipt(
+                                            context, _model.purchaseResult!);
+                                        // A fresh key, so the next purchase is new.
+                                        _model.purchaseIdempotencyKey =
+                                            await actions.generateUuid();
                                                 } else {
                                                   ScaffoldMessenger.of(context)
                                                       .showSnackBar(
