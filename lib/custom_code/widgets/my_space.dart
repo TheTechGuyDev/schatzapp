@@ -10,6 +10,7 @@ import 'package:flutter/material.dart' hide RepeatMode;
 
 import '/app_state.dart';
 import '/auth/supabase_auth/auth_util.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '/settings_profile/app_password_gate/app_password_gate_widget.dart';
 
 /// My Space: a private chat with yourself for notes, photos, voice notes
@@ -232,13 +233,20 @@ Future<void> showMySpaceMenu(
   // Opens just under the "..." button at the top right.
   final top = mq.padding.top + kToolbarHeight - 4;
 
+  // Locked or not decides "Lock chat" or "Unlock chat".
+  final id0 = (conversationId ?? '').isNotEmpty
+      ? conversationId!
+      : await MySpace._conversationId();
+  final locked = id0 != null && await isPrivateLocked(id0);
+  if (!host.mounted) return;
+
   PopupMenuItem<String> item(
-          String value, IconData icon, String label, Color color) =>
+          String value, Widget icon, String label, Color color) =>
       PopupMenuItem<String>(
         value: value,
         height: 48,
         child: Row(children: [
-          Icon(icon, color: color, size: 22),
+          SizedBox(width: 24, child: Center(child: icon)),
           const SizedBox(width: 14),
           Text(label,
               style: TextStyle(
@@ -255,20 +263,51 @@ Future<void> showMySpaceMenu(
     elevation: 6,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     items: [
-      item('lock', Icons.lock_outline, tr('Lock chat'),
-          const Color(0xFF935CCC)),
-      item('clear', Icons.cleaning_services_outlined, tr('Clear chat'),
+      locked
+          ? item(
+              'unlock',
+              const Icon(Icons.lock_open_outlined,
+                  color: Color(0xFF935CCC), size: 22),
+              tr('Unlock chat'),
+              const Color(0xFF935CCC))
+          : item(
+              'lock',
+              const Icon(Icons.lock_outline,
+                  color: Color(0xFF935CCC), size: 22),
+              tr('Lock chat'),
+              const Color(0xFF935CCC)),
+      item(
+          'clear',
+          const FaIcon(
+              FaIconData(IconData(/* broom */ 0xf51a,
+                  fontFamily: 'FontAwesomeSolid',
+                  fontPackage: 'font_awesome_flutter')),
+              color: Color(0xFFE05C6E),
+              size: 20),
+          tr('Clear chat'),
           const Color(0xFFE05C6E)),
-      item('export', Icons.ios_share, tr('Export chat'),
+      item(
+          'export',
+          const Icon(Icons.ios_share, color: Color(0xFF935CCC), size: 22),
+          tr('Export chat'),
           const Color(0xFF935CCC)),
     ],
   );
   if (choice == null || !host.mounted) return;
-  final id = (conversationId ?? '').isNotEmpty
-      ? conversationId!
-      : await MySpace._conversationId();
+  final id = id0;
   if (id == null || !host.mounted) return;
   switch (choice) {
+    case 'unlock':
+      // Asks for the App Password, then My Space goes back to Chats.
+      if (!await MySpace.unlock(host)) return;
+      final ok = await setPrivateLock(id, false);
+      if (host.mounted) {
+        ScaffoldMessenger.of(host).showSnackBar(SnackBar(
+            content: Text(ok
+                ? tr('My Space is unlocked and back in your chats')
+                : tr('Could not unlock this chat'))));
+      }
+      break;
     case 'lock':
       MySpace._hasPassword = null;
       if (!await MySpace._passwordSet()) {
