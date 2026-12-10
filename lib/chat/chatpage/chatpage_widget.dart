@@ -448,6 +448,23 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                     ),
                                                   ),
                                                 ],
+                                                if (widget.otherUserId ==
+                                                    currentUserUid) ...[
+                                                  const SizedBox(height: 3),
+                                                  Text(
+                                                    custom_widgets.tr(
+                                                        'Notes, photos and voice notes for yourself'),
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: GoogleFonts
+                                                        .plusJakartaSans(
+                                                      fontSize: 12.0,
+                                                      color: const Color(
+                                                          0xFF8A8F98),
+                                                    ),
+                                                  ),
+                                                ],
                                               ],
                                             ),
                                           ),

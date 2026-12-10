@@ -231,6 +231,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
   }
 
   Future<void> _fetchAndApply() async {
+    await MySpace.loadIds();
     final data = await SupaFlow.client
         .from('chat_list_view')
         .select()
@@ -384,7 +385,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
       return _cleanName((row['display_name'] as String?) ?? 'Unknown');
     }
     final otherUserId = (row['other_user_id'] as String?) ?? '';
-    if (otherUserId.isNotEmpty && otherUserId == _me) return MySpace.name;
+    if (MySpace.isRow(row)) return MySpace.name;
     return _cleanName(_savedNameByUser[otherUserId] ??
         _usernameByUser[otherUserId] ??
         (row['display_name'] as String?) ??
@@ -677,8 +678,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
                                   reaction.messageId;
                             }
                             ReactionAlerts.markSeen(conversationId);
-                            final isMySpace = row['type'] != 'group' &&
-                                row['other_user_id'] == _me;
+                            final isMySpace = MySpace.isRow(row);
                             if (isMySpace) {
                               // My Space asks for the App Password first.
                               MySpace.unlock(context).then((ok) {
@@ -722,8 +722,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
                                         : AppPalette.black26,
                                   ),
                                 ),
-                              if (row['type'] != 'group' &&
-                                  row['other_user_id'] == _me)
+                              if (MySpace.isRow(row))
                                 MySpace.avatar(26)
                               else if (row['type'] == 'group')
                                 GroupAvatar(

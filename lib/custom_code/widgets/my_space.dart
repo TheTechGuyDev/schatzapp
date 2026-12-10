@@ -8,6 +8,7 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
+import '/app_state.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/settings_profile/app_password_gate/app_password_gate_widget.dart';
 
@@ -67,6 +68,32 @@ class MySpace {
 
   static String? _cachedId;
 
+  /// Ids of my chat(s) with myself, so the chat list can show them as
+  /// My Space (the list has no "other person" for them).
+  static final Set<String> conversationIds = <String>{};
+
+  static Future<void> loadIds() async {
+    try {
+      final rows = await SupaFlow.client
+          .from('conversations')
+          .select('id')
+          .eq('user_a_id', currentUserUid)
+          .eq('user_b_id', currentUserUid);
+      for (final r in rows as List) {
+        final id = r['id']?.toString();
+        if (id != null && id.isNotEmpty) conversationIds.add(id);
+      }
+    } catch (_) {}
+  }
+
+  /// A chat-list row that is My Space.
+  static bool isRow(Map<String, dynamic> row) {
+    if (row['type'] == 'group') return false;
+    final other = (row['other_user_id'] ?? '').toString();
+    if (other.isNotEmpty && other == currentUserUid) return true;
+    return conversationIds.contains(row['conversation_id']?.toString());
+  }
+
   /// The chat with yourself: the existing one, or a new one.
   static Future<String?> _conversationId() async {
     if (_cachedId != null) return _cachedId;
@@ -81,19 +108,28 @@ class MySpace {
           .limit(1)
           .maybeSingle();
       final id = row?['id']?.toString();
-      if (id != null && id.isNotEmpty) return _cachedId = id;
+      if (id != null && id.isNotEmpty) {
+        conversationIds.add(id);
+        return _cachedId = id;
+      }
     } catch (_) {}
     // 2. Find or create it on the server (SQL 031).
     try {
       final id = await SupaFlow.client.rpc('my_space_conversation');
-      if (id != null && '$id'.isNotEmpty) return _cachedId = '$id';
+      if (id != null && '$id'.isNotEmpty) {
+        conversationIds.add('$id');
+        return _cachedId = '$id';
+      }
     } catch (e) {
       debugPrint('my_space_conversation failed: $e');
     }
     // 3. The usual chat opener.
     try {
       final id = await findOrCreateConversation(me, me);
-      if (id.isNotEmpty) return _cachedId = id;
+      if (id.isNotEmpty) {
+        conversationIds.add(id);
+        return _cachedId = id;
+      }
     } catch (e) {
       debugPrint('My Space open failed: $e');
     }
@@ -161,4 +197,112 @@ class MySpaceTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The "..." menu on the My Space profile: Lock, Clear and Export.
+Future<void> showMySpaceMenu(BuildContext context, String? conversationId) async {
+  final host = context;
+  final id = (conversationId ?? '').isNotEmpty
+      ? conversationId!
+      : await MySpace._conversationId();
+  if (id == null || !host.mounted) return;
+  final theme = FlutterFlowTheme.of(host);
+
+  Widget row(IconData icon, String title, String sub, VoidCallback onTap,
+          {Color color = const Color(0xFF935CCC)}) =>
+      InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+          child: Row(children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                  color: AppPalette.c(0xFFEFEBF2), shape: BoxShape.circle),
+              child: Icon(icon, color: color, size: 22),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 15,
+                          color: color == const Color(0xFF935CCC)
+                              ? theme.primaryText
+                              : color)),
+                  const SizedBox(height: 2),
+                  Text(sub,
+                      style:
+                          TextStyle(fontSize: 12, color: theme.secondaryText)),
+                ],
+              ),
+            ),
+          ]),
+        ),
+      );
+
+  await showModalBottomSheet(
+    context: host,
+    backgroundColor: Colors.transparent,
+    builder: (sheet) => Container(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+      decoration: BoxDecoration(
+        color: theme.secondaryBackground,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 4,
+              margin: const EdgeInsets.only(bottom: 14),
+              decoration: BoxDecoration(
+                  color: theme.alternate,
+                  borderRadius: BorderRadius.circular(2)),
+            ),
+            row(Icons.lock_outline, tr('Lock chat'),
+                tr('Lock and hide My Space with your App Password'), () async {
+              Navigator.pop(sheet);
+              MySpace._hasPassword = null;
+              if (!await MySpace._passwordSet()) {
+                if (host.mounted) {
+                  ScaffoldMessenger.of(host).showSnackBar(SnackBar(
+                      content: Text(tr(
+                          'Set an App Password in Settings to lock chats'))));
+                }
+                return;
+              }
+              if (!await MySpace.unlock(host)) return;
+              final ok = await setPrivateLock(id, true);
+              if (ok) {
+                FFAppState().privateUnlockedAt = getCurrentTimestamp;
+                await goToPrivateChat();
+              } else if (host.mounted) {
+                ScaffoldMessenger.of(host).showSnackBar(
+                    SnackBar(content: Text(tr('Could not lock this chat'))));
+              }
+            }),
+            row(Icons.cleaning_services_outlined, tr('Clear chat'),
+                tr('Delete all messages in My Space'), () async {
+              Navigator.pop(sheet);
+              await ChatExtras.clearChat(host, id);
+            }, color: const Color(0xFFE05C6E)),
+            row(Icons.ios_share, tr('Export chat'),
+                tr('Save My Space as a text file'), () async {
+              Navigator.pop(sheet);
+              await ChatExtras.exportChat(host, id, MySpace.name);
+            }),
+          ],
+        ),
+      ),
+    ),
+  );
 }

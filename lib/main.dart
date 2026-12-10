@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import '/custom_code/widgets/web_chrome.dart';
 
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
@@ -175,7 +176,14 @@ class _MyAppState extends State<MyApp> {
       // App Password lock screen on top of every page.
       // Very large or very small phone font sizes are kept within a range
       // the layouts fit (some Android phones scale text a lot).
-      builder: (context, child) => MediaQuery.withClampedTextScaling(
+      builder: (context, child) {
+        // Browser bars (Safari top and bottom) follow the app background.
+        if (kIsWeb) {
+          final bg = FlutterFlowTheme.of(context).secondaryBackground;
+          WidgetsBinding.instance.addPostFrameCallback(
+              (_) => setWebChromeColor(bg.toARGB32()));
+        }
+        return MediaQuery.withClampedTextScaling(
         minScaleFactor: 0.85,
         maxScaleFactor: 1.15,
         child: AppPaletteScope(
@@ -187,7 +195,8 @@ class _MyAppState extends State<MyApp> {
                     child: child ?? const SizedBox.shrink())),
           ),
         ),
-      ),
+      );
+      },
     );
   }
 }

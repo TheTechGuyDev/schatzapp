@@ -156,5 +156,5 @@ export '/custom_code/widgets/wallet_notifications.dart' show WalletNotifications
 export '/custom_code/widgets/reaction_alerts.dart' show ReactionAlerts, ReactionAlert;
 export '/custom_code/widgets/stickers.dart' show Stickers, StickerImage, StickerButton, showStickerPicker;
 export '/custom_code/widgets/hidden_stories_section.dart' show HiddenStoriesSection;
-export '/custom_code/widgets/my_space.dart' show MySpace, MySpaceTile;
+export '/custom_code/widgets/my_space.dart' show MySpace, MySpaceTile, showMySpaceMenu;
 export '/custom_code/widgets/contacts_list_widget.dart' show dedupeContacts, phoneKey;

@@ -1081,7 +1081,17 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                 hoverColor: Colors.transparent,
                                                                                 highlightColor: Colors.transparent,
                                                                                 onTap: () async {
-                                                                                  if (functions.hasFriendStory(FFAppState().friendsStoriesList.toList(), storyItem.userId!) == true) {
+                                                                                  // Stories not loaded yet (Stories tab never opened): load them first.
+                                                                                  if (functions.hasFriendStory(FFAppState().friendsStoriesList.toList(), storyItem.userId!) != true) {
+                                                                                    final fresh = await actions.getFriendsStories(currentUserUid, false);
+                                                                                    FFAppState().update(() => FFAppState().friendsStoriesList = fresh);
+                                                                                  }
+                                                                                  if (!context.mounted) return;
+                                                                                  if (functions.hasFriendStory(FFAppState().friendsStoriesList.toList(), storyItem.userId!) != true) {
+                                                                                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('This story is no longer available.')));
+                                                                                    return;
+                                                                                  }
+                                                                                  {
                                                                                     context.pushNamed(
                                                                                       UsersStoryWidget.routeName,
                                                                                       queryParameters: {

@@ -1222,6 +1222,15 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                       highlightColor:
                                                           Colors.transparent,
                                                       onTap: () async {
+                                                        if (widget.otherUserId == currentUserUid) {
+                                                          await custom_widgets
+                                                              .showMySpaceMenu(
+                                                                  context,
+                                                                  _model
+                                                                      .profileStats
+                                                                      ?.conversationId);
+                                                          return;
+                                                        }
                                                         await showModalBottomSheet(
                                                           isScrollControlled:
                                                               true,
@@ -2716,11 +2725,11 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                                 ),
                                                               ),
                                                               AutoSizeText(
-                                                                FFLocalizations.of(
+                                                                (widget.otherUserId == currentUserUid ? custom_widgets.tr('Messages are private and secure') : FFLocalizations.of(
                                                                         context)
                                                                     .getText(
                                                                   'tfavtuds' /* Message and calls are end-to e... */,
-                                                                ),
+                                                                )),
                                                                 minFontSize:
                                                                     9.0,
                                                                 style: FlutterFlowTheme.of(

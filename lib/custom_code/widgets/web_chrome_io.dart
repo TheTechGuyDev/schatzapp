@@ -1,0 +1,1 @@
+void setWebChromeColor(int argb) {}
