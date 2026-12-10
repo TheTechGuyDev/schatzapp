@@ -162,6 +162,229 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
     );
   }
 
+  // ------------------------------------------------------------ My Space
+  Widget _mySpaceRow(BuildContext context, IconData icon, String title,
+      String sub, Future<void> Function() onTap,
+      {bool divider = true}) {
+    final theme = FlutterFlowTheme.of(context);
+    return InkWell(
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      onTap: onTap,
+      child: Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(10, 14, 15, 14),
+          child: Row(children: [
+            Icon(icon, color: const Color(0xFF935CCC), size: 30),
+            const SizedBox(width: 22),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: GoogleFonts.plusJakartaSans(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                          color: theme.primaryText)),
+                  const SizedBox(height: 4),
+                  Text(sub,
+                      style: GoogleFonts.plusJakartaSans(
+                          fontSize: 14, color: theme.secondaryText)),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded,
+                color: theme.secondaryText, size: 26),
+          ]),
+        ),
+        if (divider)
+          Divider(
+              thickness: 1,
+              indent: 20,
+              endIndent: 20,
+              color: theme.alternate),
+      ]),
+    );
+  }
+
+  Widget _mySpaceBody(BuildContext context) {
+    final theme = FlutterFlowTheme.of(context);
+    final stats = _model.profileStats;
+    final convId = stats?.conversationId ?? '';
+    // Always the same My Space chat the chat list opens, so a new
+    // wallpaper or theme shows there straight away.
+    Future<String> conv() async =>
+        await custom_widgets.MySpace.conversationId() ??
+        (convId.isNotEmpty
+            ? convId
+            : await actions.findOrCreateConversation(
+                currentUserUid, currentUserUid));
+    return Stack(children: [
+      Padding(
+        padding: const EdgeInsets.only(top: 100),
+        child: Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: theme.secondaryBackground,
+            borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(30), topRight: Radius.circular(30)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(15, 90, 15, 12),
+              child: Column(children: [
+                Text(custom_widgets.MySpace.name,
+                    style: GoogleFonts.plusJakartaSans(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: theme.primaryText)),
+                const SizedBox(height: 6),
+                Text(custom_widgets.tr('Your personal space for saved items.'),
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.plusJakartaSans(
+                        fontSize: 15, color: theme.secondaryText)),
+                const SizedBox(height: 40),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(children: [
+                      _mySpaceRow(
+                        context,
+                        Icons.photo_library_rounded,
+                        FFLocalizations.of(context)
+                            .getText('8lxsu8tk' /* Media, Links and Files */),
+                        '${stats?.mediaCount ?? 0} Media, '
+                            '${stats?.linksCount ?? 0} Links, '
+                            '${stats?.filesCount ?? 0} Files',
+                        () async {
+                          final id = await conv();
+                          if (!context.mounted) return;
+                          context.pushNamed(
+                            MediaLinksFileWidget.routeName,
+                            queryParameters: {
+                              'conversationId':
+                                  serializeParam(id, ParamType.String),
+                            }.withoutNulls,
+                          );
+                        },
+                      ),
+                      _mySpaceRow(
+                        context,
+                        Icons.label_important_outline_rounded,
+                        FFLocalizations.of(context)
+                            .getText('bl615ntx' /* Important */),
+                        FFLocalizations.of(context)
+                            .getText('rznu9fnv' /* View important chats */),
+                        () async {
+                          final id = await conv();
+                          if (!context.mounted) return;
+                          context.pushNamed(
+                            ImportantPagesListWidget.routeName,
+                            queryParameters: {
+                              'conversationId':
+                                  serializeParam(id, ParamType.String),
+                            }.withoutNulls,
+                          );
+                        },
+                      ),
+                      _mySpaceRow(
+                        context,
+                        Icons.cleaning_services_rounded,
+                        FFLocalizations.of(context)
+                            .getText('a7n9gymc' /* Clear Chat */),
+                        FFLocalizations.of(context).getText(
+                            'wexcnd2y' /* Delete all messages in this ch... */),
+                        () async {
+                          final id = await conv();
+                          if (!context.mounted) return;
+                          await actions.clearChatHistory(
+                              context, id, currentUserUid);
+                        },
+                      ),
+                      _mySpaceRow(
+                        context,
+                        Icons.palette_outlined,
+                        FFLocalizations.of(context)
+                            .getText('fnvoxsia' /* Chat theme */),
+                        FFLocalizations.of(context)
+                            .getText('0xrrie6y' /* Pick your preference */),
+                        () async {
+                          final id = await conv();
+                          if (!context.mounted) return;
+                          await showModalBottomSheet(
+                            isScrollControlled: true,
+                            backgroundColor: Colors.transparent,
+                            enableDrag: false,
+                            context: context,
+                            builder: (context) => Padding(
+                              padding: MediaQuery.viewInsetsOf(context),
+                              child: ThemeWidget(conversationId: id),
+                            ),
+                          );
+                          safeSetState(() {});
+                        },
+                        divider: false,
+                      ),
+                    ]),
+                  ),
+                ),
+                // Privacy bar
+                Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+                  decoration: BoxDecoration(
+                    color: theme.primaryBackground,
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: Row(children: [
+                    const Icon(Icons.lock_outline_rounded,
+                        color: Color(0xFF935CCC), size: 28),
+                    const SizedBox(width: 18),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(custom_widgets.tr('Privacy'),
+                              style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w600,
+                                  color: theme.primaryText)),
+                          const SizedBox(height: 3),
+                          Text(
+                              custom_widgets
+                                  .tr('Messages are private and secure'),
+                              style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 13, color: theme.secondaryText)),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: AppPalette.c(0xFFE8F8EC),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(Icons.lock_outline_rounded,
+                          color: Color(0xFF2FBF4B), size: 26),
+                    ),
+                  ]),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ),
+      Align(
+        alignment: Alignment.topCenter,
+        child: Padding(
+          padding: const EdgeInsets.only(top: 25),
+          child: custom_widgets.MySpace.avatar(75),
+        ),
+      ),
+    ]);
+  }
+
   Widget _buildPage(BuildContext context) {
     return Title(
         title: 'User_profile',
@@ -294,6 +517,12 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                           hoverColor: Colors.transparent,
                           highlightColor: Colors.transparent,
                           onTap: () async {
+                            // My Space: a dropdown with Lock, Clear, Export.
+                            if (widget.otherUserId == currentUserUid) {
+                              await custom_widgets.showMySpaceMenu(context,
+                                  await custom_widgets.MySpace.conversationId());
+                              return;
+                            }
                             await showModalBottomSheet(
                               isScrollControlled: true,
                               backgroundColor: Colors.transparent,
@@ -361,6 +590,10 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                 final stackProfilesRow = stackProfilesRowList.isNotEmpty
                     ? stackProfilesRowList.first
                     : null;
+
+                if (widget.otherUserId == currentUserUid) {
+                  return _mySpaceBody(context);
+                }
 
                 return Stack(
                   children: [
@@ -1226,9 +1459,9 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                           await custom_widgets
                                                               .showMySpaceMenu(
                                                                   context,
-                                                                  _model
-                                                                      .profileStats
-                                                                      ?.conversationId);
+                                                                  await custom_widgets
+                                                                      .MySpace
+                                                                      .conversationId());
                                                           return;
                                                         }
                                                         await showModalBottomSheet(
