@@ -23,17 +23,46 @@ Future<List<StoryGroupStruct>> _friendsStoriesImpl(
   bool? privateMode,
   bool _onlyHiddenStories,
 ) async {
-  final addedByMeRows = await SupaFlow.client
-      .from('contacts')
-      .select('contact_user_id')
-      .eq('owner_id', currentUserId)
-      .not('contact_user_id', 'is', null);
+  final db = SupaFlow.client;
+  Future<List<Map<String, dynamic>>> safe(Future<dynamic> q) async {
+    try {
+      return List<Map<String, dynamic>>.from(await q as List);
+    } catch (_) {
+      return const [];
+    }
+  }
 
-  final addedMeRows = await SupaFlow.client
-      .from('contacts')
-      .select('owner_id')
-      .eq('contact_user_id', currentUserId)
-      .not('owner_id', 'is', null);
+  // Round 1 (all at once): friends, locked chats, my settings, hidden list.
+  final r1 = await Future.wait([
+    safe(db
+        .from('contacts')
+        .select('contact_user_id')
+        .eq('owner_id', currentUserId)
+        .not('contact_user_id', 'is', null)),
+    safe(db
+        .from('contacts')
+        .select('owner_id')
+        .eq('contact_user_id', currentUserId)
+        .not('owner_id', 'is', null)),
+    safe(db
+        .from('chat_list_view')
+        .select('other_user_id')
+        .eq('is_locked', true)
+        .neq('type', 'group')),
+    safe(db
+        .from('profiles')
+        .select('show_locked_stories_in_normal')
+        .eq('id', currentUserId)),
+    safe(db
+        .from('story_hidden_users')
+        .select('hidden_user_id')
+        .eq('user_id', currentUserId)),
+    safe(db
+        .from('story_settings')
+        .select('sort_order')
+        .eq('user_id', currentUserId)),
+  ]);
+  final addedByMeRows = r1[0], addedMeRows = r1[1];
 
   final friendIds = {
     ...addedByMeRows
@@ -42,30 +71,15 @@ Future<List<StoryGroupStruct>> _friendsStoriesImpl(
     ...addedMeRows.map((row) => row['owner_id'] as String?).whereType<String>(),
   }.toList();
 
-  // Locked chats: the people this viewer has put in Private Chat.
-  final lockedIds = <String>{};
-  try {
-    final lockedRows = await SupaFlow.client
-        .from('chat_list_view')
-        .select('other_user_id')
-        .eq('is_locked', true)
-        .neq('type', 'group');
-    for (final r in lockedRows) {
-      final id = r['other_user_id'] as String?;
-      if (id != null) lockedIds.add(id);
-    }
-  } catch (_) {}
-
-  var showLockedInNormal = false;
-  try {
-    final me = await SupaFlow.client
-        .from('profiles')
-        .select('show_locked_stories_in_normal')
-        .eq('id', currentUserId)
-        .maybeSingle();
-    showLockedInNormal =
-        (me?['show_locked_stories_in_normal'] as bool?) ?? false;
-  } catch (_) {}
+  final lockedIds = r1[2]
+      .map((r) => r['other_user_id'] as String?)
+      .whereType<String>()
+      .toSet();
+  final showLockedInNormal = r1[3].isNotEmpty &&
+      ((r1[3].first['show_locked_stories_in_normal'] as bool?) ?? false);
+  final order = r1[5].isNotEmpty
+      ? ((r1[5].first['sort_order'] as String?) ?? 'time')
+      : 'time';
 
   if (privateMode == true) {
     // Inside Private Chat: only the locked contacts.
@@ -76,40 +90,78 @@ Future<List<StoryGroupStruct>> _friendsStoriesImpl(
   }
 
   // People whose stories this viewer chose to hide (story ⋮ → Hide).
-  try {
-    final hiddenRows = await SupaFlow.client
-        .from('story_hidden_users')
-        .select('hidden_user_id')
-        .eq('user_id', currentUserId);
-    final hidden =
-        (hiddenRows as List).map((r) => r['hidden_user_id'] as String).toSet();
-    if (_onlyHiddenStories) {
-      friendIds.retainWhere(hidden.contains);
-    } else {
-      friendIds.removeWhere(hidden.contains);
-    }
-  } catch (_) {}
+  final hidden = r1[4].map((r) => r['hidden_user_id'] as String).toSet();
+  if (_onlyHiddenStories) {
+    friendIds.retainWhere(hidden.contains);
+  } else {
+    friendIds.removeWhere(hidden.contains);
+  }
 
   if (friendIds.isEmpty) return [];
 
   final nowIso = DateTime.now().toUtc().toIso8601String();
 
-  final statusRows = await SupaFlow.client
+  // Round 2: the live stories.
+  final statusRows = await safe(db
       .from('statuses')
       .select()
       .inFilter('user_id', friendIds)
       .gt('expires_at', nowIso)
-      .order('created_at', ascending: true);
+      .order('created_at', ascending: true));
 
   if (statusRows.isEmpty) return [];
 
   final activeUserIds =
       statusRows.map((row) => row['user_id'] as String).toSet().toList();
+  final statusIds = statusRows.map((r) => r['id'] as String).toList();
 
-  final privacyRows = await SupaFlow.client
-      .from('privacy_settings')
-      .select('user_id, status_visibility')
-      .inFilter('user_id', activeUserIds);
+  // Round 3 (all at once): privacy, names, photos, views.
+  final r3 = await Future.wait([
+    safe(db
+        .from('privacy_settings')
+        .select('user_id, status_visibility')
+        .inFilter('user_id', activeUserIds)),
+    // Posters who have me saved (used by "contacts" and "phone number").
+    safe(db
+        .from('contacts')
+        .select('owner_id')
+        .inFilter('owner_id', activeUserIds)
+        .eq('contact_user_id', currentUserId)),
+    safe(db
+        .from('conversations')
+        .select('user_a_id, user_b_id')
+        .or('user_a_id.eq.$currentUserId,user_b_id.eq.$currentUserId')),
+    safe(db
+        .from('status_hidden_from')
+        .select('owner_id')
+        .eq('hidden_user_id', currentUserId)
+        .inFilter('owner_id', activeUserIds)),
+    safe(db
+        .from('story_settings')
+        .select('user_id, view_visibility')
+        .inFilter('user_id', activeUserIds)),
+    safe(db
+        .from('story_custom_viewers')
+        .select('owner_id')
+        .inFilter('owner_id', activeUserIds)
+        .eq('viewer_id', currentUserId)),
+    safe(db
+        .from('profiles')
+        .select('id, full_name, username, avatar_url')
+        .inFilter('id', activeUserIds)),
+    safe(db
+        .from('contacts')
+        .select('contact_user_id, saved_name')
+        .eq('owner_id', currentUserId)
+        .inFilter('contact_user_id', activeUserIds)),
+    safe(db
+        .from('status_views')
+        .select('status_id')
+        .eq('viewer_id', currentUserId)
+        .inFilter('status_id', statusIds)),
+  ]);
+
+  final privacyRows = r3[0];
   final hiddenUserIds = privacyRows
       .where((row) => row['status_visibility'] == 'nobody')
       .map((row) => row['user_id'] as String)
@@ -119,54 +171,30 @@ Future<List<StoryGroupStruct>> _friendsStoriesImpl(
       .map((row) => row['user_id'] as String)
       .toSet();
 
-  // 'contacts' visibility: show if the poster has the viewer saved as a
-  // contact, OR if a conversation already exists between them.
-  Set<String> contactsTierAllowedIds = {};
-  if (contactsOnlyUserIds.isNotEmpty) {
-    final contactRows = await SupaFlow.client
-        .from('contacts')
-        .select('owner_id')
-        .inFilter('owner_id', contactsOnlyUserIds.toList())
-        .eq('contact_user_id', currentUserId);
-    contactsTierAllowedIds =
-        contactRows.map((row) => row['owner_id'] as String).toSet();
+  final postersWhoSavedMe =
+      r3[1].map((row) => row['owner_id'] as String).toSet();
 
-    final convRows = await SupaFlow.client
-        .from('conversations')
-        .select('user_a_id, user_b_id')
-        .or('user_a_id.eq.$currentUserId,user_b_id.eq.$currentUserId');
-    for (final row in convRows) {
-      final a = row['user_a_id'] as String?;
-      final b = row['user_b_id'] as String?;
-      final otherId = a == currentUserId ? b : a;
-      if (otherId != null && contactsOnlyUserIds.contains(otherId)) {
-        contactsTierAllowedIds.add(otherId);
-      }
+  // 'contacts' visibility: the poster has me saved, or we already chat.
+  final contactsTierAllowedIds = <String>{
+    ...postersWhoSavedMe.where(contactsOnlyUserIds.contains),
+  };
+  for (final row in r3[2]) {
+    final a = row['user_a_id'] as String?;
+    final b = row['user_b_id'] as String?;
+    final otherId = a == currentUserId ? b : a;
+    if (otherId != null && contactsOnlyUserIds.contains(otherId)) {
+      contactsTierAllowedIds.add(otherId);
     }
   }
 
-  // Posters who have specifically hidden their status from the current
-  // viewer, regardless of their general privacy setting.
-  final hiddenFromMeRows = await SupaFlow.client
-      .from('status_hidden_from')
-      .select('owner_id')
-      .eq('hidden_user_id', currentUserId)
-      .inFilter('owner_id', activeUserIds);
   final hiddenFromMeUserIds =
-      hiddenFromMeRows.map((row) => row['owner_id'] as String).toSet();
+      r3[3].map((row) => row['owner_id'] as String).toSet();
 
-  // Story-specific visibility mode per poster ('everyone' / 'phone_number' /
-  // 'custom'). Posters with no row default to 'everyone'.
-  final storySettingsRows = await SupaFlow.client
-      .from('story_settings')
-      .select('user_id, view_visibility')
-      .inFilter('user_id', activeUserIds);
   final visibilityByUser = {
-    for (final row in storySettingsRows)
+    for (final row in r3[4])
       row['user_id'] as String:
           (row['view_visibility'] as String?) ?? 'everyone',
   };
-
   final phoneNumberUserIds = visibilityByUser.entries
       .where((e) => e.value == 'phone_number')
       .map((e) => e.key)
@@ -175,49 +203,19 @@ Future<List<StoryGroupStruct>> _friendsStoriesImpl(
       .where((e) => e.value == 'custom')
       .map((e) => e.key)
       .toSet();
+  // 'phone_number': a mutual save. 'custom': I am on their allow-list.
+  final mutualPosterIds =
+      postersWhoSavedMe.where(phoneNumberUserIds.contains).toSet();
+  final allowedCustomPosterIds =
+      r3[5].map((row) => row['owner_id'] as String).toSet();
 
-  // For 'phone_number' posters: the poster must also have the viewer saved
-  // in their own contacts (a mutual save), not just the other way around.
-  Set<String> mutualPosterIds = {};
-  if (phoneNumberUserIds.isNotEmpty) {
-    final mutualRows = await SupaFlow.client
-        .from('contacts')
-        .select('owner_id')
-        .inFilter('owner_id', phoneNumberUserIds.toList())
-        .eq('contact_user_id', currentUserId);
-    mutualPosterIds =
-        mutualRows.map((row) => row['owner_id'] as String).toSet();
-  }
-
-  // For 'custom' posters: the viewer must be in that poster's explicit
-  // allow-list.
-  Set<String> allowedCustomPosterIds = {};
-  if (customUserIds.isNotEmpty) {
-    final allowRows = await SupaFlow.client
-        .from('story_custom_viewers')
-        .select('owner_id')
-        .inFilter('owner_id', customUserIds.toList())
-        .eq('viewer_id', currentUserId);
-    allowedCustomPosterIds =
-        allowRows.map((row) => row['owner_id'] as String).toSet();
-  }
-
-  final profileRows = await SupaFlow.client
-      .from('profiles')
-      .select('id, full_name, username, avatar_url')
-      .inFilter('id', activeUserIds);
   final profilesById = {
-    for (final p in profileRows) p['id'] as String: p,
+    for (final p in r3[6]) p['id'] as String: p,
   };
 
   // Same naming rule as the chats: saved name, then username, then full name.
-  final savedNameRows = await SupaFlow.client
-      .from('contacts')
-      .select('contact_user_id, saved_name')
-      .eq('owner_id', currentUserId)
-      .inFilter('contact_user_id', activeUserIds);
   final savedNameById = <String, String>{};
-  for (final r in savedNameRows) {
+  for (final r in r3[7]) {
     final n = ((r['saved_name'] as String?) ?? '').trim();
     final id = r['contact_user_id'] as String?;
     if (id != null && n.isNotEmpty) savedNameById[id] = n;
@@ -230,13 +228,8 @@ Future<List<StoryGroupStruct>> _friendsStoriesImpl(
     return ((profile?['full_name'] as String?) ?? '').trim();
   }
 
-  final viewedRows = await SupaFlow.client
-      .from('status_views')
-      .select('status_id')
-      .eq('viewer_id', currentUserId)
-      .inFilter('status_id', statusRows.map((r) => r['id'] as String).toList());
   final viewedStatusIds =
-      viewedRows.map((row) => row['status_id'] as String).toSet();
+      r3[8].map((row) => row['status_id'] as String).toSet();
   viewedStoryIds.addAll(viewedStatusIds);
 
   final Map<String, List<StoryItemStruct>> itemsByUser = {};
@@ -268,18 +261,6 @@ Future<List<StoryGroupStruct>> _friendsStoriesImpl(
 
   // Story Settings > Stories Appearance: newest first ("Default by Time")
   // or mixed ("Default Randomly"; same mix all day so it doesn't jump).
-  var order = 'time';
-  try {
-    final me = SupaFlow.client.auth.currentUser?.id;
-    if (me != null) {
-      final r = await SupaFlow.client
-          .from('story_settings')
-          .select('sort_order')
-          .eq('user_id', me)
-          .maybeSingle();
-      order = (r?['sort_order'] as String?) ?? 'time';
-    }
-  } catch (_) {}
   final entries = itemsByUser.entries.toList();
   DateTime latest(List<StoryItemStruct> l) => l
       .map((i) => i.createdAt ?? DateTime(2000))

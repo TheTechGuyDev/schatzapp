@@ -45,7 +45,7 @@ export '/custom_code/widgets/multi_image_preview_screen.dart'
     show MultiImagePreviewScreen;
 export '/custom_code/widgets/batch_edit_image_page.dart'
     show BatchEditImagePage;
-export '/custom_code/widgets/for_you_feed_widget.dart' show ForYouFeedWidget;
+export '/custom_code/widgets/for_you_feed_widget.dart' show ForYouFeedWidget, prefetchForYou;
 export '/custom_code/widgets/chat_search_panel.dart' show ChatSearchPanel;
 export '/custom_code/widgets/wallet_lock_observer.dart'
     show WalletLockObserver, WalletAutoLock;
@@ -158,3 +158,4 @@ export '/custom_code/widgets/stickers.dart' show Stickers, StickerImage, Sticker
 export '/custom_code/widgets/hidden_stories_section.dart' show HiddenStoriesSection;
 export '/custom_code/widgets/my_space.dart' show MySpace, MySpaceTile, showMySpaceMenu;
 export '/custom_code/widgets/contacts_list_widget.dart' show dedupeContacts, phoneKey;
+export '/custom_code/widgets/privacy_preferences_page.dart' show PrivacyPreferencesPage;

@@ -195,8 +195,8 @@ class _HiddenStoriesSectionState extends State<HiddenStoriesSection> {
                 child: Text('Hidden stories',
                     style: GoogleFonts.plusJakartaSans(
                         color: theme.secondaryText,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500)),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600)),
               ),
               Icon(
                   _open

@@ -25,7 +25,21 @@ Future<ProfileStatsStruct> getProfileStats(
 
   String? directConversationId;
   int groupsInCommonCount = 0;
-  if (myConvIds.isNotEmpty) {
+  if (otherUserId == currentUserId) {
+    // My Space: the chat with myself (not just any chat I am in).
+    try {
+      final self = await SupaFlow.client
+          .from('conversations')
+          .select('id')
+          .eq('user_a_id', currentUserId)
+          .eq('user_b_id', currentUserId)
+          .order('created_at')
+          .limit(1);
+      if ((self as List).isNotEmpty) {
+        directConversationId = self.first['id'] as String?;
+      }
+    } catch (_) {}
+  } else if (myConvIds.isNotEmpty) {
     final theirRows = await SupaFlow.client
         .from('conversation_participants')
         .select('conversation_id')

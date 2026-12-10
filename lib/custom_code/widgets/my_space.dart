@@ -142,9 +142,24 @@ class MySpace {
   }
 
   /// Opens My Space (asks for the App Password first when set).
+  /// True when My Space holds anything (a note, photo, voice note...).
+  static Future<bool> hasContent(String conversationId) async {
+    try {
+      final rows = await SupaFlow.client
+          .from('messages')
+          .select('id')
+          .eq('conversation_id', conversationId)
+          .limit(1);
+      return (rows as List).isNotEmpty;
+    } catch (_) {
+      return true; // Can't tell: stay safe and ask.
+    }
+  }
+
+  /// Opens My Space. With an App Password set, it asks for it first,
+  /// unless My Space is still empty (never used).
   static Future<void> open(BuildContext context,
       {bool askPassword = true}) async {
-    if (askPassword && !await unlock(context)) return;
     final conversationId = await _conversationId();
     if (!context.mounted) return;
     if (conversationId == null) {
@@ -154,6 +169,10 @@ class MySpace {
             content: Text(tr('Could not open My Space. Try again.'))));
       return;
     }
+    if (askPassword && await hasContent(conversationId)) {
+      if (!context.mounted || !await unlock(context)) return;
+    }
+    if (!context.mounted) return;
     context.pushNamed(
       'chatpage',
       queryParameters: {
@@ -174,7 +193,7 @@ class MySpaceTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = FlutterFlowTheme.of(context);
     return InkWell(
-      onTap: () => MySpace.open(context, askPassword: false),
+      onTap: () => MySpace.open(context),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
         child: Row(

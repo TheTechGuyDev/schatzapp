@@ -164,9 +164,20 @@ class ForYouFeedWidget extends StatefulWidget {
   State<ForYouFeedWidget> createState() => _ForYouFeedWidgetState();
 }
 
+/// Last For You feed, kept so the tab shows at once; [prefetchForYou]
+/// fills it in the background when the app opens.
+List<StoryGroupStruct>? _forYouCache;
+Future<void>? _forYouLoading;
+
+Future<void> prefetchForYou(String currentUserId) {
+  return _forYouLoading ??= actions.getForYouFeed(currentUserId).then((r) {
+    _forYouCache = r;
+  }).catchError((_) {}).whenComplete(() => _forYouLoading = null);
+}
+
 class _ForYouFeedWidgetState extends State<ForYouFeedWidget> {
-  List<StoryGroupStruct> _feed = [];
-  bool _loading = true;
+  List<StoryGroupStruct> _feed = _forYouCache ?? [];
+  bool _loading = _forYouCache == null;
   Timer? _refreshTimer;
   Timer? _visibilityDebounce;
   final ScrollController _scrollController = ScrollController();
@@ -177,7 +188,7 @@ class _ForYouFeedWidgetState extends State<ForYouFeedWidget> {
   @override
   void initState() {
     super.initState();
-    _loadFeed(showSpinner: true);
+    _loadFeed(showSpinner: _forYouCache == null);
     _refreshTimer = Timer.periodic(const Duration(seconds: 45), (_) {
       _loadFeed(showSpinner: false);
     });
@@ -199,7 +210,16 @@ class _ForYouFeedWidgetState extends State<ForYouFeedWidget> {
     }
     try {
       final result = await actions.getForYouFeed(widget.currentUserId);
+      _forYouCache = result;
       if (!mounted) return;
+      // Already showing a feed and the viewer has scrolled: don't reshuffle
+      // under their finger.
+      if (!showSpinner &&
+          _feed.isNotEmpty &&
+          _scrollController.hasClients &&
+          _scrollController.offset > 40) {
+        return;
+      }
       setState(() {
         _feed = result;
         _loading = false;

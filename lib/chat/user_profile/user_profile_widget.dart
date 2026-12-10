@@ -1,3 +1,4 @@
+import 'dart:async';
 import '/backend/schema/structs/index.dart';
 import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
@@ -88,6 +89,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
       _model.resolvedName = _model.resolvedNameResult!;
       _model.profileStatsResult = await statsF;
       _model.profileStats = _model.profileStatsResult;
+      _watchMySpaceCounts();
       _model.phoneResult = await phoneF;
       _model.mutualPhone = _model.phoneResult!;
       safeSetState(() {});
@@ -148,6 +150,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
 
   @override
   void dispose() {
+    _mySpaceSub?.cancel();
     _presence?.stop();
     _model.dispose();
 
@@ -162,8 +165,33 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
     );
   }
 
+  StreamSubscription<List<Map<String, dynamic>>>? _mySpaceSub;
+
+  /// My Space: recount Media, Links and Files whenever a message is added
+  /// or removed, so the numbers stay live.
+  void _watchMySpaceCounts() {
+    if (widget.otherUserId != currentUserUid || _mySpaceSub != null) return;
+    final id = _model.profileStats?.conversationId ?? '';
+    if (id.isEmpty) return;
+    var first = true;
+    _mySpaceSub = SupaFlow.client
+        .from('messages')
+        .stream(primaryKey: ['id'])
+        .eq('conversation_id', id)
+        .listen((_) async {
+      if (first) {
+        first = false;
+        return;
+      }
+      final fresh =
+          await actions.getProfileStats(currentUserUid, currentUserUid);
+      if (!mounted) return;
+      safeSetState(() => _model.profileStats = fresh);
+    }, onError: (_) {});
+  }
+
   // ------------------------------------------------------------ My Space
-  Widget _mySpaceRow(BuildContext context, IconData icon, String title,
+  Widget _mySpaceRow(BuildContext context, Widget icon, String title,
       String sub, Future<void> Function() onTap,
       {bool divider = true}) {
     final theme = FlutterFlowTheme.of(context);
@@ -173,28 +201,28 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
       onTap: onTap,
       child: Column(children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(10, 14, 15, 14),
+          padding: const EdgeInsets.fromLTRB(10, 10, 15, 10),
           child: Row(children: [
-            Icon(icon, color: const Color(0xFF935CCC), size: 30),
-            const SizedBox(width: 22),
+            SizedBox(width: 26, child: Center(child: icon)),
+            const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title,
                       style: GoogleFonts.plusJakartaSans(
-                          fontSize: 17,
+                          fontSize: 15,
                           fontWeight: FontWeight.w600,
                           color: theme.primaryText)),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 2),
                   Text(sub,
                       style: GoogleFonts.plusJakartaSans(
-                          fontSize: 14, color: theme.secondaryText)),
+                          fontSize: 13, color: theme.secondaryText)),
                 ],
               ),
             ),
-            Icon(Icons.chevron_right_rounded,
-                color: theme.secondaryText, size: 26),
+            Icon(Icons.keyboard_arrow_right,
+                color: theme.secondaryText, size: 24),
           ]),
         ),
         if (divider)
@@ -232,25 +260,26 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
           child: SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(15, 90, 15, 12),
+              padding: const EdgeInsets.fromLTRB(15, 80, 15, 12),
               child: Column(children: [
                 Text(custom_widgets.MySpace.name,
                     style: GoogleFonts.plusJakartaSans(
-                        fontSize: 24,
+                        fontSize: 20,
                         fontWeight: FontWeight.bold,
                         color: theme.primaryText)),
-                const SizedBox(height: 6),
+                const SizedBox(height: 4),
                 Text(custom_widgets.tr('Your personal space for saved items.'),
                     textAlign: TextAlign.center,
                     style: GoogleFonts.plusJakartaSans(
-                        fontSize: 15, color: theme.secondaryText)),
-                const SizedBox(height: 40),
+                        fontSize: 13, color: theme.secondaryText)),
+                const SizedBox(height: 28),
                 Expanded(
                   child: SingleChildScrollView(
                     child: Column(children: [
                       _mySpaceRow(
                         context,
-                        Icons.photo_library_rounded,
+                        const Icon(Icons.photo_library_rounded,
+                            color: Color(0xFF935CCC), size: 24),
                         FFLocalizations.of(context)
                             .getText('8lxsu8tk' /* Media, Links and Files */),
                         '${stats?.mediaCount ?? 0} Media, '
@@ -270,7 +299,8 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                       ),
                       _mySpaceRow(
                         context,
-                        Icons.label_important_outline_rounded,
+                        const Icon(Icons.label_important_outline_sharp,
+                            color: Color(0xFF935CCC), size: 24),
                         FFLocalizations.of(context)
                             .getText('bl615ntx' /* Important */),
                         FFLocalizations.of(context)
@@ -289,7 +319,13 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                       ),
                       _mySpaceRow(
                         context,
-                        Icons.cleaning_services_rounded,
+                        FaIcon(
+                            FaIconData(const IconData(
+                                /* broom */ 0xf51a,
+                                fontFamily: 'FontAwesomeSolid',
+                                fontPackage: 'font_awesome_flutter')),
+                            color: const Color(0xFF935CCC),
+                            size: 22),
                         FFLocalizations.of(context)
                             .getText('a7n9gymc' /* Clear Chat */),
                         FFLocalizations.of(context).getText(
@@ -303,7 +339,8 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                       ),
                       _mySpaceRow(
                         context,
-                        Icons.palette_outlined,
+                        const Icon(Icons.color_lens_outlined,
+                            color: Color(0xFF935CCC), size: 24),
                         FFLocalizations.of(context)
                             .getText('fnvoxsia' /* Chat theme */),
                         FFLocalizations.of(context)
@@ -338,15 +375,15 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                   ),
                   child: Row(children: [
                     const Icon(Icons.lock_outline_rounded,
-                        color: Color(0xFF935CCC), size: 28),
-                    const SizedBox(width: 18),
+                        color: Color(0xFF935CCC), size: 24),
+                    const SizedBox(width: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(custom_widgets.tr('Privacy'),
                               style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 17,
+                                  fontSize: 15,
                                   fontWeight: FontWeight.w600,
                                   color: theme.primaryText)),
                           const SizedBox(height: 3),
@@ -354,19 +391,19 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                               custom_widgets
                                   .tr('Messages are private and secure'),
                               style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 13, color: theme.secondaryText)),
+                                  fontSize: 12, color: theme.secondaryText)),
                         ],
                       ),
                     ),
                     Container(
-                      width: 44,
-                      height: 44,
+                      width: 40,
+                      height: 40,
                       decoration: BoxDecoration(
                         color: AppPalette.c(0xFFE8F8EC),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Icon(Icons.lock_outline_rounded,
-                          color: Color(0xFF2FBF4B), size: 26),
+                          color: Color(0xFF2FBF4B), size: 22),
                     ),
                   ]),
                 ),
@@ -378,7 +415,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
       Align(
         alignment: Alignment.topCenter,
         child: Padding(
-          padding: const EdgeInsets.only(top: 25),
+          padding: const EdgeInsets.only(top: 20),
           child: custom_widgets.MySpace.avatar(75),
         ),
       ),

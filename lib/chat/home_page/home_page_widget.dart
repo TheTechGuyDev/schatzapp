@@ -64,41 +64,39 @@ class _HomePageWidgetState extends State<HomePageWidget>
       unawaited(custom_widgets.AppLock.start());
       // Two-step verification PIN after a sign-in on this phone.
       unawaited(custom_widgets.TwoStepGate.check(context));
-      await actions.showGlobalCallBanner();
-      await actions.syncDeviceContacts(
-        currentUserUid,
-        currentPhoneNumber,
-      );
-      _model.storyRingResult = await StoryRingViewTable().queryRows(
-        queryFn: (q) => q,
-      );
-      _model.storyRing =
-          _model.storyRingResult!.toList().cast<StoryRingViewRow>();
-      safeSetState(() {});
-      _model.callHistoryResult = await actions.getCallHistory(
-        currentUserUid,
-      );
-      _model.callHistoryList =
-          _model.callHistoryResult!.toList().cast<CallHistoryEntryStruct>();
-      safeSetState(() {});
-      _model.friendsStoriesResult = await actions.getFriendsStories(
-        currentUserUid,
-        false,
-      );
-      FFAppState().friendsStoriesList =
-          _model.friendsStoriesResult!.toList().cast<StoryGroupStruct>();
-      safeSetState(() {});
-      _model.myStoryResult = await actions.getMyStories(
-        currentUserUid,
-      );
-      FFAppState().myStoryGroup = _model.myStoryResult!;
-      safeSetState(() {});
-      _model.hiddenListResult = await actions.getHiddenFromList(
-        currentUserUid,
-      );
-      FFAppState().hiddenList =
-          _model.hiddenListResult!.toList().cast<HiddenPersonStruct>();
-      safeSetState(() {});
+      unawaited(actions.showGlobalCallBanner());
+      // Stories, rings and calls load together straight away; syncing the
+      // phone's contacts runs alongside and refreshes stories when done.
+      unawaited(custom_widgets.prefetchForYou(currentUserUid));
+      unawaited(_loadStories());
+      unawaited(() async {
+        try {
+          _model.callHistoryResult = await actions.getCallHistory(
+            currentUserUid,
+          );
+          _model.callHistoryList = _model.callHistoryResult!
+              .toList()
+              .cast<CallHistoryEntryStruct>();
+          safeSetState(() {});
+        } catch (_) {}
+      }());
+      unawaited(() async {
+        try {
+          _model.hiddenListResult = await actions.getHiddenFromList(
+            currentUserUid,
+          );
+          FFAppState().hiddenList =
+              _model.hiddenListResult!.toList().cast<HiddenPersonStruct>();
+          safeSetState(() {});
+        } catch (_) {}
+      }());
+      try {
+        await actions.syncDeviceContacts(
+          currentUserUid,
+          currentPhoneNumber,
+        );
+      } catch (_) {}
+      await _loadStories();
     });
 
     custom_widgets.homeTabRequest.addListener(_onHomeTabRequest);
@@ -138,14 +136,6 @@ class _HomePageWidgetState extends State<HomePageWidget>
           return;
         }
 
-        if (_model.tabBarCurrentIndex1 == 1) {
-          _model.getForYouFeed = await actions.getForYouFeed(
-            currentUserUid,
-          );
-          _model.forYouFeed =
-              _model.getForYouFeed!.toList().cast<StoryGroupStruct>();
-          safeSetState(() {});
-        }
         // Wallet locks after 1 minute away from it (chats, calls, stories
         // or outside the app).
         final onWallet = _model.tabBarCurrentIndex1 == 2;
@@ -319,6 +309,29 @@ class _HomePageWidgetState extends State<HomePageWidget>
     custom_widgets.homeTabRequest.value = null;
     final c = _model.tabBarController1;
     if (c != null && c.index != i) c.animateTo(i.clamp(0, 4));
+  }
+
+  /// Friends' stories, my stories and the Chats story rings, loaded
+  /// together. A ring shows only for someone with a story I can see.
+  Future<void> _loadStories() async {
+    try {
+      final res = await Future.wait<dynamic>([
+        actions.getFriendsStories(currentUserUid, false),
+        actions.getMyStories(currentUserUid),
+        StoryRingViewTable().queryRows(queryFn: (q) => q),
+      ]);
+      final friends = (res[0] as List).cast<StoryGroupStruct>();
+      _model.friendsStoriesResult = friends;
+      FFAppState().friendsStoriesList = friends;
+      _model.myStoryResult = res[1] as StoryGroupStruct;
+      FFAppState().myStoryGroup = _model.myStoryResult!;
+      final withStory = friends.map((g) => g.userId).toSet();
+      _model.storyRingResult = (res[2] as List).cast<StoryRingViewRow>();
+      _model.storyRing = _model.storyRingResult!
+          .where((r) => withStory.contains(r.userId))
+          .toList();
+      safeSetState(() {});
+    } catch (_) {}
   }
 
   @override
@@ -786,7 +799,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                   .fromSTEB(
                                                                       0.0,
                                                                       0.0,
-                                                                      1.0,
+                                                                      4.0,
                                                                       0.0),
                                                           child: InkWell(
                                                             splashColor: Colors
@@ -819,8 +832,8 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                               );
                                                             },
                                                             child: Container(
-                                                              width: 46.0,
-                                                              height: 46.0,
+                                                              width: 37.0,
+                                                              height: 37.0,
                                                               decoration:
                                                                   BoxDecoration(
                                                                 gradient:
@@ -853,13 +866,13 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                 padding:
                                                                     EdgeInsets
                                                                         .all(
-                                                                            4.0),
+                                                                            0.0),
                                                                 child: Icon(
                                                                   Icons.add,
                                                                   color: FlutterFlowTheme.of(
                                                                           context)
                                                                       .secondaryBackground,
-                                                                  size: 24.0,
+                                                                  size: 22.0,
                                                                 ),
                                                               ),
                                                             ),
@@ -2221,7 +2234,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                     fontWeight: FontWeight.w600,
                                                                                     fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
                                                                                   ),
-                                                                                  color: FlutterFlowTheme.of(context).secondaryBackground,
+                                                                                  color: Colors.white,
                                                                                   fontSize: 15.0,
                                                                                   letterSpacing: 0.0,
                                                                                   fontWeight: FontWeight.w600,
@@ -2245,7 +2258,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                       fontWeight: FontWeight.w500,
                                                                                       fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
                                                                                     ),
-                                                                                    color: FlutterFlowTheme.of(context).secondaryBackground,
+                                                                                    color: Colors.white,
                                                                                     fontSize: 26.0,
                                                                                     letterSpacing: 0.0,
                                                                                     fontWeight: FontWeight.w500,
@@ -2263,7 +2276,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                     fontWeight: FontWeight.w500,
                                                                                     fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
                                                                                   ),
-                                                                                  color: FlutterFlowTheme.of(context).primaryBackground,
+                                                                                  color: Colors.white,
                                                                                   fontSize: 15.0,
                                                                                   letterSpacing: 0.0,
                                                                                   fontWeight: FontWeight.w500,
@@ -7007,143 +7020,6 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                 padding: EdgeInsetsDirectional
                                                     .fromSTEB(
                                                         10.0, 0.0, 0.0, 10.0),
-                                                child: InkWell(
-                                                  splashColor:
-                                                      Colors.transparent,
-                                                  focusColor:
-                                                      Colors.transparent,
-                                                  hoverColor:
-                                                      Colors.transparent,
-                                                  highlightColor:
-                                                      Colors.transparent,
-                                                  onTap: () async {
-                                                    context.pushNamed(
-                                                      MediaQualityWidget
-                                                          .routeName,
-                                                      extra: <String, dynamic>{
-                                                        '__transition_info__':
-                                                            TransitionInfo(
-                                                          hasTransition: true,
-                                                          transitionType:
-                                                              PageTransitionType
-                                                                  .fade,
-                                                          duration: Duration(
-                                                              milliseconds: 0),
-                                                        ),
-                                                      },
-                                                    );
-                                                  },
-                                                  child: Column(
-                                                    mainAxisSize:
-                                                        MainAxisSize.max,
-                                                    children: [
-                                                      Row(
-                                                        mainAxisSize:
-                                                            MainAxisSize.max,
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .spaceBetween,
-                                                        children: [
-                                                          Expanded(
-                                                            child: Row(
-                                                              mainAxisSize:
-                                                                  MainAxisSize
-                                                                      .max,
-                                                              children: [
-                                                                Icon(
-                                                                  Icons
-                                                                      .high_quality_outlined,
-                                                                  color: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .primaryText,
-                                                                  size: 24.0,
-                                                                ),
-                                                                Padding(
-                                                                  padding: EdgeInsetsDirectional
-                                                                      .fromSTEB(
-                                                                          20.0,
-                                                                          0.0,
-                                                                          0.0,
-                                                                          0.0),
-                                                                  child: Column(
-                                                                    mainAxisSize:
-                                                                        MainAxisSize
-                                                                            .max,
-                                                                    crossAxisAlignment:
-                                                                        CrossAxisAlignment
-                                                                            .start,
-                                                                    children: [
-                                                                      Text(
-                                                                        FFLocalizations.of(context)
-                                                                            .getText(
-                                                                          'a2l1wbcq' /* Media Quality */,
-                                                                        ),
-                                                                        style: FlutterFlowTheme.of(context)
-                                                                            .bodyMedium
-                                                                            .override(
-                                                                              font: GoogleFonts.plusJakartaSans(
-                                                                                fontWeight: FontWeight.bold,
-                                                                                fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                              ),
-                                                                              fontSize: 14.0,
-                                                                              letterSpacing: 0.0,
-                                                                              fontWeight: FontWeight.bold,
-                                                                              fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                            ),
-                                                                      ),
-                                                                      Text(
-                                                                        FFLocalizations.of(context)
-                                                                            .getText(
-                                                                          'm88ij7lh' /* Standard, HD or Original */,
-                                                                        ),
-                                                                        maxLines:
-                                                                            3,
-                                                                        style: FlutterFlowTheme.of(context)
-                                                                            .bodyMedium
-                                                                            .override(
-                                                                              font: GoogleFonts.plusJakartaSans(
-                                                                                fontWeight: FontWeight.normal,
-                                                                                fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                              ),
-                                                                              color: FlutterFlowTheme.of(context).secondaryText,
-                                                                              fontSize: 13.0,
-                                                                              letterSpacing: 0.0,
-                                                                              fontWeight: FontWeight.normal,
-                                                                              fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                            ),
-                                                                      ),
-                                                                    ],
-                                                                  ),
-                                                                ),
-                                                              ],
-                                                            ),
-                                                          ),
-                                                          Icon(
-                                                            Icons
-                                                                .keyboard_arrow_right,
-                                                            color: FlutterFlowTheme
-                                                                    .of(context)
-                                                                .secondaryText,
-                                                            size: 24.0,
-                                                          ),
-                                                        ],
-                                                      ),
-                                                      Divider(
-                                                        thickness: 1.0,
-                                                        indent: 60.0,
-                                                        color:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .alternate,
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ),
-                                              Padding(
-                                                padding: EdgeInsetsDirectional
-                                                    .fromSTEB(
-                                                        10.0, 0.0, 0.0, 10.0),
                                                 child: Column(
                                                   mainAxisSize:
                                                       MainAxisSize.max,
@@ -7158,24 +7034,8 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                       highlightColor:
                                                           Colors.transparent,
                                                       onTap: () async {
-                                                        context.pushNamed(
-                                                          PrivacyWidget
-                                                              .routeName,
-                                                          extra: <String,
-                                                              dynamic>{
-                                                            '__transition_info__':
-                                                                TransitionInfo(
-                                                              hasTransition:
-                                                                  true,
-                                                              transitionType:
-                                                                  PageTransitionType
-                                                                      .fade,
-                                                              duration: Duration(
-                                                                  milliseconds:
-                                                                      0),
-                                                            ),
-                                                          },
-                                                        );
+                                                        await Navigator.of(context).push(MaterialPageRoute(
+    builder: (_) => const custom_widgets.PrivacyPreferencesPage()));
                                                       },
                                                       child: Row(
                                                         mainAxisSize:
@@ -7217,10 +7077,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                               .start,
                                                                       children: [
                                                                         Text(
-                                                                          FFLocalizations.of(context)
-                                                                              .getText(
-                                                                            'bv2tmrdf' /* Privacy */,
-                                                                          ),
+                                                                          custom_widgets.tr('Privacy & Preferences'),
                                                                           style: FlutterFlowTheme.of(context)
                                                                               .bodyMedium
                                                                               .override(
@@ -7235,132 +7092,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                               ),
                                                                         ),
                                                                         Text(
-                                                                          FFLocalizations.of(context)
-                                                                              .getText(
-                                                                            't43pys4b' /* Personal Information */,
-                                                                          ),
-                                                                          style: FlutterFlowTheme.of(context)
-                                                                              .bodyMedium
-                                                                              .override(
-                                                                                font: GoogleFonts.plusJakartaSans(
-                                                                                  fontWeight: FontWeight.normal,
-                                                                                  fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                                ),
-                                                                                color: FlutterFlowTheme.of(context).secondaryText,
-                                                                                fontSize: 13.0,
-                                                                                letterSpacing: 0.0,
-                                                                                fontWeight: FontWeight.normal,
-                                                                                fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                              ),
-                                                                        ),
-                                                                      ],
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ],
-                                                            ),
-                                                          ),
-                                                          Icon(
-                                                            Icons
-                                                                .keyboard_arrow_right,
-                                                            color: FlutterFlowTheme
-                                                                    .of(context)
-                                                                .secondaryText,
-                                                            size: 24.0,
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                    Divider(
-                                                      thickness: 1.0,
-                                                      indent: 60.0,
-                                                      color:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .alternate,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-Padding(
-                                                padding: EdgeInsetsDirectional
-                                                    .fromSTEB(
-                                                        10.0, 0.0, 0.0, 10.0),
-                                                child: Column(
-                                                  mainAxisSize:
-                                                      MainAxisSize.max,
-                                                  children: [
-                                                    InkWell(
-                                                      splashColor:
-                                                          Colors.transparent,
-                                                      focusColor:
-                                                          Colors.transparent,
-                                                      hoverColor:
-                                                          Colors.transparent,
-                                                      highlightColor:
-                                                          Colors.transparent,
-                                                      onTap: () async {
-                                                        await Navigator.of(context).push(
-                                                          MaterialPageRoute(
-                                                            builder: (_) => const custom_widgets.AppearancePage(),
-                                                          ),
-                                                        );
-                                                      },
-                                                      child: Row(
-                                                        mainAxisSize:
-                                                            MainAxisSize.max,
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .spaceBetween,
-                                                        children: [
-                                                          Expanded(
-                                                            child: Row(
-                                                              mainAxisSize:
-                                                                  MainAxisSize
-                                                                      .max,
-                                                              children: [
-                                                                Icon(
-                                                                  Icons.brightness_6_outlined,
-                                                                  color: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .primaryText,
-                                                                  size: 24.0,
-                                                                ),
-                                                                Expanded(
-                                                                  child:
-                                                                      Padding(
-                                                                    padding: EdgeInsetsDirectional
-                                                                        .fromSTEB(
-                                                                            20.0,
-                                                                            0.0,
-                                                                            0.0,
-                                                                            0.0),
-                                                                    child:
-                                                                        Column(
-                                                                      mainAxisSize:
-                                                                          MainAxisSize
-                                                                              .max,
-                                                                      crossAxisAlignment:
-                                                                          CrossAxisAlignment
-                                                                              .start,
-                                                                      children: [
-                                                                        Text(
-                                                                          custom_widgets.tr('Appearance'),
-                                                                          style: FlutterFlowTheme.of(context)
-                                                                              .bodyMedium
-                                                                              .override(
-                                                                                font: GoogleFonts.plusJakartaSans(
-                                                                                  fontWeight: FontWeight.bold,
-                                                                                  fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                                ),
-                                                                                fontSize: 14.0,
-                                                                                letterSpacing: 0.0,
-                                                                                fontWeight: FontWeight.bold,
-                                                                                fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                              ),
-                                                                        ),
-                                                                        Text(
-                                                                          custom_widgets.tr('Light, dark or system'),
+                                                                          custom_widgets.tr('Privacy, media quality, appearance'),
                                                                           style: FlutterFlowTheme.of(context)
                                                                               .bodyMedium
                                                                               .override(
