@@ -280,14 +280,11 @@ class _VerifyMobileNumberWidgetState extends State<VerifyMobileNumberWidget>
                                           content: Text(
                                             'Invalid or expired code, please try again.',
                                             style: TextStyle(
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .secondaryBackground,
+                                              color: Colors.white,
                                             ),
                                           ),
                                           duration:
                                               Duration(milliseconds: 4000),
-                                          backgroundColor: Color(0xEF4B39EF),
                                         ),
                                       );
                                     }

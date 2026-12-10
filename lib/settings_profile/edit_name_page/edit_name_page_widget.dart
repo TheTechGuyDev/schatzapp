@@ -747,13 +747,10 @@ class _EditNamePageWidgetState extends State<EditNamePageWidget> {
                                     content: Text(
                                       _model.nameResult!,
                                       style: TextStyle(
-                                        color: FlutterFlowTheme.of(context)
-                                            .primaryText,
+                                        color: Colors.white,
                                       ),
                                     ),
                                     duration: Duration(milliseconds: 4000),
-                                    backgroundColor:
-                                        FlutterFlowTheme.of(context).secondary,
                                   ),
                                 );
                               }

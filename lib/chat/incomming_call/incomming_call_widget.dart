@@ -240,13 +240,10 @@ class _IncommingCallWidgetState extends State<IncommingCallWidget> {
                                 content: Text(
                                   _model.declineResult!,
                                   style: TextStyle(
-                                    color: FlutterFlowTheme.of(context)
-                                        .primaryText,
+                                    color: Colors.white,
                                   ),
                                 ),
                                 duration: Duration(milliseconds: 4000),
-                                backgroundColor:
-                                    FlutterFlowTheme.of(context).secondary,
                               ),
                             );
                           }
@@ -321,13 +318,10 @@ class _IncommingCallWidgetState extends State<IncommingCallWidget> {
                                 content: Text(
                                   'Couldn\'t accept the call, please try again',
                                   style: TextStyle(
-                                    color: FlutterFlowTheme.of(context)
-                                        .primaryText,
+                                    color: Colors.white,
                                   ),
                                 ),
                                 duration: Duration(milliseconds: 4000),
-                                backgroundColor:
-                                    FlutterFlowTheme.of(context).secondary,
                               ),
                             );
                           }

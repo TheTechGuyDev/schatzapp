@@ -2275,13 +2275,10 @@ class _SendmoneyWidgetState extends State<SendmoneyWidget> {
                                   content: Text(
                                     'Please enter a valid recipient account number',
                                     style: TextStyle(
-                                      color: FlutterFlowTheme.of(context)
-                                          .primaryText,
+                                      color: Colors.white,
                                     ),
                                   ),
                                   duration: Duration(milliseconds: 4000),
-                                  backgroundColor:
-                                      FlutterFlowTheme.of(context).secondary,
                                 ),
                               );
                             } else {
@@ -2291,13 +2288,10 @@ class _SendmoneyWidgetState extends State<SendmoneyWidget> {
                                     content: Text(
                                       'Enter a valid amount',
                                       style: TextStyle(
-                                        color: FlutterFlowTheme.of(context)
-                                            .primaryText,
+                                        color: Colors.white,
                                       ),
                                     ),
                                     duration: Duration(milliseconds: 4000),
-                                    backgroundColor:
-                                        FlutterFlowTheme.of(context).secondary,
                                   ),
                                 );
                               } else {
@@ -2311,14 +2305,10 @@ class _SendmoneyWidgetState extends State<SendmoneyWidget> {
                                       content: Text(
                                         'Transaction amount exceeds recipient’s top-up limit',
                                         style: TextStyle(
-                                          color: FlutterFlowTheme.of(context)
-                                              .primaryText,
+                                          color: Colors.white,
                                         ),
                                       ),
                                       duration: Duration(milliseconds: 4000),
-                                      backgroundColor:
-                                          FlutterFlowTheme.of(context)
-                                              .secondary,
                                     ),
                                   );
                                 } else {
@@ -2334,14 +2324,10 @@ class _SendmoneyWidgetState extends State<SendmoneyWidget> {
                                         content: Text(
                                           'Transaction limit exceeded',
                                           style: TextStyle(
-                                            color: FlutterFlowTheme.of(context)
-                                                .primaryText,
+                                            color: Colors.white,
                                           ),
                                         ),
                                         duration: Duration(milliseconds: 4000),
-                                        backgroundColor:
-                                            FlutterFlowTheme.of(context)
-                                                .secondary,
                                       ),
                                     );
                                   } else {

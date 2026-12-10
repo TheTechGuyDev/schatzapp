@@ -150,12 +150,10 @@ class _ResetappLockWidgetState extends State<ResetappLockWidget> {
                           content: Text(
                             'Password reset. All locked chats have been deleted.',
                             style: TextStyle(
-                              color: FlutterFlowTheme.of(context).primaryText,
+                              color: Colors.white,
                             ),
                           ),
                           duration: Duration(milliseconds: 4000),
-                          backgroundColor:
-                              FlutterFlowTheme.of(context).secondary,
                         ),
                       );
                       // true: the Change App Password page moves straight on
@@ -168,12 +166,10 @@ class _ResetappLockWidgetState extends State<ResetappLockWidget> {
                             functions.getJsonFieldAsString(
                                 _model.resetResult!, '\$.message'),
                             style: TextStyle(
-                              color: FlutterFlowTheme.of(context).primaryText,
+                              color: Colors.white,
                             ),
                           ),
                           duration: Duration(milliseconds: 4000),
-                          backgroundColor:
-                              FlutterFlowTheme.of(context).secondary,
                         ),
                       );
                     }

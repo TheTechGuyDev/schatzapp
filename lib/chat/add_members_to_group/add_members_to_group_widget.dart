@@ -160,13 +160,10 @@ class _AddMembersToGroupWidgetState extends State<AddMembersToGroupWidget> {
                                   content: Text(
                                     'Select at least one member to add',
                                     style: TextStyle(
-                                      color: FlutterFlowTheme.of(context)
-                                          .primaryText,
+                                      color: Colors.white,
                                     ),
                                   ),
                                   duration: Duration(milliseconds: 4000),
-                                  backgroundColor:
-                                      FlutterFlowTheme.of(context).secondary,
                                 ),
                               );
                             }

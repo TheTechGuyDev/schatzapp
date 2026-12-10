@@ -9,6 +9,7 @@ import '/custom_code/actions/index.dart'; // Imports custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
 import 'app_tr.dart';
+import '/auth/supabase_auth/auth_util.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -106,6 +107,7 @@ class _PrivateChatHubState extends State<PrivateChatHub> {
   Future<void> _load() async {
     if (!mounted) return;
     setState(() => _loading = true);
+    await MySpace.loadIds();
     try {
       final data = await SupaFlow.client
           .from('chat_list_view')
@@ -160,6 +162,7 @@ class _PrivateChatHubState extends State<PrivateChatHub> {
 
   String _nameOf(Map<String, dynamic> r) {
     if (r['type'] == 'group') return (r['display_name'] ?? 'Group').toString();
+    if (MySpace.isRow(r)) return MySpace.name;
     final id = (r['other_user_id'] ?? '').toString();
     return _saved[id] ?? (r['display_name'] ?? 'Unknown').toString();
   }
@@ -208,7 +211,10 @@ class _PrivateChatHubState extends State<PrivateChatHub> {
           queryParameters: {
             'conversationId': serializeParam(id, ParamType.String),
             'otherUserId': serializeParam(
-                (r['other_user_id'] ?? '').toString(), ParamType.String),
+                MySpace.isRow(r)
+                    ? currentUserUid
+                    : (r['other_user_id'] ?? '').toString(),
+                ParamType.String),
             'displayName': serializeParam(name, ParamType.String),
             'displayAvatar': serializeParam(avatar, ParamType.String),
           }.withoutNulls);
@@ -542,7 +548,9 @@ class _PrivateChatHubState extends State<PrivateChatHub> {
           children: [
             isGroup
                 ? GroupAvatar(imageUrl: avatar, size: 52)
-                : _circleAvatar(avatar, 52),
+                : MySpace.isRow(r)
+                    ? MySpace.avatar(26)
+                    : _circleAvatar(avatar, 52),
             const SizedBox(width: 14),
             Expanded(
               child: Column(

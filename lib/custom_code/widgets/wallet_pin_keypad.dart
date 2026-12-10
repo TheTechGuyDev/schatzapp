@@ -54,10 +54,9 @@ class _WalletPinKeypadState extends State<WalletPinKeypad> {
           SnackBar(
             content: Text(
               tr('Incorrect PIN, please try again'),
-              style: TextStyle(color: FlutterFlowTheme.of(context).primaryText),
+              style: TextStyle(color: Colors.white),
             ),
             duration: const Duration(milliseconds: 4000),
-            backgroundColor: FlutterFlowTheme.of(context).secondary,
           ),
         );
         FFAppState().update(() {

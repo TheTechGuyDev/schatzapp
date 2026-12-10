@@ -637,14 +637,10 @@ class _RedeemYourSchatzGiftcardWidgetState
                                       content: Text(
                                         'Gift card redeemed! +${functions.getJsonFieldAsString(_model.redeemResult!, '\$.amount')}SCHATZ',
                                         style: TextStyle(
-                                          color: FlutterFlowTheme.of(context)
-                                              .primaryText,
+                                          color: Colors.white,
                                         ),
                                       ),
                                       duration: Duration(milliseconds: 10000),
-                                      backgroundColor:
-                                          FlutterFlowTheme.of(context)
-                                              .secondary,
                                     ),
                                   );
                                 } else {
@@ -654,14 +650,10 @@ class _RedeemYourSchatzGiftcardWidgetState
                                         functions.getJsonFieldAsString(
                                             _model.redeemResult!, '\$.message'),
                                         style: TextStyle(
-                                          color: FlutterFlowTheme.of(context)
-                                              .primaryText,
+                                          color: Colors.white,
                                         ),
                                       ),
                                       duration: Duration(milliseconds: 4000),
-                                      backgroundColor:
-                                          FlutterFlowTheme.of(context)
-                                              .secondary,
                                     ),
                                   );
                                 }

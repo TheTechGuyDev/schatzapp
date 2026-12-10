@@ -243,13 +243,10 @@ class _ResetPIN2WidgetState extends State<ResetPIN2Widget> {
                                   content: Text(
                                     'Invalid or expired code. Please try again',
                                     style: TextStyle(
-                                      color: FlutterFlowTheme.of(context)
-                                          .primaryText,
+                                      color: Colors.white,
                                     ),
                                   ),
                                   duration: Duration(milliseconds: 4000),
-                                  backgroundColor:
-                                      FlutterFlowTheme.of(context).secondary,
                                 ),
                               );
                             }

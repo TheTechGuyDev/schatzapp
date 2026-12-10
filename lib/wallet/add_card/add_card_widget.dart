@@ -157,13 +157,10 @@ class _AddCardWidgetState extends State<AddCardWidget> {
                               content: Text(
                                 'Please select an option',
                                 style: TextStyle(
-                                  color:
-                                      FlutterFlowTheme.of(context).primaryText,
+                                  color: Colors.white,
                                 ),
                               ),
                               duration: Duration(milliseconds: 4000),
-                              backgroundColor:
-                                  FlutterFlowTheme.of(context).secondary,
                             ),
                           );
                           if (_shouldSetState) safeSetState(() {});
@@ -188,13 +185,10 @@ class _AddCardWidgetState extends State<AddCardWidget> {
                                 content: Text(
                                   'Failed to save card. Please try again.',
                                   style: TextStyle(
-                                    color: FlutterFlowTheme.of(context)
-                                        .primaryText,
+                                    color: Colors.white,
                                   ),
                                 ),
                                 duration: Duration(milliseconds: 4000),
-                                backgroundColor:
-                                    FlutterFlowTheme.of(context).secondary,
                               ),
                             );
                           }

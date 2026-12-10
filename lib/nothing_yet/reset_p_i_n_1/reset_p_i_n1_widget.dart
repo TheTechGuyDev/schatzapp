@@ -733,16 +733,11 @@ class _ResetPIN1WidgetState extends State<ResetPIN1Widget> {
                                             content: Text(
                                               'Please wait before requesting another code',
                                               style: TextStyle(
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .primaryText,
+                                                color: Colors.white,
                                               ),
                                             ),
                                             duration:
                                                 Duration(milliseconds: 4000),
-                                            backgroundColor:
-                                                FlutterFlowTheme.of(context)
-                                                    .secondary,
                                           ),
                                         );
                                       }
@@ -753,16 +748,11 @@ class _ResetPIN1WidgetState extends State<ResetPIN1Widget> {
                                           content: Text(
                                             FFAppState().resetErrorMessage,
                                             style: TextStyle(
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primaryText,
+                                              color: Colors.white,
                                             ),
                                           ),
                                           duration:
                                               Duration(milliseconds: 4000),
-                                          backgroundColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .secondary,
                                         ),
                                       );
                                     }

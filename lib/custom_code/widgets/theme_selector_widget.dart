@@ -117,9 +117,7 @@ class _ThemeSelectorWidgetState extends State<ThemeSelectorWidget> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(
               // Dark mode: purple, so it stands out on the dark sheet.
-              color: AppPalette.dark
-                  ? const Color(0xFF935CCC)
-                  : const Color(0xDD000000),
+              color: const Color(0xFF935CCC),
               borderRadius: BorderRadius.circular(24),
             ),
             alignment: Alignment.center,

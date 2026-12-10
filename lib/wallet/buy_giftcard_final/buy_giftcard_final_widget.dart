@@ -586,16 +586,11 @@ class _BuyGiftcardFinalWidgetState extends State<BuyGiftcardFinalWidget> {
                                           content: Text(
                                             'Incorrect PIN, please try again',
                                             style: TextStyle(
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primaryText,
+                                              color: Colors.white,
                                             ),
                                           ),
                                           duration:
                                               Duration(milliseconds: 4000),
-                                          backgroundColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .secondary,
                                         ),
                                       );
                                       _model.isProcessing = false;
@@ -644,13 +639,10 @@ class _BuyGiftcardFinalWidgetState extends State<BuyGiftcardFinalWidget> {
                                         _model.giftcardPurchaseResult!,
                                         '\$.message'),
                                     style: TextStyle(
-                                      color: FlutterFlowTheme.of(context)
-                                          .primaryText,
+                                      color: Colors.white,
                                     ),
                                   ),
                                   duration: Duration(milliseconds: 4000),
-                                  backgroundColor:
-                                      FlutterFlowTheme.of(context).secondary,
                                 ),
                               );
                               _model.isProcessing = false;

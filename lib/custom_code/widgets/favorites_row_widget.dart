@@ -48,7 +48,7 @@ class FavoritesRowWidget extends StatefulWidget {
 }
 
 class _FavoritesRowWidgetState extends State<FavoritesRowWidget> {
-  static const int _maxContacts = 8;
+  static const int _maxContacts = 5;
 
   void _onPresence() {
     if (mounted) setState(() {});

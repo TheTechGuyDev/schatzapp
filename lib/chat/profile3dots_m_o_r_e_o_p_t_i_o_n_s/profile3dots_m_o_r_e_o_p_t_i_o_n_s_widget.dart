@@ -397,18 +397,11 @@ class _Profile3dotsMOREOPTIONSWidgetState
                                                     content: Text(
                                                       'Could not lock this chat',
                                                       style: TextStyle(
-                                                        color:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .primaryText,
+                                                        color: Colors.white,
                                                       ),
                                                     ),
                                                     duration: Duration(
                                                         milliseconds: 4000),
-                                                    backgroundColor:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .secondary,
                                                   ),
                                                 );
                                               }
@@ -453,18 +446,11 @@ class _Profile3dotsMOREOPTIONSWidgetState
                                                     content: Text(
                                                       'Could not unlock this chat',
                                                       style: TextStyle(
-                                                        color:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .primaryText,
+                                                        color: Colors.white,
                                                       ),
                                                     ),
                                                     duration: Duration(
                                                         milliseconds: 4000),
-                                                    backgroundColor:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .secondary,
                                                   ),
                                                 );
                                               }

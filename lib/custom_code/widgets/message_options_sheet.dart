@@ -280,7 +280,7 @@ class _MessageOptionsSheetState extends State<MessageOptionsSheet> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
               decoration: BoxDecoration(
-                color: AppPalette.surface,
+                color: const Color(0xFF935CCC),
                 borderRadius: BorderRadius.circular(10),
                 boxShadow: const [
                   BoxShadow(color: Colors.black26, blurRadius: 10),
@@ -288,8 +288,8 @@ class _MessageOptionsSheetState extends State<MessageOptionsSheet> {
               ),
               child: Text(message,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                      color: AppPalette.black87, fontWeight: FontWeight.w600)),
+                  style: const TextStyle(
+                      color: Colors.white, fontWeight: FontWeight.w600)),
             ),
           ),
         ),

@@ -486,14 +486,10 @@ class _ResetPIN4WidgetState extends State<ResetPIN4Widget> {
                                       content: Text(
                                         'Unable to reset PIN. Please try again.',
                                         style: TextStyle(
-                                          color: FlutterFlowTheme.of(context)
-                                              .primaryText,
+                                          color: Colors.white,
                                         ),
                                       ),
                                       duration: Duration(milliseconds: 4000),
-                                      backgroundColor:
-                                          FlutterFlowTheme.of(context)
-                                              .secondary,
                                     ),
                                   );
                                 }
@@ -503,13 +499,10 @@ class _ResetPIN4WidgetState extends State<ResetPIN4Widget> {
                                     content: Text(
                                       'PINs do not match. Please try again.',
                                       style: TextStyle(
-                                        color: FlutterFlowTheme.of(context)
-                                            .primaryText,
+                                        color: Colors.white,
                                       ),
                                     ),
                                     duration: Duration(milliseconds: 4000),
-                                    backgroundColor:
-                                        FlutterFlowTheme.of(context).secondary,
                                   ),
                                 );
                               }

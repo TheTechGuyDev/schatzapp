@@ -925,13 +925,10 @@ class _AddLinkPageWidgetState extends State<AddLinkPageWidget> {
                                   content: Text(
                                     _model.saveResult!,
                                     style: TextStyle(
-                                      color: FlutterFlowTheme.of(context)
-                                          .primaryText,
+                                      color: Colors.white,
                                     ),
                                   ),
                                   duration: Duration(milliseconds: 4000),
-                                  backgroundColor:
-                                      FlutterFlowTheme.of(context).secondary,
                                 ),
                               );
                             }

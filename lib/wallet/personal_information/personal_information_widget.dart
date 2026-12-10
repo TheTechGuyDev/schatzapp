@@ -1382,13 +1382,11 @@ class _PersonalInformationWidgetState extends State<PersonalInformationWidget> {
                                                                             'Account number copied',
                                                                             style:
                                                                                 TextStyle(
-                                                                              color: FlutterFlowTheme.of(context).primaryText,
+                                                                              color: Colors.white,
                                                                             ),
                                                                           ),
                                                                           duration:
                                                                               Duration(milliseconds: 4000),
-                                                                          backgroundColor:
-                                                                              FlutterFlowTheme.of(context).secondary,
                                                                         ),
                                                                       );
                                                                     },

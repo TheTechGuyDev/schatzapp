@@ -667,14 +667,10 @@ class _SetAppPasswordWidgetState extends State<SetAppPasswordWidget> {
                                       content: Text(
                                         'Passwords do not match',
                                         style: TextStyle(
-                                          color: FlutterFlowTheme.of(context)
-                                              .primaryText,
+                                          color: Colors.white,
                                         ),
                                       ),
                                       duration: Duration(milliseconds: 4000),
-                                      backgroundColor:
-                                          FlutterFlowTheme.of(context)
-                                              .secondary,
                                     ),
                                   );
                                 } else {
@@ -686,14 +682,10 @@ class _SetAppPasswordWidgetState extends State<SetAppPasswordWidget> {
                                         content: Text(
                                           'Password must be at least 6 characters',
                                           style: TextStyle(
-                                            color: FlutterFlowTheme.of(context)
-                                                .primaryText,
+                                            color: Colors.white,
                                           ),
                                         ),
                                         duration: Duration(milliseconds: 4000),
-                                        backgroundColor:
-                                            FlutterFlowTheme.of(context)
-                                                .secondary,
                                       ),
                                     );
                                   } else {
@@ -711,16 +703,11 @@ class _SetAppPasswordWidgetState extends State<SetAppPasswordWidget> {
                                           content: Text(
                                             'App password set successfully',
                                             style: TextStyle(
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primaryText,
+                                              color: Colors.white,
                                             ),
                                           ),
                                           duration:
                                               Duration(milliseconds: 4000),
-                                          backgroundColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .secondary,
                                         ),
                                       );
                                       context.safePop();
@@ -733,16 +720,11 @@ class _SetAppPasswordWidgetState extends State<SetAppPasswordWidget> {
                                                 _model.setPasswordResult!,
                                                 '\$.message'),
                                             style: TextStyle(
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primaryText,
+                                              color: Colors.white,
                                             ),
                                           ),
                                           duration:
                                               Duration(milliseconds: 4000),
-                                          backgroundColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .secondary,
                                         ),
                                       );
                                     }

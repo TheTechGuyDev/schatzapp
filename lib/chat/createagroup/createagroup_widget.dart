@@ -140,13 +140,10 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                                 content: Text(
                                   'Creating group, please wait...',
                                   style: TextStyle(
-                                    color: FlutterFlowTheme.of(context)
-                                        .primaryText,
+                                    color: Colors.white,
                                   ),
                                 ),
                                 duration: Duration(milliseconds: 4000),
-                                backgroundColor:
-                                    FlutterFlowTheme.of(context).secondary,
                               ),
                             );
                           } else {
@@ -187,13 +184,10 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                                   content: Text(
                                     'Enter a group name and select at least one member',
                                     style: TextStyle(
-                                      color: FlutterFlowTheme.of(context)
-                                          .primaryText,
+                                      color: Colors.white,
                                     ),
                                   ),
                                   duration: Duration(milliseconds: 4000),
-                                  backgroundColor:
-                                      FlutterFlowTheme.of(context).secondary,
                                 ),
                               );
                               _model.isCreatingGroup = false;

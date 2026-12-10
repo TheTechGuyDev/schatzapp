@@ -548,18 +548,11 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                   content: Text(
                                                     'Couldn\'t start the call, please try again',
                                                     style: TextStyle(
-                                                      color:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .primaryText,
+                                                      color: Colors.white,
                                                     ),
                                                   ),
                                                   duration: Duration(
                                                       milliseconds: 4000),
-                                                  backgroundColor:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .secondary,
                                                 ),
                                               );
                                             }
@@ -637,18 +630,11 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                   content: Text(
                                                     'Couldn\'t start the call, please try again',
                                                     style: TextStyle(
-                                                      color:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .primaryText,
+                                                      color: Colors.white,
                                                     ),
                                                   ),
                                                   duration: Duration(
                                                       milliseconds: 4000),
-                                                  backgroundColor:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .secondary,
                                                 ),
                                               );
                                             }
@@ -656,7 +642,8 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                             safeSetState(() {});
                                           },
                                         ),
-                                      if (_model.isPrivateLocked == true)
+                                      if (_model.isPrivateLocked == true &&
+                                          widget.otherUserId != currentUserUid)
                                         FlutterFlowIconButton(
                                           borderRadius: 8.0,
                                           buttonSize: 40.0,
@@ -679,18 +666,11 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                   content: Text(
                                                     'Bimp sent',
                                                     style: TextStyle(
-                                                      color:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .primaryText,
+                                                      color: Colors.white,
                                                     ),
                                                   ),
                                                   duration: Duration(
                                                       milliseconds: 4000),
-                                                  backgroundColor:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .secondary,
                                                 ),
                                               );
                                             } else {
@@ -700,18 +680,11 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                   content: Text(
                                                     'Could not send Bimp',
                                                     style: TextStyle(
-                                                      color:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .primaryText,
+                                                      color: Colors.white,
                                                     ),
                                                   ),
                                                   duration: Duration(
                                                       milliseconds: 4000),
-                                                  backgroundColor:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .secondary,
                                                 ),
                                               );
                                             }

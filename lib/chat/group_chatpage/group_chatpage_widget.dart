@@ -449,16 +449,11 @@ class _GroupChatpageWidgetState extends State<GroupChatpageWidget> {
                                             content: Text(
                                               'Couldn’t start the call, please try again',
                                               style: TextStyle(
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .primaryText,
+                                                color: Colors.white,
                                               ),
                                             ),
                                             duration:
                                                 Duration(milliseconds: 4000),
-                                            backgroundColor:
-                                                FlutterFlowTheme.of(context)
-                                                    .secondary,
                                           ),
                                         );
                                       }
@@ -531,16 +526,11 @@ class _GroupChatpageWidgetState extends State<GroupChatpageWidget> {
                                             content: Text(
                                               'Couldn’t start the call, please try again',
                                               style: TextStyle(
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .primaryText,
+                                                color: Colors.white,
                                               ),
                                             ),
                                             duration:
                                                 Duration(milliseconds: 4000),
-                                            backgroundColor:
-                                                FlutterFlowTheme.of(context)
-                                                    .secondary,
                                           ),
                                         );
                                       }
@@ -572,16 +562,11 @@ class _GroupChatpageWidgetState extends State<GroupChatpageWidget> {
                                             content: Text(
                                               'Bimp sent',
                                               style: TextStyle(
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .primaryText,
+                                                color: Colors.white,
                                               ),
                                             ),
                                             duration:
                                                 Duration(milliseconds: 4000),
-                                            backgroundColor:
-                                                FlutterFlowTheme.of(context)
-                                                    .secondary,
                                           ),
                                         );
                                       } else {
@@ -591,16 +576,11 @@ class _GroupChatpageWidgetState extends State<GroupChatpageWidget> {
                                             content: Text(
                                               'Could not send Bimp',
                                               style: TextStyle(
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .primaryText,
+                                                color: Colors.white,
                                               ),
                                             ),
                                             duration:
                                                 Duration(milliseconds: 4000),
-                                            backgroundColor:
-                                                FlutterFlowTheme.of(context)
-                                                    .secondary,
                                           ),
                                         );
                                       }

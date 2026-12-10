@@ -768,12 +768,10 @@ class _PhoneLoginWidgetState extends State<PhoneLoginWidget>
                                   content: Text(
                                     'Couldn\'t send OTP, please try again.',
                                     style: TextStyle(
-                                      color: FlutterFlowTheme.of(context)
-                                          .secondaryBackground,
+                                      color: Colors.white,
                                     ),
                                   ),
                                   duration: Duration(milliseconds: 4000),
-                                  backgroundColor: Color(0xEF4B39EF),
                                 ),
                               );
                             }

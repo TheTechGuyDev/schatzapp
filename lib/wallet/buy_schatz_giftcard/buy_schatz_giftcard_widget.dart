@@ -2521,16 +2521,11 @@ Schatz Gift Cards */
                                           content: Text(
                                             'Enter an amount between 1,000 and 300,000 Schatz',
                                             style: TextStyle(
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primaryText,
+                                              color: Colors.white,
                                             ),
                                           ),
                                           duration:
                                               Duration(milliseconds: 4000),
-                                          backgroundColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .secondary,
                                         ),
                                       );
                                     }
@@ -2797,16 +2792,12 @@ Schatz Gift Cards */
                                                                       'Incorrect PIN, Please try again',
                                                                       style:
                                                                           TextStyle(
-                                                                        color: FlutterFlowTheme.of(context)
-                                                                            .primaryText,
+                                                                        color: Colors.white,
                                                                       ),
                                                                     ),
                                                                     duration: Duration(
                                                                         milliseconds:
                                                                             4000),
-                                                                    backgroundColor:
-                                                                        FlutterFlowTheme.of(context)
-                                                                            .secondary,
                                                                   ),
                                                                 );
                                                               }
@@ -2852,10 +2843,6 @@ Schatz Gift Cards */
                                                           duration: Duration(
                                                               milliseconds:
                                                                   4000),
-                                                          backgroundColor:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .secondary,
                                                         ),
                                                       );
                                                       await custom_widgets
@@ -2882,10 +2869,6 @@ Schatz Gift Cards */
                                                           duration: Duration(
                                                               milliseconds:
                                                                   4000),
-                                                          backgroundColor:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .secondary,
                                                         ),
                                                       );
                                                     }
@@ -2903,16 +2886,11 @@ Schatz Gift Cards */
                                           content: Text(
                                             'Enter an amount between 1,000 and 300,000 Schatz',
                                             style: TextStyle(
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primaryText,
+                                              color: Colors.white,
                                             ),
                                           ),
                                           duration:
                                               Duration(milliseconds: 4000),
-                                          backgroundColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .secondary,
                                         ),
                                       );
                                     }

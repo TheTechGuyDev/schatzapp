@@ -117,6 +117,12 @@ class _MyAppState extends State<MyApp> {
   ThemeData _appTheme(Brightness b) => ThemeData(
         brightness: b,
         useMaterial3: false,
+        // Every message bar (snackbar) in the app: SchatzApp purple, white text.
+        snackBarTheme: const SnackBarThemeData(
+          backgroundColor: Color(0xFF935CCC),
+          contentTextStyle: TextStyle(color: Colors.white, fontSize: 14),
+          actionTextColor: Colors.white,
+        ),
         // Same rounded (pill) shape for every button in the app.
         elevatedButtonTheme: ElevatedButtonThemeData(
             style: ElevatedButton.styleFrom(

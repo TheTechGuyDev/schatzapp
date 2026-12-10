@@ -1170,18 +1170,11 @@ class _AirtimeWidgetState extends State<AirtimeWidget> {
                                                     content: Text(
                                                       'Minimum airtime purchase is ₦100',
                                                       style: TextStyle(
-                                                        color:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .primaryText,
+                                                        color: Colors.white,
                                                       ),
                                                     ),
                                                     duration: Duration(
                                                         milliseconds: 4000),
-                                                    backgroundColor:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .secondary,
                                                   ),
                                                 );
                                                 if (_shouldSetState)
@@ -1232,18 +1225,12 @@ class _AirtimeWidgetState extends State<AirtimeWidget> {
                                                                   'Incorrect PIN, please try again',
                                                                   style:
                                                                       TextStyle(
-                                                                    color: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .primaryText,
+                                                                    color: Colors.white,
                                                                   ),
                                                                 ),
                                                                 duration: Duration(
                                                                     milliseconds:
                                                                         4000),
-                                                                backgroundColor:
-                                                                    FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .secondary,
                                                               ),
                                                             );
                                                             _model.isProcessing =
@@ -1281,10 +1268,6 @@ class _AirtimeWidgetState extends State<AirtimeWidget> {
                                                         ),
                                                         duration: Duration(
                                                             milliseconds: 4000),
-                                                        backgroundColor:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .secondary,
                                                       ),
                                                     );
                                                     if (_shouldSetState)
@@ -1338,10 +1321,6 @@ class _AirtimeWidgetState extends State<AirtimeWidget> {
                                                       ),
                                                       duration: Duration(
                                                           milliseconds: 4000),
-                                                      backgroundColor:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .secondary,
                                                     ),
                                                   );
                                                 }

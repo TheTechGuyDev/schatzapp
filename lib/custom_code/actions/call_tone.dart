@@ -81,7 +81,10 @@ final Map<String, Uint8List> _cache = {};
 Uint8List _bytesFor(String mode) {
   return _cache.putIfAbsent(mode, () {
     final s = <double>[];
-    if (mode == 'ringback') {
+    if (mode == 'silence') {
+      // Used only to unlock sound on the first tap: nothing audible.
+      _addSilence(s, 0.4);
+    } else if (mode == 'ringback') {
       // caller hears: 2s tone, 3s pause (classic phone ringback)
       _addTone(s, [440, 480], 2.0, 0.45);
       _addSilence(s, 3.0);
@@ -211,23 +214,28 @@ class _CallToneEngine {
     }
     _unlocked = true;
     try {
-      final ringing = _mode != null;
-      if (!ringing) p.setVolume(0);
-      // Must start right inside the tap.
-      p.play().catchError((_) {});
-      if (!ringing) {
-        Timer(const Duration(milliseconds: 300), () async {
-          if (_mode != null) {
-            await p.setVolume(1.0);
-            return;
-          }
+      // Already ringing: the tap itself lets it play.
+      if (_mode != null) {
+        p.play().catchError((_) {});
+        return;
+      }
+      // Unlock with a silent clip, not the ringtone at volume 0: iPhone
+      // ignores volume for web sound, so the old way made a short beep.
+      final silent = Uri.dataFromBytes(_bytesFor('silence'),
+          mimeType: 'audio/wav');
+      _loaded = null;
+      p.setAudioSource(AudioSource.uri(silent)).then((_) {
+        if (_mode != null) return;
+        p.play().catchError((_) {});
+        Timer(const Duration(milliseconds: 450), () async {
+          if (_mode != null) return;
           try {
             await p.pause();
+            await _load(p, 'ringtone');
             await p.seek(Duration.zero);
-            await p.setVolume(1.0);
           } catch (_) {}
         });
-      }
+      }).catchError((_) {});
     } catch (_) {
       _unlocked = false;
     }

@@ -845,10 +845,6 @@ class _DataWidgetState extends State<DataWidget> {
                                                       ),
                                                       duration: Duration(
                                                           milliseconds: 4000),
-                                                      backgroundColor:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .secondary,
                                                     ),
                                                   );
                                                   _model.isProcessing = false;
@@ -869,16 +865,11 @@ class _DataWidgetState extends State<DataWidget> {
                                             content: Text(
                                               'Please select a data plan',
                                               style: TextStyle(
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .primaryText,
+                                                color: Colors.white,
                                               ),
                                             ),
                                             duration:
                                                 Duration(milliseconds: 4000),
-                                            backgroundColor:
-                                                FlutterFlowTheme.of(context)
-                                                    .secondary,
                                           ),
                                         );
                                         if (_shouldSetState)
@@ -915,16 +906,11 @@ class _DataWidgetState extends State<DataWidget> {
                                                   _model.dataPurchaseResult!,
                                                   '\$.message'),
                                               style: TextStyle(
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .primaryText,
+                                                color: Colors.white,
                                               ),
                                             ),
                                             duration:
                                                 Duration(milliseconds: 4000),
-                                            backgroundColor:
-                                                FlutterFlowTheme.of(context)
-                                                    .secondary,
                                           ),
                                         );
                                       }

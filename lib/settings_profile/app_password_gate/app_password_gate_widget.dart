@@ -319,13 +319,10 @@ class _AppPasswordGateWidgetState extends State<AppPasswordGateWidget> {
                               content: Text(
                                 'Incorrect password',
                                 style: TextStyle(
-                                  color:
-                                      FlutterFlowTheme.of(context).primaryText,
+                                  color: Colors.white,
                                 ),
                               ),
                               duration: Duration(milliseconds: 4000),
-                              backgroundColor:
-                                  FlutterFlowTheme.of(context).secondary,
                             ),
                           );
                           await widget.onVerified?.call(

@@ -752,14 +752,10 @@ class _CamouflageMessageWidgetState extends State<CamouflageMessageWidget> {
                                       content: Text(
                                         'Camouflage messages saved',
                                         style: TextStyle(
-                                          color: FlutterFlowTheme.of(context)
-                                              .primaryText,
+                                          color: Colors.white,
                                         ),
                                       ),
                                       duration: Duration(milliseconds: 4000),
-                                      backgroundColor:
-                                          FlutterFlowTheme.of(context)
-                                              .secondary,
                                     ),
                                   );
                                 },

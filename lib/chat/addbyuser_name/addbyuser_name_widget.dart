@@ -485,13 +485,10 @@ class _AddbyuserNameWidgetState extends State<AddbyuserNameWidget> {
                                 content: Text(
                                   _model.saveContactByUsername!.errorMessage,
                                   style: TextStyle(
-                                    color: FlutterFlowTheme.of(context)
-                                        .primaryText,
+                                    color: Colors.white,
                                   ),
                                 ),
                                 duration: Duration(milliseconds: 4000),
-                                backgroundColor:
-                                    FlutterFlowTheme.of(context).secondary,
                               ),
                             );
                           }

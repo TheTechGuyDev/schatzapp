@@ -202,16 +202,11 @@ class _SendGiftcardToFriendsWidgetState
                                                 content: Text(
                                                   'Incorrect PIN, Please try again',
                                                   style: TextStyle(
-                                                    color: FlutterFlowTheme.of(
-                                                            context)
-                                                        .primaryText,
+                                                    color: Colors.white,
                                                   ),
                                                 ),
                                                 duration: Duration(
                                                     milliseconds: 4000),
-                                                backgroundColor:
-                                                    FlutterFlowTheme.of(context)
-                                                        .secondary,
                                               ),
                                             );
                                           }
@@ -240,14 +235,10 @@ class _SendGiftcardToFriendsWidgetState
                                         content: Text(
                                           'Gift card sent! Code: ${custom_widgets.maskGiftCode(functions.getJsonFieldAsString(_model.purchaseResult!, '\$.code'))}',
                                           style: TextStyle(
-                                            color: FlutterFlowTheme.of(context)
-                                                .primaryText,
+                                            color: Colors.white,
                                           ),
                                         ),
                                         duration: Duration(milliseconds: 4000),
-                                        backgroundColor:
-                                            FlutterFlowTheme.of(context)
-                                                .secondary,
                                       ),
                                     );
                                     await custom_widgets.openPurchaseReceipt(
@@ -260,14 +251,10 @@ class _SendGiftcardToFriendsWidgetState
                                               _model.purchaseResult!,
                                               '\$.message'),
                                           style: TextStyle(
-                                            color: FlutterFlowTheme.of(context)
-                                                .primaryText,
+                                            color: Colors.white,
                                           ),
                                         ),
                                         duration: Duration(milliseconds: 4000),
-                                        backgroundColor:
-                                            FlutterFlowTheme.of(context)
-                                                .secondary,
                                       ),
                                     );
                                   }

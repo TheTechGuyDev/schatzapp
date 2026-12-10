@@ -789,13 +789,10 @@ class _AddbynumberWidgetState extends State<AddbynumberWidget> {
                                 content: Text(
                                   _model.saveContactByNumber!.errorMessage,
                                   style: TextStyle(
-                                    color: FlutterFlowTheme.of(context)
-                                        .primaryText,
+                                    color: Colors.white,
                                   ),
                                 ),
                                 duration: Duration(milliseconds: 4000),
-                                backgroundColor:
-                                    FlutterFlowTheme.of(context).secondary,
                               ),
                             );
                           }

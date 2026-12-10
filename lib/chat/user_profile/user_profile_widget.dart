@@ -1185,18 +1185,12 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                                   'Couldn\'t start the call, please try again',
                                                                   style:
                                                                       TextStyle(
-                                                                    color: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .primaryText,
+                                                                    color: Colors.white,
                                                                   ),
                                                                 ),
                                                                 duration: Duration(
                                                                     milliseconds:
                                                                         4000),
-                                                                backgroundColor:
-                                                                    FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .secondary,
                                                               ),
                                                             );
                                                           }
@@ -1385,18 +1379,12 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                                   'Couldn\'t start the call, please try again',
                                                                   style:
                                                                       TextStyle(
-                                                                    color: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .primaryText,
+                                                                    color: Colors.white,
                                                                   ),
                                                                 ),
                                                                 duration: Duration(
                                                                     milliseconds:
                                                                         4000),
-                                                                backgroundColor:
-                                                                    FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .secondary,
                                                               ),
                                                             );
                                                           }
@@ -2006,10 +1994,6 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                           duration: Duration(
                                                               milliseconds:
                                                                   4000),
-                                                          backgroundColor:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .secondary,
                                                         ),
                                                       );
                                                     }

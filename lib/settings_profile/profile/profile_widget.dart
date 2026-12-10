@@ -681,16 +681,11 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                                 content: Text(
                                                   'Username can only be changed once',
                                                   style: TextStyle(
-                                                    color: FlutterFlowTheme.of(
-                                                            context)
-                                                        .primaryText,
+                                                    color: Colors.white,
                                                   ),
                                                 ),
                                                 duration: Duration(
                                                     milliseconds: 4000),
-                                                backgroundColor:
-                                                    FlutterFlowTheme.of(context)
-                                                        .secondary,
                                               ),
                                             );
                                           } else {

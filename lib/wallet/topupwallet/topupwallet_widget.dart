@@ -507,18 +507,11 @@ class _TopupwalletWidgetState extends State<TopupwalletWidget> {
                                                   content: Text(
                                                     'Copied',
                                                     style: TextStyle(
-                                                      color:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .primaryText,
+                                                      color: Colors.white,
                                                     ),
                                                   ),
                                                   duration: Duration(
                                                       milliseconds: 4000),
-                                                  backgroundColor:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .secondary,
                                                 ),
                                               );
                                             },
@@ -837,13 +830,10 @@ class _TopupwalletWidgetState extends State<TopupwalletWidget> {
                                             }())
                                           : 'Wallet topped up successfully',
                                       style: TextStyle(
-                                        color: FlutterFlowTheme.of(context)
-                                            .primaryText,
+                                        color: Colors.white,
                                       ),
                                     ),
                                     duration: Duration(milliseconds: 4000),
-                                    backgroundColor:
-                                        FlutterFlowTheme.of(context).secondary,
                                   ),
                                 );
 
@@ -855,13 +845,10 @@ class _TopupwalletWidgetState extends State<TopupwalletWidget> {
                                       functions.getJsonFieldAsString(
                                           _model.topupResult!, '\$.message'),
                                       style: TextStyle(
-                                        color: FlutterFlowTheme.of(context)
-                                            .primaryText,
+                                        color: Colors.white,
                                       ),
                                     ),
                                     duration: Duration(milliseconds: 4000),
-                                    backgroundColor:
-                                        FlutterFlowTheme.of(context).secondary,
                                   ),
                                 );
                               }
@@ -871,13 +858,10 @@ class _TopupwalletWidgetState extends State<TopupwalletWidget> {
                                   content: Text(
                                     'Enter an amount to top up',
                                     style: TextStyle(
-                                      color: FlutterFlowTheme.of(context)
-                                          .primaryText,
+                                      color: Colors.white,
                                     ),
                                   ),
                                   duration: Duration(milliseconds: 4000),
-                                  backgroundColor:
-                                      FlutterFlowTheme.of(context).secondary,
                                 ),
                               );
                             }
