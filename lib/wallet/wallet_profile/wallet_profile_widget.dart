@@ -1241,7 +1241,13 @@ class _WalletProfileWidgetState extends State<WalletProfileWidget> {
                                       ),
                                     ),
                                     Expanded(
-                                      child: Padding(
+                                      child: InkWell(
+ splashColor: Colors.transparent,
+ highlightColor: Colors.transparent,
+ onTap: () async {
+   await launchURL('https://schatzapp.com/schatzwallet');
+ },
+ child: Padding(
                                         padding: EdgeInsetsDirectional.fromSTEB(
                                             10.0, 0.0, 0.0, 0.0),
                                         child: Column(
@@ -1286,7 +1292,8 @@ class _WalletProfileWidgetState extends State<WalletProfileWidget> {
                                           ].divide(SizedBox(height: 5.0)),
                                         ),
                                       ),
-                                    ),
+),
+),
                                     Row(
                                       mainAxisSize: MainAxisSize.max,
                                       children: [
