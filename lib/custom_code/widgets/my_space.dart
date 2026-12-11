@@ -30,6 +30,12 @@ class MySpace {
 
   static bool? _hasPassword;
 
+  /// True when the user has set an App Password (checked fresh).
+  static Future<bool> passwordSet() async {
+    _hasPassword = null;
+    return _passwordSet();
+  }
+
   static Future<bool> _passwordSet() async {
     if (_hasPassword != null) return _hasPassword!;
     try {

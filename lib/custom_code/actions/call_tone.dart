@@ -206,36 +206,14 @@ class _CallToneEngine {
   /// allows sound that a tap started once).
   static bool _unlocked = false;
   static void unlock() {
-    if (_unlocked || !kIsWeb) return;
+    // No sound is played on taps any more (it made a beep on iPhone).
+    // A tap while a call is already ringing lets the ringtone play.
+    if (!kIsWeb || _mode == null) return;
     final p = _player;
-    if (p == null || _loaded == null) {
-      preload();
-      return;
-    }
+    if (p == null) return;
     _unlocked = true;
     try {
-      // Already ringing: the tap itself lets it play.
-      if (_mode != null) {
-        p.play().catchError((_) {});
-        return;
-      }
-      // Unlock with a silent clip, not the ringtone at volume 0: iPhone
-      // ignores volume for web sound, so the old way made a short beep.
-      final silent = Uri.dataFromBytes(_bytesFor('silence'),
-          mimeType: 'audio/wav');
-      _loaded = null;
-      p.setAudioSource(AudioSource.uri(silent)).then((_) {
-        if (_mode != null) return;
-        p.play().catchError((_) {});
-        Timer(const Duration(milliseconds: 450), () async {
-          if (_mode != null) return;
-          try {
-            await p.pause();
-            await _load(p, 'ringtone');
-            await p.seek(Duration.zero);
-          } catch (_) {}
-        });
-      }).catchError((_) {});
+      if (!p.playing) p.play().catchError((_) {});
     } catch (_) {
       _unlocked = false;
     }

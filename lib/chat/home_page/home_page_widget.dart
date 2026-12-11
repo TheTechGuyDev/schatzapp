@@ -7299,6 +7299,13 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                   Colors
                                                                       .transparent,
                                                               onTap: () async {
+                                                                // No App Password yet: link straight away.
+                                                                if (!await custom_widgets.MySpace.passwordSet()) {
+                                                                  if (context.mounted) {
+                                                                    context.pushNamed(LinkADeviceWidget.routeName);
+                                                                  }
+                                                                  return;
+                                                                }
                                                                 await showModalBottomSheet(
                                                                   isScrollControlled:
                                                                       true,

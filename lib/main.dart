@@ -117,6 +117,21 @@ class _MyAppState extends State<MyApp> {
   ThemeData _appTheme(Brightness b) => ThemeData(
         brightness: b,
         useMaterial3: false,
+        // SchatzApp purple instead of Flutter's default blue: field outlines,
+        // cursors, text buttons, switches and the like.
+        primaryColor: const Color(0xFF935CCC),
+        colorScheme: (b == Brightness.dark
+                ? const ColorScheme.dark()
+                : const ColorScheme.light())
+            .copyWith(
+          primary: const Color(0xFF935CCC),
+          secondary: const Color(0xFF935CCC),
+        ),
+        textSelectionTheme: const TextSelectionThemeData(
+          cursorColor: Color(0xFF935CCC),
+          selectionColor: Color(0x55935CCC),
+          selectionHandleColor: Color(0xFF935CCC),
+        ),
         // Every message bar (snackbar) in the app: SchatzApp purple, white text.
         snackBarTheme: const SnackBarThemeData(
           backgroundColor: Color(0xFF935CCC),
