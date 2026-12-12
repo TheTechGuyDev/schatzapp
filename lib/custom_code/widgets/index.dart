@@ -159,3 +159,4 @@ export '/custom_code/widgets/hidden_stories_section.dart' show HiddenStoriesSect
 export '/custom_code/widgets/my_space.dart' show MySpace, MySpaceTile, showMySpaceMenu;
 export '/custom_code/widgets/contacts_list_widget.dart' show dedupeContacts, phoneKey;
 export '/custom_code/widgets/privacy_preferences_page.dart' show PrivacyPreferencesPage;
+export '/custom_code/widgets/ai_companion.dart' show AiCompanion, AiCompanionIntroPage, AiCompanionCustomizePage, AiCompanionChatPage;
