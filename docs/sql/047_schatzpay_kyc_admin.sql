@@ -356,6 +356,25 @@ language sql stable security definer set search_path = public as $$
 $$;
 grant execute on function public.sp_admin_payments(int) to authenticated;
 
+-- Fees and limits (admins).
+create or replace function public.sp_admin_update_settings(p jsonb)
+returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.sp_is_admin() then raise exception 'Admins only'; end if;
+  update public.schatzpay_settings set
+    fee_threshold_ngn = coalesce((p->>'fee_threshold_ngn')::numeric, fee_threshold_ngn),
+    fee_below_ngn     = coalesce((p->>'fee_below_ngn')::numeric, fee_below_ngn),
+    fee_above_ngn     = coalesce((p->>'fee_above_ngn')::numeric, fee_above_ngn),
+    min_amount_ngn    = coalesce((p->>'min_amount_ngn')::numeric, min_amount_ngn),
+    max_amount_ngn    = coalesce((p->>'max_amount_ngn')::numeric, max_amount_ngn),
+    payment_ttl_minutes = coalesce((p->>'payment_ttl_minutes')::int, payment_ttl_minutes),
+    updated_at = now()
+  where id = 1;
+end; $$;
+revoke all on function public.sp_admin_update_settings(jsonb) from public, anon;
+grant execute on function public.sp_admin_update_settings(jsonb) to authenticated;
+
 -- Make the Vast Agency owner an admin (change the SFZ number to add others).
 insert into public.sp_admins (user_id)
 select user_id from public.wallets where upper(schatz_account_number) = upper('SFZ81390227392')
