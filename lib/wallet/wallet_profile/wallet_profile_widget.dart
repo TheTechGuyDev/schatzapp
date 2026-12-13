@@ -1220,6 +1220,7 @@ class _WalletProfileWidgetState extends State<WalletProfileWidget> {
                                   ),
                                 ],
                               ),
+                              const custom_widgets.WalletProfileExtras(),
                               Expanded(
                                 child: Row(
                                   mainAxisSize: MainAxisSize.max,
