@@ -7,18 +7,58 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/custom_code/actions/index.dart'; // Imports other custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
 Future<bool> sendPhoneOtp(String phone) async {
+  // Clean the number: "+234 0701-180 3036" -> "+2347011803036".
+  final clean = phone.trim().startsWith('+')
+      ? '+${phone.replaceAll(RegExp(r'[^0-9]'), '')}'
+      : phone.replaceAll(RegExp(r'[^0-9+]'), '');
   try {
-    await SupaFlow.client.auth.signInWithOtp(phone: phone);
+    await SupaFlow.client.auth.signInWithOtp(phone: clean);
     return true;
   } catch (e) {
-    // Banned/suspended: replace the page's generic error with the reason.
-    if (isBannedAuthError(e)) showServerError(e, delayMs: 300);
+    // Replace the page's generic "Couldn't send OTP" with the real reason.
+    if (isBannedAuthError(e)) {
+      showServerError(e, delayMs: 300);
+    } else {
+      Future.delayed(const Duration(milliseconds: 300), () {
+        final ctx = appNavigatorKey.currentContext;
+        if (ctx == null) return;
+        ScaffoldMessenger.maybeOf(ctx)
+          ?..clearSnackBars()
+          ..showSnackBar(SnackBar(
+            content: Text(_otpReason(e)),
+            duration: const Duration(seconds: 6),
+          ));
+      });
+    }
     return false;
   }
+}
+
+/// A clear reason for a failed OTP request.
+String _otpReason(Object e) {
+  final t = '${e is AuthException ? '${e.code} ${e.message}' : e}'.toLowerCase();
+  if (t.contains('security purposes') || t.contains('over_sms_send_rate') ||
+      t.contains('rate limit') || t.contains('too many') || t.contains('429')) {
+    return 'Too many codes requested. Please wait a few minutes and try again.';
+  }
+  if (t.contains('invalid') && t.contains('phone')) {
+    return 'That phone number is not valid. Check the country and number.';
+  }
+  if (t.contains('sms') || t.contains('twilio') || t.contains('provider') ||
+      t.contains('sending')) {
+    return 'Our SMS service could not send the code right now. Please try again shortly.';
+  }
+  if (t.contains('socket') || t.contains('network') || t.contains('timed out') ||
+      t.contains('failed host lookup')) {
+    return 'Could not reach SchatzApp. Check your connection and try again.';
+  }
+  final m = serverErrorText(e, fallback: '');
+  return m.isEmpty ? "Couldn't send OTP, please try again." : 'Couldn\'t send OTP: $m';
 }
 // Set your action name, define your arguments and return parameter,
 // and then add the boilerplate code using the `</>` button on the right!
