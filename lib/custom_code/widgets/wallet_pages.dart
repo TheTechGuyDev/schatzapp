@@ -605,7 +605,7 @@ class _WalletStatementViewState extends State<WalletStatementView> {
       final tf = DateFormat('d MMM yyyy, HH:mm');
       double totalIn = 0, totalOut = 0;
       for (final r in _rows) {
-        if ('${r['status']}' != 'completed') continue;
+        if (!const ['completed', 'success'].contains('${r['status']}')) continue;
         final a = (r['amount'] as num?)?.toDouble() ?? 0;
         _isIn(r) ? totalIn += a : totalOut += a;
       }
@@ -684,7 +684,7 @@ class _WalletStatementViewState extends State<WalletStatementView> {
     const ranges = ['This month', 'Last month', 'Last 3 months', 'Custom'];
     double inSum = 0, outSum = 0;
     for (final r in _rows) {
-      if ('${r['status']}' != 'completed') continue;
+      if (!const ['completed', 'success'].contains('${r['status']}')) continue;
       final a = (r['amount'] as num?)?.toDouble() ?? 0;
       _isIn(r) ? inSum += a : outSum += a;
     }
