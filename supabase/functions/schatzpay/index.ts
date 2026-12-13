@@ -147,15 +147,19 @@ async function paymentByCode(code: string) {
 async function walletOwnerByAccount(account: string): Promise<string> {
   const acc = String(account ?? "").trim().toUpperCase();
   if (!/^SFZ[0-9A-Z]{4,20}$/.test(acc)) throw new Fail("Enter a valid SchatzWallet account (SFZ…)");
-  const { data } = await admin.from("wallets").select("user_id")
-    .ilike("schatz_account_number", acc).maybeSingle();
-  if (!data?.user_id) throw new Fail("SchatzWallet account not found");
-  return data.user_id;
+  const { data: uid, error } = await admin.rpc("_sp_user_by_account", { p_account: acc });
+  if (error) {
+    console.error("account lookup failed:", error.message);
+    throw new Fail("Could not check this account. Please try again.");
+  }
+  if (!uid) throw new Fail("SchatzWallet account not found");
+  return uid as string;
 }
 
 async function shortName(userId: string): Promise<string> {
-  const { data } = await admin.from("profiles").select("full_name, username")
+  const { data, error } = await admin.from("profiles").select("full_name, username")
     .eq("id", userId).maybeSingle();
+  if (error) console.error("profile lookup failed:", error.message);
   const full = String(data?.full_name ?? data?.username ?? "SchatzApp user").trim();
   const parts = full.split(/\s+/);
   return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : parts[0];
