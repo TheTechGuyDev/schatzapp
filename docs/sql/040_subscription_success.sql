@@ -57,7 +57,7 @@ begin
 
   update public.wallets
      set schatz_balance = schatz_balance - p_sfz_amount,
-         balance = case when upper(coalesce(w.currency, 'NGN')) = 'NGN'
+         balance = case when upper(coalesce(w.currency::text, 'NGN')) = 'NGN'
                         then greatest(coalesce(balance, 0) - pl.price_ngn, 0)
                         else balance end,
          pin_verified_until = null,          -- one PIN, one payment
