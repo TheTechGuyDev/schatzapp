@@ -27,6 +27,7 @@
 // MERCHANT DASHBOARD (user session)
 //   POST /schatzpay/dashboard/refund  { payment_id, amount, reason? }
 //   POST /schatzpay/dashboard/test-webhook { merchant_id }
+//   POST /schatzpay/dashboard/create-link  { merchant_id, amount, description?, reference? }
 //
 // WEBHOOKS: POST to the merchant's URL with header
 //   x-schatzpay-signature: hex HMAC-SHA512 of the raw body, key = webhook secret.
@@ -462,6 +463,29 @@ async function dashRefund(req: Request, b: any) {
   return { success: true, ...(await doRefund(userId, p, amount, b.reason ? String(b.reason) : null)) };
 }
 
+// Payment link from the dashboard (any team member). No API key needed.
+async function dashCreateLink(req: Request, b: any) {
+  const userId = await userFromSession(req);
+  const merchantId = String(b.merchant_id ?? "");
+  const { data: mm } = await admin.from("merchant_members").select("role")
+    .eq("merchant_id", merchantId).eq("user_id", userId).maybeSingle();
+  if (!mm) throw new Fail("You are not on this business's team", 403);
+  const amount = Number(b.amount);
+  if (!Number.isFinite(amount)) throw new Fail("Enter an amount");
+  const reference = String(b.reference ?? "").trim() ||
+    `LINK-${Date.now().toString(36).toUpperCase()}${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
+  const p = await rpc("sp_create_payment", {
+    p_merchant: merchantId,
+    p_amount_ngn: amount,
+    p_reference: reference,
+    p_description: b.description ? String(b.description).slice(0, 140) : null,
+    p_callback_url: null,
+    p_customer_email: null,
+    p_metadata: { created_from: "dashboard", created_by: userId },
+  });
+  return { success: true, checkout_url: `${CHECKOUT_URL}?p=${p.code}`, reference: p.reference, code: p.code };
+}
+
 async function dashTestWebhook(req: Request, b: any) {
   const userId = await userFromSession(req);
   const merchantId = String(b.merchant_id ?? "");
@@ -510,6 +534,7 @@ Deno.serve(async (req) => {
     // Dashboard
     if (req.method === "POST" && path === "/dashboard/refund") return json(await dashRefund(req, b));
     if (req.method === "POST" && path === "/dashboard/test-webhook") return json(await dashTestWebhook(req, b));
+    if (req.method === "POST" && path === "/dashboard/create-link") return json(await dashCreateLink(req, b));
 
     return json({ success: false, status: false, message: "Not found" }, 404);
   } catch (e) {
