@@ -60,6 +60,9 @@ class _ChatListPanelState extends State<ChatListPanel> {
   final Set<String> _selectedIds = {};
   StreamSubscription? _sub;
   StreamSubscription? _partSub;
+  StreamSubscription? _aiSub;
+  // Schatz AI Companion row (null when the user has no companion).
+  Map<String, dynamic>? _aiRow;
   Timer? _debounce;
   // conversation_id -> when the other person last read the chat
   Map<String, DateTime> _otherReadAt = {};
@@ -107,6 +110,15 @@ class _ChatListPanelState extends State<ChatListPanel> {
     // The other person opening the chat updates last_read_at: refresh then.
     _partSub = SupaFlow.client.from('conversation_participants').stream(
         primaryKey: ['id']).listen((_) => _scheduleRefresh(), onError: (_) {});
+    // AI Companion: its row moves with its newest message.
+    _loadAiRow();
+    try {
+      _aiSub = SupaFlow.client
+          .from('ai_companion_messages')
+          .stream(primaryKey: ['id'])
+          .eq('user_id', _me)
+          .listen((_) => _loadAiRow(), onError: (_) {});
+    } catch (_) {}
     // Reactions to my messages: chip + badge on the chat row, live.
     ReactionAlerts.byChat.addListener(_onReactionAlerts);
     ReactionAlerts.refresh();
@@ -185,6 +197,8 @@ class _ChatListPanelState extends State<ChatListPanel> {
     chatListSelectModeRequest.removeListener(_onSelectModeRequest);
     chatListReadAllRequest.removeListener(_onReadAllRequest);
     _sub?.cancel();
+    _aiSub?.cancel();
+    _aiDebounce?.cancel();
     _partSub?.cancel();
     _debounce?.cancel();
     super.dispose();
@@ -350,6 +364,33 @@ class _ChatListPanelState extends State<ChatListPanel> {
     _saveToCache();
   }
 
+  Timer? _aiDebounce;
+  void _loadAiRow() {
+    _aiDebounce?.cancel();
+    _aiDebounce = Timer(const Duration(milliseconds: 300), () async {
+      final r = await aiCompanionListRow();
+      if (mounted) setState(() => _aiRow = r);
+    });
+  }
+
+  /// Puts the AI Companion row among the chats, by its last message time
+  /// (below pinned chats).
+  List<Map<String, dynamic>> _withAi(List<Map<String, dynamic>> list) {
+    final ai = _aiRow;
+    if (ai == null) return list;
+    final at = DateTime.tryParse('${ai['last_message_at'] ?? ''}');
+    var i = 0;
+    while (i < list.length) {
+      final r = list[i];
+      if (r['is_pinned'] != true) {
+        final t = DateTime.tryParse('${r['last_message_at'] ?? ''}');
+        if (at == null || t == null || !t.isAfter(at)) break;
+      }
+      i++;
+    }
+    return [...list]..insert(i, ai);
+  }
+
   List<Map<String, dynamic>> get _filteredRows {
     final unlocked = _rows.where((r) =>
         r['is_locked'] != true &&
@@ -369,7 +410,8 @@ class _ChatListPanelState extends State<ChatListPanel> {
       case 'archived':
         return unlocked.where((r) => r['is_archived'] == true).toList();
       default:
-        return unlocked.where((r) => r['is_archived'] != true).toList();
+        return _withAi(
+            unlocked.where((r) => r['is_archived'] != true).toList());
     }
   }
 
@@ -605,6 +647,52 @@ class _ChatListPanelState extends State<ChatListPanel> {
     }
   }
 
+  Widget _aiTile(Map<String, dynamic> row) {
+    final c = Map<String, dynamic>.from(row['companion'] as Map);
+    final timeLabel = _timeLabel(row['last_message_at']);
+    return InkWell(
+      onTap: _selectionMode
+          ? null
+          : () async {
+              await openAiCompanionChat(context, c);
+              _loadAiRow();
+            },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Row(children: [
+          AiCompanionAvatar(companion: c, size: 52),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  Flexible(
+                    child: Text('${row['display_name']}',
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 15)),
+                  ),
+                  aiCompanionTag(),
+                ]),
+                const SizedBox(height: 2),
+                Text('${row['last_message_content'] ?? ''}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: AppPalette.black54, fontSize: 13)),
+              ],
+            ),
+          ),
+          if (timeLabel.isNotEmpty)
+            Text(timeLabel,
+                style: TextStyle(fontSize: 11.5, color: AppPalette.black45)),
+        ]),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading) {
@@ -631,6 +719,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
                     separatorBuilder: (_, __) => const SizedBox(height: 5),
                     itemBuilder: (context, i) {
                       final row = rows[i];
+                      if (row['type'] == 'ai') return _aiTile(row);
                       final conversationId = row['conversation_id'] as String;
                       final displayName = _resolveDisplayName(row);
                       final isBlockedPeer = row['type'] != 'group' &&

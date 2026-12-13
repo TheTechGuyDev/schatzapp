@@ -170,8 +170,9 @@ function cleanError(m: string): string {
     "This plan is not available",
     "Could not price this plan",
   ];
+  if (m.includes("This plan is not available")) return "This plan is not available (P4)";
   for (const k of known) if (m.includes(k)) return k;
-  return "Something went wrong. Please try again.";
+  return "Payment could not be completed. Please try again. (P3)";
 }
 
 // ---------------------------------------------------------------------
@@ -195,7 +196,14 @@ async function subscribe(admin: any, auth: string, userId: string, b: any) {
     .eq("months", months)
     .eq("active", true)
     .maybeSingle();
-  if (pe || !p) return { success: false, message: "This plan is not available" };
+  if (pe) {
+    console.error("plan lookup failed:", pe.message);
+    return { success: false, message: "Plans could not be loaded. Please try again shortly. (P1)" };
+  }
+  if (!p) {
+    console.error("plan not found:", plan, months);
+    return { success: false, message: "This plan is not available (P2)" };
+  }
 
   // Live NGN -> EUR rate from our own fx-rate function. 1 EUR = 100 SFZ.
   const r = await fetch(`${URL_}/functions/v1/fx-rate?from=NGN&to=EUR`, {
@@ -215,7 +223,10 @@ async function subscribe(admin: any, auth: string, userId: string, b: any) {
     p_sfz_amount: sfz,
     p_idempotency_key: key,
   });
-  if (error) throw new Error(error.message);
+  if (error) {
+    console.error("charge_subscription failed:", error.message);
+    throw new Error(error.message);
+  }
   return { ...(data ?? {}), sfz_amount: sfz, price_ngn: p.price_ngn };
 }
 

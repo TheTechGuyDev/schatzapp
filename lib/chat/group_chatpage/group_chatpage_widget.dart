@@ -80,7 +80,10 @@ class _GroupChatpageWidgetState extends State<GroupChatpageWidget> {
       _model.lockResult2 = await actions.isPrivateLocked(
         widget.groupConversationId!,
       );
-      _model.isPrivateLocked = _model.lockResult2!;
+      // A private group (made in Private Chat Lock) counts as locked too:
+      // back arrow instead of the drawer, no calls.
+      _model.isPrivateLocked = _model.lockResult2! ||
+          await actions.isGroupPrivate(widget.groupConversationId!);
       safeSetState(() {});
       if (widget.startSearch == true) {
         _model.isSearching = true;
@@ -215,10 +218,16 @@ class _GroupChatpageWidgetState extends State<GroupChatpageWidget> {
                                     hoverColor: Colors.transparent,
                                     highlightColor: Colors.transparent,
                                     onTap: () async {
-                                      scaffoldKey.currentState!.openDrawer();
+                                      if (_model.isPrivateLocked) {
+                                        context.safePop();
+                                      } else {
+                                        scaffoldKey.currentState!.openDrawer();
+                                      }
                                     },
                                     child: Icon(
-                                      Icons.sort,
+                                      _model.isPrivateLocked
+                                          ? Icons.arrow_back
+                                          : Icons.sort,
                                       color: FlutterFlowTheme.of(context)
                                           .primaryText,
                                       size: 30.0,

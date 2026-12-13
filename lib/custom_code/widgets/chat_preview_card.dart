@@ -302,6 +302,8 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
           label = '🎁 ${data['amount'] ?? ''} Schatz Gift';
         } catch (_) {}
         return Text(label, style: TextStyle(color: textColor, fontSize: 13.5));
+      case 'sticker':
+        return StickerImage(url: m.mediaUrl ?? '', size: 96);
       case 'voice_note':
         return Text(tr('🎤 Voice message'),
             style: TextStyle(color: textColor, fontSize: 13.5));
@@ -317,15 +319,17 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
         m.messageType == 'image_group' ||
         m.messageType == 'video';
     final created = m.createdAt ?? DateTime.now();
+    final isSticker = m.messageType == 'sticker';
     return Column(
       crossAxisAlignment:
           isOwn ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
         Container(
           margin: const EdgeInsets.symmetric(vertical: 3),
-          padding: EdgeInsets.all(isMedia ? 3 : 8),
+          padding: EdgeInsets.all(isSticker ? 0 : (isMedia ? 3 : 8)),
           constraints: const BoxConstraints(maxWidth: 220),
-          decoration: BoxDecoration(
+          // Stickers sit on the wallpaper with no bubble, like in the chat.
+          decoration: isSticker ? null : BoxDecoration(
             // Dark mode: the other person's bubbles are dark grey.
             color: isOwn
                 ? t.sender

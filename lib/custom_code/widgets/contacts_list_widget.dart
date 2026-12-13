@@ -127,6 +127,7 @@ class _ContactsListWidgetState extends State<ContactsListWidget> {
 
           final items = <Object>[];
           if (showMySpace) items.add(const MySpaceTile());
+          if (query.isEmpty) items.add(const AiCompanionTile());
           String? lastLetter;
           for (final row in rows) {
             final name = (row.savedName ?? '').trim();

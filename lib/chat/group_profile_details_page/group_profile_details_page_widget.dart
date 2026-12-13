@@ -1152,11 +1152,9 @@ class _GroupProfileDetailsPageWidgetState
                                                 if (_model.isAdmin == true)
                                                   custom_widgets
                                                       .LockPrivacyGate(
-                                                    // Hidden while Lock Chat Privacy is off,
-                                                    // unless this group is already private.
-                                                    alwaysShow:
-                                                        _model.groupIsPrivate ==
-                                                            true,
+                                                    // Always offered to admins, like Lock chat in 1:1 chats.
+                                                    
+                                                    alwaysShow: true,
                                                     child: Column(
                                                       mainAxisSize:
                                                           MainAxisSize.max,
@@ -1198,10 +1196,7 @@ class _GroupProfileDetailsPageWidgetState
                                                                             .start,
                                                                     children: [
                                                                       Text(
-                                                                        FFLocalizations.of(context)
-                                                                            .getText(
-                                                                          'tw7ksehx' /* Group Type */,
-                                                                        ),
+                                                                        (_model.groupIsPrivate == true ? 'Unlock chat' : 'Lock chat'),
                                                                         style: FlutterFlowTheme.of(context)
                                                                             .bodyMedium
                                                                             .override(
@@ -1215,10 +1210,7 @@ class _GroupProfileDetailsPageWidgetState
                                                                             ),
                                                                       ),
                                                                       Text(
-                                                                        FFLocalizations.of(context)
-                                                                            .getText(
-                                                                          'w8htxd75' /* Convert to Private Chat Lock */,
-                                                                        ),
+                                                                        (_model.groupIsPrivate == true ? 'Remove this group from Private Chat Lock' : 'Move this group to Private Chat Lock'),
                                                                         style: FlutterFlowTheme.of(context)
                                                                             .bodyMedium
                                                                             .override(

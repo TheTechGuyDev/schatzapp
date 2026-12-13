@@ -279,6 +279,181 @@ class AiCompanion {
   }
 }
 
+/// The companion as a chat-list row (null when the user has none).
+/// Keys match chat_list_view so it can be sorted with other chats.
+Future<Map<String, dynamic>?> aiCompanionListRow() async {
+  final c = await AiCompanion.companion();
+  if (c == null) return null;
+  Map<String, dynamic>? last;
+  try {
+    final r = await SupaFlow.client
+        .from('ai_companion_messages')
+        .select('role, content, image_path, created_at')
+        .eq('companion_id', c['id'])
+        .order('created_at', ascending: false)
+        .limit(1)
+        .maybeSingle();
+    if (r != null) last = Map<String, dynamic>.from(r);
+  } catch (_) {}
+  String preview;
+  if (last == null) {
+    preview = 'Say hi to ${c['name']} 👋';
+  } else {
+    final text = '${last['content'] ?? ''}'.trim();
+    final photo = '${last['image_path'] ?? ''}'.isNotEmpty;
+    final body = text.isNotEmpty ? text : (photo ? '📷 Photo' : '');
+    preview = last['role'] == 'user' ? 'You: $body' : body;
+  }
+  return {
+    'conversation_id': 'ai-companion:${c['id']}',
+    'type': 'ai',
+    'companion': c,
+    'display_name': '${c['name']}',
+    'last_message_content': preview,
+    'last_message_at': last?['created_at'] ?? c['created_at'],
+  };
+}
+
+/// Round companion avatar (purple gradient, first letter, type badge).
+class AiCompanionAvatar extends StatelessWidget {
+  const AiCompanionAvatar(
+      {super.key, required this.companion, this.size = 52, this.width, this.height});
+  final Map<String, dynamic> companion;
+  final double size;
+  final double? width;
+  final double? height;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = _kind('${companion['kind']}');
+    final name = '${companion['name'] ?? 'AI'}';
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(children: [
+        Container(
+          width: size,
+          height: size,
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: LinearGradient(
+                colors: [Color(0xFFB991F5), _brand],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight),
+          ),
+          alignment: Alignment.center,
+          child: Text(name.isEmpty ? 'AI' : name.characters.first.toUpperCase(),
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: size * 0.42,
+                  fontWeight: FontWeight.w800)),
+        ),
+        Positioned(
+          right: 0,
+          bottom: 0,
+          child: Container(
+            padding: const EdgeInsets.all(2),
+            decoration: const BoxDecoration(
+                color: Colors.white, shape: BoxShape.circle),
+            child: Icon(k.icon, color: k.color, size: size * 0.26),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Small "AI" tag shown next to the companion's name.
+Widget aiCompanionTag() => Container(
+      margin: const EdgeInsets.only(left: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+        color: _brand.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: const Text('AI',
+          style: TextStyle(
+              color: _brand, fontSize: 10.5, fontWeight: FontWeight.w800)),
+    );
+
+/// Opens the chat with this companion.
+Future<void> openAiCompanionChat(
+    BuildContext context, Map<String, dynamic> companion) {
+  return Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => AiCompanionChatPage(companion: companion)));
+}
+
+/// Friends list row (top of the list, under My Space), only when the
+/// user has a companion.
+class AiCompanionTile extends StatefulWidget {
+  const AiCompanionTile({super.key, this.width, this.height});
+  final double? width;
+  final double? height;
+
+  @override
+  State<AiCompanionTile> createState() => _AiCompanionTileState();
+}
+
+class _AiCompanionTileState extends State<AiCompanionTile> {
+  static Map<String, dynamic>? _cache;
+  Map<String, dynamic>? _c = _cache;
+
+  @override
+  void initState() {
+    super.initState();
+    AiCompanion.companion().then((c) {
+      _cache = c;
+      if (mounted) setState(() => _c = c);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = _c;
+    if (c == null) return const SizedBox.shrink();
+    final k = _kind('${c['kind']}');
+    return InkWell(
+      onTap: () async {
+        await openAiCompanionChat(context, c);
+        final fresh = await AiCompanion.companion();
+        _cache = fresh;
+        if (mounted) setState(() => _c = fresh);
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Row(children: [
+          AiCompanionAvatar(companion: c, size: 48),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  Flexible(
+                    child: Text('${c['name']}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            color: AppPalette.c(0xFF000000),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15)),
+                  ),
+                  aiCompanionTag(),
+                ]),
+                const SizedBox(height: 2),
+                Text(tr(k.title),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: AppPalette.black54, fontSize: 13)),
+              ],
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
 // ===================================================================
 // SHARED PIECES
 // ===================================================================
@@ -307,7 +482,7 @@ Widget _bigButton(String label, VoidCallback? onTap, {bool busy = false}) =>
       child: InkWell(
         onTap: busy ? null : onTap,
         borderRadius: BorderRadius.circular(30),
-        child: Ink(
+        child: Container(
           height: 58,
           decoration: BoxDecoration(
             gradient: _gradient,
