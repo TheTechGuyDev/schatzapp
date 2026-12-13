@@ -745,6 +745,26 @@ end; $$;
 revoke all on function public.sp_refund(uuid, uuid, numeric, text) from public, anon, authenticated;
 grant execute on function public.sp_refund(uuid, uuid, numeric, text) to service_role;
 
+-- The signed-in user's waiting SchatzPay requests, with what they pay for
+-- (shown in SchatzApp as a payment card or a code).
+create or replace function public.sp_my_approvals()
+returns table (id uuid, kind text, code text, expires_at timestamptz, created_at timestamptz,
+               payment_id uuid, amount_ngn numeric, fee_ngn numeric, description text,
+               merchant_name text, merchant_verified boolean, merchant_logo text)
+language sql stable security definer set search_path = public as $$
+  select a.id, a.kind, a.code, a.expires_at, a.created_at, p.id, p.amount_ngn, p.fee_ngn,
+         p.description, m.business_name, m.verified, m.logo_url
+    from public.sp_approvals a
+    join public.sp_payments p on p.id = a.payment_id
+    join public.merchants m on m.id = p.merchant_id
+   where a.user_id = auth.uid() and a.status = 'pending' and a.expires_at > now()
+     and p.status = 'pending'
+   order by a.created_at desc
+   limit 5;
+$$;
+revoke all on function public.sp_my_approvals() from public, anon;
+grant execute on function public.sp_my_approvals() to authenticated;
+
 ------------------------------------------------------------------------
 -- 8. LIVE UPDATES (app approval card, dashboard)
 ------------------------------------------------------------------------

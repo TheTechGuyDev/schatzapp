@@ -18,6 +18,7 @@ import 'flutter_flow/internationalization.dart';
 import '/custom_code/actions/init_offline_store.dart' show initOfflineStore;
 import '/custom_code/widgets/app_lock.dart' show AppLock, AppLockOverlay;
 import '/custom_code/widgets/app_palette.dart' show AppPaletteScope;
+import '/custom_code/widgets/schatzpay_requests.dart' show SchatzPayRequests;
 import '/custom_code/actions/call_tone.dart'
     show unlockCallTones, preloadCallTones;
 
@@ -212,8 +213,9 @@ class _MyAppState extends State<MyApp> {
           child: Listener(
             onPointerDown: (_) => unlockCallTones(),
             child: AppLockOverlay(
-                child: _NarrowPhoneScale(
-                    child: child ?? const SizedBox.shrink())),
+                child: SchatzPayRequests(
+                    child: _NarrowPhoneScale(
+                        child: child ?? const SizedBox.shrink()))),
           ),
         ),
       );
