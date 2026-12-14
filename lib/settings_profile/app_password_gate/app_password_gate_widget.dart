@@ -1,3 +1,4 @@
+import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/custom_code/widgets/app_palette.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -23,6 +24,7 @@ class AppPasswordGateWidget extends StatefulWidget {
 
 class _AppPasswordGateWidgetState extends State<AppPasswordGateWidget> {
   late AppPasswordGateModel _model;
+  bool _wrongPassword = false;
 
   @override
   void setState(VoidCallback callback) {
@@ -143,6 +145,12 @@ class _AppPasswordGateWidgetState extends State<AppPasswordGateWidget> {
                                   child: Container(
                                     width: 200.0,
                                     child: TextFormField(
+                                      onChanged: (_) {
+                                        if (_wrongPassword) {
+                                          safeSetState(
+                                              () => _wrongPassword = false);
+                                        }
+                                      },
                                       controller:
                                           _model.enterapppasswordTextController,
                                       focusNode:
@@ -299,9 +307,27 @@ class _AppPasswordGateWidgetState extends State<AppPasswordGateWidget> {
                       ),
                     ],
                   ),
+                  // Wrong password: shown right under the field.
+                  SizedBox(
+                    height: 35.0,
+                    child: _wrongPassword
+                        ? Padding(
+                            padding: const EdgeInsets.only(top: 10.0),
+                            child: Text(
+                              custom_widgets.tr('Incorrect password. Try again.'),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: Color(0xFFE53935),
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          )
+                        : null,
+                  ),
                   Padding(
                     padding:
-                        EdgeInsetsDirectional.fromSTEB(20.0, 35.0, 20.0, 0.0),
+                        EdgeInsetsDirectional.fromSTEB(20.0, 0.0, 20.0, 0.0),
                     child: FFButtonWidget(
                       onPressed: () async {
                         _model.appPasswordVerified =
@@ -314,17 +340,7 @@ class _AppPasswordGateWidgetState extends State<AppPasswordGateWidget> {
                             true,
                           );
                         } else {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Incorrect password',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                ),
-                              ),
-                              duration: Duration(milliseconds: 4000),
-                            ),
-                          );
+                          safeSetState(() => _wrongPassword = true);
                           await widget.onVerified?.call(
                             false,
                           );
