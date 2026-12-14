@@ -12,7 +12,6 @@ import 'package:intl/intl.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/wallet/wallet_p_i_n/wallet_p_i_n_widget.dart';
 import 'ai_companion.dart' show AiCompanion;
-import 'merchant_support.dart' show MerchantSupportSearchPage;
 
 // ===================================================================
 // Subscription Plans, Switch account and the Merchant Wallet
@@ -156,63 +155,64 @@ class WalletProfileExtras extends StatefulWidget {
 }
 
 class _WalletProfileExtrasState extends State<WalletProfileExtras> {
-  bool _canSubscribe = false;
+  // Plans moved to Profile settings and Business support moved to the chat
+  // list, so the wallet profile has nothing extra to show.
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+/// "Plans" row for Profile settings (right after Security).
+/// Shows only for verified accounts (verified means 18+).
+class ProfilePlansRow extends StatefulWidget {
+  const ProfilePlansRow({super.key, this.width, this.height});
+  final double? width;
+  final double? height;
+
+  @override
+  State<ProfilePlansRow> createState() => _ProfilePlansRowState();
+}
+
+class _ProfilePlansRowState extends State<ProfilePlansRow> {
+  bool _show = false;
 
   @override
   void initState() {
     super.initState();
-    _check();
+    SupaFlow.client.rpc('my_plan_eligibility').then((r) {
+      if (mounted) setState(() => _show = r is Map && r['can_subscribe'] == true);
+    }).catchError((_) {});
   }
 
-  /// Plans show only for a verified wallet of a user aged 18 or over.
-  Future<void> _check() async {
-    try {
-      final r = await SupaFlow.client.rpc('my_plan_eligibility');
-      final ok = r is Map && r['can_subscribe'] == true;
-      if (mounted) setState(() => _canSubscribe = ok);
-    } catch (_) {
-      if (mounted) setState(() => _canSubscribe = false);
-    }
-  }
-
-  Widget _row(IconData icon, String title, String? sub, VoidCallback onTap) => Column(children: [
+  @override
+  Widget build(BuildContext context) {
+    if (!_show) return const SizedBox.shrink();
+    final ink = Theme.of(context).brightness == Brightness.dark ? Colors.white : const Color(0xFF14181B);
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(10, 0, 0, 10),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
         InkWell(
-          onTap: onTap,
+          onTap: () => Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const PlansPage())),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
+            padding: const EdgeInsets.symmetric(vertical: 4),
             child: Row(children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(color: AppPalette.c(0xFFEFEBF2), shape: BoxShape.circle),
-                child: Icon(icon, color: const Color(0xFF935CCC), size: 22),
-              ),
-              const SizedBox(width: 10),
+              Icon(Icons.workspace_premium_outlined, color: ink, size: 24),
+              const SizedBox(width: 20),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(title, style: TextStyle(color: _ink, fontSize: 14, fontWeight: FontWeight.w600)),
-                  if (sub != null) Text(sub, style: TextStyle(color: _soft, fontSize: 12)),
+                  Text('Plans', style: TextStyle(color: ink, fontSize: 14, fontWeight: FontWeight.bold)),
+                  Text('AI Companion, Business, Merchant',
+                      style: TextStyle(color: AppPalette.c(0xFF57636C), fontSize: 13)),
                 ]),
               ),
-              Icon(Icons.keyboard_arrow_right, color: _soft),
+              Icon(Icons.keyboard_arrow_right, color: AppPalette.c(0xFF57636C), size: 24),
             ]),
           ),
         ),
-        Divider(thickness: 1, color: AppPalette.c(0xFFE0E3E7)),
-      ]);
-
-  @override
-  Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
-        if (_canSubscribe)
-          _row(Icons.workspace_premium_rounded, 'Subscription Plans', 'AI Companion, Business, Merchant', () async {
-            await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PlansPage()));
-            _check();
-          }),
-        _row(Icons.storefront_rounded, 'Business support', 'Chat with a SchatzPay business', () {
-          Navigator.of(context)
-              .push(MaterialPageRoute(builder: (_) => const MerchantSupportSearchPage()));
-        }),
-      ]);
+        Divider(thickness: 1, indent: 60, color: AppPalette.c(0xFFE0E3E7)),
+      ]),
+    );
+  }
 }
 
 /// Small "switch account" icon for the top-right of the wallet profile.
@@ -523,11 +523,15 @@ class _PlansPageState extends State<PlansPage> {
           ),
           Padding(
             padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + MediaQuery.paddingOf(context).bottom),
-            child: InkWell(
-              onTap: _busy || p.$1 == 'business' ? null : _get,
+            child: Builder(builder: (_) {
+              // An active plan cannot be bought again until it ends.
+              final until = _active[p.$1];
+              final off = _busy || p.$1 == 'business' || until != null;
+              return InkWell(
+              onTap: off ? null : _get,
               borderRadius: BorderRadius.circular(28),
               child: Opacity(
-                opacity: p.$1 == 'business' ? 0.5 : 1,
+                opacity: off && !_busy ? 0.5 : 1,
                 child: Container(
                   height: 54,
                   alignment: Alignment.center,
@@ -541,13 +545,14 @@ class _PlansPageState extends State<PlansPage> {
                       : Text(
                           p.$1 == 'business'
                               ? 'Business Plan coming soon'
-                              : _active[p.$1] != null
-                                  ? (p.$1 == 'merchant' ? 'Extend Merchant Plan' : 'Open AI Companion')
+                              : until != null
+                                  ? 'Active until ${DateFormat('d MMM yyyy').format(until)}'
                                   : 'Get ${p.$2}${p.$1 == 'ai_companion' ? ' Plan' : ''}',
                           style: const TextStyle(color: Colors.white, fontSize: 16.5, fontWeight: FontWeight.w700)),
                 ),
               ),
-            ),
+            );
+            }),
           ),
         ]),
       ),

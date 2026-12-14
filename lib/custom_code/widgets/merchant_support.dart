@@ -48,6 +48,43 @@ String _err(Object e) {
   return serverErrorText(e);
 }
 
+/// Business support chats as chat-list rows (newest message first).
+Future<List<Map<String, dynamic>>> supportListRows() async {
+  try {
+    final r = await SupaFlow.client.rpc('sp_support_my_threads');
+    return [
+      for (final e in r as List)
+        {
+          'conversation_id': 'support:${e['merchant_id']}',
+          'type': 'support',
+          'merchant': {
+            'id': e['merchant_id'],
+            'name': e['name'],
+            'username': e['username'],
+            'logo_url': e['logo_url'],
+            'verified': e['verified'],
+          },
+          'display_name': '${e['name']}',
+          'last_message_content': '${e['last_sender'] == 'customer' ? 'You: ' : ''}${e['last_body'] ?? ''}',
+          'last_message_at': e['last_at'],
+          'open_status': e['open_status'],
+        }
+    ];
+  } catch (_) {
+    return [];
+  }
+}
+
+/// Business logo for the chat list.
+class SupportMerchantLogo extends StatelessWidget {
+  const SupportMerchantLogo({super.key, required this.merchant, this.size = 52});
+  final Map<String, dynamic> merchant;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => _MerchantLogo(m: merchant, size: size);
+}
+
 /// Opens the support chat of the business with this username.
 Future<void> openMerchantSupport(BuildContext context, String username) =>
     Navigator.of(context).push(MaterialPageRoute(

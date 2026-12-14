@@ -6875,6 +6875,9 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                   ],
                                                 ),
                                               ),
+                                              // Plans (verified accounts only).
+                                              const custom_widgets
+                                                  .ProfilePlansRow(),
                                               Padding(
                                                 padding: EdgeInsetsDirectional
                                                     .fromSTEB(

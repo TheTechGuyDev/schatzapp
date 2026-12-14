@@ -9,6 +9,7 @@ import 'app_tr.dart';
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
 import 'dart:math' as math;
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import 'dart:convert';
 import 'dart:typed_data';
@@ -395,7 +396,177 @@ Future<Map<String, dynamic>?> aiCompanionListRow() async {
     'display_name': '${c['name']}',
     'last_message_content': preview,
     'last_message_at': last?['created_at'] ?? c['created_at'],
+    'is_pinned': c['pinned_at'] != null,
+    'is_archived': c['archived'] == true,
   };
+}
+
+/// Long-press preview for the AI Companion row: header, latest messages on
+/// the companion's theme, then Archive and Pin.
+Future<void> openAiCompanionPreview(BuildContext context, Map<String, dynamic> row,
+        {required Future<void> Function() onChanged}) =>
+    showDialog(
+      context: context,
+      barrierColor: Colors.black54,
+      builder: (_) => AiCompanionPreviewCard(row: row, onChanged: onChanged),
+    );
+
+class AiCompanionPreviewCard extends StatefulWidget {
+  const AiCompanionPreviewCard({super.key, required this.row, required this.onChanged});
+  final Map<String, dynamic> row;
+  final Future<void> Function() onChanged;
+
+  @override
+  State<AiCompanionPreviewCard> createState() => _AiCompanionPreviewCardState();
+}
+
+class _AiCompanionPreviewCardState extends State<AiCompanionPreviewCard> {
+  List<Map<String, dynamic>>? _msgs;
+  late final Map<String, dynamic> _c = Map<String, dynamic>.from(widget.row['companion'] as Map);
+
+  @override
+  void initState() {
+    super.initState();
+    SupaFlow.client
+        .from('ai_companion_messages')
+        .select('id, role, content, image_path, created_at')
+        .eq('companion_id', '${_c['id']}')
+        .order('created_at', ascending: false)
+        .limit(20)
+        .then((r) {
+      if (mounted) {
+        setState(() => _msgs = [for (final e in (r as List).reversed) Map<String, dynamic>.from(e)]);
+      }
+    }).catchError((_) {
+      if (mounted) setState(() => _msgs = []);
+    });
+  }
+
+  Future<void> _flag({bool? pin, bool? archive}) async {
+    Navigator.pop(context);
+    try {
+      await SupaFlow.client.rpc('ai_companion_set_flags',
+          params: {'p_pinned': pin, 'p_archived': archive});
+    } catch (_) {}
+    await widget.onChanged();
+  }
+
+  Widget _action(IconData icon, String label, VoidCallback onTap) => InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 16),
+          child: Row(children: [
+            Icon(icon, color: AppPalette.black87, size: 22),
+            const SizedBox(width: 14),
+            Text(label, style: TextStyle(color: AppPalette.black87, fontSize: 14.5)),
+          ]),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final maxH = MediaQuery.sizeOf(context).height * 0.78;
+    final th = _themeOf(_c);
+    final pinned = widget.row['is_pinned'] == true;
+    final archived = widget.row['is_archived'] == true;
+    final msgs = _msgs;
+    return Center(
+      child: Material(
+        color: Colors.transparent,
+        child: Container(
+          width: MediaQuery.sizeOf(context).width * 0.86,
+          constraints: BoxConstraints(maxHeight: maxH),
+          decoration: BoxDecoration(
+            color: AppPalette.surface,
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 18)],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(22),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              InkWell(
+                onTap: () async {
+                  Navigator.pop(context);
+                  await openAiCompanionChat(context, _c);
+                  await widget.onChanged();
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  child: Row(children: [
+                    AiCompanionAvatar(companion: _c, size: 36, badge: false),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Row(children: [
+                        Flexible(
+                          child: Text('${_c['name']}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                        ),
+                        aiCompanionTag(),
+                      ]),
+                    ),
+                    Icon(Icons.chevron_right, color: AppPalette.black38),
+                  ]),
+                ),
+              ),
+              SizedBox(
+                height: maxH * 0.5,
+                child: Container(
+                  decoration: BoxDecoration(
+                    image: DecorationImage(image: NetworkImage(th.wallpaper), fit: BoxFit.cover),
+                  ),
+                  child: msgs == null
+                      ? const Center(child: CircularProgressIndicator(color: _brand))
+                      : msgs.isEmpty
+                          ? Center(
+                              child: Text('Say hi to ${_c['name']} 👋',
+                                  style: const TextStyle(color: Colors.black54)))
+                          : ListView(
+                              reverse: true,
+                              padding: const EdgeInsets.all(12),
+                              children: [
+                                for (final m in msgs.reversed)
+                                  Align(
+                                    alignment: m['role'] == 'user'
+                                        ? Alignment.centerRight
+                                        : Alignment.centerLeft,
+                                    child: Container(
+                                      margin: const EdgeInsets.symmetric(vertical: 3),
+                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                      constraints: BoxConstraints(
+                                          maxWidth: MediaQuery.sizeOf(context).width * 0.6),
+                                      decoration: BoxDecoration(
+                                        color: m['role'] == 'user' ? th.sender : th.receiver,
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                      child: Text(
+                                        '${m['content'] ?? ''}'.trim().isNotEmpty
+                                            ? '${m['content']}'
+                                            : '📷 Photo',
+                                        maxLines: 6,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                            color: m['role'] == 'user' ? Colors.white : Colors.black87,
+                                            fontSize: 14),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                ),
+              ),
+              _action(archived ? Icons.unarchive_outlined : Icons.archive_outlined,
+                  archived ? 'Unarchive' : 'Archive', () => _flag(archive: !archived)),
+              Divider(height: 1, thickness: 1, color: AppPalette.c(0xFFEDEDED)),
+              _action(pinned ? Icons.push_pin : Icons.push_pin_outlined, pinned ? 'Unpin' : 'Pin',
+                  () => _flag(pin: !pinned)),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Round companion picture: the user's own picture, else the default
@@ -1099,6 +1270,19 @@ class _AiCompanionCustomizePageState extends State<AiCompanionCustomizePage> {
       _daily = e['daily_motivation'] != false;
       _remember = e['remember_chats'] != false;
     }
+    _fixTraits();
+  }
+
+  /// Best friends cannot be Lovely or Romantic.
+  List<(String, String, String)> get _traitChoices => _isFriend(_kindId)
+      ? _traits.where((t) => t.$1 != 'lovely' && t.$1 != 'romantic').toList()
+      : _traits;
+
+  void _fixTraits() {
+    if (_isFriend(_kindId)) {
+      _picked.removeAll(['lovely', 'romantic']);
+      if (_picked.isEmpty) _picked.add('supportive');
+    }
   }
 
   void _toggleTrait(String id) {
@@ -1382,7 +1566,10 @@ class _AiCompanionCustomizePageState extends State<AiCompanionCustomizePage> {
                           backgroundColor: _card,
                           side: BorderSide(color: on ? _deep : _line),
                           shape: const StadiumBorder(),
-                          onSelected: (_) => setState(() => _kindId = k.id),
+                          onSelected: (_) => setState(() {
+                            _kindId = k.id;
+                            _fixTraits();
+                          }),
                         );
                       },
                     ),
@@ -1418,7 +1605,7 @@ class _AiCompanionCustomizePageState extends State<AiCompanionCustomizePage> {
                         style: TextStyle(color: _soft, fontSize: 13)),
                   ),
                   _grid([
-                    for (final t in _traits)
+                    for (final t in _traitChoices)
                       _chip(t.$2, _picked.contains(t.$1),
                           () => _toggleTrait(t.$1),
                           emoji: t.$3, height: 48),
@@ -1742,13 +1929,18 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
       builder: (c) => AlertDialog(
         backgroundColor: _card,
         title: Text(tr('Rename companion'), style: TextStyle(color: _ink)),
-        content: TextField(
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(tr('You can only change the name once.'),
+              style: TextStyle(color: _soft, fontSize: 13)),
+          const SizedBox(height: 8),
+          TextField(
           controller: ctl,
           autofocus: true,
           maxLength: 30,
           style: TextStyle(color: _ink),
           decoration: InputDecoration(hintText: tr('Name')),
         ),
+        ]),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(c),
@@ -2283,8 +2475,9 @@ class _AiCompanionProfilePageState extends State<AiCompanionProfilePage> {
   String get _id => '${_c['id']}';
   String get _name => '${_c['name'] ?? 'Schatz AI'}';
 
-  String _blocked(Object e) =>
-      '$e'.contains('row-level security') || '$e'.contains('42501')
+  String _blocked(Object e) => '$e'.contains('only change your companion')
+      ? 'You can only change the name once.'
+      : '$e'.contains('row-level security') || '$e'.contains('42501')
           ? 'Renew your AI Companion plan to make changes.'
           : serverErrorText(e);
 
@@ -2298,12 +2491,6 @@ class _AiCompanionProfilePageState extends State<AiCompanionProfilePage> {
     if (mounted) setState(() => _c = Map<String, dynamic>.from(r));
   }
 
-  Future<void> _edit() async {
-    final saved = await Navigator.of(context).push<Map<String, dynamic>>(
-        MaterialPageRoute(builder: (_) => AiCompanionCustomizePage(existing: _c)));
-    if (saved != null && mounted) setState(() => _c = saved);
-  }
-
   Future<void> _rename() async {
     final ctl = TextEditingController(text: _name);
     final name = await showDialog<String>(
@@ -2311,13 +2498,18 @@ class _AiCompanionProfilePageState extends State<AiCompanionProfilePage> {
       builder: (c) => AlertDialog(
         backgroundColor: _card,
         title: Text(tr('Rename companion'), style: TextStyle(color: _ink)),
-        content: TextField(
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(tr('You can only change the name once.'),
+              style: TextStyle(color: _soft, fontSize: 13)),
+          const SizedBox(height: 8),
+          TextField(
           controller: ctl,
           autofocus: true,
           maxLength: 30,
           style: TextStyle(color: _ink),
           decoration: InputDecoration(hintText: tr('Name')),
         ),
+        ]),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(c),
@@ -2411,14 +2603,14 @@ class _AiCompanionProfilePageState extends State<AiCompanionProfilePage> {
                 style: TextStyle(color: _ink, fontSize: 17, fontWeight: FontWeight.w800)),
             const SizedBox(height: 14),
             SizedBox(
-              height: 170,
+              height: 300,
               child: ListView(scrollDirection: Axis.horizontal, children: [
                 for (final e in _aiThemes.entries)
                   GestureDetector(
                     onTap: () => Navigator.pop(c, e.key),
                     child: Container(
-                      width: 96,
-                      margin: const EdgeInsets.only(right: 10),
+                      width: 150,
+                      margin: const EdgeInsets.only(right: 12),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
@@ -2463,13 +2655,6 @@ class _AiCompanionProfilePageState extends State<AiCompanionProfilePage> {
     } catch (e) {
       if (mounted) _say(context, _blocked(e));
     }
-  }
-
-  Future<void> _plan() async {
-    await Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const AiCompanionIntroPage()));
-    final t = await AiCompanion.activeUntil();
-    if (mounted) setState(() => _until = t);
   }
 
   Future<List<String>> _imagePaths() async {
@@ -2551,15 +2736,20 @@ class _AiCompanionProfilePageState extends State<AiCompanionProfilePage> {
     if (mounted) setState(() => _busy = false);
   }
 
-  Widget _row(IconData icon, String title, String sub, VoidCallback onTap,
+  /// A profile row. With no [onTap] it is read-only: no arrow, no tap.
+  Widget _row(Object icon, String title, String sub, VoidCallback? onTap,
           {bool divider = true}) =>
       InkWell(
-        onTap: _busy ? null : onTap,
+        onTap: _busy || onTap == null ? null : onTap,
         child: Column(children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(10, 10, 15, 10),
             child: Row(children: [
-              SizedBox(width: 26, child: Icon(icon, color: const Color(0xFF935CCC), size: 24)),
+              SizedBox(
+                  width: 26,
+                  child: icon is Widget
+                      ? icon
+                      : Icon(icon as IconData, color: const Color(0xFF935CCC), size: 24)),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -2569,7 +2759,7 @@ class _AiCompanionProfilePageState extends State<AiCompanionProfilePage> {
                   Text(sub, style: TextStyle(color: _soft, fontSize: 13)),
                 ]),
               ),
-              Icon(Icons.keyboard_arrow_right, color: _soft, size: 24),
+              if (onTap != null) Icon(Icons.keyboard_arrow_right, color: _soft, size: 24),
             ]),
           ),
           if (divider) Divider(thickness: 1, indent: 20, endIndent: 20, color: _line),
@@ -2620,9 +2810,11 @@ class _AiCompanionProfilePageState extends State<AiCompanionProfilePage> {
                   Expanded(
                     child: SingleChildScrollView(
                       child: Column(children: [
-                        _row(Icons.tune_rounded, tr('Personality'),
-                            traits.isEmpty ? tr('Edit companion') : traits, _edit),
-                        _row(Icons.drive_file_rename_outline_rounded, tr('Name'), _name, _rename),
+                        // Personality is fixed once the companion is created.
+                        _row(Icons.tune_rounded, tr('Personality'), traits, null),
+                        // The name can be changed once.
+                        _row(Icons.drive_file_rename_outline_rounded, tr('Name'), _name,
+                            ((_c['name_changes'] as num?) ?? 0) >= 1 ? null : _rename),
                         _row(Icons.account_circle_outlined, tr('Profile picture'),
                             '${_c['avatar_path'] ?? ''}'.isEmpty
                                 ? tr('Default picture')
@@ -2636,8 +2828,15 @@ class _AiCompanionProfilePageState extends State<AiCompanionProfilePage> {
                             _until == null
                                 ? tr('Not active')
                                 : 'Active until ${DateFormat('d MMM yyyy').format(_until!)}',
-                            _plan),
-                        _row(Icons.cleaning_services_rounded, tr('Clear Chat'),
+                            null),
+                        _row(
+                            const FaIcon(
+                                FaIconData(IconData(0xf51a, // broom
+                                    fontFamily: 'FontAwesomeSolid',
+                                    fontPackage: 'font_awesome_flutter')),
+                                color: Color(0xFF935CCC),
+                                size: 22),
+                            tr('Clear Chat'),
                             tr('Delete all messages in this chat'), _clear,
                             divider: false),
                         const SizedBox(height: 18),

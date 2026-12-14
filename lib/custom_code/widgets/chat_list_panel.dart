@@ -61,6 +61,8 @@ class _ChatListPanelState extends State<ChatListPanel> {
   StreamSubscription? _sub;
   StreamSubscription? _partSub;
   StreamSubscription? _aiSub;
+  StreamSubscription? _supSub;
+  List<Map<String, dynamic>> _supportRows = [];
   // Schatz AI Companion row (null when the user has no companion).
   Map<String, dynamic>? _aiRow;
   Timer? _debounce;
@@ -118,6 +120,15 @@ class _ChatListPanelState extends State<ChatListPanel> {
           .stream(primaryKey: ['id'])
           .eq('user_id', _me)
           .listen((_) => _loadAiRow(), onError: (_) {});
+    } catch (_) {}
+    // Business support chats sit in the list like normal chats.
+    _loadSupport();
+    try {
+      _supSub = SupaFlow.client
+          .from('support_messages')
+          .stream(primaryKey: ['id'])
+          .eq('customer_id', _me)
+          .listen((_) => _loadSupport(), onError: (_) {});
     } catch (_) {}
     // Reactions to my messages: chip + badge on the chat row, live.
     ReactionAlerts.byChat.addListener(_onReactionAlerts);
@@ -198,6 +209,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
     chatListReadAllRequest.removeListener(_onReadAllRequest);
     _sub?.cancel();
     _aiSub?.cancel();
+    _supSub?.cancel();
     _aiDebounce?.cancel();
     _partSub?.cancel();
     _debounce?.cancel();
@@ -373,22 +385,45 @@ class _ChatListPanelState extends State<ChatListPanel> {
     });
   }
 
-  /// Puts the AI Companion row among the chats, by its last message time
-  /// (below pinned chats).
+  Timer? _supDebounce;
+  void _loadSupport() {
+    _supDebounce?.cancel();
+    _supDebounce = Timer(const Duration(milliseconds: 400), () async {
+      final r = await supportListRows();
+      if (mounted) setState(() => _supportRows = r);
+    });
+  }
+
+  /// Puts the AI Companion row (pinned: at the very top) and the business
+  /// support chats among the chats, by their last message time.
   List<Map<String, dynamic>> _withAi(List<Map<String, dynamic>> list) {
-    final ai = _aiRow;
-    if (ai == null) return list;
-    final at = DateTime.tryParse('${ai['last_message_at'] ?? ''}');
-    var i = 0;
-    while (i < list.length) {
-      final r = list[i];
-      if (r['is_pinned'] != true) {
-        final t = DateTime.tryParse('${r['last_message_at'] ?? ''}');
-        if (at == null || t == null || !t.isAfter(at)) break;
+    final out = [...list];
+    void place(Map<String, dynamic> x) {
+      final at = DateTime.tryParse('${x['last_message_at'] ?? ''}');
+      var i = 0;
+      while (i < out.length) {
+        final r = out[i];
+        if (r['is_pinned'] != true) {
+          final t = DateTime.tryParse('${r['last_message_at'] ?? ''}');
+          if (at == null || t == null || !t.isAfter(at)) break;
+        }
+        i++;
       }
-      i++;
+      out.insert(i, x);
     }
-    return [...list]..insert(i, ai);
+
+    for (final x in _supportRows) {
+      place(x);
+    }
+    final ai = _aiRow;
+    if (ai != null && ai['is_archived'] != true) {
+      if (ai['is_pinned'] == true) {
+        out.insert(0, ai);
+      } else {
+        place(ai);
+      }
+    }
+    return out;
   }
 
   List<Map<String, dynamic>> get _filteredRows {
@@ -408,7 +443,10 @@ class _ChatListPanelState extends State<ChatListPanel> {
             .where((r) => r['type'] == 'group' && r['is_archived'] != true)
             .toList();
       case 'archived':
-        return unlocked.where((r) => r['is_archived'] == true).toList();
+        return [
+          if (_aiRow != null && _aiRow!['is_archived'] == true) _aiRow!,
+          ...unlocked.where((r) => r['is_archived'] == true),
+        ];
       default:
         return _withAi(
             unlocked.where((r) => r['is_archived'] != true).toList());
@@ -657,6 +695,12 @@ class _ChatListPanelState extends State<ChatListPanel> {
               await openAiCompanionChat(context, c);
               _loadAiRow();
             },
+      onLongPress: _selectionMode
+          ? null
+          : () => openAiCompanionPreview(context, row, onChanged: () async {
+                final r = await aiCompanionListRow();
+                if (mounted) setState(() => _aiRow = r);
+              }),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: Row(children: [
@@ -685,9 +729,69 @@ class _ChatListPanelState extends State<ChatListPanel> {
               ],
             ),
           ),
+          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            if (timeLabel.isNotEmpty)
+              Text(timeLabel,
+                  style: TextStyle(fontSize: 11.5, color: AppPalette.black45)),
+            if (row['is_pinned'] == true)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Icon(Icons.push_pin, size: 15, color: AppPalette.black45),
+              ),
+          ]),
+        ]),
+      ),
+    );
+  }
+
+  /// A business support chat (opens the business's support page).
+  Widget _supportTile(Map<String, dynamic> row) {
+    final m = Map<String, dynamic>.from(row['merchant'] as Map);
+    final timeLabel = _timeLabel(row['last_message_at']);
+    return InkWell(
+      onTap: _selectionMode
+          ? null
+          : () async {
+              await openMerchantSupport(context, '${m['username']}');
+              _loadSupport();
+            },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Row(children: [
+          SupportMerchantLogo(merchant: m, size: 52),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Flexible(
+                  child: Text('${row['display_name']}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                ),
+                if (m['verified'] == true)
+                  const Padding(
+                    padding: EdgeInsets.only(left: 4),
+                    child: Icon(Icons.verified_rounded, size: 16, color: Color(0xFF7B3FE4)),
+                  ),
+                Container(
+                  margin: const EdgeInsets.only(left: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                  decoration: BoxDecoration(
+                      color: AppPalette.c(0xFFF2EAFD), borderRadius: BorderRadius.circular(6)),
+                  child: const Text('Support',
+                      style: TextStyle(color: Color(0xFF7B3FE4), fontSize: 10.5, fontWeight: FontWeight.w700)),
+                ),
+              ]),
+              const SizedBox(height: 2),
+              Text('${row['last_message_content'] ?? ''}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: AppPalette.black54, fontSize: 13)),
+            ]),
+          ),
           if (timeLabel.isNotEmpty)
-            Text(timeLabel,
-                style: TextStyle(fontSize: 11.5, color: AppPalette.black45)),
+            Text(timeLabel, style: TextStyle(fontSize: 11.5, color: AppPalette.black45)),
         ]),
       ),
     );
@@ -720,6 +824,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
                     itemBuilder: (context, i) {
                       final row = rows[i];
                       if (row['type'] == 'ai') return _aiTile(row);
+                      if (row['type'] == 'support') return _supportTile(row);
                       final conversationId = row['conversation_id'] as String;
                       final displayName = _resolveDisplayName(row);
                       final isBlockedPeer = row['type'] != 'group' &&

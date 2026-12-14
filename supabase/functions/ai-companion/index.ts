@@ -153,7 +153,9 @@ type Facts = {
 };
 
 function traitsOf(c: any): Trait[] {
+  const friend = c.kind === "male_friend" || c.kind === "female_friend";
   return ((c.traits ?? []) as string[])
+    .filter((t) => !(friend && (t === "lovely" || t === "romantic")))
     .map((t) => TRAIT[t])
     .filter(Boolean)
     .sort((a, b) => b.weight - a.weight);

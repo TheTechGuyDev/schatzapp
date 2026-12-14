@@ -42,6 +42,7 @@ class _ChatSearchPanelState extends State<ChatSearchPanel> {
   Map<String, String> _savedNameByUser = {};
   Map<String, String> _usernameByUser = {};
   List<_MessageMatch> _messageMatches = [];
+  List<Map<String, dynamic>> _businesses = [];
   bool _passwordUnlocked = false;
 
   @override
@@ -184,12 +185,22 @@ class _ChatSearchPanelState extends State<ChatSearchPanel> {
       }
     }
 
+    // SchatzPay businesses by support username or name.
+    var businesses = <Map<String, dynamic>>[];
+    if (!passwordUnlocked && query.replaceAll('@', '').length >= 2) {
+      try {
+        final r = await SupaFlow.client.rpc('sp_support_search', params: {'p_q': query});
+        businesses = [for (final e in r as List) Map<String, dynamic>.from(e)];
+      } catch (_) {}
+    }
+
     if (!mounted) return;
     setState(() {
       _chatRows = rows;
       _savedNameByUser = savedNameByUser;
       _usernameByUser = usernameByUser;
       _messageMatches = messageMatches;
+      _businesses = businesses;
       _passwordUnlocked = passwordUnlocked;
       _loading = false;
     });
@@ -304,6 +315,7 @@ class _ChatSearchPanelState extends State<ChatSearchPanel> {
         !_passwordUnlocked &&
         !_showPrivateRow &&
         nameMatches.isEmpty &&
+        _businesses.isEmpty &&
         _messageMatches.isEmpty;
 
     if (noResults) {
@@ -424,6 +436,49 @@ class _ChatSearchPanelState extends State<ChatSearchPanel> {
               ),
             );
           }),
+          if (!_passwordUnlocked && _businesses.isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
+              child: Text(
+                tr('Businesses'),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                  color: theme.secondaryText,
+                ),
+              ),
+            ),
+            for (final b in _businesses)
+              InkWell(
+                onTap: () => openMerchantSupport(context, '${b['username']}'),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  child: Row(children: [
+                    SupportMerchantLogo(merchant: b, size: 48),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Row(children: [
+                          Flexible(
+                            child: Text('${b['name']}',
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                          ),
+                          if (b['verified'] == true)
+                            const Padding(
+                              padding: EdgeInsets.only(left: 4),
+                              child: Icon(Icons.verified_rounded, size: 16, color: Color(0xFF7B3FE4)),
+                            ),
+                        ]),
+                        Text('@${b['username']} · Customer support',
+                            style: TextStyle(fontSize: 13, color: theme.secondaryText)),
+                      ]),
+                    ),
+                    Icon(Icons.chat_bubble_outline_rounded, color: const Color(0xFF7B3FE4), size: 22),
+                  ]),
+                ),
+              ),
+          ],
           if (!_passwordUnlocked && _messageMatches.isNotEmpty) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
