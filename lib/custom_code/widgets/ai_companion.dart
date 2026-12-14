@@ -8,6 +8,8 @@ import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
+import 'dart:math' as math;
+
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -1512,19 +1514,32 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
     }
   }
 
-  /// Asks the companion to answer message [msgId].
+  /// Asks the companion to answer message [msgId]. Feels human: a short
+  /// "reading" pause, then typing, and the typing lasts longer for longer
+  /// replies.
   Future<void> _ask(String msgId) async {
-    setState(() {
-      _typing = true;
-      _failed.remove(msgId);
-    });
+    final rnd = math.Random();
+    setState(() => _failed.remove(msgId));
+    final call = SupaFlow.client.functions
+        .invoke(_fn, body: {'action': 'chat', 'message_id': msgId});
+    await Future.delayed(Duration(milliseconds: 700 + rnd.nextInt(900)));
+    if (mounted) setState(() => _typing = true);
+    final started = DateTime.now();
     try {
-      final res = await SupaFlow.client.functions
-          .invoke(_fn, body: {'action': 'chat', 'message_id': msgId});
+      final res = await call;
       final m = _asMap(res.data);
       final reply = m['reply'];
       if (m['success'] == true && reply is Map) {
-        if (mounted) setState(() => _add(Map<String, dynamic>.from(reply)));
+        final len = '${reply['content'] ?? ''}'.length;
+        final want = (900 + len * 38 + rnd.nextInt(600)).clamp(1200, 7000);
+        final spent = DateTime.now().difference(started).inMilliseconds;
+        if (want > spent) await Future.delayed(Duration(milliseconds: want - spent));
+        if (mounted) {
+          setState(() {
+            _typing = false;
+            _add(Map<String, dynamic>.from(reply));
+          });
+        }
       } else {
         _failed.add(msgId);
         if (mounted) {
@@ -1875,12 +1890,10 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
         alignment: Alignment.centerLeft,
         child: Container(
           margin: const EdgeInsets.symmetric(vertical: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
               color: _card, borderRadius: BorderRadius.circular(18)),
-          child: Text('$_name is typing…',
-              style: TextStyle(
-                  color: _soft, fontSize: 13.5, fontStyle: FontStyle.italic)),
+          child: const _TypingDots(),
         ),
       );
 
@@ -2079,4 +2092,52 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
       ]),
     );
   }
+}
+
+
+/// Three dots bouncing one after the other, like a real "typing" bubble.
+class _TypingDots extends StatefulWidget {
+  const _TypingDots();
+
+  @override
+  State<_TypingDots> createState() => _TypingDotsState();
+}
+
+class _TypingDotsState extends State<_TypingDots>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 1100))
+    ..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _c,
+        builder: (_, __) => Row(mainAxisSize: MainAxisSize.min, children: [
+          for (var i = 0; i < 3; i++)
+            Builder(builder: (_) {
+              final t = (_c.value - i * 0.18) % 1.0;
+              final up = t < 0.35 ? math.sin(t / 0.35 * math.pi) : 0.0;
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2.5),
+                child: Transform.translate(
+                  offset: Offset(0, -4 * up),
+                  child: Container(
+                    width: 7,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      color: Color.lerp(const Color(0xFFB9A6E6), const Color(0xFF7B3FE4), up),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+              );
+            }),
+        ]),
+      );
 }

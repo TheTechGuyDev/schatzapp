@@ -102,7 +102,7 @@ class _WalletProfileWidgetState extends State<WalletProfileWidget> {
                   context.pop();
                 },
               ),
-              actions: [],
+              actions: [const custom_widgets.WalletSwitchAccountButton()],
               centerTitle: true,
               elevation: 0.0,
             ),

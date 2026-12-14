@@ -155,7 +155,7 @@ class WalletProfileExtras extends StatefulWidget {
 }
 
 class _WalletProfileExtrasState extends State<WalletProfileExtras> {
-  bool _merchant = false;
+  bool _canSubscribe = false;
 
   @override
   void initState() {
@@ -163,9 +163,15 @@ class _WalletProfileExtrasState extends State<WalletProfileExtras> {
     _check();
   }
 
+  /// Plans show only for a verified wallet of a user aged 18 or over.
   Future<void> _check() async {
-    final results = await Future.wait([myOwnedMerchant(), planUntil('merchant')]);
-    if (mounted) setState(() => _merchant = results[0] != null || results[1] != null);
+    try {
+      final r = await SupaFlow.client.rpc('my_plan_eligibility');
+      final ok = r is Map && r['can_subscribe'] == true;
+      if (mounted) setState(() => _canSubscribe = ok);
+    } catch (_) {
+      if (mounted) setState(() => _canSubscribe = false);
+    }
   }
 
   Widget _row(IconData icon, String title, String? sub, VoidCallback onTap) => Column(children: [
@@ -195,16 +201,60 @@ class _WalletProfileExtrasState extends State<WalletProfileExtras> {
       ]);
 
   @override
-  Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
-        _row(Icons.workspace_premium_rounded, 'Subscription Plans', 'AI Companion, Business, Merchant', () async {
-          await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PlansPage()));
-          _check();
-        }),
-        if (_merchant)
-          _row(Icons.swap_horiz_rounded, 'Switch account', 'Open your Merchant Wallet', () {
-            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MerchantWalletPage()));
-          }),
-      ]);
+  Widget build(BuildContext context) {
+    if (!_canSubscribe) return const SizedBox.shrink();
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      _row(Icons.workspace_premium_rounded, 'Subscription Plans', 'AI Companion, Business, Merchant', () async {
+        await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PlansPage()));
+        _check();
+      }),
+    ]);
+  }
+}
+
+/// Small "switch account" icon for the top-right of the wallet profile.
+/// Only shows for users who own a merchant or have the Merchant plan.
+class WalletSwitchAccountButton extends StatefulWidget {
+  const WalletSwitchAccountButton({super.key, this.width, this.height});
+  final double? width;
+  final double? height;
+
+  @override
+  State<WalletSwitchAccountButton> createState() => _WalletSwitchAccountButtonState();
+}
+
+class _WalletSwitchAccountButtonState extends State<WalletSwitchAccountButton> {
+  bool _merchant = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.wait([myOwnedMerchant(), planUntil('merchant')]).then((r) {
+      if (mounted) setState(() => _merchant = r[0] != null || r[1] != null);
+    }).catchError((_) {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_merchant) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(right: 12),
+      child: Tooltip(
+        message: 'Switch to Merchant Wallet',
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: () => Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const MerchantWalletPage())),
+          child: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(color: AppPalette.c(0xFFEFEBF2), shape: BoxShape.circle),
+            child: const Icon(Icons.swap_horiz_rounded, color: Color(0xFF935CCC), size: 22),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 // ===================================================================
