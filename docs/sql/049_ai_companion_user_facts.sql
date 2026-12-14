@@ -1,6 +1,6 @@
 -- 049 AI Companion: user facts from the verified wallet + plan eligibility
 -- * _parse_dob: reads the date of birth typed at wallet verification
---   (accepts 1990-05-24, 24/05/1990, 24-05-1990, 24.05.1990, 24 May 1990 ...).
+--   (accepts 24041992, 1990-05-24, 24/05/1990, 24-05-1990, 24.05.1990, 24 May 1990 ...).
 -- * user_wallet_facts(user): first name, country, region, age, verified.
 --   Server only (edge functions).
 -- * my_plan_eligibility(): what the app asks before showing Subscription Plans.
@@ -15,6 +15,18 @@ declare
   d date;
 begin
   if s = '' then return null; end if;
+  -- Digits only, e.g. 24041992 (DDMMYYYY, as typed at wallet verification).
+  if s ~ '^[0-9]{8}$' then
+    foreach f in array array['DDMMYYYY', 'YYYYMMDD', 'MMDDYYYY'] loop
+      begin
+        d := to_date(s, f);
+        if to_char(d, f) = s and d between date '1900-01-01' and current_date then
+          return d;
+        end if;
+      exception when others then
+      end;
+    end loop;
+  end if;
   foreach f in array array[
     'YYYY-MM-DD', 'YYYY/MM/DD', 'DD/MM/YYYY', 'DD-MM-YYYY', 'DD.MM.YYYY',
     'DD Mon YYYY', 'DD Month YYYY', 'Mon DD, YYYY', 'Month DD, YYYY', 'Mon DD YYYY', 'Month DD YYYY'
