@@ -69,11 +69,12 @@ declare
   dob date;
   v_age int;
 begin
-  select kyc_status into w from public.wallets where user_id = p_user limit 1;
-  select first_name, last_name, country, gender, date_of_birth into k
+  select kyc_status::text as kyc_status into w from public.wallets where user_id = p_user limit 1;
+  select first_name::text as first_name, country::text as country,
+         gender::text as gender, date_of_birth::text as date_of_birth into k
     from public.kyc_submissions
    where user_id = p_user
-   order by (lower(coalesce(status, '')) in ('verified', 'approved')) desc,
+   order by (lower(coalesce(status::text, '')) in ('verified', 'approved')) desc,
             coalesce(reviewed_at, submitted_at, created_at) desc nulls last
    limit 1;
   dob := public._parse_dob(k.date_of_birth);
