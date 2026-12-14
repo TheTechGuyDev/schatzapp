@@ -735,8 +735,9 @@ class _CreateAStoryWidgetState extends State<CreateAStoryWidget>
                       builder: (context) => Align(
                         alignment: AlignmentDirectional(0.0, 1.0),
                         child: Padding(
+                          // Lifted clear of the phone's home bar.
                           padding: EdgeInsetsDirectional.fromSTEB(
-                              0.0, 0.0, 0.0, 10.0),
+                              0.0, 0.0, 0.0, 30.0),
                           child: InkWell(
                             splashColor: Colors.transparent,
                             focusColor: Colors.transparent,

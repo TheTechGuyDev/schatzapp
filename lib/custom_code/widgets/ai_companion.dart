@@ -76,6 +76,88 @@ const _kinds = [
 _Kind _kind(String id) =>
     _kinds.firstWhere((k) => k.id == id, orElse: () => _kinds[1]);
 
+
+// ------------------------------------------------------------------
+// Look: chat themes (same as normal chats) and profile pictures
+// ------------------------------------------------------------------
+class _AiTheme {
+  final Color sender, receiver;
+  final String wallpaper;
+  const _AiTheme(this.sender, this.receiver, this.wallpaper);
+}
+
+const _aiThemes = <String, _AiTheme>{
+  'theme1': _AiTheme(Color(0xFFED50E4), Color(0xFFF1F5F9),
+      'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/nexu-xidy5i/assets/hs3ncoawy90q/schatzapp_wallpaper..png'),
+  'theme2': _AiTheme(Color(0xFFED50E4), Color(0xFFF1F5F9),
+      'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/nexu-xidy5i/assets/okzb2earxxuk/.4.png'),
+  'theme3': _AiTheme(Color(0xFF3B82F6), Color(0xFFFFFFFF),
+      'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/nexu-xidy5i/assets/pt8bmcae9po5/schatzapp_wallpaper.3.png'),
+  'theme4': _AiTheme(Color(0xFF0E8BAB), Color(0xFFE2E8F0),
+      'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/nexu-xidy5i/assets/f3oes5poj8fa/schatzapp_wallpaper.2.png'),
+  'theme5': _AiTheme(Color(0xFF935CCC), Color(0xFFF0F0F0),
+      'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/nexu-xidy5i/assets/f62pmt3pghhs/schatzapp_wallpaper.png'),
+};
+
+_AiTheme _themeOf(Map<String, dynamic> c) =>
+    _aiThemes['${c['chat_theme']}'] ?? _aiThemes['theme5']!;
+
+const _avatarBucket = 'ai-companion-avatars';
+
+String _ageKey(String a) => a == '46+' ? '46plus' : a;
+
+bool _isFriend(String kind) => kind == 'male_friend' || kind == 'female_friend';
+
+String _genderOf(String kind) =>
+    kind == 'girlfriend' || kind == 'female_friend' ? 'female' : 'male';
+
+/// Default pictures to try, best first: for a best friend the two-person
+/// picture (the user's region + the friend's region), then the single one.
+List<String> _defaultAvatarUrls(Map<String, dynamic> c, String? userRegion) {
+  final kind = '${c['kind']}';
+  final g = _genderOf(kind);
+  final r = '${c['region'] ?? 'africa'}';
+  final a = _ageKey('${c['age_range'] ?? '26-35'}');
+  final store = SupaFlow.client.storage.from(_avatarBucket);
+  final out = <String>[];
+  if (_isFriend(kind) && userRegion != null && userRegion.isNotEmpty) {
+    final pair = [userRegion, r]..sort();
+    out.add(store.getPublicUrl('pair/${g}_${pair[0]}_${pair[1]}_$a.jpg'));
+  }
+  out.add(store.getPublicUrl('single/${g}_${r}_$a.jpg'));
+  return out;
+}
+
+class _AiLook {
+  static String? _region;
+  static bool _regionAsked = false;
+  static final Map<String, String> _own = {}; // avatar path -> signed url
+
+  /// The user's region from their verified wallet (cached).
+  static Future<String?> userRegion() async {
+    if (_regionAsked) return _region;
+    try {
+      final r = await SupaFlow.client.rpc('my_plan_eligibility');
+      if (r is Map && r['region'] != null) _region = '${r['region']}';
+      _regionAsked = true;
+    } catch (_) {}
+    return _region;
+  }
+
+  static Future<String?> ownUrl(String path) async {
+    if (_own.containsKey(path)) return _own[path];
+    try {
+      final u = await SupaFlow.client.storage
+          .from('ai-companion')
+          .createSignedUrl(path, 60 * 60 * 12);
+      _own[path] = u;
+      return u;
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
 const _ages = ['18-25', '26-35', '36-45', '46+'];
 
 const _regions = [
@@ -316,50 +398,127 @@ Future<Map<String, dynamic>?> aiCompanionListRow() async {
   };
 }
 
-/// Round companion avatar (purple gradient, first letter, type badge).
-class AiCompanionAvatar extends StatelessWidget {
+/// Round companion picture: the user's own picture, else the default
+/// picture for the companion's type, region and age, else the first letter.
+class AiCompanionAvatar extends StatefulWidget {
   const AiCompanionAvatar(
-      {super.key, required this.companion, this.size = 52, this.width, this.height});
+      {super.key,
+      required this.companion,
+      this.size = 52,
+      this.badge = true,
+      this.width,
+      this.height});
   final Map<String, dynamic> companion;
   final double size;
+  final bool badge;
   final double? width;
   final double? height;
 
   @override
+  State<AiCompanionAvatar> createState() => _AiCompanionAvatarState();
+}
+
+class _AiCompanionAvatarState extends State<AiCompanionAvatar> {
+  List<String> _urls = [];
+  int _try = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _resolve();
+  }
+
+  @override
+  void didUpdateWidget(covariant AiCompanionAvatar old) {
+    super.didUpdateWidget(old);
+    final a = old.companion, b = widget.companion;
+    if (a['avatar_path'] != b['avatar_path'] ||
+        a['kind'] != b['kind'] ||
+        a['region'] != b['region'] ||
+        a['age_range'] != b['age_range']) {
+      _resolve();
+    }
+  }
+
+  Future<void> _resolve() async {
+    final c = widget.companion;
+    final list = <String>[];
+    final own = '${c['avatar_path'] ?? ''}';
+    if (own.isNotEmpty) {
+      final u = await _AiLook.ownUrl(own);
+      if (u != null) list.add(u);
+    }
+    final region =
+        _isFriend('${c['kind']}') ? await _AiLook.userRegion() : null;
+    list.addAll(_defaultAvatarUrls(c, region));
+    if (mounted) {
+      setState(() {
+        _urls = list;
+        _try = 0;
+      });
+    }
+  }
+
+  Widget _letter() {
+    final name = '${widget.companion['name'] ?? 'AI'}';
+    final size = widget.size;
+    return Container(
+      width: size,
+      height: size,
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+            colors: [Color(0xFFB991F5), _brand],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight),
+      ),
+      alignment: Alignment.center,
+      child: Text(name.isEmpty ? 'AI' : name.characters.first.toUpperCase(),
+          style: TextStyle(
+              color: Colors.white,
+              fontSize: size * 0.42,
+              fontWeight: FontWeight.w800)),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final k = _kind('${companion['kind']}');
-    final name = '${companion['name'] ?? 'AI'}';
+    final size = widget.size;
+    final k = _kind('${widget.companion['kind']}');
+    final url = _try < _urls.length ? _urls[_try] : null;
     return SizedBox(
       width: size,
       height: size,
       child: Stack(children: [
-        Container(
-          width: size,
-          height: size,
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: LinearGradient(
-                colors: [Color(0xFFB991F5), _brand],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight),
+        url == null
+            ? _letter()
+            : ClipOval(
+                child: Image.network(
+                  url,
+                  key: ValueKey(url),
+                  width: size,
+                  height: size,
+                  fit: BoxFit.cover,
+                  loadingBuilder: (c, child, p) => p == null ? child : _letter(),
+                  errorBuilder: (c, e, st) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (mounted && _try < _urls.length) setState(() => _try++);
+                    });
+                    return _letter();
+                  },
+                ),
+              ),
+        if (widget.badge)
+          Positioned(
+            right: 0,
+            bottom: 0,
+            child: Container(
+              padding: const EdgeInsets.all(2),
+              decoration: const BoxDecoration(
+                  color: Colors.white, shape: BoxShape.circle),
+              child: Icon(k.icon, color: k.color, size: size * 0.24),
+            ),
           ),
-          alignment: Alignment.center,
-          child: Text(name.isEmpty ? 'AI' : name.characters.first.toUpperCase(),
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: size * 0.42,
-                  fontWeight: FontWeight.w800)),
-        ),
-        Positioned(
-          right: 0,
-          bottom: 0,
-          child: Container(
-            padding: const EdgeInsets.all(2),
-            decoration: const BoxDecoration(
-                color: Colors.white, shape: BoxShape.circle),
-            child: Icon(k.icon, color: k.color, size: size * 0.26),
-          ),
-        ),
       ]),
     );
   }
@@ -1553,63 +1712,27 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
     if (mounted) setState(() => _typing = false);
   }
 
-  Future<void> _menu() async {
-    final v = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: _card,
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
-      builder: (c) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const SizedBox(height: 8),
-          ListTile(
-            leading: const Icon(Icons.tune_rounded, color: _brand),
-            title: Text(tr('Edit companion'), style: TextStyle(color: _ink)),
-            onTap: () => Navigator.pop(c, 'edit'),
-          ),
-          ListTile(
-            leading: const Icon(Icons.drive_file_rename_outline_rounded,
-                color: _brand),
-            title: Text(tr('Rename'), style: TextStyle(color: _ink)),
-            onTap: () => Navigator.pop(c, 'rename'),
-          ),
-          ListTile(
-            leading: const Icon(Icons.workspace_premium_rounded, color: _gold),
-            title: Text(tr('My plan'), style: TextStyle(color: _ink)),
-            subtitle: Text(
-                _until == null
-                    ? tr('Not active')
-                    : 'Active until ${DateFormat('d MMM yyyy').format(_until!)}',
-                style: TextStyle(color: _soft)),
-            onTap: () => Navigator.pop(c, 'plan'),
-          ),
-          ListTile(
-            leading: const Icon(Icons.cleaning_services_rounded,
-                color: Colors.red),
-            title: Text(tr('Clear chat'),
-                style: const TextStyle(color: Colors.red)),
-            onTap: () => Navigator.pop(c, 'clear'),
-          ),
-          const SizedBox(height: 8),
-        ]),
-      ),
-    );
-    if (!mounted || v == null) return;
-    if (v == 'edit') {
-      final saved = await Navigator.of(context).push<Map<String, dynamic>>(
-          MaterialPageRoute(
-              builder: (_) => AiCompanionCustomizePage(existing: _c)));
-      if (saved != null && mounted) setState(() => _c = saved);
-    } else if (v == 'rename') {
-      await _rename();
-    } else if (v == 'plan') {
-      await Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const AiCompanionIntroPage()));
-      final t = await AiCompanion.activeUntil();
-      if (mounted) setState(() => _until = t);
-    } else if (v == 'clear') {
-      await _clear();
+  /// Opens the companion's profile (theme, picture, edit, delete ...).
+  Future<void> _openProfile() async {
+    final r = await Navigator.of(context).push<Object?>(MaterialPageRoute(
+        builder: (_) => AiCompanionProfilePage(companion: _c, until: _until)));
+    if (!mounted) return;
+    if (r == 'deleted') {
+      Navigator.of(context).maybePop();
+      return;
     }
+    final fresh = await AiCompanion.companion();
+    final t = await AiCompanion.activeUntil();
+    if (!mounted) return;
+    if (fresh == null) {
+      Navigator.of(context).maybePop();
+      return;
+    }
+    setState(() {
+      _c = fresh;
+      _until = t;
+    });
+    _load();
   }
 
   Future<void> _rename() async {
@@ -1701,38 +1824,8 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
     }
   }
 
-  Widget _avatar(double size) {
-    final k = _kind('${_c['kind']}');
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: const LinearGradient(
-            colors: [Color(0xFFB991F5), _brand],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight),
-        border: Border.all(color: Colors.white, width: 2),
-      ),
-      child: Stack(alignment: Alignment.center, children: [
-        Text(_name.isEmpty ? 'AI' : _name.characters.first.toUpperCase(),
-            style: TextStyle(
-                color: Colors.white,
-                fontSize: size * 0.42,
-                fontWeight: FontWeight.w800)),
-        Positioned(
-          right: 0,
-          bottom: 0,
-          child: Container(
-            padding: const EdgeInsets.all(2),
-            decoration: const BoxDecoration(
-                color: Colors.white, shape: BoxShape.circle),
-            child: Icon(k.icon, color: k.color, size: size * 0.26),
-          ),
-        ),
-      ]),
-    );
-  }
+  Widget _avatar(double size) =>
+      AiCompanionAvatar(companion: _c, size: size, badge: size > 60);
 
   Widget _bubble(Map<String, dynamic> m) {
     final mine = m['role'] == 'user';
@@ -1750,7 +1843,7 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
           margin: const EdgeInsets.symmetric(vertical: 4),
           padding: EdgeInsets.all(img.isNotEmpty ? 5 : 0),
           decoration: BoxDecoration(
-            color: mine ? _brand : _card,
+            color: mine ? _themeOf(_c).sender : AppPalette.c(_themeOf(_c).receiver.toARGB32()),
             borderRadius: BorderRadius.only(
               topLeft: const Radius.circular(18),
               topRight: const Radius.circular(18),
@@ -1925,42 +2018,49 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
     return Scaffold(
       backgroundColor: _page,
       body: Column(children: [
+        // Header, same as a normal chat.
         Container(
-          padding: EdgeInsets.fromLTRB(12, top + 8, 8, 12),
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-                colors: [_deep, _mid],
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight),
-          ),
+          color: _card,
+          padding: EdgeInsets.fromLTRB(6, top + 6, 12, 8),
           child: Row(children: [
             IconButton(
-              icon: const Icon(Icons.arrow_back_rounded,
-                  color: Colors.white, size: 26),
+              icon: Icon(Icons.arrow_back_rounded, color: _ink, size: 28),
               onPressed: () => Navigator.of(context).maybePop(),
             ),
-            _avatar(44),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(_name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700)),
-                  Text(_typing ? tr('typing…') : tr(k.title),
-                      style:
-                          const TextStyle(color: Colors.white70, fontSize: 13)),
-                ],
+            InkWell(
+              onTap: _openProfile,
+              customBorder: const CircleBorder(),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: _avatar(50),
               ),
             ),
-            IconButton(
-              icon: const Icon(Icons.more_vert_rounded, color: Colors.white),
-              onPressed: _menu,
+            const SizedBox(width: 8),
+            Expanded(
+              child: InkWell(
+                onTap: _openProfile,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Flexible(
+                        child: Text(_name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                color: _ink,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700)),
+                      ),
+                      aiCompanionTag(),
+                    ]),
+                    const SizedBox(height: 2),
+                    Text(_typing ? tr('typing…') : tr(k.title),
+                        style: TextStyle(
+                            color: _typing ? _brand : _soft, fontSize: 13)),
+                  ],
+                ),
+              ),
             ),
           ]),
         ),
@@ -1991,6 +2091,15 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
             ]),
           ),
         Expanded(
+          child: Container(
+          decoration: BoxDecoration(
+            color: _page,
+            image: DecorationImage(
+              image: NetworkImage(_themeOf(_c).wallpaper),
+              fit: BoxFit.cover,
+              opacity: Theme.of(context).brightness == Brightness.dark ? 0.25 : 1,
+            ),
+          ),
           child: _loading
               ? const Center(child: CircularProgressIndicator(color: _brand))
               : (_msgs.isEmpty && !_typing)
@@ -2004,6 +2113,7 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
                         ...items,
                       ],
                     ),
+          ),
         ),
         if (_imageBytes != null)
           Container(
@@ -2033,37 +2143,49 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
               ),
             ]),
           ),
+        // Input, same as a normal chat: a round bar with + and send.
         Container(
-          color: _card,
+          color: _page,
           padding: EdgeInsets.fromLTRB(
-              8, 8, 8, MediaQuery.paddingOf(context).bottom + 8),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-            IconButton(
-              icon: const Icon(Icons.add_photo_alternate_rounded,
-                  color: _brand, size: 27),
-              onPressed: _sending ? null : _attach,
-            ),
+              10, 8, 10, MediaQuery.paddingOf(context).bottom + 10),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Expanded(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.only(left: 4, right: 14),
                 decoration: BoxDecoration(
-                    color: _tint, borderRadius: BorderRadius.circular(26)),
-                child: TextField(
-                  controller: _text,
-                  minLines: 1,
-                  maxLines: 5,
-                  maxLength: 2000,
-                  textCapitalization: TextCapitalization.sentences,
-                  style: TextStyle(color: _ink, fontSize: 15.5),
-                  decoration: InputDecoration(
-                    hintText: 'Message $_name',
-                    hintStyle: TextStyle(color: _soft),
-                    counterText: '',
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                  ),
+                  color: _card,
+                  borderRadius: BorderRadius.circular(30),
+                  boxShadow: const [
+                    BoxShadow(
+                        color: Color(0x14000000),
+                        blurRadius: 8,
+                        offset: Offset(0, 2))
+                  ],
                 ),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                  IconButton(
+                    icon: Icon(Icons.add_rounded, color: _ink, size: 28),
+                    onPressed: _sending ? null : _attach,
+                  ),
+                  Expanded(
+                    child: TextField(
+                      controller: _text,
+                      minLines: 1,
+                      maxLines: 5,
+                      maxLength: 2000,
+                      textCapitalization: TextCapitalization.sentences,
+                      style: TextStyle(color: _ink, fontSize: 15.5),
+                      decoration: InputDecoration(
+                        hintText: 'Message $_name',
+                        hintStyle: TextStyle(color: _soft),
+                        counterText: '',
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                      ),
+                    ),
+                  ),
+                ]),
               ),
             ),
             const SizedBox(width: 8),
@@ -2071,16 +2193,15 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
               customBorder: const CircleBorder(),
               onTap: canSend ? _send : null,
               child: Container(
-                width: 48,
-                height: 48,
+                width: 50,
+                height: 50,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: canSend ? _gradient : null,
-                  color: canSend ? null : _line,
+                  color: canSend ? _themeOf(_c).sender : _line,
                 ),
                 child: _sending
                     ? const Padding(
-                        padding: EdgeInsets.all(13),
+                        padding: EdgeInsets.all(14),
                         child: CircularProgressIndicator(
                             strokeWidth: 2.4, color: Colors.white))
                     : const Icon(Icons.send_rounded,
@@ -2140,4 +2261,474 @@ class _TypingDotsState extends State<_TypingDots>
             }),
         ]),
       );
+}
+
+// ===================================================================
+// Companion profile (styled like the My Space profile)
+// ===================================================================
+class AiCompanionProfilePage extends StatefulWidget {
+  const AiCompanionProfilePage({super.key, required this.companion, this.until});
+  final Map<String, dynamic> companion;
+  final DateTime? until;
+
+  @override
+  State<AiCompanionProfilePage> createState() => _AiCompanionProfilePageState();
+}
+
+class _AiCompanionProfilePageState extends State<AiCompanionProfilePage> {
+  late Map<String, dynamic> _c = widget.companion;
+  late DateTime? _until = widget.until;
+  bool _busy = false;
+
+  String get _id => '${_c['id']}';
+  String get _name => '${_c['name'] ?? 'Schatz AI'}';
+
+  String _blocked(Object e) =>
+      '$e'.contains('row-level security') || '$e'.contains('42501')
+          ? 'Renew your AI Companion plan to make changes.'
+          : serverErrorText(e);
+
+  Future<void> _update(Map<String, dynamic> v) async {
+    final r = await SupaFlow.client
+        .from('ai_companions')
+        .update({...v, 'updated_at': DateTime.now().toUtc().toIso8601String()})
+        .eq('id', _id)
+        .select()
+        .single();
+    if (mounted) setState(() => _c = Map<String, dynamic>.from(r));
+  }
+
+  Future<void> _edit() async {
+    final saved = await Navigator.of(context).push<Map<String, dynamic>>(
+        MaterialPageRoute(builder: (_) => AiCompanionCustomizePage(existing: _c)));
+    if (saved != null && mounted) setState(() => _c = saved);
+  }
+
+  Future<void> _rename() async {
+    final ctl = TextEditingController(text: _name);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: _card,
+        title: Text(tr('Rename companion'), style: TextStyle(color: _ink)),
+        content: TextField(
+          controller: ctl,
+          autofocus: true,
+          maxLength: 30,
+          style: TextStyle(color: _ink),
+          decoration: InputDecoration(hintText: tr('Name')),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(c),
+              child: Text(tr('Cancel'), style: TextStyle(color: _soft))),
+          TextButton(
+              onPressed: () => Navigator.pop(c, ctl.text.trim()),
+              child: Text(tr('Save'))),
+        ],
+      ),
+    );
+    if (name == null || name.isEmpty || name == _name) return;
+    try {
+      await _update({'name': name});
+    } catch (e) {
+      if (mounted) _say(context, _blocked(e));
+    }
+  }
+
+  Future<void> _picture() async {
+    final hasOwn = '${_c['avatar_path'] ?? ''}'.isNotEmpty;
+    final v = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: _card,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (c) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const SizedBox(height: 8),
+          ListTile(
+            leading: const Icon(Icons.photo_library_rounded, color: _brand),
+            title: Text(tr('Choose a picture'), style: TextStyle(color: _ink)),
+            onTap: () => Navigator.pop(c, 'pick'),
+          ),
+          if (hasOwn)
+            ListTile(
+              leading: const Icon(Icons.restart_alt_rounded, color: _brand),
+              title: Text(tr('Use default picture'), style: TextStyle(color: _ink)),
+              onTap: () => Navigator.pop(c, 'default'),
+            ),
+          const SizedBox(height: 8),
+        ]),
+      ),
+    );
+    if (v == null || !mounted) return;
+    final old = '${_c['avatar_path'] ?? ''}';
+    try {
+      if (v == 'pick') {
+        final x = await ImagePicker().pickImage(
+            source: ImageSource.gallery, imageQuality: 85, maxWidth: 800, maxHeight: 800);
+        if (x == null) return;
+        final bytes = await x.readAsBytes();
+        if (bytes.length > 5 * 1024 * 1024) {
+          if (mounted) _say(context, 'That image is too large (max 5 MB)');
+          return;
+        }
+        setState(() => _busy = true);
+        final n = x.name.toLowerCase();
+        final ext = n.endsWith('.png') ? 'png' : n.endsWith('.webp') ? 'webp' : 'jpg';
+        final path = '$currentUserUid/avatar_${DateTime.now().millisecondsSinceEpoch}.$ext';
+        await SupaFlow.client.storage.from('ai-companion').uploadBinary(path, bytes,
+            fileOptions: FileOptions(
+                contentType: ext == 'jpg' ? 'image/jpeg' : 'image/$ext', upsert: false));
+        await _update({'avatar_path': path});
+      } else {
+        setState(() => _busy = true);
+        await _update({'avatar_path': null});
+      }
+      if (old.isNotEmpty) {
+        try {
+          await SupaFlow.client.storage.from('ai-companion').remove([old]);
+        } catch (_) {}
+      }
+    } catch (e) {
+      if (mounted) _say(context, _blocked(e));
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _theme() async {
+    final current = '${_c['chat_theme'] ?? 'theme5'}';
+    final v = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: _card,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (c) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(tr('Chat theme'),
+                style: TextStyle(color: _ink, fontSize: 17, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 14),
+            SizedBox(
+              height: 170,
+              child: ListView(scrollDirection: Axis.horizontal, children: [
+                for (final e in _aiThemes.entries)
+                  GestureDetector(
+                    onTap: () => Navigator.pop(c, e.key),
+                    child: Container(
+                      width: 96,
+                      margin: const EdgeInsets.only(right: 10),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                            color: e.key == current ? _brand : _line,
+                            width: e.key == current ? 3 : 1),
+                        image: DecorationImage(
+                            image: NetworkImage(e.value.wallpaper), fit: BoxFit.cover),
+                      ),
+                      padding: const EdgeInsets.all(8),
+                      child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Container(
+                              width: 50,
+                              height: 16,
+                              decoration: BoxDecoration(
+                                  color: e.value.receiver,
+                                  borderRadius: BorderRadius.circular(8))),
+                        ),
+                        const SizedBox(height: 6),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: Container(
+                              width: 50,
+                              height: 16,
+                              decoration: BoxDecoration(
+                                  color: e.value.sender,
+                                  borderRadius: BorderRadius.circular(8))),
+                        ),
+                      ]),
+                    ),
+                  ),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    );
+    if (v == null || v == current) return;
+    try {
+      await _update({'chat_theme': v});
+    } catch (e) {
+      if (mounted) _say(context, _blocked(e));
+    }
+  }
+
+  Future<void> _plan() async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const AiCompanionIntroPage()));
+    final t = await AiCompanion.activeUntil();
+    if (mounted) setState(() => _until = t);
+  }
+
+  Future<List<String>> _imagePaths() async {
+    final rows = await SupaFlow.client
+        .from('ai_companion_messages')
+        .select('image_path')
+        .eq('companion_id', _id)
+        .not('image_path', 'is', null);
+    return [
+      for (final r in rows as List)
+        if ('${r['image_path'] ?? ''}'.isNotEmpty) '${r['image_path']}'
+    ];
+  }
+
+  Future<bool> _confirm(String title, String body, String action) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          backgroundColor: _card,
+          title: Text(title, style: TextStyle(color: _ink)),
+          content: Text(body, style: TextStyle(color: _soft)),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(c, false),
+                child: Text(tr('Cancel'), style: TextStyle(color: _soft))),
+            TextButton(
+                onPressed: () => Navigator.pop(c, true),
+                child: Text(action, style: const TextStyle(color: Colors.red))),
+          ],
+        ),
+      ) ==
+      true;
+
+  Future<void> _clear() async {
+    if (!await _confirm(tr('Clear chat?'),
+        'All messages with $_name will be deleted. This cannot be undone.', tr('Clear'))) {
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      final paths = await _imagePaths();
+      await SupaFlow.client.from('ai_companion_messages').delete().eq('companion_id', _id);
+      if (paths.isNotEmpty) {
+        try {
+          await SupaFlow.client.storage.from('ai-companion').remove(paths);
+        } catch (_) {}
+      }
+      if (mounted) _say(context, tr('Chat cleared'));
+    } catch (e) {
+      if (mounted) _say(context, serverErrorText(e));
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _delete() async {
+    if (!await _confirm(
+        'Delete $_name?',
+        '$_name and all your messages will be deleted. This cannot be undone. '
+            'Your plan stays active, so you can create a new companion.',
+        tr('Delete'))) {
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      final paths = await _imagePaths();
+      final own = '${_c['avatar_path'] ?? ''}';
+      if (own.isNotEmpty) paths.add(own);
+      await SupaFlow.client.from('ai_companions').delete().eq('id', _id);
+      if (paths.isNotEmpty) {
+        try {
+          await SupaFlow.client.storage.from('ai-companion').remove(paths);
+        } catch (_) {}
+      }
+      if (mounted) Navigator.of(context).pop('deleted');
+      return;
+    } catch (e) {
+      if (mounted) _say(context, serverErrorText(e));
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Widget _row(IconData icon, String title, String sub, VoidCallback onTap,
+          {bool divider = true}) =>
+      InkWell(
+        onTap: _busy ? null : onTap,
+        child: Column(children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 10, 15, 10),
+            child: Row(children: [
+              SizedBox(width: 26, child: Icon(icon, color: const Color(0xFF935CCC), size: 24)),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(title,
+                      style: TextStyle(color: _ink, fontSize: 15, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 2),
+                  Text(sub, style: TextStyle(color: _soft, fontSize: 13)),
+                ]),
+              ),
+              Icon(Icons.keyboard_arrow_right, color: _soft, size: 24),
+            ]),
+          ),
+          if (divider) Divider(thickness: 1, indent: 20, endIndent: 20, color: _line),
+        ]),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final k = _kind('${_c['kind']}');
+    final region = '${_c['region'] ?? ''}';
+    final top = MediaQuery.paddingOf(context).top;
+    final traits = ((_c['traits'] as List?) ?? const [])
+        .map((t) => _traits.where((x) => x.$1 == '$t').map((x) => x.$2).firstOrNull ?? '$t')
+        .join(', ');
+    return Scaffold(
+      backgroundColor: AppPalette.c(0xFFE8EAEE),
+      body: Stack(children: [
+        Padding(
+          padding: EdgeInsets.only(top: top + 100),
+          child: Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: _card,
+              borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(30), topRight: Radius.circular(30)),
+            ),
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(15, 80, 15, 12),
+                child: Column(children: [
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    Flexible(
+                      child: Text(_name,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              color: _ink, fontSize: 20, fontWeight: FontWeight.bold)),
+                    ),
+                    aiCompanionTag(),
+                  ]),
+                  const SizedBox(height: 4),
+                  Text(
+                      '${tr(k.title)} · ${_c['age_range'] ?? ''} · '
+                      '${region.isEmpty ? '' : region[0].toUpperCase() + region.substring(1)}',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: _soft, fontSize: 13)),
+                  const SizedBox(height: 22),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(children: [
+                        _row(Icons.tune_rounded, tr('Personality'),
+                            traits.isEmpty ? tr('Edit companion') : traits, _edit),
+                        _row(Icons.drive_file_rename_outline_rounded, tr('Name'), _name, _rename),
+                        _row(Icons.account_circle_outlined, tr('Profile picture'),
+                            '${_c['avatar_path'] ?? ''}'.isEmpty
+                                ? tr('Default picture')
+                                : tr('Your own picture'),
+                            _picture),
+                        _row(Icons.color_lens_outlined, tr('Chat theme'),
+                            tr('Pick your preference'), _theme),
+                        _row(
+                            Icons.workspace_premium_rounded,
+                            tr('My plan'),
+                            _until == null
+                                ? tr('Not active')
+                                : 'Active until ${DateFormat('d MMM yyyy').format(_until!)}',
+                            _plan),
+                        _row(Icons.cleaning_services_rounded, tr('Clear Chat'),
+                            tr('Delete all messages in this chat'), _clear,
+                            divider: false),
+                        const SizedBox(height: 18),
+                        InkWell(
+                          onTap: _busy ? null : _delete,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
+                            child: Row(children: [
+                              const Icon(Icons.delete_outline_rounded,
+                                  color: Colors.red, size: 24),
+                              const SizedBox(width: 16),
+                              Text(tr('Delete current companion'),
+                                  style: const TextStyle(
+                                      color: Colors.red,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600)),
+                            ]),
+                          ),
+                        ),
+                      ]),
+                    ),
+                  ),
+                  Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 12),
+                    padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+                    decoration: BoxDecoration(
+                        color: _page, borderRadius: BorderRadius.circular(24)),
+                    child: Row(children: [
+                      const Icon(Icons.lock_outline_rounded,
+                          color: Color(0xFF935CCC), size: 24),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(tr('Privacy'),
+                              style: TextStyle(
+                                  color: _ink, fontSize: 15, fontWeight: FontWeight.w600)),
+                          const SizedBox(height: 3),
+                          Text(tr('Only you can see this chat'),
+                              style: TextStyle(color: _soft, fontSize: 12)),
+                        ]),
+                      ),
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                            color: AppPalette.c(0xFFE8F8EC),
+                            borderRadius: BorderRadius.circular(10)),
+                        child: const Icon(Icons.lock_outline_rounded,
+                            color: Color(0xFF2FBF4B), size: 22),
+                      ),
+                    ]),
+                  ),
+                ]),
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          top: top + 8,
+          left: 12,
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () => Navigator.of(context).maybePop(),
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(color: _chosen, shape: BoxShape.circle),
+              child: const Icon(Icons.arrow_back_rounded, color: _brand),
+            ),
+          ),
+        ),
+        Align(
+          alignment: Alignment.topCenter,
+          child: Padding(
+            padding: EdgeInsets.only(top: top + 20),
+            child: GestureDetector(
+              onTap: _busy ? null : _picture,
+              child: Stack(children: [
+                Container(
+                  padding: const EdgeInsets.all(5),
+                  decoration: BoxDecoration(color: _card, shape: BoxShape.circle),
+                  child: AiCompanionAvatar(companion: _c, size: 150, badge: false),
+                ),
+                if (_busy)
+                  const Positioned.fill(
+                      child: Center(child: CircularProgressIndicator(color: _brand))),
+              ]),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
 }
