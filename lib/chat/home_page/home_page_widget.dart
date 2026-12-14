@@ -7817,6 +7817,8 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                   ],
                                                 ),
                                               ),
+                                                                                          // Room to scroll past the bottom nav bar.
+                                              SizedBox(height: 140.0),
                                             ],
                                           ),
                                         ),

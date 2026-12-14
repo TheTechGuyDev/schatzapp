@@ -103,6 +103,15 @@ class _SchatzPayRequestsState extends State<SchatzPayRequests> {
   String _naira(dynamic v) =>
       '₦${NumberFormat('#,##0.00').format((v as num?) ?? 0)}';
 
+  /// The price the merchant set (₦, €, \$ ...). Customers pay in Schatz.
+  static String priceOf(Map r) {
+    final cur = '${r['currency'] ?? 'NGN'}'.toUpperCase();
+    final v = (r['amount'] as num?) ?? (r['amount_ngn'] as num?) ?? 0;
+    const sym = {'NGN': '₦', 'EUR': '€', 'USD': '\$', 'GBP': '£', 'GHS': 'GH₵', 'KES': 'KSh ', 'ZAR': 'R '};
+    final f = NumberFormat('#,##0.00').format(v);
+    return sym[cur] != null ? '${sym[cur]}$f' : '$cur $f';
+  }
+
   // ---------- 6-digit code for web checkout ----------
   Future<void> _showCode(BuildContext ctx, Map<String, dynamic> r) {
     final code = '${r['code'] ?? ''}';
@@ -121,7 +130,7 @@ class _SchatzPayRequestsState extends State<SchatzPayRequests> {
                   fontWeight: FontWeight.w800)),
           const SizedBox(height: 6),
           Text(
-            'Type this on the SchatzPay page to pay ${_naira(r['amount_ngn'])} '
+            'Type this on the SchatzPay page to pay ${priceOf(r)} '
             'to ${r['merchant_name']}.',
             textAlign: TextAlign.center,
             style: TextStyle(color: AppPalette.c(0xFF6B6480), fontSize: 14.5),
@@ -227,7 +236,7 @@ class _SchatzPayRequestsState extends State<SchatzPayRequests> {
       final d = res.data is Map ? res.data as Map : {};
       messenger?.showSnackBar(SnackBar(
           content: Text(d['success'] == true
-              ? 'Paid ${_naira(r['amount_ngn'])} to ${r['merchant_name']}'
+              ? 'Paid ${priceOf(r)} to ${r['merchant_name']}'
               : '${d['message'] ?? 'Payment did not go through'}')));
     } catch (e) {
       String msg = serverErrorText(e, fallback: 'Payment did not go through');
@@ -359,7 +368,7 @@ class _PaymentCard extends StatelessWidget {
                       fontSize: 15,
                       fontWeight: FontWeight.w700)),
               const Spacer(),
-              Text(naira(data['amount_ngn']),
+              Text(_SchatzPayRequestsState.priceOf(data),
                   style: TextStyle(
                       color: AppPalette.c(0xFF1B1230),
                       fontSize: 20,

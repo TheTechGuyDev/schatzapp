@@ -6,8 +6,10 @@
 // below checks who is calling by itself.
 //
 // MERCHANT API (header  Authorization: Bearer sk_live_...)
-//   POST /schatzpay/initialize   { amount, reference, description?, callback_url?,
-//                                  customer_email?, metadata? }   amount in NGN
+//   POST /schatzpay/initialize   { amount, currency?, reference, description?, callback_url?,
+//                                  customer_email?, metadata? }
+//        amount in `currency` (any 3-letter code, default NGN). The customer
+//        pays in Schatz at the current rate.
 //        -> { status, data: { checkout_url, code, reference } }
 //   GET  /schatzpay/verify/<reference>
 //        -> { status, data: { reference, status, amount, fee, paid_at, ... } }
@@ -27,7 +29,7 @@
 // MERCHANT DASHBOARD (user session)
 //   POST /schatzpay/dashboard/refund  { payment_id, amount, reason? }
 //   POST /schatzpay/dashboard/test-webhook { merchant_id }
-//   POST /schatzpay/dashboard/create-link  { merchant_id, amount, description?, reference? }
+//   POST /schatzpay/dashboard/create-link  { merchant_id, amount, currency?, description?, reference? }
 //
 // CUSTOMER SUPPORT (SchatzApp, user session)
 //   POST /schatzpay/support/ai-reply  { case_id }   AI answers the customer's last message
@@ -116,6 +118,47 @@ async function sfzPerNgn(): Promise<number> {
   return rate * 100; // 1 EUR = 100 SFZ
 }
 
+// Any currency -> NGN (prices can be set in any currency; customers always
+// pay in Schatz at the current rate).
+async function ngnPer(currency: string): Promise<number> {
+  const cur = currency.toUpperCase();
+  if (cur === "NGN") return 1;
+  const r = await fetch(`${URL_}/functions/v1/fx-rate?from=${cur}&to=NGN`, {
+    headers: { Authorization: `Bearer ${ANON}`, apikey: ANON },
+  });
+  const fx = await r.json().catch(() => ({}));
+  const rate = Number(fx?.rate ?? 0);
+  if (!(rate > 0)) throw new Fail(`Could not price in ${cur}. Try again.`);
+  return rate;
+}
+
+function cleanCurrency(c: unknown): string {
+  const cur = String(c ?? "NGN").trim().toUpperCase();
+  if (!/^[A-Z]{3}$/.test(cur)) throw new Fail("currency must be a 3-letter code like NGN, EUR or USD");
+  return cur;
+}
+
+/// Creates a payment priced in any currency. amount_ngn is the NGN value at
+/// creation (used for fees and limits); the customer pays in Schatz.
+async function createPricedPayment(merchantId: string, amount: number, currency: string, rest: {
+  reference: string; description: string | null; callback_url: string | null;
+  customer_email: string | null; metadata: Record<string, unknown>;
+}) {
+  if (!Number.isFinite(amount) || amount <= 0) throw new Fail("Enter an amount");
+  const amountNgn = Math.round(amount * (await ngnPer(currency)) * 100) / 100;
+  const p = await rpc("sp_create_payment", {
+    p_merchant: merchantId,
+    p_amount_ngn: amountNgn,
+    p_reference: rest.reference,
+    p_description: rest.description,
+    p_callback_url: rest.callback_url,
+    p_customer_email: rest.customer_email,
+    p_metadata: rest.metadata,
+  });
+  await admin.from("sp_payments").update({ currency, amount }).eq("id", p.id);
+  return { ...p, currency, amount };
+}
+
 async function userFromSession(req: Request): Promise<string> {
   const auth = req.headers.get("Authorization") ?? "";
   if (!auth.startsWith("Bearer ")) throw new Fail("Please sign in", 401);
@@ -151,7 +194,7 @@ async function paymentByCode(code: string) {
 
 async function walletOwnerByAccount(account: string): Promise<string> {
   const acc = String(account ?? "").trim().toUpperCase();
-  if (!/^SFZ[0-9A-Z]{4,20}$/.test(acc)) throw new Fail("Enter a valid SchatzWallet account (SFZ…)");
+  if (!/^SFZ[0-9A-Z]{4,11}$/.test(acc)) throw new Fail("Enter a valid SchatzWallet account (SFZ…)");
   const { data: uid, error } = await admin.rpc("_sp_user_by_account", { p_account: acc });
   if (error) {
     console.error("account lookup failed:", error.message);
@@ -182,19 +225,25 @@ function redirectUrl(p: any): string | null {
   }
 }
 
+// Fields the safety monitor hid stay out of anything a customer sees.
+function hiddenField(m: any, f: string): boolean {
+  return Array.isArray(m?.safety_hidden) && m.safety_hidden.includes(f);
+}
+
 function publicPayment(p: any, m: any) {
   return {
     code: p.code,
     reference: p.reference,
-    amount: Number(p.amount_ngn),
-    currency: "NGN",
-    description: p.description,
+    amount: Number(p.amount ?? p.amount_ngn),
+    currency: p.currency ?? "NGN",
+    amount_ngn: Number(p.amount_ngn),
+    description: p.description_hidden ? null : p.description,
     status: p.status,
     expires_at: p.expires_at,
     paid_at: p.paid_at,
     merchant: {
-      name: m?.business_name ?? "Merchant",
-      logo_url: m?.logo_url ?? null,
+      name: hiddenField(m, "business_name") ? "Merchant" : (m?.business_name ?? "Merchant"),
+      logo_url: hiddenField(m, "logo_url") ? null : (m?.logo_url ?? null),
       verified: !!m?.verified,
     },
     redirect_url: p.status === "success" ? redirectUrl(p) : null,
@@ -207,9 +256,10 @@ function apiPayment(p: any) {
     reference: p.reference,
     code: p.code,
     status: p.status,
-    amount: Number(p.amount_ngn),
+    amount: Number(p.amount ?? p.amount_ngn),
+    currency: p.currency ?? "NGN",
+    amount_ngn: Number(p.amount_ngn),
     fee: Number(p.fee_ngn),
-    currency: "NGN",
     amount_sfz: p.amount_sfz != null ? Number(p.amount_sfz) : null,
     refunded: Number(p.refunded_ngn ?? 0),
     method: p.method,
@@ -275,7 +325,7 @@ async function chargeAndNotify(paymentId: string, payer: string, method: "app" |
 async function checkoutGet(code: string) {
   const p = await paymentByCode(code);
   const { data: m } = await admin.from("merchants")
-    .select("business_name, logo_url, verified").eq("id", p.merchant_id).maybeSingle();
+    .select("business_name, logo_url, verified, safety_hidden").eq("id", p.merchant_id).maybeSingle();
   return { success: true, payment: publicPayment(p, m) };
 }
 
@@ -406,22 +456,21 @@ async function appDecide(req: Request, b: any, approve: boolean) {
 async function apiInitialize(req: Request, b: any) {
   const merchantId = await merchantFromSecret(req);
   const amount = Number(b.amount);
+  const currency = cleanCurrency(b.currency);
   const reference = String(b.reference ?? "").trim() ||
     `ref_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-  if (!Number.isFinite(amount)) throw new Fail("amount (in NGN) is required");
-  const p = await rpc("sp_create_payment", {
-    p_merchant: merchantId,
-    p_amount_ngn: amount,
-    p_reference: reference,
-    p_description: b.description ? String(b.description).slice(0, 140) : null,
-    p_callback_url: b.callback_url ? String(b.callback_url) : null,
-    p_customer_email: b.customer_email ? String(b.customer_email) : null,
-    p_metadata: b.metadata && typeof b.metadata === "object" ? b.metadata : {},
+  if (!Number.isFinite(amount)) throw new Fail("amount is required");
+  const p = await createPricedPayment(merchantId, amount, currency, {
+    reference,
+    description: b.description ? String(b.description).slice(0, 140) : null,
+    callback_url: b.callback_url ? String(b.callback_url) : null,
+    customer_email: b.customer_email ? String(b.customer_email) : null,
+    metadata: b.metadata && typeof b.metadata === "object" ? b.metadata : {},
   });
   return {
     status: true,
     message: "Payment created",
-    data: { checkout_url: `${CHECKOUT_URL}?p=${p.code}`, code: p.code, reference: p.reference },
+    data: { checkout_url: `${CHECKOUT_URL}?p=${p.code}`, code: p.code, reference: p.reference, amount, currency },
   };
 }
 
@@ -476,16 +525,15 @@ async function dashCreateLink(req: Request, b: any) {
   if (!mm) throw new Fail("You are not on this business's team", 403);
   const amount = Number(b.amount);
   if (!Number.isFinite(amount)) throw new Fail("Enter an amount");
+  const currency = cleanCurrency(b.currency);
   const reference = String(b.reference ?? "").trim() ||
     `LINK-${Date.now().toString(36).toUpperCase()}${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
-  const p = await rpc("sp_create_payment", {
-    p_merchant: merchantId,
-    p_amount_ngn: amount,
-    p_reference: reference,
-    p_description: b.description ? String(b.description).slice(0, 140) : null,
-    p_callback_url: null,
-    p_customer_email: null,
-    p_metadata: { created_from: "dashboard", created_by: userId },
+  const p = await createPricedPayment(merchantId, amount, currency, {
+    reference,
+    description: b.description ? String(b.description).slice(0, 140) : null,
+    callback_url: null,
+    customer_email: null,
+    metadata: { created_from: "dashboard", created_by: userId },
   });
   return { success: true, checkout_url: `${CHECKOUT_URL}?p=${p.code}`, reference: p.reference, code: p.code };
 }
@@ -522,7 +570,7 @@ async function supportAiReply(req: Request, b: any) {
   if (c.status !== "ai") return { success: true, skipped: true, status: c.status };
 
   const { data: msgs } = await admin.from("support_messages")
-    .select("sender, body, created_at").eq("case_id", caseId)
+    .select("sender, body, created_at").eq("case_id", caseId).is("hidden_at", null)
     .order("created_at", { ascending: false }).limit(24);
   const history = (msgs ?? []).reverse();
   const last = history[history.length - 1];
@@ -537,10 +585,15 @@ async function supportAiReply(req: Request, b: any) {
     return await handoff("Let me get a member of the team to help you with this.");
   }
 
-  const { data: m } = await admin.from("merchants")
-    .select("business_name, description, category, website, support_notes")
+  const { data: m0 } = await admin.from("merchants")
+    .select("business_name, description, category, website, support_notes, safety_hidden")
     .eq("id", c.merchant_id).single();
-  const first = (await shortName(userId)).split(" ")[0];
+  const m: any = { ...m0 };
+  for (const f of ["description", "category", "website", "support_notes"]) if (hiddenField(m, f)) m[f] = null;
+  if (hiddenField(m, "business_name")) m.business_name = "this business";
+  // First name from the verified wallet only (never "Mr." from a display name).
+  const { data: facts } = await admin.rpc("user_wallet_facts", { p_user: userId });
+  const first = String(facts?.first_name ?? "").trim();
   const system = [
     `You are the customer support assistant for ${m.business_name} on SchatzApp.`,
     m.description ? `About the business: ${m.description}` : ``,
@@ -550,7 +603,9 @@ async function supportAiReply(req: Request, b: any) {
       ? `Information from the business (use it to answer; do not invent anything beyond it):\n${m.support_notes}`
       : `The business has not added any support notes yet, so only help with general questions.`,
     ``,
-    `The customer's first name is ${first}.`,
+    first
+      ? `The customer's first name is ${first}. Use it naturally, never with a title like Mr or Mrs.`
+      : `You do not know the customer's name. Just say "Hello" and never use a title like Mr or Mrs.`,
     `Rules:`,
     `- Be friendly, clear and short (1 to 4 sentences). Reply in the customer's language.`,
     `- Never make up prices, policies, order details or promises. If you are not sure, say a team member will help.`,
@@ -586,6 +641,160 @@ async function supportAiReply(req: Request, b: any) {
     console.error("support ai failed", String(e));
     return await handoff("Let me get a member of the team to help you with this.");
   }
+}
+
+// ---------------------------------------------------------------------
+// AI safety monitor. The database calls this after each change (pg_net);
+// it reads the row itself with the service role, so callers cannot fake
+// content. Uses OpenAI's free moderation model. Admin only: nobody else
+// is told when something is flagged.
+// ---------------------------------------------------------------------
+const MOD_LABELS: Record<string, string> = {
+  "sexual": "Nudity or sexual content",
+  "sexual/minors": "Sexual content involving minors",
+  "harassment": "Abusive language",
+  "harassment/threatening": "Threats",
+  "hate": "Hate speech",
+  "hate/threatening": "Hateful threats",
+  "violence": "Violence",
+  "violence/graphic": "Graphic violence",
+  "illicit": "Illegal activity",
+  "illicit/violent": "Illegal activity (violent)",
+  "self-harm": "Self-harm",
+  "self-harm/intent": "Self-harm",
+  "self-harm/instructions": "Self-harm",
+};
+
+async function moderate(text: string | null, imageUrl: string | null): Promise<string[]> {
+  if (!OPENAI_KEY) return [];
+  const input: any[] = [];
+  if (text && text.trim()) input.push({ type: "text", text: text.slice(0, 4000) });
+  if (imageUrl) input.push({ type: "image_url", image_url: { url: imageUrl } });
+  if (input.length === 0) return [];
+  try {
+    const r = await fetch("https://api.openai.com/v1/moderations", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${OPENAI_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ model: "omni-moderation-latest", input }),
+    });
+    const out = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      console.error("moderation error", r.status, JSON.stringify(out).slice(0, 200));
+      return [];
+    }
+    const res = out?.results?.[0];
+    if (!res?.flagged) return [];
+    const cats = Object.entries(res.categories ?? {}).filter(([, v]) => v === true).map(([k]) => k);
+    return [...new Set(cats.map((k) => MOD_LABELS[k] ?? k))];
+  } catch (e) {
+    console.error("moderation failed", String(e));
+    return [];
+  }
+}
+
+const IMAGE_RE = /\.(jpe?g|png|webp|gif)$/i;
+
+// A link the moderation model can open (images only; PDFs are skipped).
+async function fileUrl(bucket: string | null, path: string | null): Promise<string | null> {
+  if (!path) return null;
+  if (/^https?:\/\//.test(path)) return path;
+  if (!bucket || !IMAGE_RE.test(path)) return null;
+  const { data } = await admin.storage.from(bucket).createSignedUrl(path, 600);
+  return data?.signedUrl ?? null;
+}
+
+async function report(source: string, ref: string, field: string, merchant: string | null,
+  user: string | null, reasons: string[], excerpt: string, bucket: string | null, file: string | null) {
+  await rpc("sp_safety_report", {
+    p_source: source, p_ref: ref, p_field: field, p_merchant: merchant, p_user: user,
+    p_reasons: reasons, p_excerpt: excerpt, p_bucket: bucket, p_file: file,
+  });
+}
+
+const RECENT_MS = 30 * 60 * 1000;
+
+async function safetyScan(b: any) {
+  const table = String(b.table ?? "");
+  const id = String(b.id ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) throw new Fail("Bad request");
+  const fields: string[] = Array.isArray(b.fields) ? b.fields.map(String) : [];
+  if (!OPENAI_KEY) return { success: true, skipped: true };
+
+  if (table === "support_messages") {
+    const { data: m } = await admin.from("support_messages")
+      .select("id, body, sender, merchant_id, customer_id, agent_id, file_path, file_name, created_at")
+      .eq("id", id).maybeSingle();
+    if (!m || Date.now() - new Date(m.created_at).getTime() > RECENT_MS) return { success: true };
+    const url = await fileUrl("support-files", m.file_path);
+    const hits = await moderate(m.body, url);
+    if (hits.length) {
+      await report("support_message", m.id, "", m.merchant_id,
+        m.sender === "agent" ? m.agent_id : m.customer_id, hits,
+        m.file_path ? `[file] ${m.file_name ?? m.file_path}\n${m.body ?? ""}` : m.body,
+        m.file_path ? "support-files" : null, m.file_path);
+    }
+    return { success: true, flagged: hits.length > 0 };
+  }
+
+  if (table === "merchant_admin_messages") {
+    const { data: m } = await admin.from("merchant_admin_messages")
+      .select("id, body, sender, sender_id, merchant_id, created_at").eq("id", id).maybeSingle();
+    if (!m || m.sender !== "merchant" || Date.now() - new Date(m.created_at).getTime() > RECENT_MS) {
+      return { success: true };
+    }
+    const hits = await moderate(m.body, null);
+    if (hits.length) await report("inbox_message", m.id, "", m.merchant_id, m.sender_id, hits, m.body, null, null);
+    return { success: true, flagged: hits.length > 0 };
+  }
+
+  if (table === "merchants") {
+    const textFields = ["business_name", "description", "support_notes", "website", "category"];
+    const docFields = ["doc_certificate", "doc_tax_certificate", "doc_address_proof"];
+    const { data: m } = await admin.from("merchants")
+      .select([...textFields, ...docFields, "logo_url", "owner_id"].join(", ")).eq("id", id).maybeSingle();
+    if (!m) return { success: true };
+    const row: any = m;
+    for (const f of fields) {
+      if (textFields.includes(f)) {
+        const hits = await moderate(row[f], null);
+        if (hits.length) await report("merchant_profile", id, f, id, row.owner_id, hits, row[f], null, null);
+      } else if (f === "logo_url") {
+        const hits = await moderate(null, await fileUrl(null, row.logo_url));
+        if (hits.length) await report("merchant_profile", id, f, id, row.owner_id, hits, "[logo]", null, row.logo_url);
+      } else if (docFields.includes(f)) {
+        const hits = await moderate(null, await fileUrl("merchant-kyc", row[f]));
+        if (hits.length) {
+          await report("merchant_kyc", id, f, id, row.owner_id, hits, `[document] ${f}`, "merchant-kyc", row[f]);
+        }
+      }
+    }
+    return { success: true };
+  }
+
+  if (table === "merchant_directors") {
+    const { data: d } = await admin.from("merchant_directors")
+      .select("id, merchant_id, id_document, selfie, signature").eq("id", id).maybeSingle();
+    if (!d) return { success: true };
+    const row: any = d;
+    for (const f of fields.filter((x) => ["id_document", "selfie", "signature"].includes(x))) {
+      const hits = await moderate(null, await fileUrl("merchant-kyc", row[f]));
+      if (hits.length) {
+        await report("director_kyc", id, f, row.merchant_id, null, hits, `[director upload] ${f}`, "merchant-kyc", row[f]);
+      }
+    }
+    return { success: true };
+  }
+
+  if (table === "sp_payments") {
+    const { data: p } = await admin.from("sp_payments")
+      .select("id, merchant_id, description").eq("id", id).maybeSingle();
+    if (!p?.description) return { success: true };
+    const hits = await moderate(p.description, null);
+    if (hits.length) await report("payment_description", p.id, "", p.merchant_id, null, hits, p.description, null, null);
+    return { success: true, flagged: hits.length > 0 };
+  }
+
+  throw new Fail("Bad request");
 }
 
 // ---------------------------------------------------------------------
@@ -630,6 +839,9 @@ Deno.serve(async (req) => {
 
     // Customer support (SchatzApp)
     if (req.method === "POST" && path === "/support/ai-reply") return json(await supportAiReply(req, b));
+
+    // Safety monitor (called by the database)
+    if (req.method === "POST" && path === "/safety/scan") return json(await safetyScan(b));
 
     return json({ success: false, status: false, message: "Not found" }, 404);
   } catch (e) {

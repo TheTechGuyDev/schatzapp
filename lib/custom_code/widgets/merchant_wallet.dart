@@ -41,18 +41,24 @@ String _err(Object e) {
   return serverErrorText(e);
 }
 
+/// Businesses whose Merchant Wallet this user can open: the owner and
+/// Directors (owner's own business first).
+Future<List<Map<String, dynamic>>> myWalletMerchants() async {
+  try {
+    final r = await SupaFlow.client.rpc('sp_my_wallet_merchants');
+    return [for (final e in r as List) Map<String, dynamic>.from(e as Map)];
+  } catch (_) {
+    return [];
+  }
+}
+
 /// The merchant this user owns (null if none).
 Future<Map<String, dynamic>?> myOwnedMerchant() async {
-  try {
-    final r = await SupaFlow.client
-        .from('merchants')
-        .select()
-        .eq('owner_id', currentUserUid)
-        .maybeSingle();
-    return r == null ? null : Map<String, dynamic>.from(r);
-  } catch (_) {
-    return null;
+  final all = await myWalletMerchants();
+  for (final m in all) {
+    if (m['is_owner'] == true) return m;
   }
+  return null;
 }
 
 Future<DateTime?> planUntil(String plan) async {
@@ -232,8 +238,9 @@ class _WalletSwitchAccountButtonState extends State<WalletSwitchAccountButton> {
   @override
   void initState() {
     super.initState();
-    Future.wait([myOwnedMerchant(), planUntil('merchant')]).then((r) {
-      if (mounted) setState(() => _merchant = r[0] != null || r[1] != null);
+    // Only the owner and approved Directors.
+    myWalletMerchants().then((r) {
+      if (mounted) setState(() => _merchant = r.isNotEmpty);
     }).catchError((_) {});
   }
 
@@ -574,6 +581,8 @@ class MerchantWalletPage extends StatefulWidget {
 
 class _MerchantWalletPageState extends State<MerchantWalletPage> {
   Map<String, dynamic>? _m;
+  List<Map<String, dynamic>> _all = [];
+  List<Map<String, dynamic>> _requests = [];
   bool _loading = true;
   List<Map<String, dynamic>> _ledger = [];
   double _ngnPerSfz = 0;
@@ -588,9 +597,14 @@ class _MerchantWalletPageState extends State<MerchantWalletPage> {
     });
   }
 
+  bool get _isOwner => _m?['is_owner'] == true;
+
   Future<void> _load() async {
-    final m = await myOwnedMerchant();
+    final all = await myWalletMerchants();
+    final keep = _m?['id'];
+    final m = all.where((x) => x['id'] == keep).firstOrNull ?? all.firstOrNull;
     List<Map<String, dynamic>> l = [];
+    List<Map<String, dynamic>> req = [];
     if (m != null) {
       try {
         final r = await SupaFlow.client
@@ -601,13 +615,92 @@ class _MerchantWalletPageState extends State<MerchantWalletPage> {
             .limit(30);
         l = [for (final e in r as List) Map<String, dynamic>.from(e)];
       } catch (_) {}
+      try {
+        final r = await SupaFlow.client.rpc('sp_withdraw_list', params: {'p_merchant': m['id']});
+        req = [for (final e in r as List) Map<String, dynamic>.from(e)];
+      } catch (_) {}
     }
     if (!mounted) return;
     setState(() {
+      _all = all;
       _m = m;
       _ledger = l;
+      _requests = req;
       _loading = false;
     });
+  }
+
+  /// Approve (with PIN) or decline a Director's withdrawal request.
+  Future<void> _decide(Map<String, dynamic> r, bool approve) async {
+    if (approve && (!await _askPin(context) || !mounted)) return;
+    try {
+      await SupaFlow.client.rpc('sp_withdraw_decide', params: {'p_id': r['id'], 'p_approve': approve});
+      if (mounted) _say(context, approve ? 'Withdrawal approved' : 'Withdrawal declined');
+    } catch (e) {
+      if (mounted) _say(context, serverErrorText(e));
+    }
+    _load();
+  }
+
+  Widget _requestTile(Map<String, dynamic> r) {
+    final pending = r['status'] == 'pending';
+    final mine = r['mine'] == true;
+    final t = DateTime.tryParse('${r['created_at']}')?.toLocal();
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: AppPalette.surface, borderRadius: BorderRadius.circular(16)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(
+            child: Text('${r['requested_name'] ?? 'Director'} · ${_sfz((r['amount_sfz'] as num?) ?? 0)}',
+                style: TextStyle(color: _ink, fontWeight: FontWeight.w800)),
+          ),
+          Text(
+              switch ('${r['status']}') {
+                'pending' => 'Pending',
+                'approved' => 'Approved',
+                'declined' => 'Declined',
+                _ => '${r['status']}',
+              },
+              style: TextStyle(
+                  color: r['status'] == 'approved'
+                      ? const Color(0xFF16A34A)
+                      : r['status'] == 'declined'
+                          ? Colors.red
+                          : const Color(0xFF9A6700),
+                  fontWeight: FontWeight.w700)),
+        ]),
+        if (t != null)
+          Text(
+              '${DateFormat('d MMM yyyy, h:mm a').format(t)}'
+              '${r['decided_name'] != null ? ' · by ${r['decided_name']}' : ''}',
+              style: TextStyle(color: _soft, fontSize: 12)),
+        if (pending && !mine) ...[
+          const SizedBox(height: 10),
+          Row(children: [
+            Expanded(
+              child: OutlinedButton(
+                  onPressed: () => _decide(r, false),
+                  child: const Text('Decline', style: TextStyle(color: Colors.red))),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: FilledButton(
+                  style: FilledButton.styleFrom(backgroundColor: _brand),
+                  onPressed: () => _decide(r, true),
+                  child: const Text('Approve')),
+            ),
+          ]),
+        ],
+        if (pending && mine)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text('Waiting for the owner or another Director to approve.',
+                style: TextStyle(color: _soft, fontSize: 12.5)),
+          ),
+      ]),
+    );
   }
 
   num get _balance => (_m?['balance_sfz'] as num?) ?? 0;
@@ -627,8 +720,14 @@ class _MerchantWalletPageState extends State<MerchantWalletPage> {
             borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
           ),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('Move money to personal account',
+            Text(_isOwner ? 'Move money to personal account' : 'Request a withdrawal',
                 style: TextStyle(color: _ink, fontSize: 19, fontWeight: FontWeight.w800)),
+            if (!_isOwner)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text('The owner or another Director must approve it. The money then goes to your SchatzWallet.',
+                    style: TextStyle(color: _soft, fontSize: 13)),
+              ),
             const SizedBox(height: 6),
             Text('Available: ${_sfz(_balance)}', style: TextStyle(color: _soft)),
             const SizedBox(height: 16),
@@ -682,11 +781,19 @@ class _MerchantWalletPageState extends State<MerchantWalletPage> {
     if (amount == null || !mounted) return;
     if (!await _askPin(context) || !mounted) return;
     try {
-      final r = await SupaFlow.client.rpc('sp_move_to_personal', params: {
-        'p_merchant': _m!['id'],
-        'p_amount_sfz': amount,
-      });
-      if (mounted) _say(context, 'Moved ${_sfz(amount)} to your SchatzWallet. Ref: ${(r as Map)['reference']}');
+      if (_isOwner) {
+        final r = await SupaFlow.client.rpc('sp_move_to_personal', params: {
+          'p_merchant': _m!['id'],
+          'p_amount_sfz': amount,
+        });
+        if (mounted) _say(context, 'Moved ${_sfz(amount)} to your SchatzWallet. Ref: ${(r as Map)['reference']}');
+      } else {
+        await SupaFlow.client.rpc('sp_withdraw_request', params: {
+          'p_merchant': _m!['id'],
+          'p_amount_sfz': amount,
+        });
+        if (mounted) _say(context, 'Request sent. It needs approval from the owner or another Director.');
+      }
       _load();
     } catch (e) {
       if (mounted) _say(context, serverErrorText(e));
@@ -793,6 +900,31 @@ class _MerchantWalletPageState extends State<MerchantWalletPage> {
                 : RefreshIndicator(
                     onRefresh: _load,
                     child: ListView(padding: const EdgeInsets.fromLTRB(18, 28, 18, 30), children: [
+                      if (_all.length > 1)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 22),
+                          child: SizedBox(
+                            height: 40,
+                            child: ListView(scrollDirection: Axis.horizontal, children: [
+                              for (final x in _all)
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: ChoiceChip(
+                                    label: Text('${x['business_name']}'),
+                                    selected: x['id'] == _m?['id'],
+                                    selectedColor: _tint,
+                                    onSelected: (_) {
+                                      setState(() {
+                                        _m = x;
+                                        _loading = true;
+                                      });
+                                      _load();
+                                    },
+                                  ),
+                                ),
+                            ]),
+                          ),
+                        ),
                       _deck(),
                       const SizedBox(height: 22),
                       InkWell(
@@ -807,11 +939,11 @@ class _MerchantWalletPageState extends State<MerchantWalletPage> {
                               gradient: const LinearGradient(colors: [_deep, _brand]),
                               borderRadius: BorderRadius.circular(28),
                             ),
-                            child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                              Icon(Icons.south_west_rounded, color: Colors.white),
-                              SizedBox(width: 8),
-                              Text('Move money to personal account',
-                                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
+                            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                              const Icon(Icons.south_west_rounded, color: Colors.white),
+                              const SizedBox(width: 8),
+                              Text(_isOwner ? 'Move money to personal account' : 'Request a withdrawal',
+                                  style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
                             ]),
                           ),
                         ),
@@ -829,6 +961,13 @@ class _MerchantWalletPageState extends State<MerchantWalletPage> {
                             style: const TextStyle(color: Color(0xFF7A5200)),
                           ),
                         ),
+                      if (_requests.isNotEmpty) ...[
+                        const SizedBox(height: 22),
+                        Text('Withdrawal requests',
+                            style: TextStyle(color: _ink, fontSize: 16, fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 8),
+                        for (final r in _requests.take(10)) _requestTile(r),
+                      ],
                       const SizedBox(height: 22),
                       Text('Recent activity', style: TextStyle(color: _ink, fontSize: 16, fontWeight: FontWeight.w800)),
                       const SizedBox(height: 8),
