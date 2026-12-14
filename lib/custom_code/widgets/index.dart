@@ -161,3 +161,5 @@ export '/custom_code/widgets/contacts_list_widget.dart' show dedupeContacts, pho
 export '/custom_code/widgets/privacy_preferences_page.dart' show PrivacyPreferencesPage;
 export '/custom_code/widgets/ai_companion.dart' show AiCompanion, AiCompanionIntroPage, AiCompanionCustomizePage, AiCompanionChatPage, AiCompanionAvatar, AiCompanionTile, aiCompanionListRow, aiCompanionTag, openAiCompanionChat;
 export '/custom_code/widgets/merchant_wallet.dart' show WalletProfileExtras, WalletSwitchAccountButton, PlansPage, MerchantWalletPage;
+export '/custom_code/widgets/merchant_support.dart'
+    show MerchantSupportSearchPage, MerchantSupportPage, openMerchantSupport;

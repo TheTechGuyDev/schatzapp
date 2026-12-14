@@ -1,3 +1,4 @@
+import '/custom_code/widgets/index.dart' as custom_widgets;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -86,6 +87,15 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           builder: (context, _) => appStateNotifier.loggedIn
               ? HomePageWidget()
               : SplashScreenWidget(),
+        ),
+        // SchatzPay merchant support link: /support/<username>
+        FFRoute(
+          name: 'merchantSupport',
+          path: '/support/:username',
+          requireAuth: true,
+          builder: (context, params) => custom_widgets.MerchantSupportPage(
+            username: params.state.pathParameters['username'] ?? '',
+          ),
         ),
         FFRoute(
           name: HomePageWidget.routeName,

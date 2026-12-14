@@ -12,6 +12,7 @@ import 'package:intl/intl.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/wallet/wallet_p_i_n/wallet_p_i_n_widget.dart';
 import 'ai_companion.dart' show AiCompanion;
+import 'merchant_support.dart' show MerchantSupportSearchPage;
 
 // ===================================================================
 // Subscription Plans, Switch account and the Merchant Wallet
@@ -201,15 +202,17 @@ class _WalletProfileExtrasState extends State<WalletProfileExtras> {
       ]);
 
   @override
-  Widget build(BuildContext context) {
-    if (!_canSubscribe) return const SizedBox.shrink();
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      _row(Icons.workspace_premium_rounded, 'Subscription Plans', 'AI Companion, Business, Merchant', () async {
-        await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PlansPage()));
-        _check();
-      }),
-    ]);
-  }
+  Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
+        if (_canSubscribe)
+          _row(Icons.workspace_premium_rounded, 'Subscription Plans', 'AI Companion, Business, Merchant', () async {
+            await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PlansPage()));
+            _check();
+          }),
+        _row(Icons.storefront_rounded, 'Business support', 'Chat with a SchatzPay business', () {
+          Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const MerchantSupportSearchPage()));
+        }),
+      ]);
 }
 
 /// Small "switch account" icon for the top-right of the wallet profile.
