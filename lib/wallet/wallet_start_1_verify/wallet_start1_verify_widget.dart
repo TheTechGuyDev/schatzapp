@@ -24,6 +24,28 @@ class WalletStart1VerifyWidget extends StatefulWidget {
 }
 
 class _WalletStart1VerifyWidgetState extends State<WalletStart1VerifyWidget> {
+  // Date of birth from the picker, saved as YYYY-MM-DD.
+  DateTime? _dob;
+
+  Future<void> _pickDob() async {
+    FocusScope.of(context).unfocus();
+    final now = DateTime.now();
+    final latest = DateTime(now.year - 18, now.month, now.day);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _dob ?? DateTime(now.year - 25, now.month, now.day),
+      firstDate: DateTime(1900),
+      lastDate: latest,
+      initialEntryMode: DatePickerEntryMode.calendarOnly,
+      helpText: 'Select your date of birth',
+    );
+    if (picked == null) return;
+    safeSetState(() {
+      _dob = picked;
+      _model.textController1?.text = DateFormat('dd/MM/yyyy').format(picked);
+    });
+  }
+
   late WalletStart1VerifyModel _model;
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
@@ -354,16 +376,9 @@ class _WalletStart1VerifyWidgetState extends State<WalletStart1VerifyWidget> {
                                                         .bodyMedium
                                                         .fontStyle,
                                               ),
-                                          maxLength: 9,
-                                          maxLengthEnforcement:
-                                              MaxLengthEnforcement.enforced,
-                                          buildCounter: (context,
-                                                  {required currentLength,
-                                                  required isFocused,
-                                                  maxLength}) =>
-                                              null,
-                                          keyboardType: (FFKeyboardType.number)
-                                              .flutterValue,
+                                          // Picked from a calendar, never typed.
+                                          readOnly: true,
+                                          onTap: _pickDob,
                                           cursorColor:
                                               FlutterFlowTheme.of(context)
                                                   .primaryText,
@@ -371,9 +386,6 @@ class _WalletStart1VerifyWidgetState extends State<WalletStart1VerifyWidget> {
                                           validator: _model
                                               .textController1Validator
                                               .asValidator(context),
-                                          inputFormatters: [
-                                            _model.textFieldMask1
-                                          ],
                                         ),
                                       ),
                                     ),
@@ -867,8 +879,16 @@ class _WalletStart1VerifyWidgetState extends State<WalletStart1VerifyWidget> {
                                 _model.textController2.text;
                             FFAppState().kycLastName =
                                 _model.textController3.text;
+                            if (_dob == null) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                    content:
+                                        Text('Select your date of birth')),
+                              );
+                              return;
+                            }
                             FFAppState().kycDateOfBirth =
-                                _model.textController1.text;
+                                DateFormat('yyyy-MM-dd').format(_dob!);
                             FFAppState().kycGender = _model.dropDownValue!;
                             safeSetState(() {});
 

@@ -319,7 +319,8 @@ async function subscribe(admin: any, auth: string, userId: string, b: any) {
   if (!f?.verified) {
     return { success: false, message: "Verify your SchatzWallet first to subscribe." };
   }
-  if (!f?.adult) {
+  // Verification already means 18+; only block when a known age is under 18.
+  if (f?.age != null && Number(f.age) < 18) {
     return { success: false, message: "Subscriptions are for users aged 18 and over." };
   }
 

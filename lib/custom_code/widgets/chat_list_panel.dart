@@ -755,6 +755,32 @@ class _ChatListPanelState extends State<ChatListPanel> {
               await openMerchantSupport(context, '${m['username']}');
               _loadSupport();
             },
+      onLongPress: _selectionMode
+          ? null
+          : () => showModalBottomSheet(
+                context: context,
+                builder: (sheet) => SafeArea(
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    ListTile(
+                      leading: const Icon(Icons.chat_bubble_outline_rounded),
+                      title: Text('Open chat with ${row['display_name']}'),
+                      onTap: () async {
+                        Navigator.pop(sheet);
+                        await openMerchantSupport(context, '${m['username']}');
+                        _loadSupport();
+                      },
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.delete_outline_rounded, color: Colors.red),
+                      title: const Text('Delete chat', style: TextStyle(color: Colors.red)),
+                      onTap: () async {
+                        Navigator.pop(sheet);
+                        if (await deleteSupportThread(context, m)) _loadSupport();
+                      },
+                    ),
+                  ]),
+                ),
+              ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: Row(children: [
@@ -772,15 +798,18 @@ class _ChatListPanelState extends State<ChatListPanel> {
                 if (m['verified'] == true)
                   const Padding(
                     padding: EdgeInsets.only(left: 4),
-                    child: Icon(Icons.verified_rounded, size: 16, color: Color(0xFF7B3FE4)),
+                    child: Icon(Icons.verified_rounded, size: 16, color: Color(0xFF9B6CF0)),
                   ),
                 Container(
                   margin: const EdgeInsets.only(left: 6),
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                   decoration: BoxDecoration(
                       color: AppPalette.c(0xFFF2EAFD), borderRadius: BorderRadius.circular(6)),
-                  child: const Text('Support',
-                      style: TextStyle(color: Color(0xFF7B3FE4), fontSize: 10.5, fontWeight: FontWeight.w700)),
+                  child: Text('Support',
+                      style: TextStyle(
+                          color: AppPalette.dark ? Colors.white : const Color(0xFF7B3FE4),
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700)),
                 ),
               ]),
               const SizedBox(height: 2),

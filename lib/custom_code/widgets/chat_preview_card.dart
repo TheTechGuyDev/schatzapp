@@ -727,7 +727,8 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
                     widget.isPinned ? Icons.push_pin : Icons.push_pin_outlined,
                     widget.isPinned ? 'Unpin' : 'Pin',
                     _togglePin),
-                if (!widget.isGroup) ...[
+                // No Block for groups or for My Space (your own chat).
+                if (!widget.isGroup && !MySpace.isMe(widget.otherUserId)) ...[
                   _divider(),
                   _actionTile(
                       _iBlocked ? Icons.lock_open_rounded : Icons.block_sharp,

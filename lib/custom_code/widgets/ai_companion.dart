@@ -5,6 +5,8 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import 'package:flutter/material.dart' hide RepeatMode;
 import 'app_tr.dart';
+import 'chat_drawer_list.dart' show ChatDrawerList;
+import 'glass_nav_bar.dart' show DrawerNavBar;
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -183,6 +185,10 @@ const _traits = [
 ];
 const _maxTraits = 3;
 
+/// Purple text becomes white in dark mode.
+Color get _accentText => AppPalette.dark ? Colors.white : _brand;
+Color get _deepText => AppPalette.dark ? Colors.white : _deep;
+
 /// A default name that fits the type and region. Users can rename later.
 String _defaultName(String kind, String region) {
   const names = {
@@ -315,8 +321,8 @@ class AiCompanion {
           TextButton(
               onPressed: () => Navigator.pop(c, true),
               child: Text(tr('Pay now'),
-                  style: const TextStyle(
-                      color: _brand, fontWeight: FontWeight.w700))),
+                  style: TextStyle(
+                      color: _accentText, fontWeight: FontWeight.w700))),
         ],
       ),
     );
@@ -703,9 +709,9 @@ Widget aiCompanionTag() => Container(
         color: _brand.withOpacity(0.15),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: const Text('AI',
+      child: Text('AI',
           style: TextStyle(
-              color: _brand, fontSize: 10.5, fontWeight: FontWeight.w800)),
+              color: _accentText, fontSize: 10.5, fontWeight: FontWeight.w800)),
     );
 
 /// Opens the chat with this companion.
@@ -1077,7 +1083,7 @@ class _AiCompanionIntroPageState extends State<AiCompanionIntroPage> {
                     const SizedBox(height: 10),
                     Text(tr('Your personal AI friend, always here for you.'),
                         style: TextStyle(
-                            color: _deep.withOpacity(0.85),
+                            color: _deepText.withOpacity(0.85),
                             fontSize: 16,
                             height: 1.35)),
                   ],
@@ -2209,15 +2215,49 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
 
     return Scaffold(
       backgroundColor: _page,
+      // Same drawer as normal chats: the chat list.
+      drawer: Drawer(
+        elevation: 16,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(15, 20, 15, 0),
+          child: Column(children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: Row(children: [
+                ShaderMask(
+                  shaderCallback: (r) => const LinearGradient(
+                          colors: [Color(0xFFD239EF), Color(0xFF39D2C0)])
+                      .createShader(r),
+                  child: const Text('SchatzApp',
+                      style: TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w500)),
+                ),
+              ]),
+            ),
+            Expanded(
+              child: ChatDrawerList(
+                width: double.infinity,
+                height: double.infinity,
+                currentUserId: currentUserUid,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 15, 20, 25),
+              child: DrawerNavBar(currentUserId: currentUserUid),
+            ),
+          ]),
+        ),
+      ),
       body: Column(children: [
         // Header, same as a normal chat.
         Container(
           color: _card,
           padding: EdgeInsets.fromLTRB(6, top + 6, 12, 8),
           child: Row(children: [
-            IconButton(
-              icon: Icon(Icons.arrow_back_rounded, color: _ink, size: 28),
-              onPressed: () => Navigator.of(context).maybePop(),
+            Builder(
+              builder: (b) => IconButton(
+                icon: Icon(Icons.sort, color: _ink, size: 30),
+                onPressed: () => Scaffold.of(b).openDrawer(),
+              ),
             ),
             InkWell(
               onTap: _openProfile,
@@ -2249,7 +2289,7 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
                     const SizedBox(height: 2),
                     Text(_typing ? tr('typing…') : tr(k.title),
                         style: TextStyle(
-                            color: _typing ? _brand : _soft, fontSize: 13)),
+                            color: _typing ? _accentText : _soft, fontSize: 13)),
                   ],
                 ),
               ),
@@ -2277,8 +2317,8 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
                   }
                 },
                 child: Text(tr('Renew'),
-                    style: const TextStyle(
-                        color: _deep, fontWeight: FontWeight.w800)),
+                    style: TextStyle(
+                        color: _deepText, fontWeight: FontWeight.w800)),
               ),
             ]),
           ),
@@ -2595,21 +2635,30 @@ class _AiCompanionProfilePageState extends State<AiCompanionProfilePage> {
       backgroundColor: _card,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      isScrollControlled: true,
       builder: (c) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+          // Clear of the phone's home bar.
+          padding: EdgeInsets.fromLTRB(
+              16, 22, 16, 28 + MediaQuery.paddingOf(c).bottom),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+              width: 40,
+              height: 4,
+              margin: const EdgeInsets.only(bottom: 16),
+              decoration: BoxDecoration(color: _line, borderRadius: BorderRadius.circular(4)),
+            ),
             Text(tr('Chat theme'),
                 style: TextStyle(color: _ink, fontSize: 17, fontWeight: FontWeight.w800)),
             const SizedBox(height: 14),
             SizedBox(
-              height: 300,
+              height: 340,
               child: ListView(scrollDirection: Axis.horizontal, children: [
                 for (final e in _aiThemes.entries)
                   GestureDetector(
                     onTap: () => Navigator.pop(c, e.key),
                     child: Container(
-                      width: 150,
+                      width: 170,
                       margin: const EdgeInsets.only(right: 12),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(16),

@@ -162,4 +162,4 @@ export '/custom_code/widgets/privacy_preferences_page.dart' show PrivacyPreferen
 export '/custom_code/widgets/ai_companion.dart' show AiCompanion, AiCompanionIntroPage, AiCompanionCustomizePage, AiCompanionChatPage, AiCompanionAvatar, AiCompanionTile, aiCompanionListRow, aiCompanionTag, openAiCompanionChat, openAiCompanionPreview;
 export '/custom_code/widgets/merchant_wallet.dart' show WalletProfileExtras, WalletSwitchAccountButton, ProfilePlansRow, PlansPage, MerchantWalletPage;
 export '/custom_code/widgets/merchant_support.dart'
-    show MerchantSupportSearchPage, MerchantSupportPage, openMerchantSupport, supportListRows, SupportMerchantLogo;
+    show MerchantSupportSearchPage, MerchantSupportPage, openMerchantSupport, supportListRows, SupportMerchantLogo, deleteSupportThread;

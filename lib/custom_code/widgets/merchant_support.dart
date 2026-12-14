@@ -9,6 +9,7 @@ import 'package:flutter/material.dart' hide RepeatMode;
 
 import 'dart:async';
 import 'dart:math' as math;
+import 'package:file_picker/file_picker.dart';
 import 'package:intl/intl.dart';
 import '/auth/supabase_auth/auth_util.dart';
 
@@ -27,6 +28,10 @@ Color get _page => AppPalette.c(0xFFFBF3EC);
 Color get _card => AppPalette.c(0xFFFFFFFF);
 Color get _tint => AppPalette.c(0xFFF2EAFD);
 Color get _line => AppPalette.c(0xFFE4DAEF);
+
+/// Purple text becomes white in dark mode.
+Color get _accentText => AppPalette.dark ? Colors.white : _brand;
+Color get _deepText => AppPalette.dark ? Colors.white : _deep;
 
 const _wallpaper =
     'https://storage.googleapis.com/flutterflow-io-6f20.appspot.com/projects/nexu-xidy5i/assets/f62pmt3pghhs/schatzapp_wallpaper.png';
@@ -86,6 +91,47 @@ class SupportMerchantLogo extends StatelessWidget {
 }
 
 /// Opens the support chat of the business with this username.
+String _mimeOf(String? ext) => switch ((ext ?? '').toLowerCase()) {
+      'jpg' || 'jpeg' => 'image/jpeg',
+      'png' => 'image/png',
+      'webp' => 'image/webp',
+      'gif' => 'image/gif',
+      'pdf' => 'application/pdf',
+      'doc' => 'application/msword',
+      'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'xls' => 'application/vnd.ms-excel',
+      'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'txt' => 'text/plain',
+      'zip' => 'application/zip',
+      _ => 'application/octet-stream',
+    };
+
+/// Customer deletes a business support chat from their chat list.
+Future<bool> deleteSupportThread(BuildContext context, Map<String, dynamic> merchant) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (c) => AlertDialog(
+      title: Text('Delete chat with ${merchant['name']}?'),
+      content: const Text(
+          'The chat is removed from your list. If you message this business again, a new chat starts.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+        TextButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Delete', style: TextStyle(color: Colors.red))),
+      ],
+    ),
+  );
+  if (ok != true) return false;
+  try {
+    await SupaFlow.client.rpc('sp_support_hide_thread', params: {'p_merchant': merchant['id']});
+    return true;
+  } catch (e) {
+    if (context.mounted) _say(context, serverErrorText(e));
+    return false;
+  }
+}
+
 Future<void> openMerchantSupport(BuildContext context, String username) =>
     Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => MerchantSupportPage(username: username)));
@@ -201,7 +247,7 @@ class _MerchantSupportSearchPageState extends State<MerchantSupportSearchPage> {
             style: TextStyle(color: _soft)),
         trailing: TextButton(
           onPressed: () => openMerchantSupport(context, '${m['username']}'),
-          child: const Text('Contact Support', style: TextStyle(color: _brand, fontWeight: FontWeight.w700)),
+          child: Text('Contact Support', style: TextStyle(color: _accentText, fontWeight: FontWeight.w700)),
         ),
         onTap: () => openMerchantSupport(context, '${m['username']}'),
       );
@@ -290,6 +336,8 @@ class _MerchantSupportPageState extends State<MerchantSupportPage> {
   RealtimeChannel? _ch;
   bool _sending = false;
   bool _typing = false;
+  bool _uploading = false;
+  DateTime? _hiddenAt; // the user deleted this chat at this time
 
   String get _merchantId => '${_m?['id'] ?? ''}';
 
@@ -324,6 +372,10 @@ class _MerchantSupportPageState extends State<MerchantSupportPage> {
         return;
       }
       if (mounted) setState(() => _m = Map<String, dynamic>.from(r));
+      try {
+        final h = await SupaFlow.client.rpc('sp_support_hidden_at', params: {'p_merchant': r['id']});
+        _hiddenAt = DateTime.tryParse('${h ?? ''}');
+      } catch (_) {}
       await _load();
       _ch = SupaFlow.client
           .channel('support-me-$_merchantId')
@@ -376,16 +428,20 @@ class _MerchantSupportPageState extends State<MerchantSupportPage> {
     try {
       final rows = await SupaFlow.client
           .from('support_messages')
-          .select('id, case_id, sender, agent_name, body, created_at')
+          .select('id, case_id, sender, agent_name, body, created_at, file_path, file_name, file_mime')
           .eq('merchant_id', _merchantId)
           .eq('customer_id', currentUserUid)
           .order('created_at', ascending: true)
           .limit(500);
       if (!mounted) return;
+      final h = _hiddenAt;
       setState(() {
         _msgs
           ..clear()
-          ..addAll((rows as List).map((e) => Map<String, dynamic>.from(e)));
+          ..addAll((rows as List)
+              .map((e) => Map<String, dynamic>.from(e))
+              .where((e) => h == null ||
+                  (DateTime.tryParse('${e['created_at']}')?.isAfter(h) ?? true)));
       });
       _toBottom();
     } catch (_) {}
@@ -454,6 +510,49 @@ class _MerchantSupportPageState extends State<MerchantSupportPage> {
     await _load();
   }
 
+  /// Send a photo or document (only once an agent has joined).
+  Future<void> _attach() async {
+    final c = _open;
+    if (c == null || c['status'] != 'answering' || _uploading) return;
+    final res = await FilePicker.platform.pickFiles(withData: true);
+    final f = res?.files.firstOrNull;
+    if (f == null || f.bytes == null) return;
+    if (f.size > 10 * 1024 * 1024) {
+      if (mounted) _say(context, 'File is too large (max 10 MB)');
+      return;
+    }
+    setState(() => _uploading = true);
+    try {
+      final safe = f.name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+      final path = '${c['id']}/${DateTime.now().millisecondsSinceEpoch}_$safe';
+      final mime = _mimeOf(f.extension);
+      await SupaFlow.client.storage.from('support-files').uploadBinary(path, f.bytes!,
+          fileOptions: FileOptions(contentType: mime, upsert: false));
+      await SupaFlow.client.rpc('sp_support_send_file', params: {
+        'p_case': c['id'],
+        'p_path': path,
+        'p_name': f.name,
+        'p_mime': mime,
+        'p_size': f.size,
+      });
+      await _load();
+    } catch (e) {
+      if (mounted) _say(context, _err(e));
+    }
+    if (mounted) setState(() => _uploading = false);
+  }
+
+  Future<void> _openFile(Map<String, dynamic> m) async {
+    try {
+      final url = await SupaFlow.client.storage
+          .from('support-files')
+          .createSignedUrl('${m['file_path']}', 600);
+      await launchURL(url);
+    } catch (e) {
+      if (mounted) _say(context, serverErrorText(e));
+    }
+  }
+
   Future<void> _human() async {
     final c = _open;
     if (c == null) return;
@@ -507,9 +606,9 @@ class _MerchantSupportPageState extends State<MerchantSupportPage> {
                   child: Row(children: [
                     Expanded(
                         child: Text(t,
-                            style: const TextStyle(
-                                color: _deep, fontWeight: FontWeight.w700, fontSize: 15.5))),
-                    const Icon(Icons.chevron_right_rounded, color: _deep),
+                            style: TextStyle(
+                                color: _deepText, fontWeight: FontWeight.w700, fontSize: 15.5))),
+                    Icon(Icons.chevron_right_rounded, color: _deepText),
                   ]),
                 ),
               ),
@@ -555,10 +654,30 @@ class _MerchantSupportPageState extends State<MerchantSupportPage> {
           if (who != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 3),
-              child: Text(who, style: const TextStyle(color: _brand, fontSize: 12.5, fontWeight: FontWeight.w800)),
+              child: Text(who, style: TextStyle(color: _accentText, fontSize: 12.5, fontWeight: FontWeight.w800)),
             ),
-          SelectableText('${msg['body']}',
-              style: TextStyle(color: mine ? Colors.white : _ink, fontSize: 15.5, height: 1.35)),
+          if ('${msg['file_path'] ?? ''}'.isNotEmpty)
+            InkWell(
+              onTap: () => _openFile(msg),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(
+                    '${msg['file_mime']}'.startsWith('image/')
+                        ? Icons.image_outlined
+                        : Icons.insert_drive_file_outlined,
+                    color: mine ? Colors.white : _accentText),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text('${msg['file_name'] ?? 'File'}',
+                      style: TextStyle(
+                          color: mine ? Colors.white : _ink,
+                          fontSize: 15,
+                          decoration: TextDecoration.underline)),
+                ),
+              ]),
+            )
+          else
+            SelectableText('${msg['body']}',
+                style: TextStyle(color: mine ? Colors.white : _ink, fontSize: 15.5, height: 1.35)),
           if (t != null)
             Padding(
               padding: const EdgeInsets.only(top: 3),
@@ -653,7 +772,7 @@ class _MerchantSupportPageState extends State<MerchantSupportPage> {
                                   'pending' => 'Case open',
                                   _ => 'Customer Support',
                                 },
-                          style: TextStyle(color: _typing ? _brand : _soft, fontSize: 13)),
+                          style: TextStyle(color: _typing ? _accentText : _soft, fontSize: 13)),
                     ]),
             ),
           ]),
@@ -686,8 +805,8 @@ class _MerchantSupportPageState extends State<MerchantSupportPage> {
             child: TextButton.icon(
               onPressed: _human,
               icon: const Icon(Icons.support_agent_rounded, color: _brand),
-              label: const Text('Talk to a person',
-                  style: TextStyle(color: _brand, fontWeight: FontWeight.w700)),
+              label: Text('Talk to a person',
+                  style: TextStyle(color: _accentText, fontWeight: FontWeight.w700)),
             ),
           ),
         Container(
@@ -695,13 +814,23 @@ class _MerchantSupportPageState extends State<MerchantSupportPage> {
           child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Expanded(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
+                padding: EdgeInsets.only(left: open?['status'] == 'answering' ? 2 : 18, right: 18),
                 decoration: BoxDecoration(
                   color: _card,
                   borderRadius: BorderRadius.circular(30),
                   boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 8, offset: Offset(0, 2))],
                 ),
-                child: TextField(
+                child: Row(children: [
+                  // Attach: only once an agent has joined the chat.
+                  if (open?['status'] == 'answering')
+                    IconButton(
+                      onPressed: _uploading ? null : _attach,
+                      icon: _uploading
+                          ? const SizedBox(
+                              width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: _brand))
+                          : Icon(Icons.attach_file_rounded, color: _ink),
+                    ),
+                  Expanded(child: TextField(
                   controller: _text,
                   minLines: 1,
                   maxLines: 5,
@@ -718,7 +847,8 @@ class _MerchantSupportPageState extends State<MerchantSupportPage> {
                     focusedBorder: InputBorder.none,
                     disabledBorder: InputBorder.none,
                   ),
-                ),
+                )),
+                ]),
               ),
             ),
             const SizedBox(width: 8),
