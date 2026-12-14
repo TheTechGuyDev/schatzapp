@@ -21,6 +21,10 @@ class _EditchatWidgetState extends State<EditchatWidget>
     with TickerProviderStateMixin {
   late EditchatModel _model;
 
+  // "AI Companion" only shows when the user has no companion (never set up,
+  // or deleted). Hidden until we know, so it never flashes.
+  bool _showAiCompanion = false;
+
   final animationsMap = <String, AnimationInfo>{};
 
   @override
@@ -50,6 +54,9 @@ class _EditchatWidgetState extends State<EditchatWidget>
     });
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
+    custom_widgets.AiCompanion.companion().then((c) {
+      if (mounted && c == null) safeSetState(() => _showAiCompanion = true);
+    });
   }
 
   @override
@@ -201,6 +208,7 @@ class _EditchatWidgetState extends State<EditchatWidget>
                               ].divide(SizedBox(width: 15.0)),
                             ),
                           ),
+                          if (_showAiCompanion)
                           InkWell(
                             splashColor: Colors.transparent,
                             focusColor: Colors.transparent,
