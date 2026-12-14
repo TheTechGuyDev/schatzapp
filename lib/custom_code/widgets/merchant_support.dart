@@ -342,7 +342,7 @@ class _MerchantSupportPageState extends State<MerchantSupportPage> {
           .select('id, case_id, sender, agent_name, body, created_at')
           .eq('merchant_id', _merchantId)
           .eq('customer_id', currentUserUid)
-          .order('created_at')
+          .order('created_at', ascending: true)
           .limit(500);
       if (!mounted) return;
       setState(() {
