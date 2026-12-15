@@ -47,6 +47,9 @@ String _err(Object e) {
     'You cannot contact this business',
     'Message is too long',
     'Type a message',
+    'Files can be sent once an agent has joined',
+    'File is too large (max 10 MB)',
+    'Upload failed. Please try again.',
   ]) {
     if (m.contains(k)) return k;
   }
@@ -428,7 +431,7 @@ class _MerchantSupportPageState extends State<MerchantSupportPage> {
     try {
       final rows = await SupaFlow.client
           .from('support_messages')
-          .select('id, case_id, sender, agent_name, body, created_at, file_path, file_name, file_mime')
+          .select('id, case_id, sender, agent_name, body, created_at, file_path, file_name, file_mime, file_blocked')
           .eq('merchant_id', _merchantId)
           .eq('customer_id', currentUserUid)
           .order('created_at', ascending: true)
@@ -528,12 +531,13 @@ class _MerchantSupportPageState extends State<MerchantSupportPage> {
       final mime = _mimeOf(f.extension);
       await SupaFlow.client.storage.from('support-files').uploadBinary(path, f.bytes!,
           fileOptions: FileOptions(contentType: mime, upsert: false));
-      await SupaFlow.client.rpc('sp_support_send_file', params: {
-        'p_case': c['id'],
-        'p_path': path,
-        'p_name': f.name,
-        'p_mime': mime,
-        'p_size': f.size,
+      // Photos are checked for nudity before they are delivered.
+      await SupaFlow.client.functions.invoke('schatzpay/support/send-file', body: {
+        'case_id': c['id'],
+        'path': path,
+        'name': f.name,
+        'mime': mime,
+        'size': f.size,
       });
       await _load();
     } catch (e) {
@@ -656,7 +660,17 @@ class _MerchantSupportPageState extends State<MerchantSupportPage> {
               padding: const EdgeInsets.only(bottom: 3),
               child: Text(who, style: TextStyle(color: _accentText, fontSize: 12.5, fontWeight: FontWeight.w800)),
             ),
-          if ('${msg['file_path'] ?? ''}'.isNotEmpty)
+          if ('${msg['file_blocked'] ?? ''}'.isNotEmpty)
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.block_rounded, size: 18, color: mine ? Colors.white : const Color(0xFFD32F2F)),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text('${msg['file_blocked']}',
+                    style: TextStyle(
+                        color: mine ? Colors.white : _ink, fontSize: 14.5, fontStyle: FontStyle.italic)),
+              ),
+            ])
+          else if ('${msg['file_path'] ?? ''}'.isNotEmpty)
             InkWell(
               onTap: () => _openFile(msg),
               child: Row(mainAxisSize: MainAxisSize.min, children: [

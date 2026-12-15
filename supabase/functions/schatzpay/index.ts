@@ -33,6 +33,7 @@
 //
 // CUSTOMER SUPPORT (SchatzApp, user session)
 //   POST /schatzpay/support/ai-reply  { case_id }   AI answers the customer's last message
+//   POST /schatzpay/support/send-file { case_id, path, name, mime, size }  photo check, then send
 //        (or hands over to a human). Needs OPENAI_API_KEY.
 //
 // WEBHOOKS: POST to the merchant's URL with header
@@ -87,6 +88,8 @@ function clean(m: string): string {
     "Refund amount is more than what is left to refund",
     "Not enough in the Merchant Wallet for this refund", "You are not allowed to refund",
     "Customer wallet not found", "Amount too small", "callback_url must be a web address",
+    "Files can be sent once an agent has joined", "This case is not yours", "Bad file",
+    "File is too large (max 10 MB)", "Please update the app to send photos",
   ];
   for (const k of known) if (m.includes(k)) return k;
   const pay = m.match(/This payment is (\w+)/);
@@ -797,6 +800,39 @@ async function safetyScan(b: any) {
   throw new Fail("Bad request");
 }
 
+// Support files. Photos are checked BEFORE delivery: a photo with nudity
+// is deleted and both sides only see a "can't be opened" bubble.
+// ---------------------------------------------------------------------
+const NUDITY_TEXT = "Image contains nudity and can't be opened";
+const GRAPHIC_TEXT = "Image contains graphic content and can't be opened";
+
+async function supportSendFile(req: Request, b: any) {
+  const userId = await userFromSession(req);
+  const caseId = String(b.case_id ?? "");
+  const path = String(b.path ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(caseId) || !path.startsWith(`${caseId}/`) || path.includes("..")) {
+    throw new Fail("Bad file");
+  }
+  const name = String(b.name ?? "File").slice(0, 200);
+  const mime = String(b.mime ?? "").slice(0, 100).toLowerCase();
+  const size = Number(b.size ?? 0);
+  const isImage = mime.startsWith("image/") || /\.(jpe?g|png|webp|gif|heic|heif|bmp|tiff?)$/i.test(name);
+
+  let blocked: string | null = null;
+  if (isImage) {
+    const { data } = await admin.storage.from("support-files").createSignedUrl(path, 300);
+    if (!data?.signedUrl) throw new Fail("Upload failed. Please try again.");
+    const hits = await moderate(null, data.signedUrl);
+    if (hits.some((h) => h.startsWith("Nudity") || h.startsWith("Sexual"))) blocked = NUDITY_TEXT;
+    else if (hits.includes("Graphic violence")) blocked = GRAPHIC_TEXT;
+    if (blocked) await admin.storage.from("support-files").remove([path]);
+  }
+  return await rpc("sp_support_send_file_checked", {
+    p_user: userId, p_case: caseId, p_path: blocked ? null : path, p_name: name,
+    p_mime: mime, p_size: size, p_blocked: blocked,
+  });
+}
+
 // ---------------------------------------------------------------------
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -839,6 +875,7 @@ Deno.serve(async (req) => {
 
     // Customer support (SchatzApp)
     if (req.method === "POST" && path === "/support/ai-reply") return json(await supportAiReply(req, b));
+    if (req.method === "POST" && path === "/support/send-file") return json(await supportSendFile(req, b));
 
     // Safety monitor (called by the database)
     if (req.method === "POST" && path === "/safety/scan") return json(await safetyScan(b));
