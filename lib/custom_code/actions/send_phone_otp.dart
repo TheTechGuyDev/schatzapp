@@ -8,6 +8,7 @@ import '/custom_code/actions/index.dart'; // Imports other custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
+import '/custom_code/actions/firebase_phone.dart';
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -17,7 +18,8 @@ Future<bool> sendPhoneOtp(String phone) async {
       ? '+${phone.replaceAll(RegExp(r'[^0-9]'), '')}'
       : phone.replaceAll(RegExp(r'[^0-9+]'), '');
   try {
-    await SupaFlow.client.auth.signInWithOtp(phone: clean);
+    // SMS through Firebase (much cheaper than Twilio).
+    await FirebasePhone.send(clean);
     return true;
   } catch (e) {
     // Replace the page's generic "Couldn't send OTP" with the real reason.
@@ -41,6 +43,11 @@ Future<bool> sendPhoneOtp(String phone) async {
 
 /// A clear reason for a failed OTP request.
 String _otpReason(Object e) {
+  final plain = '$e'.replaceFirst('Exception: ', '');
+  if (plain.startsWith('That phone number') || plain.startsWith('Too many codes') ||
+      plain.startsWith('Could not reach') || plain.startsWith('SMS codes are not')) {
+    return plain;
+  }
   final t = '${e is AuthException ? '${e.code} ${e.message}' : e}'.toLowerCase();
   if (t.contains('security purposes') || t.contains('over_sms_send_rate') ||
       t.contains('rate limit') || t.contains('too many') || t.contains('429')) {

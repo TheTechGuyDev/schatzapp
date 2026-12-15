@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import '/custom_code/actions/firebase_phone.dart';
 import '/custom_code/widgets/web_chrome.dart';
 
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -28,6 +29,8 @@ void main() async {
   usePathUrlStrategy();
 
   await SupaFlow.initialize();
+  // Firebase: SMS codes (and push notifications later).
+  await FirebasePhone.init();
 
   // Offline store, outbox and connectivity checks (no waiting on network).
   initOfflineStore();

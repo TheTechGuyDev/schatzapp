@@ -15,7 +15,7 @@ import 'app_tr.dart';
 
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show UserAttributes, OtpType;
+import '/custom_code/actions/firebase_phone.dart';
 import '/auth/supabase_auth/auth_util.dart';
 
 // ---------------------------------------------------------------- styling
@@ -705,7 +705,8 @@ class _ChangePhoneNumberPageState extends State<ChangePhoneNumberPage> {
         }
         return;
       }
-      await SupaFlow.client.auth.updateUser(UserAttributes(phone: e164));
+      // SMS through Firebase; the server saves the new number after the code.
+      await FirebasePhone.send(e164);
       if (!mounted) return;
       setState(() {
         _e164 = e164;
@@ -716,22 +717,15 @@ class _ChangePhoneNumberPageState extends State<ChangePhoneNumberPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
-      _say(context, serverErrorText(e));
+      _say(context, FirebasePhone.codeError(e));
     }
   }
 
   Future<void> _verify(String code) async {
     setState(() => _busy = true);
     try {
-      await SupaFlow.client.auth.verifyOTP(
-        phone: _e164,
-        token: code,
-        type: OtpType.phoneChange,
-      );
-      final digits = _e164.replaceAll(RegExp(r'\D'), '');
-      await SupaFlow.client
-          .from('profiles')
-          .update({'phone_number': digits}).eq('id', currentUserUid);
+      // Firebase checks the code; the server moves the account to the new number.
+      await FirebasePhone.changeNumber(code);
       if (!mounted) return;
       _say(context, 'Your number is now $_e164');
       Navigator.of(context).pop(true);
@@ -739,7 +733,7 @@ class _ChangePhoneNumberPageState extends State<ChangePhoneNumberPage> {
       if (!mounted) return;
       setState(() => _busy = false);
       _code.clear();
-      _say(context, serverErrorText(e, fallback: 'Invalid or expired code'));
+      _say(context, FirebasePhone.codeError(e));
     }
   }
 

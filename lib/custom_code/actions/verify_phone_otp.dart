@@ -11,26 +11,21 @@ import '/custom_code/widgets/active_device_guard.dart';
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
-import 'package:supabase_flutter/supabase_flutter.dart';
+import '/custom_code/actions/firebase_phone.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '/auth/supabase_auth/auth_util.dart';
 
 Future<bool> verifyPhoneOtp(String phone, String token) async {
   try {
-    final response = await SupaFlow.client.auth.verifyOTP(
-      phone: phone,
-      token: token,
-      type: OtpType.sms,
-    );
-
-    if (response.session == null) return false;
+    // Firebase checks the code; our server then signs in to Supabase.
+    final session = await FirebasePhone.signIn(token);
 
     // This phone becomes the active one; any other phone is signed out.
     await ActiveDeviceGuard.claim();
 
     // New sign-in on this phone: ask the two-step PIN again on Home.
     try {
-      final uid = response.session!.user.id;
+      final uid = session.user.id;
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('two_step_ok_$uid');
     } catch (_) {}
@@ -51,7 +46,17 @@ Future<bool> verifyPhoneOtp(String phone, String token) async {
     return true;
   } catch (e) {
     // Banned/suspended: replace the page's generic error with the reason.
-    if (isBannedAuthError(e)) showServerError(e, delayMs: 300);
+    if (isBannedAuthError(e)) {
+      showServerError(e, delayMs: 300);
+    } else {
+      Future.delayed(const Duration(milliseconds: 300), () {
+        final ctx = appNavigatorKey.currentContext;
+        if (ctx == null) return;
+        ScaffoldMessenger.maybeOf(ctx)
+          ?..clearSnackBars()
+          ..showSnackBar(SnackBar(content: Text(FirebasePhone.codeError(e)), duration: const Duration(seconds: 5)));
+      });
+    }
     return false;
   }
 }
