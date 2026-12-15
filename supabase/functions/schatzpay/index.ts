@@ -49,7 +49,7 @@ const URL_ = Deno.env.get("SUPABASE_URL")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const CHECKOUT_URL = (Deno.env.get("SCHATZPAY_CHECKOUT_URL") ||
-  "https://thetechguydev.github.io/schatzpay/checkout/").replace(/\/?$/, "/");
+  "https://checkout.schatzpay.com/").replace(/\/?$/, "/");
 
 const admin = createClient(URL_, SERVICE, { auth: { persistSession: false } });
 

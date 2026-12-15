@@ -20,7 +20,7 @@ import 'ai_companion.dart' show AiCompanion;
 
 const _deep = Color(0xFF4B22B5);
 const _brand = Color(0xFF7B3FE4);
-const dashboardUrl = 'https://thetechguydev.github.io/schatzpay/dashboard/';
+const dashboardUrl = 'https://merchant.schatzpay.com/';
 
 Color get _ink => AppPalette.c(0xFF1B1230);
 Color get _soft => AppPalette.c(0xFF6B6480);
