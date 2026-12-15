@@ -39,10 +39,16 @@ class _SchatzPayRequestsState extends State<SchatzPayRequests> {
   final Set<String> _shown = {};
   bool _open = false;
   Timer? _debounce;
+  Timer? _poll;
 
   @override
   void initState() {
     super.initState();
+    // Backup check every 10 seconds, in case a live update is missed
+    // (weak network, app just woke up). Any wallet, verified or not.
+    _poll = Timer.periodic(const Duration(seconds: 10), (_) {
+      if (_uid != null) _check();
+    });
     _bind(SupaFlow.client.auth.currentUser?.id);
     _authSub = SupaFlow.client.auth.onAuthStateChange
         .listen((s) => _bind(s.session?.user.id));
@@ -53,6 +59,7 @@ class _SchatzPayRequestsState extends State<SchatzPayRequests> {
     _authSub?.cancel();
     _sub?.cancel();
     _debounce?.cancel();
+    _poll?.cancel();
     super.dispose();
   }
 

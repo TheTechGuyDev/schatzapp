@@ -17,6 +17,7 @@ import '/custom_code/actions/index.dart';
 import '/app_state.dart';
 import 'dart:async';
 import 'package:intl/intl.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class ChatSearchPanel extends StatefulWidget {
   const ChatSearchPanel({
@@ -474,7 +475,7 @@ class _ChatSearchPanelState extends State<ChatSearchPanel> {
                             style: TextStyle(fontSize: 13, color: theme.secondaryText)),
                       ]),
                     ),
-                    Icon(Icons.chat_bubble_outline_rounded, color: const Color(0xFF7B3FE4), size: 22),
+                    const FaIcon(FaIconData(kSchatzChatIcon), color: Color(0xFF7B3FE4), size: 22),
                   ]),
                 ),
               ),

@@ -37,6 +37,7 @@ class ChatPreviewCard extends StatefulWidget {
     required this.displayName,
     required this.displayAvatar,
     required this.isGroup,
+    this.isMySpace = false,
     required this.isPinned,
     required this.isArchived,
     required this.pinnedCount,
@@ -54,6 +55,7 @@ class ChatPreviewCard extends StatefulWidget {
   final String displayName;
   final String displayAvatar;
   final bool isGroup;
+  final bool isMySpace;
   final bool isPinned;
   final bool isArchived;
   final int pinnedCount;
@@ -728,7 +730,9 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
                     widget.isPinned ? 'Unpin' : 'Pin',
                     _togglePin),
                 // No Block for groups or for My Space (your own chat).
-                if (!widget.isGroup && !MySpace.isMe(widget.otherUserId)) ...[
+                if (!widget.isGroup && !widget.isMySpace &&
+                    !MySpace.isMe(widget.otherUserId) &&
+                    widget.displayName != MySpace.name) ...[
                   _divider(),
                   _actionTile(
                       _iBlocked ? Icons.lock_open_rounded : Icons.block_sharp,

@@ -9,6 +9,7 @@ import 'package:flutter/material.dart' hide RepeatMode;
 
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/wallet/wallet_p_i_n/wallet_p_i_n_widget.dart';
 import 'ai_companion.dart' show AiCompanion;
@@ -171,6 +172,9 @@ class _WalletProfileExtrasState extends State<WalletProfileExtras> {
 /// Shows only for verified accounts (verified means 18+).
 class ProfilePlansRow extends StatefulWidget {
   const ProfilePlansRow({super.key, this.width, this.height});
+
+  /// Warm the Plans check so Settings shows everything at once.
+  static Future<void> prefetch() => _ProfilePlansRowState.prefetch();
   final double? width;
   final double? height;
 
@@ -179,14 +183,36 @@ class ProfilePlansRow extends StatefulWidget {
 }
 
 class _ProfilePlansRowState extends State<ProfilePlansRow> {
-  bool _show = false;
+  // Remembered per user so the row shows at once, with the rest of Settings.
+  static final Map<String, bool> _cache = {};
+  static String get _key => 'plans_visible_$currentUserUid';
+
+  /// Called early (Home start) so Settings already knows.
+  static Future<void> prefetch() async {
+    try {
+      final r = await SupaFlow.client.rpc('my_plan_eligibility');
+      final v = r is Map && r['can_subscribe'] == true;
+      _cache[currentUserUid] = v;
+      final p = await SharedPreferences.getInstance();
+      await p.setBool(_key, v);
+    } catch (_) {}
+  }
+
+  bool _show = _cache[currentUserUid] ?? false;
 
   @override
   void initState() {
     super.initState();
-    SupaFlow.client.rpc('my_plan_eligibility').then((r) {
-      if (mounted) setState(() => _show = r is Map && r['can_subscribe'] == true);
-    }).catchError((_) {});
+    if (!_cache.containsKey(currentUserUid)) {
+      SharedPreferences.getInstance().then((p) {
+        final v = p.getBool(_key);
+        if (v != null && mounted && !_cache.containsKey(currentUserUid)) setState(() => _show = v);
+      }).catchError((_) {});
+    }
+    prefetch().then((_) {
+      final v = _cache[currentUserUid] ?? false;
+      if (mounted && v != _show) setState(() => _show = v);
+    });
   }
 
   @override

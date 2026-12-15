@@ -135,6 +135,10 @@ Future<bool> deleteSupportThread(BuildContext context, Map<String, dynamic> merc
   }
 }
 
+/// Loads a business support chat ahead of time so it opens instantly.
+Future<void> prefetchMerchantSupport(String username) =>
+    _MerchantSupportPageState.prefetch(username);
+
 Future<void> openMerchantSupport(BuildContext context, String username) =>
     Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => MerchantSupportPage(username: username)));
@@ -367,47 +371,100 @@ class _MerchantSupportPageState extends State<MerchantSupportPage> {
     super.dispose();
   }
 
+  // Opened before: show the business and its messages at once, then refresh.
+  static final Map<String, Map<String, dynamic>> _merchantCache = {};
+  static final Map<String, List<Map<String, dynamic>>> _msgCache = {};
+  static final Map<String, Map<String, Map<String, dynamic>>> _caseCache = {};
+
+  static Future<void> prefetch(String username) async {
+    final key = username.toLowerCase();
+    if (key.isEmpty || _merchantCache.containsKey(key)) return;
+    try {
+      final r = await SupaFlow.client.rpc('sp_support_merchant', params: {'p_username': username});
+      if (r is! Map) return;
+      final m = Map<String, dynamic>.from(r);
+      final results = await Future.wait<dynamic>([
+        Future<dynamic>.value(SupaFlow.client
+            .from('support_messages')
+            .select('id, case_id, sender, agent_name, body, created_at, file_path, file_name, file_mime, file_blocked')
+            .eq('merchant_id', '${m['id']}')
+            .eq('customer_id', currentUserUid)
+            .order('created_at', ascending: true)
+            .limit(500)),
+        Future<dynamic>.value(SupaFlow.client.rpc('sp_support_hidden_at', params: {'p_merchant': m['id']})),
+      ]);
+      final h = DateTime.tryParse('${results[1] ?? ''}');
+      _msgCache['${m['id']}'] = [
+        for (final e in results[0] as List)
+          if (h == null || (DateTime.tryParse('${e['created_at']}')?.isAfter(h) ?? true))
+            Map<String, dynamic>.from(e)
+      ];
+      _merchantCache[key] = m;
+    } catch (_) {}
+  }
+
   Future<void> _init() async {
+    final key = widget.username.toLowerCase();
+    final cached = _merchantCache[key];
+    if (cached != null) {
+      _m = cached;
+      _msgs.addAll(_msgCache['${cached['id']}'] ?? const []);
+      _cases.addAll(_caseCache['${cached['id']}'] ?? const {});
+      _toBottom();
+    }
     try {
       final r = await SupaFlow.client.rpc('sp_support_merchant', params: {'p_username': widget.username});
       if (r is! Map) {
         if (mounted) setState(() => _notFound = true);
         return;
       }
-      if (mounted) setState(() => _m = Map<String, dynamic>.from(r));
-      try {
-        final h = await SupaFlow.client.rpc('sp_support_hidden_at', params: {'p_merchant': r['id']});
-        _hiddenAt = DateTime.tryParse('${h ?? ''}');
-      } catch (_) {}
-      await _load();
-      _ch = SupaFlow.client
-          .channel('support-me-$_merchantId')
-          .onPostgresChanges(
-            event: PostgresChangeEvent.insert,
-            schema: 'public',
-            table: 'support_messages',
-            filter: PostgresChangeFilter(
-                type: PostgresChangeFilterType.eq, column: 'customer_id', value: currentUserUid),
-            callback: (p) {
-              final row = Map<String, dynamic>.from(p.newRecord);
-              if ('${row['merchant_id']}' != _merchantId) return;
-              if (row['sender'] != 'customer' && _typing) return; // shown after the typing pause
-              _add(row);
-              if (row['sender'] != 'customer') _loadCases();
-            },
-          )
-          .onPostgresChanges(
-            event: PostgresChangeEvent.all,
-            schema: 'public',
-            table: 'support_cases',
-            filter: PostgresChangeFilter(
-                type: PostgresChangeFilterType.eq, column: 'customer_id', value: currentUserUid),
-            callback: (_) => _loadCases(),
-          )
-          .subscribe();
+      final m = Map<String, dynamic>.from(r);
+      _merchantCache[key] = m;
+      if (mounted) setState(() => _m = m);
+      _listen();
+      // Hidden time, cases and messages load together.
+      await Future.wait([
+        () async {
+          try {
+            final h = await SupaFlow.client.rpc('sp_support_hidden_at', params: {'p_merchant': m['id']});
+            _hiddenAt = DateTime.tryParse('${h ?? ''}');
+          } catch (_) {}
+        }(),
+        _loadCases(),
+      ]);
+      await _loadMessages();
     } catch (e) {
-      if (mounted) setState(() => _notFound = true);
+      if (mounted && _m == null) setState(() => _notFound = true);
     }
+  }
+
+  void _listen() {
+    if (_ch != null) return;
+    _ch = SupaFlow.client
+        .channel('support-me-$_merchantId')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.insert,
+          schema: 'public',
+          table: 'support_messages',
+          filter: PostgresChangeFilter(
+              type: PostgresChangeFilterType.eq, column: 'customer_id', value: currentUserUid),
+          callback: (p) {
+            final row = Map<String, dynamic>.from(p.newRecord);
+            if ('${row['merchant_id']}' != _merchantId) return;
+            if (row['sender'] != 'customer' && _typing) return; // shown after the typing pause
+            _add(row);
+            if (row['sender'] != 'customer') _loadCases();
+          },
+        )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'support_cases',
+          filter: PostgresChangeFilter(
+              type: PostgresChangeFilterType.eq, column: 'customer_id', value: currentUserUid),
+          callback: (_) => _loadCases(),
+        )
+        .subscribe();
   }
 
   Future<void> _loadCases() async {
@@ -423,11 +480,16 @@ class _MerchantSupportPageState extends State<MerchantSupportPage> {
           ..clear()
           ..addAll({for (final r in rows as List) '${r['id']}': Map<String, dynamic>.from(r)});
       });
+      _caseCache[_merchantId] = Map.of(_cases);
     } catch (_) {}
   }
 
   Future<void> _load() async {
     await _loadCases();
+    await _loadMessages();
+  }
+
+  Future<void> _loadMessages() async {
     try {
       final rows = await SupaFlow.client
           .from('support_messages')
@@ -446,6 +508,7 @@ class _MerchantSupportPageState extends State<MerchantSupportPage> {
               .where((e) => h == null ||
                   (DateTime.tryParse('${e['created_at']}')?.isAfter(h) ?? true)));
       });
+      _msgCache[_merchantId] = List.of(_msgs);
       _toBottom();
     } catch (_) {}
   }
@@ -456,6 +519,7 @@ class _MerchantSupportPageState extends State<MerchantSupportPage> {
       _msgs.add(m);
       _msgs.sort((a, b) => '${a['created_at']}'.compareTo('${b['created_at']}'));
     });
+    _msgCache[_merchantId] = List.of(_msgs);
     _toBottom();
   }
 
@@ -658,7 +722,13 @@ class _MerchantSupportPageState extends State<MerchantSupportPage> {
           if (who != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 3),
-              child: Text(who, style: TextStyle(color: _accentText, fontSize: 12.5, fontWeight: FontWeight.w800)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(s == 'ai' ? Icons.smart_toy_outlined : Icons.support_agent_rounded, size: 15, color: _accentText),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(who, style: TextStyle(color: _accentText, fontSize: 12.5, fontWeight: FontWeight.w800)),
+                ),
+              ]),
             ),
           if ('${msg['file_blocked'] ?? ''}'.isNotEmpty)
             Row(mainAxisSize: MainAxisSize.min, children: [

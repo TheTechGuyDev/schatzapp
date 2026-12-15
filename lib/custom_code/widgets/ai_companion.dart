@@ -714,6 +714,9 @@ Widget aiCompanionTag() => Container(
               color: _accentText, fontSize: 10.5, fontWeight: FontWeight.w800)),
     );
 
+/// Loads the companion chat ahead of time so it opens instantly.
+Future<void> prefetchAiCompanionChat(String id) => _AiCompanionChatPageState.prefetch(id);
+
 /// Opens the chat with this companion.
 Future<void> openAiCompanionChat(
     BuildContext context, Map<String, dynamic> companion) {
@@ -1689,10 +1692,32 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
   String get _id => '${_c['id']}';
   String get _name => '${_c['name'] ?? 'Schatz AI'}';
 
+  // Last messages per companion, so the chat opens at once.
+  static final Map<String, List<Map<String, dynamic>>> _cache = {};
+
+  /// Load a companion's messages ahead of time (chat list calls this).
+  static Future<void> prefetch(String id) async {
+    if (id.isEmpty || _cache.containsKey(id)) return;
+    try {
+      final rows = await SupaFlow.client
+          .from('ai_companion_messages')
+          .select()
+          .eq('companion_id', id)
+          .order('created_at', ascending: false)
+          .limit(200);
+      _cache[id] = [for (final e in rows as List) Map<String, dynamic>.from(e)];
+    } catch (_) {}
+  }
+
   @override
   void initState() {
     super.initState();
     _text.addListener(() => setState(() {}));
+    final cached = _cache[_id];
+    if (cached != null) {
+      _msgs.addAll(cached);
+      _loading = false;
+    }
     _load();
     AiCompanion.activeUntil().then((t) {
       if (mounted) setState(() {
@@ -1724,6 +1749,7 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
           ..addAll((rows as List).map((e) => Map<String, dynamic>.from(e)));
         _loading = false;
       });
+      _cache[_id] = List.of(_msgs);
     } catch (e) {
       if (mounted) setState(() => _loading = false);
     }

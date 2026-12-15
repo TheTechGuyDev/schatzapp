@@ -382,6 +382,8 @@ class _ChatListPanelState extends State<ChatListPanel> {
     _aiDebounce = Timer(const Duration(milliseconds: 300), () async {
       final r = await aiCompanionListRow();
       if (mounted) setState(() => _aiRow = r);
+      final cid = '${(r?['companion'] as Map?)?['id'] ?? ''}';
+      if (cid.isNotEmpty) unawaited(prefetchAiCompanionChat(cid));
     });
   }
 
@@ -391,6 +393,10 @@ class _ChatListPanelState extends State<ChatListPanel> {
     _supDebounce = Timer(const Duration(milliseconds: 400), () async {
       final r = await supportListRows();
       if (mounted) setState(() => _supportRows = r);
+      for (final row in r) {
+        final u = '${(row['merchant'] as Map?)?['username'] ?? ''}';
+        if (u.isNotEmpty) unawaited(prefetchMerchantSupport(u));
+      }
     });
   }
 
@@ -610,6 +616,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
         displayName: displayName,
         displayAvatar: displayAvatar,
         isGroup: row['type'] == 'group',
+        isMySpace: MySpace.isRow(row),
         isPinned: row['is_pinned'] == true,
         isArchived: row['is_archived'] == true,
         pinnedCount: _pinnedIds.length,
@@ -762,7 +769,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
                 builder: (sheet) => SafeArea(
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     ListTile(
-                      leading: const Icon(Icons.chat_bubble_outline_rounded),
+                      leading: const FaIcon(FaIconData(kSchatzChatIcon), size: 20),
                       title: Text('Open chat with ${row['display_name']}'),
                       onTap: () async {
                         Navigator.pop(sheet);

@@ -68,6 +68,8 @@ class _HomePageWidgetState extends State<HomePageWidget>
       // Stories, rings and calls load together straight away; syncing the
       // phone's contacts runs alongside and refreshes stories when done.
       unawaited(custom_widgets.prefetchForYou(currentUserUid));
+      // Settings shows Plans with everything else, no delay.
+      unawaited(custom_widgets.ProfilePlansRow.prefetch());
       unawaited(_loadStories());
       unawaited(() async {
         try {
