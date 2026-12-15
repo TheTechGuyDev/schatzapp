@@ -168,7 +168,7 @@ class _MerchantLogo extends StatelessWidget {
       borderRadius: BorderRadius.circular(size * 0.28),
       child: logo.isEmpty
           ? letter
-          : Image.network(logo, width: size, height: size, fit: BoxFit.cover,
+          : Image.network(logo, width: size, height: size, fit: BoxFit.cover, webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
               errorBuilder: (c, e, s) => letter),
     );
   }
