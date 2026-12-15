@@ -32,6 +32,20 @@ jobs:
         run: |
           sed -i 's/-Xmx6144m/-Xmx3g/' android/gradle.properties
           printf '\nkotlin.daemon.jvmargs=-Xmx2g\norg.gradle.workers.max=2\n' >> android/gradle.properties
+      - name: Permanent signing key (from GitHub secrets)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.jks
+            printf 'storeFile=release.jks\nstorePassword=%s\nkeyPassword=%s\nkeyAlias=%s\n' \
+              "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" > android/key.properties
+            echo "Signing with the permanent key"
+          else
+            echo "No signing secrets yet: using a temporary key"
+          fi
       - run: flutter build apk --release --target-platform android-arm64
       - uses: actions/upload-artifact@v4
         with:
