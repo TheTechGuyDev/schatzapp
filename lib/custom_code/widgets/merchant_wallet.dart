@@ -53,6 +53,10 @@ Future<List<Map<String, dynamic>>> myWalletMerchants() async {
   }
 }
 
+/// Verified (approved) businesses only: the ones you can switch to.
+Future<List<Map<String, dynamic>>> switchableMerchants() async =>
+    [for (final m in await myWalletMerchants()) if ('${m['status']}' == 'approved') m];
+
 /// The merchant this user owns (null if none).
 Future<Map<String, dynamic>?> myOwnedMerchant() async {
   final all = await myWalletMerchants();
@@ -259,15 +263,60 @@ class WalletSwitchAccountButton extends StatefulWidget {
 }
 
 class _WalletSwitchAccountButtonState extends State<WalletSwitchAccountButton> {
-  bool _merchant = false;
+  List<Map<String, dynamic>> _list = [];
+  bool get _merchant => _list.isNotEmpty;
 
   @override
   void initState() {
     super.initState();
-    // Only the owner and approved Directors.
-    myWalletMerchants().then((r) {
-      if (mounted) setState(() => _merchant = r.isNotEmpty);
+    // Only the owner and Directors, and only verified businesses.
+    switchableMerchants().then((r) {
+      if (mounted) setState(() => _list = r);
     }).catchError((_) {});
+  }
+
+  /// One business: open it. Several: choose which one first.
+  Future<void> _open() async {
+    String? id = _list.length == 1 ? '${_list.first['id']}' : null;
+    if (id == null) {
+      id = await showModalBottomSheet<String>(
+        context: context,
+        backgroundColor: Colors.transparent,
+        builder: (c) => Container(
+          padding: EdgeInsets.fromLTRB(16, 18, 16, 16 + MediaQuery.paddingOf(c).bottom),
+          decoration: BoxDecoration(
+            color: AppPalette.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text('Switch to a business',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: _ink, fontSize: 18, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 12),
+            for (final m in _list)
+              ListTile(
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                leading: CircleAvatar(
+                  backgroundColor: _tint,
+                  backgroundImage: '${m['logo_url'] ?? ''}'.startsWith('http')
+                      ? NetworkImage('${m['logo_url']}')
+                      : null,
+                  child: '${m['logo_url'] ?? ''}'.startsWith('http')
+                      ? null
+                      : Text('${m['business_name'] ?? '?'}'.characters.first.toUpperCase(),
+                          style: const TextStyle(color: _brand, fontWeight: FontWeight.w800)),
+                ),
+                title: Text('${m['business_name']}', style: TextStyle(color: _ink, fontWeight: FontWeight.w700)),
+                subtitle: Text(m['is_owner'] == true ? 'Owner' : 'Director', style: TextStyle(color: _soft)),
+                trailing: Icon(Icons.chevron_right_rounded, color: _soft),
+                onTap: () => Navigator.pop(c, '${m['id']}'),
+              ),
+          ]),
+        ),
+      );
+    }
+    if (id == null || !mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => MerchantWalletPage(initialId: id)));
   }
 
   @override
@@ -279,8 +328,7 @@ class _WalletSwitchAccountButtonState extends State<WalletSwitchAccountButton> {
         message: 'Switch to Merchant Wallet',
         child: InkWell(
           customBorder: const CircleBorder(),
-          onTap: () => Navigator.of(context)
-              .push(MaterialPageRoute(builder: (_) => const MerchantWalletPage())),
+          onTap: _open,
           child: Container(
             width: 40,
             height: 40,
@@ -597,9 +645,12 @@ class _PlansPageState extends State<PlansPage> {
 // MERCHANT WALLET (Switch account)
 // ===================================================================
 class MerchantWalletPage extends StatefulWidget {
-  const MerchantWalletPage({super.key, this.width, this.height});
+  const MerchantWalletPage({super.key, this.width, this.height, this.initialId});
   final double? width;
   final double? height;
+
+  /// The business to open first (from the switch list).
+  final String? initialId;
 
   @override
   State<MerchantWalletPage> createState() => _MerchantWalletPageState();
@@ -626,8 +677,9 @@ class _MerchantWalletPageState extends State<MerchantWalletPage> {
   bool get _isOwner => _m?['is_owner'] == true;
 
   Future<void> _load() async {
-    final all = await myWalletMerchants();
-    final keep = _m?['id'];
+    // Verified businesses only (pending ones are not in the switch list).
+    final all = await switchableMerchants();
+    final keep = _m?['id'] ?? widget.initialId;
     final m = all.where((x) => x['id'] == keep).firstOrNull ?? all.firstOrNull;
     List<Map<String, dynamic>> l = [];
     List<Map<String, dynamic>> req = [];

@@ -218,121 +218,36 @@ class _FaqsPageState extends State<FaqsPage> {
 
 // -------------------------------------------------------- Contact Support
 
-class ContactSupportPage extends StatefulWidget {
-  const ContactSupportPage({super.key, this.width, this.height});
+class ContactSupportPage extends StatelessWidget {
+  const ContactSupportPage({super.key, this.width, this.height, this.wallet = false});
   final double? width;
   final double? height;
 
+  /// Opened from the wallet's Help & Support.
+  final bool wallet;
+
+  /// Contact Support is a live chat: the assistant answers first and a
+  /// person from the SchatzApp team takes over when needed.
   @override
-  State<ContactSupportPage> createState() => _ContactSupportPageState();
-}
-
-class _ContactSupportPageState extends State<ContactSupportPage> {
-  static const _topics = [
-    'Account',
-    'Chats & calls',
-    'Stories',
-    'Wallet & payments',
-    'Privacy & security',
-    'Other',
-  ];
-  String _topic = _topics.first;
-  final _subject = TextEditingController();
-  final _message = TextEditingController();
-  bool _busy = false;
-
-  Future<void> _send() async {
-    if (_message.text.trim().length < 10) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(tr('Tell us a bit more (at least 10 characters)'))));
-      return;
-    }
-    setState(() => _busy = true);
-    try {
-      await _submit(
-        context: context,
-        kind: 'contact',
-        category: _topic,
-        subject: _subject.text.trim(),
-        message: _message.text.trim(),
-      );
-      if (!mounted) return;
-      Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text(
-              "Message sent. We'll get back to you as soon as possible.")));
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _busy = false);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(serverErrorText(e))));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SchatzSimplePage(
-      title: 'Contact Support',
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-        children: [
-          Text(tr('What do you need help with?'),
-              style: TextStyle(
-                  color: _hInk, fontSize: 15, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final t in _topics)
-                ChoiceChip(
-                  label: Text(t),
-                  selected: _topic == t,
-                  onSelected: (_) => setState(() => _topic = t),
-                  selectedColor: _hTint,
-                  backgroundColor: AppPalette.surface,
-                  side: BorderSide(
-                      color: _topic == t ? _hPurple : AppPalette.c(0xFFE0E3E7)),
-                  labelStyle: TextStyle(
-                      color: _topic == t ? _hPurple : _hInk,
-                      fontWeight: FontWeight.w600),
-                  showCheckmark: false,
-                ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          TextField(
-              controller: _subject,
-              decoration: _boxField('Subject (optional)')),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _message,
-            minLines: 6,
-            maxLines: 10,
-            maxLength: 2000,
-            decoration: _boxField('Describe your question or issue'),
-          ),
-          const SizedBox(height: 16),
-          _sendButton('Send', _send, _busy),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AppSupportChatPage(wallet: wallet);
 }
 
 // ------------------------------------------------------- Report a Problem
 
 class ReportProblemPage extends StatefulWidget {
-  const ReportProblemPage({super.key, this.width, this.height});
+  const ReportProblemPage({super.key, this.width, this.height, this.wallet = false});
   final double? width;
   final double? height;
+
+  /// From the wallet: wallet problems only.
+  final bool wallet;
 
   @override
   State<ReportProblemPage> createState() => _ReportProblemPageState();
 }
 
 class _ReportProblemPageState extends State<ReportProblemPage> {
-  static const _areas = [
+  static const _appAreas = [
     'Chats',
     'Calls',
     'Stories',
@@ -341,7 +256,18 @@ class _ReportProblemPageState extends State<ReportProblemPage> {
     'Notifications',
     'Something else',
   ];
-  String _area = _areas.first;
+  static const _walletAreas = [
+    'Top up',
+    'Sending money',
+    'Receiving money',
+    'SchatzPay payments',
+    'Gift cards',
+    'Airtime & data',
+    'Wallet PIN',
+    'Something else in the wallet',
+  ];
+  List<String> get _areas => widget.wallet ? _walletAreas : _appAreas;
+  late String _area = _areas.first;
   final _message = TextEditingController();
   Uint8List? _shot;
   bool _busy = false;
@@ -378,7 +304,7 @@ class _ReportProblemPageState extends State<ReportProblemPage> {
         context: context,
         kind: 'problem',
         category: _area,
-        subject: 'Problem: $_area',
+        subject: widget.wallet ? 'Wallet problem: $_area' : 'Problem: $_area',
         message: _message.text.trim(),
         screenshotUrl: url,
       );
@@ -397,11 +323,11 @@ class _ReportProblemPageState extends State<ReportProblemPage> {
   @override
   Widget build(BuildContext context) {
     return SchatzSimplePage(
-      title: 'Report a Problem',
+      title: widget.wallet ? 'Report a wallet problem' : 'Report a Problem',
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         children: [
-          Text(tr('Where is the problem?'),
+          Text(tr(widget.wallet ? 'What part of the wallet?' : 'Where is the problem?'),
               style: TextStyle(
                   color: _hInk, fontSize: 15, fontWeight: FontWeight.w600)),
           const SizedBox(height: 10),

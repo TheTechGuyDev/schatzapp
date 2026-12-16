@@ -1,0 +1,168 @@
+// wallet-email-otp
+// Sends and checks the 6-digit email code used when creating a SchatzWallet.
+// Codes are emailed with SendGrid (the same sender as gift card emails) and
+// only a hash is stored. Signed-in users only.
+//
+//   POST { action: "start", destination }        -> { success }
+//   POST { action: "check", destination, code }  -> { success }
+//
+// Secrets: SENDGRID_API_KEY, SENDGRID_FROM_EMAIL (already set for gift cards).
+// Deploy with "Verify JWT" OFF (the function checks the session itself).
+
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+let cors: Record<string, string> = {};
+function corsFor(req: Request): Record<string, string> {
+  const asked = req.headers.get("Access-Control-Request-Headers");
+  return {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": asked ||
+      "authorization, x-client-info, apikey, content-type, x-supabase-api-version",
+    "Access-Control-Max-Age": "86400",
+  };
+}
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...cors, "Content-Type": "application/json" },
+  });
+}
+
+const URL_ = Deno.env.get("SUPABASE_URL")!;
+const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+  auth: { persistSession: false },
+});
+const LOGO =
+  "https://thetechguydev.github.io/schatzapp/assets/assets/images/White_Interlocking_Hexagonal_S_Logo.png";
+const CODE_MINUTES = 10;
+const RESEND_SECONDS = 40;
+const MAX_SENDS_PER_HOUR = 8;
+const MAX_ATTEMPTS = 6;
+
+async function sha256(s: string): Promise<string> {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function sixDigits(): string {
+  const a = new Uint32Array(1);
+  crypto.getRandomValues(a);
+  return String(a[0] % 1000000).padStart(6, "0");
+}
+
+function html(code: string) {
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#F4F1FA;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F1FA;"><tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="520" cellpadding="0" cellspacing="0" style="max-width:520px;width:100%;background:#FFFFFF;border-radius:18px;">
+<tr><td align="center" style="padding:26px 20px 8px;">
+  <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+    <td style="background:#7B2FF7;border-radius:10px;width:40px;height:40px;text-align:center;vertical-align:middle;"><img src="${LOGO}" width="26" height="26" alt="S" style="display:block;margin:0 auto;border:0;"></td>
+    <td style="padding-left:10px;font:700 22px Arial,sans-serif;color:#141432;">Schatz<span style="color:#7B2FF7;">Wallet</span></td>
+  </tr></table>
+</td></tr>
+<tr><td align="center" style="padding:12px 28px 4px;font:800 22px Arial,sans-serif;color:#141432;">Verify your email</td></tr>
+<tr><td align="center" style="padding:6px 28px 18px;font:15px/1.5 Arial,sans-serif;color:#4B4B63;">Enter this code in SchatzApp to continue creating your SchatzWallet.</td></tr>
+<tr><td align="center" style="padding:0 28px 18px;">
+  <div style="display:inline-block;background:#F1EBFD;border-radius:14px;padding:14px 26px;font:800 34px Arial,sans-serif;letter-spacing:8px;color:#141432;">${code}</div>
+</td></tr>
+<tr><td align="center" style="padding:0 28px 28px;font:13px/1.5 Arial,sans-serif;color:#8A8AA0;">The code expires in ${CODE_MINUTES} minutes. If you did not ask for it, you can ignore this email. Never share this code with anyone.</td></tr>
+</table></td></tr></table></body></html>`;
+}
+
+Deno.serve(async (req) => {
+  cors = corsFor(req);
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ success: false, error: "Not found" }, 404);
+
+  // Who is asking?
+  const userClient = createClient(URL_, Deno.env.get("SUPABASE_ANON_KEY")!, {
+    global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
+    auth: { persistSession: false },
+  });
+  const { data: { user } } = await userClient.auth.getUser();
+  if (!user) return json({ success: false, error: "Please sign in" }, 401);
+
+  const b = await req.json().catch(() => ({}));
+  const action = String(b.action ?? "");
+  const email = String(b.destination ?? "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) {
+    return json({ success: false, error: "Enter a valid email address" }, 400);
+  }
+
+  const { data: row } = await admin.from("wallet_email_codes").select("*")
+    .eq("user_id", user.id).maybeSingle();
+
+  if (action === "start") {
+    const now = Date.now();
+    if (row) {
+      const since = (now - new Date(row.sent_at).getTime()) / 1000;
+      if (since < RESEND_SECONDS) {
+        return json({ success: false, error: `Please wait ${Math.ceil(RESEND_SECONDS - since)}s` }, 429);
+      }
+      const inHour = now - new Date(row.hour_start).getTime() < 3600 * 1000;
+      if (inHour && row.sends_hour >= MAX_SENDS_PER_HOUR) {
+        return json({ success: false, error: "Too many codes. Try again in an hour." }, 429);
+      }
+    }
+    const key = Deno.env.get("SENDGRID_API_KEY");
+    const from = Deno.env.get("SENDGRID_FROM_EMAIL") || "contact@schatzapp.com";
+    if (!key) {
+      console.error("SENDGRID_API_KEY missing");
+      return json({ success: false, error: "Email is not set up" }, 500);
+    }
+    const code = sixDigits();
+    const res = await fetch("https://api.sendgrid.com/v3/mail/send", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        personalizations: [{ to: [{ email }] }],
+        from: { email: from, name: "SchatzWallet" },
+        subject: `${code} is your SchatzWallet code`,
+        content: [
+          { type: "text/plain", value: `Your SchatzWallet code is ${code}. It expires in ${CODE_MINUTES} minutes. Never share it with anyone.` },
+          { type: "text/html", value: html(code) },
+        ],
+      }),
+    });
+    if (!res.ok) {
+      console.error("sendgrid error", res.status, (await res.text()).slice(0, 300));
+      return json({ success: false, error: "Email could not be sent" }, 502);
+    }
+    const inHour = row && now - new Date(row.hour_start).getTime() < 3600 * 1000;
+    await admin.from("wallet_email_codes").upsert({
+      user_id: user.id,
+      email,
+      code_hash: await sha256(`${user.id}:${email}:${code}`),
+      expires_at: new Date(now + CODE_MINUTES * 60 * 1000).toISOString(),
+      attempts: 0,
+      sent_at: new Date(now).toISOString(),
+      sends_hour: inHour ? row.sends_hour + 1 : 1,
+      hour_start: inHour ? row.hour_start : new Date(now).toISOString(),
+      verified_at: null,
+    });
+    return json({ success: true });
+  }
+
+  if (action === "check") {
+    const code = String(b.code ?? "").trim();
+    if (!/^\d{6}$/.test(code)) return json({ success: false, error: "Enter the 6-digit code" });
+    if (!row || row.email !== email) return json({ success: false, error: "Send a new code" });
+    if (new Date(row.expires_at).getTime() < Date.now()) {
+      return json({ success: false, error: "This code has expired. Send a new one." });
+    }
+    if (row.attempts >= MAX_ATTEMPTS) {
+      return json({ success: false, error: "Too many tries. Send a new code." });
+    }
+    const ok = row.code_hash === await sha256(`${user.id}:${email}:${code}`);
+    await admin.from("wallet_email_codes").update(
+      ok
+        ? { verified_at: new Date().toISOString(), expires_at: new Date().toISOString() }
+        : { attempts: row.attempts + 1 },
+    ).eq("user_id", user.id);
+    return json(ok ? { success: true } : { success: false, error: "Wrong code" });
+  }
+
+  return json({ success: false, error: "Unknown action" }, 400);
+});

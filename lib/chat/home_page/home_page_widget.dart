@@ -534,7 +534,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                 Colors
                                                                     .transparent,
                                                             onTap: () async {
-                                                              context.pushNamed(
+                                                              await context.pushNamed(
                                                                 AllNotificationsWidget
                                                                     .routeName,
                                                                 extra: <String,
@@ -552,18 +552,25 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                   ),
                                                                 },
                                                               );
+                                                              custom_widgets
+                                                                  .NotificationBell
+                                                                  .refreshAll();
                                                             },
-                                                            child: FaIcon(
-                                                              FaIconData(const IconData(
-                                                                  /* bell */ 0xf0f3,
-                                                                  fontFamily:
-                                                                      'FontAwesomeRegular',
-                                                                  fontPackage:
-                                                                      'font_awesome_flutter')),
-                                                              color: FlutterFlowTheme
-                                                                      .of(context)
-                                                                  .secondaryText,
-                                                              size: 24.0,
+                                                            // Red count of unread notifications.
+                                                            child: custom_widgets
+                                                                .NotificationBell(
+                                                              child: FaIcon(
+                                                                FaIconData(const IconData(
+                                                                    /* bell */ 0xf0f3,
+                                                                    fontFamily:
+                                                                        'FontAwesomeRegular',
+                                                                    fontPackage:
+                                                                        'font_awesome_flutter')),
+                                                                color: FlutterFlowTheme
+                                                                        .of(context)
+                                                                    .secondaryText,
+                                                                size: 24.0,
+                                                              ),
                                                             ),
                                                           ),
                                                           // Profile (no longer

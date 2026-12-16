@@ -802,28 +802,16 @@ class WalletHelpView extends StatelessWidget {
         Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
     final rows = <(IconData, String, String, VoidCallback)>[
       (
-        Icons.account_balance_wallet_outlined,
-        'Deposits and payments',
-        'Problems with a top up or payment',
-        () => open(const ContactSupportPage())
-      ),
-      (
-        Icons.swap_horiz_rounded,
-        'Transfers',
-        'Money sent or received',
-        () => open(const ContactSupportPage())
-      ),
-      (
         Icons.support_agent_rounded,
         'Chat with support',
-        'Send us a message, we reply in the app',
-        () => open(const ContactSupportPage())
+        'Chat with our assistant or a support agent',
+        () => open(const ContactSupportPage(wallet: true))
       ),
       (
         Icons.bug_report_outlined,
-        'Report a problem',
-        'Something is not working',
-        () => open(const ReportProblemPage())
+        'Report a wallet problem',
+        'Something in the wallet is not working',
+        () => open(const ReportProblemPage(wallet: true))
       ),
       (
         Icons.help_outline_rounded,

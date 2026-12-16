@@ -537,7 +537,10 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
     final positive = type == 'send_money_in' ||
         type == 'giftcard_received' ||
         type == 'topup';
-    final isTransfer = type == 'send_money_out' || type == 'send_money_in';
+    // SchatzPay payments and refunds show the business, not a person.
+    final spMerchant = '${_meta['schatzpay'] != null ? (_meta['merchant'] ?? '') : ''}'.trim();
+    final isTransfer =
+        (type == 'send_money_out' || type == 'send_money_in') && spMerchant.isEmpty;
     final amountStyle =
         TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: _ink);
     final ok = status == 'completed' || status == 'success';
@@ -625,7 +628,9 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
                   const SizedBox(height: 14),
                   Divider(height: 1, color: AppPalette.c(0xFFE5E7EB)),
                   const SizedBox(height: 6),
-                  if (isTransfer) ...[
+                  if (spMerchant.isNotEmpty)
+                    _row('Merchant', spMerchant, bold: true)
+                  else if (isTransfer) ...[
                     _partyRow('Sender', _senderName, _senderAccount,
                         extra: _senderUsername),
                     _partyRow('Recipient', _recipientName, _recipientHandle),

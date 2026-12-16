@@ -163,3 +163,5 @@ export '/custom_code/widgets/ai_companion.dart' show AiCompanion, AiCompanionInt
 export '/custom_code/widgets/merchant_wallet.dart' show WalletProfileExtras, WalletSwitchAccountButton, ProfilePlansRow, PlansPage, MerchantWalletPage;
 export '/custom_code/widgets/merchant_support.dart'
     show MerchantSupportSearchPage, MerchantSupportPage, openMerchantSupport, prefetchMerchantSupport, supportListRows, SupportMerchantLogo, deleteSupportThread;
+export '/custom_code/widgets/app_support_chat.dart' show AppSupportChatPage;
+export '/custom_code/widgets/notification_bell.dart' show NotificationBell;

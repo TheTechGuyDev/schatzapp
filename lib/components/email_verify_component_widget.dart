@@ -164,9 +164,16 @@ class _EmailVerifyComponentWidgetState
           children: [
             Padding(
               padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 10.0),
-              child: Text(
+              // Tap "You can resend the code now" to send a new code.
+              child: InkWell(
+                onTap: _model.secondsLeft > 0 || _resending
+                    ? null
+                    : () async => _resendEmailCode(),
+                child: Text(
                 valueOrDefault<String>(
-                  _model.secondsLeft > 0
+                  _resending
+                      ? 'Sending a new code…'
+                      : _model.secondsLeft > 0
                       ? 'Resend code in ${functions.formatCountdown(_model.secondsLeft)}'
                       : 'You can resend the code now',
                   'Resend code in 00:45',
@@ -182,7 +189,11 @@ class _EmailVerifyComponentWidgetState
                       fontWeight: FontWeight.bold,
                       fontStyle:
                           FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                      decoration: _model.secondsLeft > 0
+                          ? TextDecoration.none
+                          : TextDecoration.underline,
                     ),
+              ),
               ),
             ),
           ].divide(SizedBox(width: 15.0)),

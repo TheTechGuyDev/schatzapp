@@ -385,6 +385,17 @@ class _UsernameChangingPageWidgetState
                                 say('Enter a username');
                                 return;
                               }
+                              // Words that are not allowed in usernames
+                              // (the server checks this too).
+                              final low = name.toLowerCase();
+                              if (RegExp(
+                                          r'(admin|support|company|business|schatz|info|charity|government|police|soldier|money|fuck|sexy|death|knife|robbery)')
+                                      .hasMatch(low) ||
+                                  RegExp(r'(^|[^a-z])(ngo|gun|sex|kill|die|gay)([^a-z]|$)')
+                                      .hasMatch(low)) {
+                                say('This username is not allowed. Please choose another one.');
+                                return;
+                              }
                               // Same name (any letter case) already used by
                               // someone else?
                               try {
@@ -417,7 +428,9 @@ class _UsernameChangingPageWidgetState
                               } on PostgrestException catch (e) {
                                 say(e.code == '23505'
                                     ? 'Username already taken'
-                                    : 'Could not save username. Try again.');
+                                    : e.message.contains('not allowed')
+                                        ? 'This username is not allowed. Please choose another one.'
+                                        : 'Could not save username. Try again.');
                                 return;
                               } catch (_) {
                                 say('Could not save username. Try again.');

@@ -18,8 +18,10 @@ Future<bool> checkWalletOtp(
   String code,
 ) async {
   try {
+    // Email codes are sent by SchatzApp's own email service; SMS codes
+    // still use wallet-otp.
     final response = await SupaFlow.client.functions.invoke(
-      'wallet-otp',
+      channel == 'email' ? 'wallet-email-otp' : 'wallet-otp',
       method: HttpMethod.post,
       body: {
         'action': 'check',
