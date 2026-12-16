@@ -179,6 +179,7 @@ function cleanCurrency(c: unknown): string {
 async function createPricedPayment(merchantId: string, amount: number, currency: string, rest: {
   reference: string; description: string | null; callback_url: string | null;
   customer_email: string | null; metadata: Record<string, unknown>; source?: "link" | "api";
+  spReference?: string;
 }) {
   if (!Number.isFinite(amount) || amount <= 0) throw new Fail("Enter an amount");
   const [perNgn, sfzRate] = await Promise.all([ngnPer(currency), sfzPerNgn()]);
@@ -194,8 +195,11 @@ async function createPricedPayment(merchantId: string, amount: number, currency:
     p_metadata: rest.metadata,
   });
   const source = rest.source ?? "api";
-  await admin.from("sp_payments").update({ currency, amount, source }).eq("id", p.id);
-  return { ...p, currency, amount, source };
+  const extra: Record<string, unknown> = { currency, amount, source };
+  if (rest.spReference) extra.sp_reference = rest.spReference;
+  const { data: saved } = await admin.from("sp_payments").update(extra).eq("id", p.id)
+    .select("sp_reference").single();
+  return { ...p, ...extra, sp_reference: saved?.sp_reference ?? rest.spReference ?? p.sp_reference };
 }
 
 async function userFromSession(req: Request): Promise<string> {
@@ -257,6 +261,7 @@ function redirectUrl(p: any): string | null {
   try {
     const u = new URL(p.callback_url);
     u.searchParams.set("reference", p.reference);
+    if (p.sp_reference) u.searchParams.set("schatzpay_reference", p.sp_reference);
     u.searchParams.set("status", p.status);
     return u.toString();
   } catch (_) {
@@ -272,7 +277,9 @@ function hiddenField(m: any, f: string): boolean {
 function publicPayment(p: any, m: any) {
   return {
     code: p.code,
-    reference: p.reference,
+    // One SchatzPay reference, the same one the payer sees in SchatzApp.
+    reference: p.sp_reference ?? p.reference,
+    order_reference: p.source === "api" && p.reference !== p.sp_reference ? p.reference : null,
     amount: Number(p.amount ?? p.amount_ngn),
     currency: p.currency ?? "NGN",
     amount_ngn: Number(p.amount_ngn),
@@ -293,6 +300,7 @@ function publicPayment(p: any, m: any) {
 function apiPayment(p: any) {
   return {
     reference: p.reference,
+    schatzpay_reference: p.sp_reference,
     code: p.code,
     status: p.status,
     amount: Number(p.amount ?? p.amount_ngn),
@@ -509,14 +517,23 @@ async function apiInitialize(req: Request, b: any) {
   return {
     status: true,
     message: "Payment created",
-    data: { checkout_url: `${CHECKOUT_URL}?p=${p.code}`, code: p.code, reference: p.reference, amount, currency },
+    data: {
+      checkout_url: `${CHECKOUT_URL}?p=${p.code}`, code: p.code, reference: p.reference,
+      schatzpay_reference: p.sp_reference, amount, currency,
+    },
   };
 }
 
 async function apiVerify(req: Request, reference: string) {
   const merchantId = await merchantFromSecret(req);
-  const { data: p } = await admin.from("sp_payments").select("*")
-    .eq("merchant_id", merchantId).eq("reference", decodeURIComponent(reference)).maybeSingle();
+  // Works with the merchant's own reference or the SchatzPay reference (SPY-...).
+  const ref = decodeURIComponent(reference);
+  let { data: p } = await admin.from("sp_payments").select("*")
+    .eq("merchant_id", merchantId).eq("reference", ref).maybeSingle();
+  if (!p) {
+    ({ data: p } = await admin.from("sp_payments").select("*")
+      .eq("merchant_id", merchantId).eq("sp_reference", ref).maybeSingle());
+  }
   if (!p) throw new Fail("Payment not found", 404);
   return { status: true, data: apiPayment(p) };
 }
@@ -565,17 +582,22 @@ async function dashCreateLink(req: Request, b: any) {
   const amount = Number(b.amount);
   if (!Number.isFinite(amount)) throw new Fail("Enter an amount");
   const currency = cleanCurrency(b.currency);
-  const reference = String(b.reference ?? "").trim() ||
-    `LINK-${Date.now().toString(36).toUpperCase()}${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
+  // A link's reference is its SchatzPay reference, so it is the same everywhere.
+  const spReference = "SPY-" + crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase();
+  const reference = String(b.reference ?? "").trim() || spReference;
   const p = await createPricedPayment(merchantId, amount, currency, {
     reference,
+    spReference,
     description: b.description ? String(b.description).slice(0, 140) : null,
     callback_url: null,
     customer_email: null,
     metadata: { created_from: "dashboard", created_by: userId },
     source: "link",
   });
-  return { success: true, checkout_url: `${CHECKOUT_URL}?p=${p.code}`, reference: p.reference, code: p.code };
+  return {
+    success: true, checkout_url: `${CHECKOUT_URL}?p=${p.code}`, reference: p.sp_reference,
+    order_reference: p.reference, code: p.code,
+  };
 }
 
 async function dashTestWebhook(req: Request, b: any) {
