@@ -161,6 +161,7 @@ class _StorySettingsPageState extends State<StorySettingsPage> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16.0, 0, 16.0, 8.0),
                     child: TextField(
+  textCapitalization: TextCapitalization.sentences,
                       onChanged: (v) => setSheetState(() => query = v),
                       decoration: InputDecoration(
                         hintText: tr('Search contacts'),

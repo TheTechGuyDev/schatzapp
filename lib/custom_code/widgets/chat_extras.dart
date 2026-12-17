@@ -413,6 +413,7 @@ class _ContactPickerSheetState extends State<_ContactPickerSheet> {
                   color: _cxInk, fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 12),
           TextField(
+  textCapitalization: TextCapitalization.sentences,
             controller: _search,
             decoration: InputDecoration(
               hintText: tr('Search name or number'),
@@ -583,6 +584,7 @@ class _ScheduleMessageSheetState extends State<_ScheduleMessageSheet> {
                     color: _cxInk, fontSize: 19, fontWeight: FontWeight.w700)),
             const SizedBox(height: 14),
             TextField(
+  textCapitalization: TextCapitalization.sentences,
               controller: _text,
               minLines: 2,
               maxLines: 5,

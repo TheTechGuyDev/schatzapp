@@ -260,6 +260,7 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
                         borderRadius: BorderRadius.circular(24),
                       ),
                       child: TextField(
+  textCapitalization: TextCapitalization.sentences,
                         onChanged: (value) =>
                             setModalState(() => searchQuery = value),
                         style: TextStyle(color: AppPalette.ink),
@@ -530,6 +531,7 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     TextField(
+  textCapitalization: TextCapitalization.sentences,
                                 controller: _textController,
                                 maxLines: null,
                                 textAlign: TextAlign.center,

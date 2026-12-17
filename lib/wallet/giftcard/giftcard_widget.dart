@@ -244,6 +244,7 @@ class _GiftcardWidgetState extends State<GiftcardWidget> {
                               child: Container(
                                 width: 200.0,
                                 child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                   controller: _model.textController,
                                   focusNode: _model.textFieldFocusNode,
                                   onChanged: (_) => EasyDebounce.debounce(

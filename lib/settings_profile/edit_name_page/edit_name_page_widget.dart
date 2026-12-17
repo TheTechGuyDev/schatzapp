@@ -256,6 +256,7 @@ class _EditNamePageWidgetState extends State<EditNamePageWidget> {
                                       child: Container(
                                         width: double.infinity,
                                         child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                           controller: _model.textController1 ??=
                                               TextEditingController(
                                             text: editNamePageProfilesRow
@@ -504,6 +505,7 @@ class _EditNamePageWidgetState extends State<EditNamePageWidget> {
                                       child: Container(
                                         width: double.infinity,
                                         child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                           controller: _model
                                                   .newNameTextFieldTextController ??=
                                               TextEditingController(
@@ -673,7 +675,7 @@ class _EditNamePageWidgetState extends State<EditNamePageWidget> {
                                               ),
                                           maxLines: null,
                                           minLines: 1,
-                                          maxLength: 50,
+                                          maxLength: 25,
                                           maxLengthEnforcement:
                                               MaxLengthEnforcement.enforced,
                                           buildCounter: (context,

@@ -782,6 +782,7 @@ class _FriendPickerSheetState extends State<_FriendPickerSheet> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             child: TextField(
+  textCapitalization: TextCapitalization.sentences,
               onChanged: (v) => setState(() => _q = v),
               decoration: InputDecoration(
                 hintText: tr('Search friends'),

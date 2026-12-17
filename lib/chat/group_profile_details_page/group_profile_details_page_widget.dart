@@ -231,7 +231,139 @@ class _GroupProfileDetailsPageWidgetState
                                       ),
                                     ),
                                   ),
-                                  Container(
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      if (groupProfileDetailsPageConversationsRow
+                                              ?.isPrivateGroup ==
+                                          true) ...[
+                                        if (_model.isAdmin == true)
+                                          Container(
+                                          width: 40.0,
+                                          height: 40.0,
+                                          decoration: BoxDecoration(
+                                            color: AppPalette.c(0xFFE4DAEF),
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: Tooltip(
+                                            message: 'Add members',
+                                            child: InkWell(
+                                              customBorder: const CircleBorder(),
+                                              onTap: () async {
+                                                      await showModalBottomSheet(
+                                                        isScrollControlled:
+                                                            true,
+                                                        backgroundColor:
+                                                            Colors.transparent,
+                                                        enableDrag: false,
+                                                        context: context,
+                                                        builder: (context) {
+                                                          return GestureDetector(
+                                                            onTap: () {
+                                                              FocusScope.of(
+                                                                      context)
+                                                                  .unfocus();
+                                                              FocusManager
+                                                                  .instance
+                                                                  .primaryFocus
+                                                                  ?.unfocus();
+                                                            },
+                                                            child: Padding(
+                                                              padding: MediaQuery
+                                                                  .viewInsetsOf(
+                                                                      context),
+                                                              child:
+                                                                  AddMembersToGroupWidget(
+                                                                groupConversationId:
+                                                                    widget
+                                                                        .groupConversationId,
+                                                              ),
+                                                            ),
+                                                          );
+                                                        },
+                                                      ).then((value) =>
+                                                          safeSetState(() {}));
+                                                    },
+                                              child: Icon(
+                                                Icons.person_add_alt_outlined,
+                                                color: FlutterFlowTheme.of(context)
+                                                    .primary,
+                                                size: 24.0,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        Container(
+                                          width: 40.0,
+                                          height: 40.0,
+                                          decoration: BoxDecoration(
+                                            color: AppPalette.c(0xFFE4DAEF),
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: Tooltip(
+                                            message: 'Search chat',
+                                            child: InkWell(
+                                              customBorder: const CircleBorder(),
+                                              onTap: () async {
+                                                  context.pushNamed(
+                                                    GroupChatpageWidget
+                                                        .routeName,
+                                                    queryParameters: {
+                                                      'groupConversationId':
+                                                          serializeParam(
+                                                        widget
+                                                            .groupConversationId,
+                                                        ParamType.String,
+                                                      ),
+                                                      'groupNameParam':
+                                                          serializeParam(
+                                                        groupProfileDetailsPageConversationsRow
+                                                            ?.name,
+                                                        ParamType.String,
+                                                      ),
+                                                      'groupAvatarParam':
+                                                          serializeParam(
+                                                        groupProfileDetailsPageConversationsRow
+                                                            ?.avatarUrl,
+                                                        ParamType.String,
+                                                      ),
+                                                      'displayName':
+                                                          serializeParam(
+                                                        groupProfileDetailsPageConversationsRow
+                                                            ?.name,
+                                                        ParamType.String,
+                                                      ),
+                                                      'conversationId':
+                                                          serializeParam(
+                                                        widget
+                                                            .groupConversationId,
+                                                        ParamType.String,
+                                                      ),
+                                                      'displayAvatar':
+                                                          serializeParam(
+                                                        groupProfileDetailsPageConversationsRow
+                                                            ?.avatarUrl,
+                                                        ParamType.String,
+                                                      ),
+                                                      'startSearch':
+                                                          serializeParam(
+                                                        true,
+                                                        ParamType.bool,
+                                                      ),
+                                                    }.withoutNulls,
+                                                  );
+                                                },
+                                              child: Icon(
+                                                Icons.search,
+                                                color: FlutterFlowTheme.of(context)
+                                                    .primary,
+                                                size: 24.0,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                      Container(
                                     width: 40.0,
                                     height: 40.0,
                                     decoration: BoxDecoration(
@@ -260,6 +392,8 @@ class _GroupProfileDetailsPageWidgetState
                                         ),
                                       ),
                                     ),
+                                  ),
+                                    ].divide(SizedBox(width: 10.0)),
                                   ),
                                 ],
                               ),
@@ -652,7 +786,11 @@ class _GroupProfileDetailsPageWidgetState
                                           ),
                                         ),
                                       ),
-                                      Padding(
+                                      // Private groups: Add Members and Search are in the top bar.
+                                      if (groupProfileDetailsPageConversationsRow
+                                              ?.isPrivateGroup !=
+                                          true)
+                                        Padding(
                                         padding: EdgeInsetsDirectional.fromSTEB(
                                             0.0, 30.0, 0.0, 0.0),
                                         child: Container(

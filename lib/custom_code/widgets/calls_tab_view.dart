@@ -629,6 +629,7 @@ class _CallsTabViewState extends State<CallsTabView> {
           ),
           Expanded(
             child: TextField(
+  textCapitalization: TextCapitalization.sentences,
               controller: _search,
               focusNode: _searchFocus,
               onChanged: (v) => setState(() => _query = v),

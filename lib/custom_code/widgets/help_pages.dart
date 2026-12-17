@@ -90,9 +90,12 @@ Future<void> _submit({
 // ------------------------------------------------------------------- FAQs
 
 class FaqsPage extends StatefulWidget {
-  const FaqsPage({super.key, this.width, this.height});
+  const FaqsPage({super.key, this.width, this.height, this.wallet = false});
   final double? width;
   final double? height;
+
+  /// From the wallet: questions about SchatzWallet only.
+  final bool wallet;
 
   @override
   State<FaqsPage> createState() => _FaqsPageState();
@@ -100,6 +103,64 @@ class FaqsPage extends StatefulWidget {
 
 class _FaqsPageState extends State<FaqsPage> {
   String _q = '';
+
+  // SchatzWallet questions (wallet Help & Support).
+  static const _walletFaqs = <List<String>>[
+    [
+      'What is SchatzWallet?',
+      'SchatzWallet is the wallet inside SchatzApp. Its balance is in Schatz (SFZ). You can send and receive money, top up, buy gift cards, airtime and data, and pay businesses that use SchatzPay.'
+    ],
+    [
+      'How do I create my wallet?',
+      'Open the Wallets tab and tap Get Started. Confirm your email with the 6-digit code we send you, then your phone number, and set your wallet PIN.'
+    ],
+    [
+      'Why do I need to verify my identity?',
+      'Identity verification (KYC) keeps every wallet safe and is required before you can send or receive money. You can see your status in Wallet > Profile > KYC Status. Your documents are only used for verification.'
+    ],
+    [
+      'How do I top up my wallet?',
+      'Tap Top Up on your wallet. When a payment needs to be confirmed, the top-up shows as pending in your history and your wallet is credited as soon as it is confirmed.'
+    ],
+    [
+      'How do I send money?',
+      'Tap Send and enter the person\'s SchatzApp username or SFZ account number, then the amount, and confirm with your wallet PIN.'
+    ],
+    [
+      'How do I receive money?',
+      'Tap Receive to see your SFZ account number and share it, or your username, with the sender. Money sent to you shows in your balance and history right away.'
+    ],
+    [
+      'How do I pay a business with SchatzPay?',
+      'When you pay on a website that uses SchatzPay, you approve the payment in SchatzApp with your wallet PIN. The receipt shows the business and a reference that matches the business\'s own records.'
+    ],
+    [
+      'Where can I find a receipt?',
+      'Open the transaction in your wallet history to see the full details and reference. Tap Download to save it or Send Receipt to share it.'
+    ],
+    [
+      'What are my wallet limits?',
+      'Go to Wallet > Profile > Account Limits to see how much you can send and receive. Limits can change once your identity is verified.'
+    ],
+    [
+      'I forgot my wallet PIN. What can I do?',
+      'On the wallet PIN screen, tap Forgot PIN? and follow the steps. Never share your PIN with anyone, not even someone who says they are from SchatzApp.'
+    ],
+    [
+      'Can I use gift cards, airtime and data?',
+      'Yes. Buy Schatz gift cards and send them to anyone, or buy airtime and data for any supported number, straight from your wallet balance.'
+    ],
+    [
+      'I have a business. Can I have a business wallet?',
+      'Yes. With a SchatzPay merchant account, tap the switch icon on your wallet profile to move between your personal wallet and your verified businesses.'
+    ],
+    [
+      'Something went wrong with a payment. What should I do?',
+      'Go to Wallet > Help & Support and tap Chat with support. Our assistant answers first, and a support agent joins when needed. Keep the transaction reference ready.'
+    ],
+  ];
+
+  List<List<String>> get _all => widget.wallet ? _walletFaqs : _faqs;
 
   static const _faqs = <List<String>>[
     [
@@ -152,18 +213,19 @@ class _FaqsPageState extends State<FaqsPage> {
   Widget build(BuildContext context) {
     final q = _q.trim().toLowerCase();
     final list = q.isEmpty
-        ? _faqs
-        : _faqs
+        ? _all
+        : _all
             .where((f) =>
                 f[0].toLowerCase().contains(q) ||
                 f[1].toLowerCase().contains(q))
             .toList();
     return SchatzSimplePage(
-      title: 'FAQs',
+      title: widget.wallet ? 'SchatzWallet FAQs' : 'FAQs',
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         children: [
           TextField(
+  textCapitalization: TextCapitalization.sentences,
             onChanged: (v) => setState(() => _q = v),
             decoration: _boxField('Search questions').copyWith(
               prefixIcon: Icon(Icons.search, color: _hSoft),
@@ -353,6 +415,7 @@ class _ReportProblemPageState extends State<ReportProblemPage> {
           ),
           const SizedBox(height: 20),
           TextField(
+  textCapitalization: TextCapitalization.sentences,
             controller: _message,
             minLines: 6,
             maxLines: 10,

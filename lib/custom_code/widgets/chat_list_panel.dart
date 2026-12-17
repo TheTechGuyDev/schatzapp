@@ -238,6 +238,9 @@ class _ChatListPanelState extends State<ChatListPanel> {
         .map((r) => r['conversation_id'] as String)
         .toList();
     if (unreadIds.isEmpty) return;
+    for (final id in unreadIds.where((x) => x.startsWith('ai-companion:'))) {
+      await markAiCompanionRead(id.substring('ai-companion:'.length));
+    }
     await SupaFlow.client
         .from('conversation_participants')
         .update({'last_read_at': DateTime.now().toUtc().toIso8601String()})

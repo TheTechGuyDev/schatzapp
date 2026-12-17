@@ -162,6 +162,7 @@ class _WebChatImageSendSheetState extends State<WebChatImageSendSheet> {
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: TextField(
+  textCapitalization: TextCapitalization.sentences,
                           controller: _captionController,
                           decoration: InputDecoration(
                             hintText: tr('Add a caption...'),

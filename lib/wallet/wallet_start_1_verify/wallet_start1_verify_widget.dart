@@ -251,6 +251,7 @@ class _WalletStart1VerifyWidgetState extends State<WalletStart1VerifyWidget> {
                                       child: Container(
                                         width: double.infinity,
                                         child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                           controller: _model.textController1,
                                           focusNode: _model.textFieldFocusNode1,
                                           autofocus: false,
@@ -442,6 +443,7 @@ class _WalletStart1VerifyWidgetState extends State<WalletStart1VerifyWidget> {
                                     ),
                                     Expanded(
                                       child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                         controller: _model.textController2,
                                         focusNode: _model.textFieldFocusNode2,
                                         autofocus: false,
@@ -623,6 +625,7 @@ class _WalletStart1VerifyWidgetState extends State<WalletStart1VerifyWidget> {
                                     ),
                                     Expanded(
                                       child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                         controller: _model.textController3,
                                         focusNode: _model.textFieldFocusNode3,
                                         autofocus: false,

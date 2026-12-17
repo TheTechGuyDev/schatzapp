@@ -206,6 +206,7 @@ class _EditImagePageState extends State<EditImagePage> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(tr('Add text'), style: TextStyle(color: Colors.white)),
         content: TextField(
+  textCapitalization: TextCapitalization.sentences,
           controller: controller,
           autofocus: true,
           style: const TextStyle(color: Colors.white),
@@ -790,6 +791,7 @@ class _EditImagePageState extends State<EditImagePage> {
                                                 ),
                                                 Expanded(
                                                   child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                                     controller:
                                                         _captionController,
                                                     autofocus: false,

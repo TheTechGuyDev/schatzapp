@@ -163,6 +163,7 @@ class _HideFromPickerState extends State<HideFromPicker> {
                   borderRadius: BorderRadius.circular(24),
                 ),
                 child: TextField(
+  textCapitalization: TextCapitalization.sentences,
                   onChanged: (value) => setState(() => _searchQuery = value),
                   decoration: InputDecoration(
                     hintText: tr('Search contacts...'),

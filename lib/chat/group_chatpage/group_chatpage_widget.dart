@@ -1079,6 +1079,7 @@ class _GroupChatpageWidgetState extends State<GroupChatpageWidget> {
                                                                         .infinity,
                                                                     child:
                                                                         TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                                                       controller:
                                                                           _model
                                                                               .textFieldMessageMoodTextController,

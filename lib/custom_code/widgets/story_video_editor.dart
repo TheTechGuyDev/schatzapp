@@ -185,6 +185,7 @@ class _StoryVideoEditorState extends State<StoryVideoEditor> {
       builder: (ctx) => AlertDialog(
         title: Text(tr('Add text')),
         content: TextField(
+  textCapitalization: TextCapitalization.sentences,
           controller: ctrl,
           autofocus: true,
           maxLength: 80,

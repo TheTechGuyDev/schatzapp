@@ -315,6 +315,7 @@ class _AddPeopleSheetState extends State<_AddPeopleSheet> {
               )
             else ...[
               TextField(
+  textCapitalization: TextCapitalization.sentences,
                 controller: _search,
                 onChanged: (v) => setState(() => _query = v),
                 style: TextStyle(color: _ink),

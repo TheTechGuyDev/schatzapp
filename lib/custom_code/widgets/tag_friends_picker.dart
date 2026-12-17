@@ -147,6 +147,7 @@ class _TagFriendsPickerState extends State<TagFriendsPicker> {
                   borderRadius: BorderRadius.circular(24),
                 ),
                 child: TextField(
+  textCapitalization: TextCapitalization.sentences,
                   onChanged: (value) => setState(() => _searchQuery = value),
                   decoration: InputDecoration(
                     hintText: tr('Search contacts...'),

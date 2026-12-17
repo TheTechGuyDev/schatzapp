@@ -308,6 +308,7 @@ class _StoryShareSheetState extends State<_StoryShareSheet> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                 child: TextField(
+  textCapitalization: TextCapitalization.sentences,
                   onChanged: (v) => setState(() => _q = v),
                   decoration: InputDecoration(
                     hintText: tr('Search chats'),

@@ -291,6 +291,7 @@ class _AddbynumberWidgetState extends State<AddbynumberWidget> {
                               child: Container(
                                 width: 200.0,
                                 child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                   controller: _model.textController1,
                                   focusNode: _model.textFieldFocusNode1,
                                   autofocus: false,

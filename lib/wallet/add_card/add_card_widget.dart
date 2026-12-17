@@ -322,6 +322,7 @@ class _AddCardWidgetState extends State<AddCardWidget> {
                                           child: Container(
                                             width: double.infinity,
                                             child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                               controller: _model
                                                   .cardNumberTextFieldTextController,
                                               focusNode: _model
@@ -541,6 +542,7 @@ class _AddCardWidgetState extends State<AddCardWidget> {
                                               child: Container(
                                                 width: double.infinity,
                                                 child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                                   controller: _model
                                                       .expDateextFieldTextController,
                                                   focusNode: _model
@@ -765,6 +767,7 @@ class _AddCardWidgetState extends State<AddCardWidget> {
                                               child: Container(
                                                 width: double.infinity,
                                                 child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                                   controller: _model
                                                       .cvvTextFieldTextController,
                                                   focusNode: _model
@@ -1033,6 +1036,7 @@ class _AddCardWidgetState extends State<AddCardWidget> {
                                           child: Container(
                                             width: double.infinity,
                                             child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                               controller: _model
                                                   .firstNameTextFieldTextController,
                                               focusNode: _model
@@ -1242,6 +1246,7 @@ class _AddCardWidgetState extends State<AddCardWidget> {
                                           child: Container(
                                             width: double.infinity,
                                             child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                               controller: _model
                                                   .lastNameTextFieldTextController,
                                               focusNode: _model
@@ -1526,6 +1531,7 @@ class _AddCardWidgetState extends State<AddCardWidget> {
                                                     child: Container(
                                                       width: double.infinity,
                                                       child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                                         controller: _model
                                                             .addressTextFieldTextController,
                                                         focusNode: _model
@@ -1793,6 +1799,7 @@ class _AddCardWidgetState extends State<AddCardWidget> {
                                                     child: Container(
                                                       width: double.infinity,
                                                       child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                                         controller: _model
                                                             .cityTextFieldTextController,
                                                         focusNode: _model
@@ -2060,6 +2067,7 @@ class _AddCardWidgetState extends State<AddCardWidget> {
                                                     child: Container(
                                                       width: double.infinity,
                                                       child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                                         controller: _model
                                                             .stateTextFieldTextController,
                                                         focusNode: _model

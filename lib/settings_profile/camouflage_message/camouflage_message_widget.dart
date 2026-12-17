@@ -223,6 +223,7 @@ class _CamouflageMessageWidgetState extends State<CamouflageMessageWidget> {
                             child: Container(
                               width: double.infinity,
                               child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                 controller: _model.textController1 ??=
                                     TextEditingController(
                                   text: valueOrDefault<String>(
@@ -405,6 +406,7 @@ class _CamouflageMessageWidgetState extends State<CamouflageMessageWidget> {
                             child: Container(
                               width: double.infinity,
                               child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                 controller: _model.textController2 ??=
                                     TextEditingController(
                                   text: valueOrDefault<String>(
@@ -587,6 +589,7 @@ class _CamouflageMessageWidgetState extends State<CamouflageMessageWidget> {
                             child: Container(
                               width: double.infinity,
                               child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                 controller: _model.textController3 ??=
                                     TextEditingController(
                                   text: valueOrDefault<String>(

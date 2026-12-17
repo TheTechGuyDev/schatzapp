@@ -816,8 +816,8 @@ class WalletHelpView extends StatelessWidget {
       (
         Icons.help_outline_rounded,
         'Frequently asked questions',
-        'Quick answers',
-        () => open(const FaqsPage())
+        'Quick answers about SchatzWallet',
+        () => open(const FaqsPage(wallet: true))
       ),
       (
         Icons.description_outlined,

@@ -146,6 +146,14 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                                 duration: Duration(milliseconds: 4000),
                               ),
                             );
+                          } else if (_model.textController1.text.trim().length >
+                              custom_widgets.kGroupNameMax) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                    'Group name can be up to ${custom_widgets.kGroupNameMax} characters'),
+                              ),
+                            );
                           } else {
                             _model.isCreatingGroup = true;
                             safeSetState(() {});
@@ -478,13 +486,22 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                           child: Container(
                             width: 200.0,
                             child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                               controller: _model.textController1,
                               focusNode: _model.textFieldFocusNode1,
                               autofocus: false,
                               enabled: true,
                               obscureText: false,
+                              onChanged: (_) => safeSetState(() {}),
                               decoration: InputDecoration(
                                 isDense: true,
+                                // Group names: up to 57 characters.
+                                errorText: _model.textController1.text
+                                            .trim()
+                                            .length >
+                                        custom_widgets.kGroupNameMax
+                                    ? 'Maximum is ${custom_widgets.kGroupNameMax} characters'
+                                    : null,
                                 labelStyle: FlutterFlowTheme.of(context)
                                     .labelMedium
                                     .override(
@@ -646,6 +663,7 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                             child: Container(
                               width: 200.0,
                               child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                 controller: _model.textController2,
                                 focusNode: _model.textFieldFocusNode2,
                                 onChanged: (_) => safeSetState(() {}),

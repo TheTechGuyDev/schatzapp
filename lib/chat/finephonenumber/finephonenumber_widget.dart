@@ -148,6 +148,7 @@ class _FinephonenumberWidgetState extends State<FinephonenumberWidget> {
                         child: Container(
                           width: 200.0,
                           child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                             controller: _model.textController,
                             focusNode: _model.textFieldFocusNode,
                             autofocus: false,

@@ -54,6 +54,14 @@ class _EditGroupSheetState extends State<EditGroupSheet> {
       _toast(tr('Enter a group name'));
       return;
     }
+    if (name.length > kGroupNameMax) {
+      _toast(tr('Group name can be up to $kGroupNameMax characters'));
+      return;
+    }
+    if (bio.length > kGroupBioMax) {
+      _toast(tr('Group bio can be up to $kGroupBioMax characters'));
+      return;
+    }
     setState(() => _saving = true);
     try {
       await SupaFlow.client.rpc('update_group_info', params: {
@@ -136,20 +144,23 @@ class _EditGroupSheetState extends State<EditGroupSheet> {
               _label('Group Name'),
               TextField(
                 controller: _nameCtrl,
-                maxLength: 80,
+                onChanged: (_) => setState(() {}),
                 textCapitalization: TextCapitalization.words,
-                decoration: _dec(tr('Group name'), Icons.groups_outlined)
-                    .copyWith(counterText: ''),
+                decoration: _dec(tr('Group name'), Icons.groups_outlined).copyWith(
+                  counterText: '',
+                  errorText: _nameCtrl.text.trim().length > kGroupNameMax
+                      ? tr('Maximum is $kGroupNameMax characters')
+                      : null,
+                ),
               ),
               _label('Group Bio'),
               TextField(
                 controller: _bioCtrl,
-                maxLength: 500,
+                maxLength: kGroupBioMax,
                 minLines: 1,
                 maxLines: 4,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: _dec(tr('Group bio'), Icons.info_outline)
-                    .copyWith(counterText: ''),
+                decoration: _dec(tr('Group bio'), Icons.info_outline),
               ),
               const SizedBox(height: 22),
               SizedBox(
@@ -184,3 +195,7 @@ class _EditGroupSheetState extends State<EditGroupSheet> {
     );
   }
 }
+
+/// Group name and bio limits (also checked on the server).
+const kGroupNameMax = 57;
+const kGroupBioMax = 80;

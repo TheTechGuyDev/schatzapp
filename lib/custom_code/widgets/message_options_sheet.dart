@@ -161,6 +161,7 @@ class _MessageOptionsSheetState extends State<MessageOptionsSheet> {
       builder: (dialogContext) => AlertDialog(
         title: Text(tr('Edit message')),
         content: TextField(
+  textCapitalization: TextCapitalization.sentences,
           controller: controller,
           autofocus: true,
           maxLines: null,

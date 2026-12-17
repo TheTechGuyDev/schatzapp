@@ -221,6 +221,7 @@ class _EditImageWidgetState extends State<EditImageWidget> {
                                       child: Container(
                                         width: double.infinity,
                                         child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                           controller: _model
                                               .textFieldMessageMoodTextController,
                                           focusNode: _model

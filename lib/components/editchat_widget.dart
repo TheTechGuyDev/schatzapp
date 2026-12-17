@@ -54,8 +54,9 @@ class _EditchatWidgetState extends State<EditchatWidget>
     });
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
-    custom_widgets.AiCompanion.companion().then((c) {
-      if (mounted && c == null) safeSetState(() => _showAiCompanion = true);
+    // Only for users with an active AI Companion plan.
+    custom_widgets.planUntil('ai_companion').then((until) {
+      if (mounted && until != null) safeSetState(() => _showAiCompanion = true);
     });
   }
 

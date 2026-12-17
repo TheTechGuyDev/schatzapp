@@ -187,6 +187,7 @@ class _BioChangingPageWidgetState extends State<BioChangingPageWidget> {
                                       child: Container(
                                         width: double.infinity,
                                         child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                           controller: _model.textController ??=
                                               TextEditingController(
                                             text: valueOrDefault<String>(

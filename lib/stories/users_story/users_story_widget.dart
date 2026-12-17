@@ -665,6 +665,7 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                                                 double.infinity,
                                                             child:
                                                                 TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                                               controller: _model
                                                                   .textController,
                                                               focusNode: _model

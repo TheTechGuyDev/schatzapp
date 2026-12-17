@@ -687,6 +687,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                           200.0,
                                                                       child:
                                                                           TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                                                         controller:
                                                                             _model.textForSearchTextController,
                                                                         focusNode:
@@ -3993,9 +3994,16 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                         ),
                                                                       ),
                                                                     ),
+                                                                  // Welcome panel: on phones it gives way to the
+                                                                  // sign-up steps instead of sharing the screen.
                                                                   if (_model.walletChecked &&
                                                                       _model.hasWallet ==
-                                                                          false)
+                                                                          false &&
+                                                                      (_model.walletAuthStep ==
+                                                                              'onboarding' ||
+                                                                          MediaQuery.sizeOf(context)
+                                                                                  .width >=
+                                                                              900))
                                                                     Expanded(
                                                                       child:
                                                                           Column(

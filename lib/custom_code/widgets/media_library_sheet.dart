@@ -299,6 +299,7 @@ class _MediaLibrarySheetState extends State<MediaLibrarySheet> {
                   const SizedBox(width: 10.0),
                   Expanded(
                     child: TextField(
+  textCapitalization: TextCapitalization.sentences,
                       controller: _captionController,
                       decoration: InputDecoration(
                         hintText: tr('Add a caption...'),

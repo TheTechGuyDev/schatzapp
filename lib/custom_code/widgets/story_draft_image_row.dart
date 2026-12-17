@@ -475,6 +475,7 @@ class _StoryDraftImageRowState extends State<StoryDraftImageRow> {
                       final initialText =
                           i < captions.length ? captions[i] : '';
                       return TextField(
+  textCapitalization: TextCapitalization.sentences,
                         controller: _controllerFor(i, initialText),
                         onChanged: (value) => _updateCaption(i, value),
                         maxLength: 300,

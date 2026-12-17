@@ -938,6 +938,7 @@ class _ScheduleSheetState extends State<_ScheduleSheet> {
                     fontSize: 21, fontWeight: FontWeight.w800, color: _kInk)),
             _label('Who to call'),
             TextField(
+  textCapitalization: TextCapitalization.sentences,
               controller: _search,
               decoration: InputDecoration(
                 hintText: tr('Search chats'),
@@ -1069,6 +1070,7 @@ class _ScheduleSheetState extends State<_ScheduleSheet> {
             ),
             _label('Title (optional)'),
             TextField(
+  textCapitalization: TextCapitalization.sentences,
               controller: _title,
               maxLength: 80,
               decoration: InputDecoration(

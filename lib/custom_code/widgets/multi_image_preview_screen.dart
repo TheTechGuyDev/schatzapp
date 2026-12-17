@@ -331,6 +331,7 @@ class _MultiImagePreviewScreenState extends State<MultiImagePreviewScreen> {
                       children: [
                         Expanded(
                           child: TextField(
+  textCapitalization: TextCapitalization.sentences,
                             controller: _captionController,
                             style: const TextStyle(color: Colors.white),
                             decoration: InputDecoration(

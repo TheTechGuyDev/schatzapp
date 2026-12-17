@@ -162,6 +162,7 @@ class _SignUpComponentWidgetState extends State<SignUpComponentWidget> {
                     child: Container(
                       width: 200.0,
                       child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                         controller: _model.enterFullNameTextFieldTextController,
                         focusNode: _model.enterFullNameTextFieldFocusNode,
                         autofocus: false,

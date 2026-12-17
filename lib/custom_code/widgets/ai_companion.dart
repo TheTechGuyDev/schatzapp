@@ -19,6 +19,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import '/auth/supabase_auth/auth_util.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '/wallet/wallet_p_i_n/wallet_p_i_n_widget.dart';
 
 // ===================================================================
@@ -372,9 +373,40 @@ class AiCompanion {
 
 /// The companion as a chat-list row (null when the user has none).
 /// Keys match chat_list_view so it can be sorted with other chats.
+/// When the AI Companion chat was last seen on this device. Replies that
+/// arrive after it show as unread in the chat list, like a normal chat.
+Future<void> markAiCompanionRead(String companionId) async {
+  try {
+    final p = await SharedPreferences.getInstance();
+    await p.setString('ai_read_$companionId', DateTime.now().toUtc().toIso8601String());
+  } catch (_) {}
+}
+
+Future<int> _aiUnread(String companionId) async {
+  try {
+    final p = await SharedPreferences.getInstance();
+    final seen = p.getString('ai_read_$companionId');
+    if (seen == null) {
+      await markAiCompanionRead(companionId);
+      return 0;
+    }
+    final r = await SupaFlow.client
+        .from('ai_companion_messages')
+        .select('id')
+        .eq('companion_id', companionId)
+        .neq('role', 'user')
+        .gt('created_at', seen)
+        .limit(99);
+    return (r as List).length;
+  } catch (_) {
+    return 0;
+  }
+}
+
 Future<Map<String, dynamic>?> aiCompanionListRow() async {
   final c = await AiCompanion.companion();
   if (c == null) return null;
+  final unread = await _aiUnread('${c['id']}');
   Map<String, dynamic>? last;
   try {
     final r = await SupaFlow.client
@@ -404,6 +436,7 @@ Future<Map<String, dynamic>?> aiCompanionListRow() async {
     'last_message_at': last?['created_at'] ?? c['created_at'],
     'is_pinned': c['pinned_at'] != null,
     'is_archived': c['archived'] == true,
+    'unread_count': unread,
   };
 }
 
@@ -1719,6 +1752,7 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
       _loading = false;
     }
     _load();
+    markAiCompanionRead(_id);
     AiCompanion.activeUntil().then((t) {
       if (mounted) setState(() {
         _until = t;
@@ -1729,6 +1763,8 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
 
   @override
   void dispose() {
+    // Replies that come after leaving show as unread in the chat list.
+    markAiCompanionRead(_id);
     _text.dispose();
     _scroll.dispose();
     super.dispose();
@@ -1966,6 +2002,7 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
               style: TextStyle(color: _soft, fontSize: 13)),
           const SizedBox(height: 8),
           TextField(
+  textCapitalization: TextCapitalization.sentences,
           controller: ctl,
           autofocus: true,
           maxLength: 30,
@@ -2569,6 +2606,7 @@ class _AiCompanionProfilePageState extends State<AiCompanionProfilePage> {
               style: TextStyle(color: _soft, fontSize: 13)),
           const SizedBox(height: 8),
           TextField(
+  textCapitalization: TextCapitalization.sentences,
           controller: ctl,
           autofocus: true,
           maxLength: 30,

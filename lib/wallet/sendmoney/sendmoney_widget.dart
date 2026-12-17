@@ -2151,6 +2151,7 @@ class _SendmoneyWidgetState extends State<SendmoneyWidget> {
                                                       child: Container(
                                                         width: double.infinity,
                                                         child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                                           controller: _model
                                                               .textController3,
                                                           focusNode: _model

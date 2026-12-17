@@ -316,6 +316,7 @@ class _DeletingAccountFinalWidgetState
                   child: Container(
                     width: double.infinity,
                     child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                       controller: _model.textController,
                       focusNode: _model.textFieldFocusNode,
                       autofocus: false,

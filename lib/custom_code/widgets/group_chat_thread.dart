@@ -4148,6 +4148,7 @@ class _MultiForwardSheetState extends State<_MultiForwardSheet> {
                 borderRadius: BorderRadius.circular(24),
               ),
               child: TextField(
+  textCapitalization: TextCapitalization.sentences,
                 onChanged: (v) => setState(() => _searchQuery = v),
                 decoration: InputDecoration(
                   hintText: tr('Search contacts...'),
@@ -4393,6 +4394,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                 borderRadius: BorderRadius.circular(24),
               ),
               child: TextField(
+  textCapitalization: TextCapitalization.sentences,
                 onChanged: (v) => setState(() => _searchQuery = v),
                 decoration: InputDecoration(
                   hintText: tr('Search contacts...'),
@@ -5090,6 +5092,7 @@ class _PhoneNumberActionSheetState extends State<_PhoneNumberActionSheet> {
         backgroundColor: theme.primaryBackground,
         title: Text(tr('Save contact'), style: TextStyle(color: theme.primaryText)),
         content: TextField(
+  textCapitalization: TextCapitalization.sentences,
           controller: nameController,
           autofocus: true,
           style: TextStyle(color: theme.primaryText),

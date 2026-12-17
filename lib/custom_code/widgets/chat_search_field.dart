@@ -78,6 +78,7 @@ class _ChatSearchFieldState extends State<ChatSearchField> {
             ),
             Expanded(
               child: TextField(
+  textCapitalization: TextCapitalization.sentences,
                 controller: _controller,
                 focusNode: _focus,
                 maxLength: 150,

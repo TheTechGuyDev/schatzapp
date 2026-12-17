@@ -612,6 +612,7 @@ class _PrivateChatHubState extends State<PrivateChatHub> {
             children: [
               Expanded(
                 child: TextField(
+  textCapitalization: TextCapitalization.sentences,
                   controller: _search,
                   onChanged: (v) => setState(() => _query = v),
                   decoration: InputDecoration(
@@ -758,6 +759,7 @@ class _PickerSheetState extends State<_PickerSheet> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: TextField(
+  textCapitalization: TextCapitalization.sentences,
                   controller: _name,
                   decoration: InputDecoration(
                     hintText: tr('Group name'),
@@ -770,6 +772,7 @@ class _PickerSheetState extends State<_PickerSheet> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: TextField(
+  textCapitalization: TextCapitalization.sentences,
                 controller: _search,
                 onChanged: (v) => setState(() => _q = v),
                 decoration: InputDecoration(

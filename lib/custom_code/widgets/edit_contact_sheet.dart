@@ -219,6 +219,7 @@ class _EditContactSheetState extends State<EditContactSheet> {
                   _label('Name'),
                   TextField(
                     controller: _nameCtrl,
+                    maxLength: 25,
                     textCapitalization: TextCapitalization.words,
                     decoration: _dec('Contact name', Icons.person_outline),
                   ),

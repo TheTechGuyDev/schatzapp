@@ -233,6 +233,7 @@ class _AddLinkPageWidgetState extends State<AddLinkPageWidget> {
                                     child: Container(
                                       width: double.infinity,
                                       child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                         controller: _model.textController1,
                                         focusNode: _model.textFieldFocusNode1,
                                         onChanged: (_) => EasyDebounce.debounce(

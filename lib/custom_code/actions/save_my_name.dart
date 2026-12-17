@@ -15,7 +15,7 @@ Future<String> saveMyName(String newName) async {
   if (uid == null) return 'Please sign in again';
   final name = newName.trim().replaceAll(RegExp(r'\s+'), ' ');
   if (name.isEmpty) return 'Name cannot be empty';
-  if (name.length > 50) return 'Name can be up to 50 characters';
+  if (name.length > 25) return 'Name can be up to 25 characters';
   try {
     await SupaFlow.client
         .from('profiles')

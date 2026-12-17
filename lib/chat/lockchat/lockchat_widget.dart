@@ -251,6 +251,7 @@ class _LockchatWidgetState extends State<LockchatWidget> {
                               child: Container(
                                 width: 200.0,
                                 child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                   controller: _model.textController1,
                                   focusNode: _model.textFieldFocusNode1,
                                   autofocus: false,
@@ -517,6 +518,7 @@ class _LockchatWidgetState extends State<LockchatWidget> {
                                     child: Container(
                                       width: 200.0,
                                       child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                         controller: _model.textController2,
                                         focusNode: _model.textFieldFocusNode2,
                                         autofocus: false,

@@ -101,6 +101,7 @@ class _OldShareToContactWidgetState extends State<OldShareToContactWidget> {
                         child: Container(
                           width: 200.0,
                           child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                             controller: _model.textController,
                             focusNode: _model.textFieldFocusNode,
                             autofocus: false,

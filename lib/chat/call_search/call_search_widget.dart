@@ -110,6 +110,7 @@ class _CallSearchWidgetState extends State<CallSearchWidget> {
                                         child: Container(
                                           width: 200.0,
                                           child: TextFormField(
+  textCapitalization: TextCapitalization.sentences,
                                             controller: _model.textController,
                                             focusNode:
                                                 _model.textFieldFocusNode,

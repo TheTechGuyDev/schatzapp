@@ -79,7 +79,7 @@ export '/custom_code/widgets/document_message_card.dart'
 export '/custom_code/widgets/video_link_screen.dart' show VideoLinkScreen;
 export '/custom_code/widgets/contact_avatar.dart' show ContactAvatar;
 export '/custom_code/widgets/edit_contact_sheet.dart' show EditContactSheet;
-export '/custom_code/widgets/edit_group_sheet.dart' show EditGroupSheet;
+export '/custom_code/widgets/edit_group_sheet.dart' show EditGroupSheet, kGroupNameMax, kGroupBioMax;
 export '/custom_code/widgets/chat_important_view.dart' show ChatImportantView;
 export '/custom_code/widgets/chat_drawer_list.dart' show ChatDrawerList;
 export '/custom_code/widgets/modern_call_view.dart' show ModernCallView;
@@ -159,8 +159,8 @@ export '/custom_code/widgets/hidden_stories_section.dart' show HiddenStoriesSect
 export '/custom_code/widgets/my_space.dart' show MySpace, MySpaceTile, showMySpaceMenu;
 export '/custom_code/widgets/contacts_list_widget.dart' show dedupeContacts, phoneKey;
 export '/custom_code/widgets/privacy_preferences_page.dart' show PrivacyPreferencesPage;
-export '/custom_code/widgets/ai_companion.dart' show AiCompanion, AiCompanionIntroPage, AiCompanionCustomizePage, AiCompanionChatPage, AiCompanionAvatar, AiCompanionTile, aiCompanionListRow, aiCompanionTag, openAiCompanionChat, prefetchAiCompanionChat, openAiCompanionPreview;
-export '/custom_code/widgets/merchant_wallet.dart' show WalletProfileExtras, WalletSwitchAccountButton, ProfilePlansRow, PlansPage, MerchantWalletPage;
+export '/custom_code/widgets/ai_companion.dart' show AiCompanion, AiCompanionIntroPage, AiCompanionCustomizePage, AiCompanionChatPage, AiCompanionAvatar, AiCompanionTile, aiCompanionListRow, aiCompanionTag, openAiCompanionChat, prefetchAiCompanionChat, openAiCompanionPreview, markAiCompanionRead;
+export '/custom_code/widgets/merchant_wallet.dart' show WalletProfileExtras, WalletSwitchAccountButton, ProfilePlansRow, PlansPage, MerchantWalletPage, planUntil;
 export '/custom_code/widgets/merchant_support.dart'
     show MerchantSupportSearchPage, MerchantSupportPage, openMerchantSupport, prefetchMerchantSupport, supportListRows, SupportMerchantLogo, deleteSupportThread;
 export '/custom_code/widgets/app_support_chat.dart' show AppSupportChatPage;
