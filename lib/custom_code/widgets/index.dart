@@ -162,6 +162,6 @@ export '/custom_code/widgets/privacy_preferences_page.dart' show PrivacyPreferen
 export '/custom_code/widgets/ai_companion.dart' show AiCompanion, AiCompanionIntroPage, AiCompanionCustomizePage, AiCompanionChatPage, AiCompanionAvatar, AiCompanionTile, aiCompanionListRow, aiCompanionTag, openAiCompanionChat, prefetchAiCompanionChat, openAiCompanionPreview, markAiCompanionRead;
 export '/custom_code/widgets/merchant_wallet.dart' show WalletProfileExtras, WalletSwitchAccountButton, ProfilePlansRow, PlansPage, MerchantWalletPage, planUntil;
 export '/custom_code/widgets/merchant_support.dart'
-    show MerchantSupportSearchPage, MerchantSupportPage, openMerchantSupport, prefetchMerchantSupport, supportListRows, SupportMerchantLogo, deleteSupportThread;
+    show MerchantSupportSearchPage, MerchantSupportPage, openMerchantSupport, prefetchMerchantSupport, supportListRows, SupportMerchantLogo, deleteSupportThread, markSupportRead;
 export '/custom_code/widgets/app_support_chat.dart' show AppSupportChatPage;
 export '/custom_code/widgets/notification_bell.dart' show NotificationBell;
