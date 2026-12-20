@@ -1,13 +1,13 @@
 // wallet-email-otp
 // Sends and checks the 6-digit email code used when creating a SchatzWallet.
 // Email aliases (name+tag@, Gmail dots) count as the same email (SQL 069).
-// Codes are emailed with SendGrid (the same sender as gift card emails) and
+// Codes are emailed with Twilio Email (same sender as gift card emails) and
 // only a hash is stored. Signed-in users only.
 //
 //   POST { action: "start", destination }        -> { success }
 //   POST { action: "check", destination, code }  -> { success }
 //
-// Secrets: SENDGRID_API_KEY, SENDGRID_FROM_EMAIL (already set for gift cards).
+// Secrets: TWILIO_API_KEY, TWILIO_API_SECRET, TWILIO_EMAIL_FROM (see sendEmail).
 // Deploy with "Verify JWT" OFF (the function checks the session itself).
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -28,6 +28,37 @@ function json(body: unknown, status = 200) {
     status,
     headers: { ...cors, "Content-Type": "application/json" },
   });
+}
+
+// ---- Twilio Email (https://comms.twilio.com/v1/Emails) ----
+// Secrets: TWILIO_API_KEY + TWILIO_API_SECRET (or TWILIO_ACCOUNT_SID +
+// TWILIO_AUTH_TOKEN), and TWILIO_EMAIL_FROM (an address on the domain
+// authenticated in Twilio Email, e.g. contact@schatzapp.com).
+async function sendEmail(
+  to: string,
+  subject: string,
+  text: string,
+  html: string,
+): Promise<{ ok: boolean; status: number; detail: string }> {
+  const user = Deno.env.get("TWILIO_API_KEY") || Deno.env.get("TWILIO_ACCOUNT_SID");
+  const pass = Deno.env.get("TWILIO_API_SECRET") || Deno.env.get("TWILIO_AUTH_TOKEN");
+  const from = Deno.env.get("TWILIO_EMAIL_FROM") || "contact@schatzapp.com";
+  if (!user || !pass) return { ok: false, status: 0, detail: "Twilio keys missing" };
+  const res = await fetch("https://comms.twilio.com/v1/Emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Basic ${btoa(`${user}:${pass}`)}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: { address: from, name: "SchatzWallet" },
+      to: [{ address: to }],
+      content: { subject, html, text },
+    }),
+  });
+  // 202 Accepted = queued for delivery.
+  if (res.ok) return { ok: true, status: res.status, detail: "" };
+  return { ok: false, status: res.status, detail: (await res.text()).slice(0, 300) };
 }
 
 const URL_ = Deno.env.get("SUPABASE_URL")!;
@@ -149,30 +180,22 @@ Deno.serve(async (req) => {
         return json({ success: false, error: "Too many codes. Try again in an hour." }, 429);
       }
     }
-    const key = Deno.env.get("SENDGRID_API_KEY");
-    const from = Deno.env.get("SENDGRID_FROM_EMAIL") || "contact@schatzapp.com";
-    if (!key) {
-      console.error("SENDGRID_API_KEY missing");
-      return json({ success: false, error: "Email is not set up" }, 500);
-    }
     const code = sixDigits();
-    const res = await fetch("https://api.sendgrid.com/v3/mail/send", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        personalizations: [{ to: [{ email }] }],
-        from: { email: from, name: "SchatzWallet" },
-        subject: `${code} is your SchatzWallet code`,
-        content: [
-          { type: "text/plain", value: `Your SchatzWallet code is ${code}. It expires in ${CODE_MINUTES} minutes. Never share it with anyone.` },
-          { type: "text/html", value: html(code) },
-        ],
-      }),
-    });
-    if (!res.ok) {
-      const detail = (await res.text()).slice(0, 300);
-      console.error("sendgrid error", res.status, detail);
-      return json({ success: false, error: `Email could not be sent (SendGrid ${res.status})`, detail }, 502);
+    const sent = await sendEmail(
+      email,
+      `${code} is your SchatzWallet code`,
+      `Your SchatzWallet code is ${code}. It expires in ${CODE_MINUTES} minutes. Never share it with anyone.`,
+      html(code),
+    );
+    if (!sent.ok) {
+      console.error("twilio email error", sent.status, sent.detail);
+      return json({
+        success: false,
+        error: sent.status === 0
+          ? "Email is not set up"
+          : `Email could not be sent (Twilio ${sent.status})`,
+        detail: sent.detail,
+      }, sent.status === 0 ? 500 : 502);
     }
     console.log("wallet email code sent", user.id, email.replace(/^(.).*@/, "$1***@"));
     const inHour = row && now - new Date(row.hour_start).getTime() < 3600 * 1000;

@@ -7,11 +7,42 @@
 // spam emails from SchatzApp.
 //
 // Secrets used (Supabase > Edge Functions > Secrets):
-//   SENDGRID_API_KEY      (already set)
-//   SENDGRID_FROM_EMAIL   the sender address verified in SendGrid
+//   TWILIO_API_KEY, TWILIO_API_SECRET  Twilio Email (see sendEmail)
+//   TWILIO_EMAIL_FROM     sender on the domain authenticated in Twilio Email
 //   SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY (automatic)
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+// ---- Twilio Email (https://comms.twilio.com/v1/Emails) ----
+// Secrets: TWILIO_API_KEY + TWILIO_API_SECRET (or TWILIO_ACCOUNT_SID +
+// TWILIO_AUTH_TOKEN), and TWILIO_EMAIL_FROM (an address on the domain
+// authenticated in Twilio Email, e.g. contact@schatzapp.com).
+async function sendEmail(
+  to: string,
+  subject: string,
+  text: string,
+  html: string,
+): Promise<{ ok: boolean; status: number; detail: string }> {
+  const user = Deno.env.get("TWILIO_API_KEY") || Deno.env.get("TWILIO_ACCOUNT_SID");
+  const pass = Deno.env.get("TWILIO_API_SECRET") || Deno.env.get("TWILIO_AUTH_TOKEN");
+  const from = Deno.env.get("TWILIO_EMAIL_FROM") || "contact@schatzapp.com";
+  if (!user || !pass) return { ok: false, status: 0, detail: "Twilio keys missing" };
+  const res = await fetch("https://comms.twilio.com/v1/Emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Basic ${btoa(`${user}:${pass}`)}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: { address: from, name: "SchatzWallet" },
+      to: [{ address: to }],
+      content: { subject, html, text },
+    }),
+  });
+  // 202 Accepted = queued for delivery.
+  if (res.ok) return { ok: true, status: res.status, detail: "" };
+  return { ok: false, status: res.status, detail: (await res.text()).slice(0, 300) };
+}
 
 // Browsers first ask which headers may be sent (OPTIONS). Allow the ones
 // the app asks for; the sign-in and gift card checks below still apply.
@@ -201,40 +232,19 @@ Deno.serve(async (req) => {
       return json({ error: "No recipient email on this gift card" }, 400);
     }
 
-    const key = Deno.env.get("SENDGRID_API_KEY");
-    const from = Deno.env.get("SENDGRID_FROM_EMAIL") || "contact@schatzapp.com";
-    if (!key) {
-      console.log("skip: SENDGRID_API_KEY missing");
-      return json({ error: "Email is not set up" }, 500);
-    }
-
     const amount = Number(card.value) || 0;
-    const res = await fetch("https://api.sendgrid.com/v3/mail/send", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        personalizations: [{ to: [{ email: to }] }],
-        from: { email: from, name: "SchatzWallet" },
-        subject: `You've received a ${fmt(amount)} Schatz Gift Card`,
-        content: [
-          {
-            type: "text/plain",
-            value:
-              `You've received a Schatz Gift Card worth ${fmt(amount)} Schatz.\n\n` +
-              `Code: ${card.code}\n\n` +
-              `1. Open your SchatzWallet account\n2. Go to Redeem Gift Card\n` +
-              `3. Enter the code to add your balance\n\n${APP_URL}`,
-          },
-          { type: "text/html", value: emailHtml(card.code, amount) },
-        ],
-      }),
-    });
-    if (!res.ok) {
-      console.log("sendgrid error", res.status, (await res.text()).slice(0, 300));
-      return json({ error: "Email could not be sent" }, 502);
+    const sent = await sendEmail(
+      to,
+      `You've received a ${fmt(amount)} Schatz Gift Card`,
+      `You've received a Schatz Gift Card worth ${fmt(amount)} Schatz.\n\n` +
+        `Code: ${card.code}\n\n` +
+        `1. Open your SchatzWallet account\n2. Go to Redeem Gift Card\n` +
+        `3. Enter the code to add your balance\n\n${APP_URL}`,
+      emailHtml(card.code, amount),
+    );
+    if (!sent.ok) {
+      console.log("twilio email error", sent.status, sent.detail);
+      return json({ error: sent.status === 0 ? "Email is not set up" : "Email could not be sent" }, sent.status === 0 ? 500 : 502);
     }
     console.log("sent gift card email");
     return json({ ok: true });
