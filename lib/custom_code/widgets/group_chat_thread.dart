@@ -945,7 +945,7 @@ class _GroupChatThreadState extends State<GroupChatThread> {
   };
 
   _ThemeBundle _bundleFor(String? themeKey) =>
-      _themeBundles[themeKey] ?? _themeBundles['theme5']!;
+      _themeBundles[themeKey] ?? _themeBundles['theme3']!;
 
   // Message to land on when the chat was opened from a reaction.
   String? _reactionJump;

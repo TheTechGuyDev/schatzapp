@@ -78,8 +78,8 @@ class _ChatImportantViewState extends State<ChatImportantView> {
   String _chatName = '';
   String _chatAvatar = '';
   String _otherUserId = '';
-  Color _ownColor = const Color(0xFF935CCC);
-  Color _otherColor = AppPalette.c(0xFFF0F0F0);
+  Color _ownColor = const Color(0xFF3B82F6);
+  Color _otherColor = AppPalette.c(0xFFFFFFFF);
   List<_StarMsg> _items = [];
   final Map<String, String> _names = {};
 

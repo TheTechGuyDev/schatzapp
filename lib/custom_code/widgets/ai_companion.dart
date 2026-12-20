@@ -104,7 +104,7 @@ const _aiThemes = <String, _AiTheme>{
 };
 
 _AiTheme _themeOf(Map<String, dynamic> c) =>
-    _aiThemes['${c['chat_theme']}'] ?? _aiThemes['theme5']!;
+    _aiThemes['${c['chat_theme']}'] ?? _aiThemes['theme3']!;
 
 const _avatarBucket = 'ai-companion-avatars';
 
@@ -2729,7 +2729,7 @@ class _AiCompanionProfilePageState extends State<AiCompanionProfilePage> {
   }
 
   Future<void> _theme() async {
-    final current = '${_c['chat_theme'] ?? 'theme5'}';
+    final current = '${_c['chat_theme'] ?? 'theme3'}';
     final v = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: _card,
@@ -2751,49 +2751,61 @@ class _AiCompanionProfilePageState extends State<AiCompanionProfilePage> {
             Text(tr('Chat theme'),
                 style: TextStyle(color: _ink, fontSize: 17, fontWeight: FontWeight.w800)),
             const SizedBox(height: 14),
-            SizedBox(
-              height: 340,
-              child: ListView(scrollDirection: Axis.horizontal, children: [
-                for (final e in _aiThemes.entries)
-                  GestureDetector(
+            // Same size as the theme picker in normal chats: all five in
+            // one row.
+            Row(children: [
+              for (final e in _aiThemes.entries)
+                Expanded(
+                  child: GestureDetector(
                     onTap: () => Navigator.pop(c, e.key),
-                    child: Container(
-                      width: 170,
-                      margin: const EdgeInsets.only(right: 12),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                            color: e.key == current ? _brand : _line,
-                            width: e.key == current ? 3 : 1),
-                        image: DecorationImage(
-                            image: NetworkImage(e.value.wallpaper), fit: BoxFit.cover),
+                    child: AspectRatio(
+                      aspectRatio: 0.62,
+                      child: Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                              color: e.key == current ? _brand : _line,
+                              width: e.key == current ? 2.5 : 1),
+                          image: DecorationImage(
+                              image: NetworkImage(e.value.wallpaper),
+                              fit: BoxFit.cover),
+                        ),
+                        padding: const EdgeInsets.all(6),
+                        child: Column(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: FractionallySizedBox(
+                                  widthFactor: 0.65,
+                                  child: Container(
+                                      height: 10,
+                                      decoration: BoxDecoration(
+                                          color: e.value.receiver,
+                                          borderRadius:
+                                              BorderRadius.circular(6))),
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: FractionallySizedBox(
+                                  widthFactor: 0.65,
+                                  child: Container(
+                                      height: 10,
+                                      decoration: BoxDecoration(
+                                          color: e.value.sender,
+                                          borderRadius:
+                                              BorderRadius.circular(6))),
+                                ),
+                              ),
+                            ]),
                       ),
-                      padding: const EdgeInsets.all(8),
-                      child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Container(
-                              width: 50,
-                              height: 16,
-                              decoration: BoxDecoration(
-                                  color: e.value.receiver,
-                                  borderRadius: BorderRadius.circular(8))),
-                        ),
-                        const SizedBox(height: 6),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: Container(
-                              width: 50,
-                              height: 16,
-                              decoration: BoxDecoration(
-                                  color: e.value.sender,
-                                  borderRadius: BorderRadius.circular(8))),
-                        ),
-                      ]),
                     ),
                   ),
-              ]),
-            ),
+                ),
+            ]),
           ]),
         ),
       ),

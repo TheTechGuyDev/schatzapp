@@ -813,7 +813,8 @@ class _MerchantWalletPageState extends State<MerchantWalletPage> {
               controller: ctl,
               autofocus: true,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+              // 1,500 / 15,000.00 / 15,000,000: at most 10 characters with commas.
+              inputFormatters: [MoneyInputFormatter(maxChars: 10)],
               style: TextStyle(color: _ink, fontSize: 22, fontWeight: FontWeight.w700),
               decoration: InputDecoration(
                 suffixText: 'SFZ',
@@ -826,14 +827,16 @@ class _MerchantWalletPageState extends State<MerchantWalletPage> {
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
-                onPressed: () => ctl.text = _balance.toStringAsFixed(2),
+                onPressed: () => ctl.text = MoneyInputFormatter.format(
+                    _balance.toStringAsFixed(2),
+                    maxChars: 10),
                 child: const Text('Move all', style: TextStyle(color: _brand)),
               ),
             ),
             const SizedBox(height: 6),
             InkWell(
               onTap: () {
-                final v = num.tryParse(ctl.text.trim());
+                final v = num.tryParse(ctl.text.replaceAll(',', '').trim());
                 if (v == null || v <= 0 || v > _balance) {
                   _say(c, 'Enter an amount up to ${_sfz(_balance)}');
                   return;
@@ -1091,4 +1094,58 @@ class _MerchantWalletPageState extends State<MerchantWalletPage> {
                     ]),
                   ),
       );
+}
+
+
+/// Amount field: adds thousands commas as the user types (1,500 /
+/// 15,000.00 / 15,000,000), up to 2 decimals and at most [maxChars]
+/// characters including the commas and the dot.
+class MoneyInputFormatter extends TextInputFormatter {
+  MoneyInputFormatter({this.maxChars = 10});
+  final int maxChars;
+
+  static String format(String raw, {int maxChars = 10}) {
+    var t = raw.replaceAll(RegExp(r'[^0-9.]'), '');
+    final dot = t.indexOf('.');
+    String whole = dot >= 0 ? t.substring(0, dot) : t;
+    String? frac = dot >= 0
+        ? t.substring(dot + 1).replaceAll('.', '')
+        : null;
+    if (frac != null && frac.length > 2) frac = frac.substring(0, 2);
+    whole = whole.replaceFirst(RegExp(r'^0+(?=\d)'), '');
+    if (whole.isEmpty && frac != null) whole = '0';
+    String withCommas(String w) {
+      final b = StringBuffer();
+      for (var i = 0; i < w.length; i++) {
+        if (i > 0 && (w.length - i) % 3 == 0) b.write(',');
+        b.write(w[i]);
+      }
+      return b.toString();
+    }
+    var out = withCommas(whole) + (frac != null ? '.$frac' : '');
+    // Too long: drop digits from the end until it fits.
+    while (out.length > maxChars && (whole.isNotEmpty || (frac ?? '').isNotEmpty)) {
+      if (frac != null && frac.isNotEmpty) {
+        frac = frac.substring(0, frac.length - 1);
+      } else if (frac != null) {
+        frac = null;
+      } else {
+        whole = whole.substring(0, whole.length - 1);
+      }
+      out = withCommas(whole) + (frac != null ? '.$frac' : '');
+    }
+    return out;
+  }
+
+  @override
+  TextEditingValue formatEditUpdate(
+      TextEditingValue oldValue, TextEditingValue newValue) {
+    final next = format(newValue.text, maxChars: 1000);
+    // Typing past the limit keeps the old text.
+    if (next.length > maxChars) return oldValue;
+    return TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: next.length),
+    );
+  }
 }

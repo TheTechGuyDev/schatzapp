@@ -218,7 +218,7 @@ class _ThemeSelectorWidgetState extends State<ThemeSelectorWidget> {
   Widget _themeTile(String themeKey) {
     final bundle = _themeBundles[themeKey]!;
     final isSelected = _selectedTheme == themeKey ||
-        (_selectedTheme == null && themeKey == 'theme5');
+        (_selectedTheme == null && themeKey == 'theme3');
 
     return Expanded(
       child: GestureDetector(

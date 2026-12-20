@@ -165,3 +165,4 @@ export '/custom_code/widgets/merchant_support.dart'
     show MerchantSupportSearchPage, MerchantSupportPage, openMerchantSupport, prefetchMerchantSupport, supportListRows, SupportMerchantLogo, deleteSupportThread, markSupportRead;
 export '/custom_code/widgets/app_support_chat.dart' show AppSupportChatPage;
 export '/custom_code/widgets/notification_bell.dart' show NotificationBell;
+export '/custom_code/widgets/my_story_thumb.dart' show MyStoryThumb;

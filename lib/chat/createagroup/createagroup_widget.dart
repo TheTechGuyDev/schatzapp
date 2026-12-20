@@ -58,6 +58,10 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
 
+  bool get _groupNameTooLong =>
+      _model.textController1.text.trim().length >
+      custom_widgets.kGroupNameMax;
+
   @override
   void dispose() {
     _model.maybeDispose();
@@ -167,7 +171,14 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                             );
                             if (_model.newConversationId != null &&
                                 _model.newConversationId != '') {
-                              context.pushNamed(
+                              // Close this sheet (and the "add" sheet under
+                              // it) first, then open the new group. Opening
+                              // it on top and popping after left a grey
+                              // screen.
+                              final router = GoRouter.of(context);
+                              Navigator.of(context).popUntil(
+                                  (r) => r.settings is Page || r.isFirst);
+                              router.pushNamed(
                                 GroupChatpageWidget.routeName,
                                 queryParameters: {
                                   'groupConversationId': serializeParam(
@@ -184,8 +195,6 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                                   ),
                                 }.withoutNulls,
                               );
-
-                              context.safePop();
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
@@ -468,12 +477,15 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                 ),
                 Container(
                   width: double.infinity,
-                  height: 45.0,
+                  // Grows with the text instead of cutting it.
+                  constraints: BoxConstraints(minHeight: 45.0),
                   decoration: BoxDecoration(
                     color: FlutterFlowTheme.of(context).secondaryBackground,
                     borderRadius: BorderRadius.circular(10.0),
                     border: Border.all(
-                      color: FlutterFlowTheme.of(context).alternate,
+                      color: _groupNameTooLong
+                          ? FlutterFlowTheme.of(context).error
+                          : FlutterFlowTheme.of(context).alternate,
                     ),
                   ),
                   child: Padding(
@@ -495,13 +507,10 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                               onChanged: (_) => safeSetState(() {}),
                               decoration: InputDecoration(
                                 isDense: true,
-                                // Group names: up to 57 characters.
-                                errorText: _model.textController1.text
-                                            .trim()
-                                            .length >
-                                        custom_widgets.kGroupNameMax
-                                    ? 'Maximum is ${custom_widgets.kGroupNameMax} characters'
-                                    : null,
+                                contentPadding:
+                                    EdgeInsetsDirectional.fromSTEB(
+                                        6.0, 12.0, 6.0, 12.0),
+                                // The limit message shows under the box.
                                 labelStyle: FlutterFlowTheme.of(context)
                                     .labelMedium
                                     .override(
@@ -611,6 +620,18 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                     ),
                   ),
                 ),
+                if (_groupNameTooLong)
+                  Padding(
+                    padding: EdgeInsetsDirectional.fromSTEB(4.0, 6.0, 4.0, 0.0),
+                    child: Text(
+                      // Group names: up to 57 characters.
+                      'Maximum is ${custom_widgets.kGroupNameMax} characters',
+                      style: TextStyle(
+                        color: FlutterFlowTheme.of(context).error,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ),
                 Align(
                   alignment: AlignmentDirectional(-1.0, -1.0),
                   child: Padding(

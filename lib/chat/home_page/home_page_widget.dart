@@ -5755,12 +5755,6 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                             decoration:
                                                                                 BoxDecoration(
                                                                               color: FlutterFlowTheme.of(context).secondaryBackground,
-                                                                              image: DecorationImage(
-                                                                                fit: BoxFit.cover,
-                                                                                image: cachedNetworkImage(
-                                                                                  'https://picsum.photos/seed/156/600',
-                                                                                ).image,
-                                                                              ),
                                                                               boxShadow: [
                                                                                 BoxShadow(
                                                                                   blurRadius: 0.0,
@@ -5777,6 +5771,12 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                 color: FlutterFlowTheme.of(context).secondaryBackground,
                                                                                 width: 2.0,
                                                                               ),
+                                                                            ),
+                                                                            // Newest story: "Aa" on its colour for text.
+                                                                            child: custom_widgets.MyStoryThumb(
+                                                                              width: 56.0,
+                                                                              height: 56.0,
+                                                                              group: FFAppState().myStoryGroup,
                                                                             ),
                                                                           ),
                                                                         ),

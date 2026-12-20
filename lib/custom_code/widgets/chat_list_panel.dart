@@ -112,8 +112,11 @@ class _ChatListPanelState extends State<ChatListPanel> {
     // The other person opening the chat updates last_read_at: refresh then.
     _partSub = SupaFlow.client.from('conversation_participants').stream(
         primaryKey: ['id']).listen((_) => _scheduleRefresh(), onError: (_) {});
+    // AI Companion and business support rows: last known rows show at once
+    // (memory, then this device's cache), then refresh from the server.
+    _restoreExtraRows();
     // AI Companion: its row moves with its newest message.
-    _loadAiRow();
+    _loadAiRow(now: true);
     try {
       _aiSub = SupaFlow.client
           .from('ai_companion_messages')
@@ -122,7 +125,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
           .listen((_) => _loadAiRow(), onError: (_) {});
     } catch (_) {}
     // Business support chats sit in the list like normal chats.
-    _loadSupport();
+    _loadSupport(now: true);
     try {
       _supSub = SupaFlow.client
           .from('support_messages')
@@ -379,23 +382,64 @@ class _ChatListPanelState extends State<ChatListPanel> {
     _saveToCache();
   }
 
+  // Last AI / support rows per user, kept while the app runs.
+  static final Map<String, Map<String, dynamic>?> _aiMem = {};
+  static final Map<String, List<Map<String, dynamic>>> _supportMem = {};
+  String get _extraKey => 'chatlist_extra:${_me}';
+
+  Future<void> _restoreExtraRows() async {
+    if (_aiMem.containsKey(_me) || _supportMem.containsKey(_me)) {
+      setState(() {
+        _aiRow ??= _aiMem[_me];
+        if (_supportRows.isEmpty) _supportRows = _supportMem[_me] ?? [];
+      });
+      return;
+    }
+    await OfflineStore.init();
+    final c = OfflineStore.getMap(_extraKey);
+    if (c == null || !mounted) return;
+    setState(() {
+      final ai = c['ai'];
+      if (_aiRow == null && ai is Map) _aiRow = Map<String, dynamic>.from(ai);
+      if (_supportRows.isEmpty) {
+        _supportRows = (c['support'] as List? ?? [])
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+      }
+    });
+  }
+
+  void _saveExtraRows() {
+    _aiMem[_me] = _aiRow;
+    _supportMem[_me] = _supportRows;
+    try {
+      // Round-trip through JSON so only plain values are stored.
+      final data = jsonDecode(jsonEncode({'ai': _aiRow, 'support': _supportRows},
+          toEncodable: (o) => o.toString()));
+      unawaited(OfflineStore.putJson(_extraKey, data));
+    } catch (_) {}
+  }
+
   Timer? _aiDebounce;
-  void _loadAiRow() {
+  void _loadAiRow({bool now = false}) {
     _aiDebounce?.cancel();
-    _aiDebounce = Timer(const Duration(milliseconds: 300), () async {
+    _aiDebounce = Timer(Duration(milliseconds: now ? 0 : 300), () async {
       final r = await aiCompanionListRow();
       if (mounted) setState(() => _aiRow = r);
+      _saveExtraRows();
       final cid = '${(r?['companion'] as Map?)?['id'] ?? ''}';
       if (cid.isNotEmpty) unawaited(prefetchAiCompanionChat(cid));
     });
   }
 
   Timer? _supDebounce;
-  void _loadSupport() {
+  void _loadSupport({bool now = false}) {
     _supDebounce?.cancel();
-    _supDebounce = Timer(const Duration(milliseconds: 400), () async {
+    _supDebounce = Timer(Duration(milliseconds: now ? 0 : 400), () async {
       final r = await supportListRows();
       if (mounted) setState(() => _supportRows = r);
+      _saveExtraRows();
       for (final row in r) {
         final u = '${(row['merchant'] as Map?)?['username'] ?? ''}';
         if (u.isNotEmpty) unawaited(prefetchMerchantSupport(u));

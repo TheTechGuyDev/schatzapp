@@ -369,7 +369,7 @@ class _ChatPreviewCardState extends State<ChatPreviewCard> {
       stream: _appearanceStream,
       builder: (context, themeSnap) {
         final themeKey = themeSnap.data?['theme'];
-        final t = _themes[themeKey] ?? _themes['theme5']!;
+        final t = _themes[themeKey] ?? _themes['theme3']!;
         final wallpaper = (themeSnap.data?['wallpaper'] ?? '').isNotEmpty
             ? themeSnap.data!['wallpaper']!
             : t.wallpaper;

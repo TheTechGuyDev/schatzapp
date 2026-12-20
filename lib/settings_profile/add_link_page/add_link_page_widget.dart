@@ -185,7 +185,8 @@ class _AddLinkPageWidgetState extends State<AddLinkPageWidget> {
                             0.0, 10.0, 0.0, 0.0),
                         child: Container(
                           width: double.infinity,
-                          height: 60.0,
+                          // Grows if needed so the text is never cut.
+                          constraints: BoxConstraints(minHeight: 60.0),
                           decoration: BoxDecoration(
                             color: FlutterFlowTheme.of(context)
                                 .secondaryBackground,
@@ -246,6 +247,9 @@ class _AddLinkPageWidgetState extends State<AddLinkPageWidget> {
                                         obscureText: false,
                                         decoration: InputDecoration(
                                           isDense: true,
+                                          contentPadding:
+                                              EdgeInsetsDirectional.fromSTEB(
+                                                  4.0, 14.0, 4.0, 14.0),
                                           labelStyle: FlutterFlowTheme.of(
                                                   context)
                                               .labelMedium
@@ -376,8 +380,8 @@ class _AddLinkPageWidgetState extends State<AddLinkPageWidget> {
                                                       .bodyMedium
                                                       .fontStyle,
                                             ),
-                                        maxLines: null,
-                                        minLines: 1,
+                                        // One line, scrolls sideways.
+                                        maxLines: 1,
                                         maxLength: 40,
                                         maxLengthEnforcement:
                                             MaxLengthEnforcement.enforced,
@@ -434,7 +438,8 @@ class _AddLinkPageWidgetState extends State<AddLinkPageWidget> {
                             0.0, 10.0, 0.0, 40.0),
                         child: Container(
                           width: double.infinity,
-                          height: 60.0,
+                          // Grows if needed so the text is never cut.
+                          constraints: BoxConstraints(minHeight: 60.0),
                           decoration: BoxDecoration(
                             color: FlutterFlowTheme.of(context)
                                 .secondaryBackground,
@@ -494,6 +499,9 @@ class _AddLinkPageWidgetState extends State<AddLinkPageWidget> {
                                         obscureText: false,
                                         decoration: InputDecoration(
                                           isDense: true,
+                                          contentPadding:
+                                              EdgeInsetsDirectional.fromSTEB(
+                                                  4.0, 14.0, 4.0, 14.0),
                                           labelStyle: FlutterFlowTheme.of(
                                                   context)
                                               .labelMedium
@@ -624,8 +632,8 @@ class _AddLinkPageWidgetState extends State<AddLinkPageWidget> {
                                                       .bodyMedium
                                                       .fontStyle,
                                             ),
-                                        maxLines: null,
-                                        minLines: 1,
+                                        // One line, scrolls sideways.
+                                        maxLines: 1,
                                         maxLength: 40,
                                         maxLengthEnforcement:
                                             MaxLengthEnforcement.enforced,
