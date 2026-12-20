@@ -56,7 +56,23 @@ SchatzApp is an all-in-one communication and digital wallet platform designed to
   <meta name="theme-color" media="(prefers-color-scheme: dark)"  content="#111b21">
 
   <link rel="manifest" href="manifest.json">
-  
+
+  <!-- Stop iPhone Safari / PWA from pulling and stretching the whole page.
+       Only the app's own lists scroll. -->
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-overflow-scrolling: auto;
+    }
+    body {
+      position: fixed;
+      inset: 0;
+    }
+  </style>
+
 </head>
 <body>
   

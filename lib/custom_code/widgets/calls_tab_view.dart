@@ -738,7 +738,9 @@ class _CallsTabViewState extends State<CallsTabView> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(0, 0, 0, 24),
+                // Last call can scroll up past the floating nav bar.
+                padding: EdgeInsets.fromLTRB(
+                    0, 0, 0, 24 + navBarClearance(context)),
                 children: [
                   if (hasHistory) ...[
                     Padding(

@@ -173,21 +173,26 @@ class _GroupChatpageWidgetState extends State<GroupChatpageWidget> {
                       ),
                     ),
                     Expanded(
-                      child: Container(
-                        width: double.infinity,
-                        height: double.infinity,
-                        child: custom_widgets.ChatDrawerList(
-                          width: double.infinity,
-                          height: double.infinity,
-                          currentUserId: currentUserUid,
-                        ),
+                      // The chat list runs to the bottom, behind the
+                      // floating nav bar (like Home).
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: custom_widgets.ChatDrawerList(
+                              width: double.infinity,
+                              height: double.infinity,
+                              currentUserId: currentUserUid,
+                            ),
+                          ),
+                          Positioned(
+                            left: 20.0,
+                            right: 20.0,
+                            bottom: custom_widgets.navBarBottom(context),
+                            child: custom_widgets.DrawerNavBar(
+                                currentUserId: currentUserUid),
+                          ),
+                        ],
                       ),
-                    ),
-                    Padding(
-                      padding: EdgeInsetsDirectional.fromSTEB(
-                          20.0, 15.0, 20.0, 25.0),
-                      child: custom_widgets.DrawerNavBar(
-                          currentUserId: currentUserUid),
                     ),
                   ],
                 ),

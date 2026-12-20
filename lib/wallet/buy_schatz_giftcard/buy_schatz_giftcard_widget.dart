@@ -10,7 +10,6 @@ import '/wallet/send_giftcard_to_friends/send_giftcard_to_friends_widget.dart';
 import '/wallet/wallet_p_i_n/wallet_p_i_n_widget.dart';
 import '/custom_code/actions/index.dart' as actions;
 import '/flutter_flow/custom_functions.dart' as functions;
-import 'package:easy_debounce/easy_debounce.dart';
 import 'package:flutter/material.dart';
 import '/custom_code/widgets/index.dart' as custom_widgets;
 import 'package:flutter/services.dart';
@@ -46,6 +45,34 @@ class _BuySchatzGiftcardWidgetState extends State<BuySchatzGiftcardWidget> {
     _model.customAmountFocusNode ??= FocusNode();
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
+  }
+
+  /// Continue to Payment needs an amount and a delivery method.
+  bool get _canContinue =>
+      _model.amountValid && _model.selectedDeliveryMethod.isNotEmpty;
+
+  /// Opens the "send to recipient" sheet for the chosen amount.
+  Future<void> _openRecipientSheet() async {
+    await showModalBottomSheet(
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      enableDrag: false,
+      context: context,
+      builder: (context) {
+        return GestureDetector(
+          onTap: () {
+            FocusScope.of(context).unfocus();
+            FocusManager.instance.primaryFocus?.unfocus();
+          },
+          child: Padding(
+            padding: MediaQuery.viewInsetsOf(context),
+            child: SendGiftcardToFriendsWidget(
+              schatzAmount: _model.selectedSchatzAmount.toDouble(),
+            ),
+          ),
+        );
+      },
+    ).then((value) => safeSetState(() {}));
   }
 
   @override
@@ -2050,19 +2077,18 @@ Schatz Gift Cards */
                                                       .customAmountTextController,
                                                   focusNode: _model
                                                       .customAmountFocusNode,
-                                                  onChanged: (_) =>
-                                                      EasyDebounce.debounce(
-                                                    '_model.customAmountTextController',
-                                                    Duration(
-                                                        milliseconds: 2000),
-                                                    () async {
-                                                      _model.selectedSchatzAmount =
-                                                          int.parse(_model
-                                                              .customAmountTextController
-                                                              .text);
-                                                      safeSetState(() {});
-                                                    },
-                                                  ),
+                                                  onChanged: (v) {
+                                                    _model.selectedSchatzAmount =
+                                                        int.tryParse(v.replaceAll(
+                                                                RegExp(r'[^0-9]'),
+                                                                '')) ??
+                                                            0;
+                                                    if (!_model.amountValid) {
+                                                      _model.selectedDeliveryMethod =
+                                                          '';
+                                                    }
+                                                    safeSetState(() {});
+                                                  },
                                                   autofocus: false,
                                                   enabled: true,
                                                   obscureText: false,
@@ -2310,7 +2336,21 @@ Schatz Gift Cards */
                             mainAxisSize: MainAxisSize.max,
                             children: [
                               Expanded(
-                                child: Container(
+                                child: Opacity(
+                                  opacity: _model.amountValid ? 1.0 : 0.45,
+                                  child: InkWell(
+                                  splashColor: Colors.transparent,
+                                  focusColor: Colors.transparent,
+                                  hoverColor: Colors.transparent,
+                                  highlightColor: Colors.transparent,
+                                  onTap: !_model.amountValid
+                                      ? null
+                                      : () {
+                                          _model.selectedDeliveryMethod =
+                                              'self';
+                                          safeSetState(() {});
+                                        },
+                                  child: Container(
                                   decoration: BoxDecoration(
                                     color: _model.selectedDeliveryMethod ==
                                             'self'
@@ -2475,14 +2515,18 @@ Schatz Gift Cards */
                                     ),
                                   ),
                                 ),
-                              ),
+                              ))),
                               Expanded(
-                                child: InkWell(
+                                child: Opacity(
+                                  opacity: _model.amountValid ? 1.0 : 0.45,
+                                  child: InkWell(
                                   splashColor: Colors.transparent,
                                   focusColor: Colors.transparent,
                                   hoverColor: Colors.transparent,
                                   highlightColor: Colors.transparent,
-                                  onTap: () async {
+                                  onTap: !_model.amountValid
+                                      ? null
+                                      : () async {
                                     if ((_model.selectedSchatzAmount >= 1000) &&
                                         (_model.selectedSchatzAmount <=
                                             300000)) {
@@ -2705,7 +2749,7 @@ Schatz Gift Cards */
                                     ),
                                   ),
                                 ),
-                              ),
+                              )),
                             ].divide(SizedBox(width: 5.0)),
                           ),
                           Expanded(
@@ -2714,12 +2758,21 @@ Schatz Gift Cards */
                               child: Padding(
                                 padding: EdgeInsetsDirectional.fromSTEB(
                                     0.0, 30.0, 0.0, 0.0),
-                                child: InkWell(
+                                child: Opacity(
+                                  opacity: _canContinue ? 1.0 : 0.45,
+                                  child: InkWell(
                                   splashColor: Colors.transparent,
                                   focusColor: Colors.transparent,
                                   hoverColor: Colors.transparent,
                                   highlightColor: Colors.transparent,
-                                  onTap: () async {
+                                  onTap: !_canContinue
+                                      ? null
+                                      : () async {
+                                    if (_model.selectedDeliveryMethod ==
+                                        'recipient') {
+                                      await _openRecipientSheet();
+                                      return;
+                                    }
                                     if ((_model.selectedSchatzAmount != null) &&
                                         (_model.selectedSchatzAmount >= 1000) &&
                                         (_model.selectedSchatzAmount <=
@@ -2954,7 +3007,7 @@ Schatz Gift Cards */
                                       ].divide(SizedBox(width: 5.0)),
                                     ),
                                   ),
-                                ),
+                                )),
                               ),
                             ),
                           ),

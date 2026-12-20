@@ -5,9 +5,15 @@ import 'package:flutter/material.dart';
 class BuySchatzGiftcardModel extends FlutterFlowModel<BuySchatzGiftcardWidget> {
   ///  Local state fields for this page.
 
-  int selectedSchatzAmount = 1000;
+  /// 0 until the user picks an amount or types one.
+  int selectedSchatzAmount = 0;
 
-  String selectedDeliveryMethod = 'self';
+  /// '' until the user picks 'self' or 'recipient'.
+  String selectedDeliveryMethod = '';
+
+  /// A valid amount is chosen (picked or typed).
+  bool get amountValid =>
+      selectedSchatzAmount >= 1000 && selectedSchatzAmount <= 300000;
 
   ///  State fields for stateful widgets in this page.
 

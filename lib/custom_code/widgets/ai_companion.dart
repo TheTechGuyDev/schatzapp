@@ -6,7 +6,7 @@ import '/custom_code/actions/index.dart'; // Imports custom actions
 import 'package:flutter/material.dart' hide RepeatMode;
 import 'app_tr.dart';
 import 'chat_drawer_list.dart' show ChatDrawerList;
-import 'glass_nav_bar.dart' show DrawerNavBar;
+import 'glass_nav_bar.dart' show DrawerNavBar, navBarBottom;
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -1717,6 +1717,17 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
   bool _loading = true;
   bool _typing = false;
   bool _sending = false;
+  // Height of the input bar (and image preview) floating over the messages.
+  final GlobalKey _bottomBarKey = GlobalKey();
+  double _bottomBarH = 76;
+
+  void _measureBottomBar() {
+    if (!mounted) return;
+    final h = _bottomBarKey.currentContext?.size?.height;
+    if (h != null && (h - _bottomBarH).abs() > 0.5) {
+      setState(() => _bottomBarH = h);
+    }
+  }
   DateTime? _until;
   bool _checkedPlan = false;
   XFile? _image;
@@ -2258,6 +2269,7 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
     final expired = _checkedPlan && _until == null;
     final canSend =
         (_text.text.trim().isNotEmpty || _image != null) && !_sending;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measureBottomBar());
 
     // Messages + day chips, newest first (list is reversed).
     final items = <Widget>[];
@@ -2297,15 +2309,22 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
               ]),
             ),
             Expanded(
-              child: ChatDrawerList(
-                width: double.infinity,
-                height: double.infinity,
-                currentUserId: currentUserUid,
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 15, 20, 25),
-              child: DrawerNavBar(currentUserId: currentUserUid),
+              // Chat list runs behind the floating nav bar, like Home.
+              child: Stack(children: [
+                Positioned.fill(
+                  child: ChatDrawerList(
+                    width: double.infinity,
+                    height: double.infinity,
+                    currentUserId: currentUserUid,
+                  ),
+                ),
+                Positioned(
+                  left: 20,
+                  right: 20,
+                  bottom: navBarBottom(context),
+                  child: DrawerNavBar(currentUserId: currentUserUid),
+                ),
+              ]),
             ),
           ]),
         ),
@@ -2386,6 +2405,10 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
             ]),
           ),
         Expanded(
+          // Messages run to the bottom, behind the input bar (like
+          // WhatsApp); the list's end padding keeps the newest one clear.
+          child: Stack(children: [
+          Positioned.fill(
           child: Container(
           decoration: BoxDecoration(
             color: _page,
@@ -2402,14 +2425,23 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
                   : ListView(
                       controller: _scroll,
                       reverse: true,
-                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+                      padding:
+                          EdgeInsets.fromLTRB(12, 12, 12, 12 + _bottomBarH),
                       children: [
                         if (_typing) _typingRow(),
                         ...items,
                       ],
                     ),
           ),
-        ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Column(
+              key: _bottomBarKey,
+              mainAxisSize: MainAxisSize.min,
+              children: [
         if (_imageBytes != null)
           Container(
             color: _card,
@@ -2440,7 +2472,6 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
           ),
         // Input, same as a normal chat: a round bar with + and send.
         Container(
-          color: _page,
           padding: EdgeInsets.fromLTRB(
               10, 8, 10, MediaQuery.paddingOf(context).bottom + 10),
           child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -2503,6 +2534,11 @@ class _AiCompanionChatPageState extends State<AiCompanionChatPage> {
                         color: Colors.white, size: 22),
               ),
             ),
+          ]),
+        ),
+              ],
+            ),
+          ),
           ]),
         ),
       ]),

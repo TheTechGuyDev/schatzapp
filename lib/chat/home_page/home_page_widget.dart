@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import '/custom_code/widgets/app_palette.dart';
 import 'dart:async';
 import '/auth/supabase_auth/auth_util.dart';
@@ -19,6 +20,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/settings_profile/app_password_gate/app_password_gate_widget.dart';
 import '/custom_code/actions/index.dart' as actions;
 import '/custom_code/widgets/index.dart' as custom_widgets;
+import '/custom_code/widgets/web_chrome.dart' as web_chrome;
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
 import 'package:flutter/services.dart';
@@ -340,6 +342,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
 
   @override
   void dispose() {
+    web_chrome.setWebChromeOverride(null);
     custom_widgets.homeTabRequest.removeListener(_onHomeTabRequest);
     custom_widgets.WalletSession.signedOut.removeListener(_onWalletSession);
     _walletPoll?.cancel();
@@ -352,9 +355,23 @@ class _HomePageWidgetState extends State<HomePageWidget>
     super.dispose();
   }
 
+  /// Wallet welcome (purple picture) is on screen: the browser's top bar
+  /// takes the picture's colour so it reaches the top edge.
+  void _syncWalletChrome(BuildContext context) {
+    final onTop = ModalRoute.of(context)?.isCurrent ?? true;
+    final welcome = onTop &&
+        _model.tabBarController1?.index == 2 &&
+        _model.walletChecked &&
+        _model.hasWallet == false &&
+        _model.walletAuthStep == 'onboarding';
+    WidgetsBinding.instance.addPostFrameCallback((_) =>
+        web_chrome.setWebChromeOverride(welcome ? 0xFF983FE1 : null));
+  }
+
   @override
   Widget build(BuildContext context) {
     context.watch<FFAppState>();
+    _syncWalletChrome(context);
 
     return Title(
         title: 'HomePage',
@@ -370,6 +387,8 @@ class _HomePageWidgetState extends State<HomePageWidget>
             backgroundColor: FlutterFlowTheme.of(context).secondaryBackground,
             body: SafeArea(
               top: true,
+              // Floating nav: lists run to the bottom edge, behind it.
+              bottom: !custom_widgets.useGlassNavBar(),
               child: Stack(
                 children: [
                   Stack(
@@ -380,12 +399,9 @@ class _HomePageWidgetState extends State<HomePageWidget>
                             child: Stack(
                               children: [
                                 Positioned.fill(
-                                  // iOS/web: tabs run a little under the floating
-                                  // glass nav so its blur has content behind it.
-                                  bottom: custom_widgets.useGlassNavBar()
-                                      ? 48.0 +
-                                          custom_widgets.navBarBottom(context)
-                                      : 0.0,
+                                  // iOS/web: tabs run to the bottom edge, under the
+                                  // floating glass nav; lists pad their ends.
+                                  bottom: 0.0,
                                   child: TabBarView(
                                     controller: _model.tabBarController1,
                                     physics:
@@ -2170,9 +2186,9 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                     padding:
                                                         EdgeInsetsDirectional
                                                             .fromSTEB(15.0, 0.0,
-                                                                15.0, 10.0),
+                                                                15.0, 0.0),
                                                     child:
-                                                        SingleChildScrollView(
+                                                        SingleChildScrollView(padding: EdgeInsets.only(bottom: 10.0 + custom_widgets.navBarClearance(context)),
                                                       child: Column(
                                                         mainAxisSize:
                                                             MainAxisSize.max,
@@ -4307,7 +4323,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                                     ),
                                                                                                   ),
                                                                                                   Padding(
-                                                                                                    padding: EdgeInsetsDirectional.fromSTEB(0.0, 30.0, 0.0, 30.0),
+                                                                                                    padding: EdgeInsetsDirectional.fromSTEB(0.0, 30.0, 0.0, math.max(30.0, custom_widgets.navBarClearance(context))),
                                                                                                     child: Row(
                                                                                                       mainAxisSize: MainAxisSize.max,
                                                                                                       mainAxisAlignment: (FFMainAxisAlignment.center).flutterValue,
@@ -4532,7 +4548,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                                     children: [
                                                                                                       Expanded(
                                                                                                         child: Padding(
-                                                                                                          padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 20.0),
+                                                                                                          padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 20.0 + custom_widgets.navBarClearance(context)),
                                                                                                           child: SingleChildScrollView(
                                                                                                             child: Column(
                                                                                                               mainAxisSize: MainAxisSize.max,
@@ -4904,7 +4920,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                 color: FlutterFlowTheme.of(context).secondaryBackground,
                                                                               ),
                                                                               child: Padding(
-                                                                                padding: EdgeInsetsDirectional.fromSTEB(20.0, 0.0, 20.0, 0.0),
+                                                                                padding: EdgeInsetsDirectional.fromSTEB(20.0, 0.0, 20.0, custom_widgets.navBarClearance(context)),
                                                                                 child: Column(
                                                                                   mainAxisSize: MainAxisSize.max,
                                                                                   children: [
@@ -5025,7 +5041,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                 color: FlutterFlowTheme.of(context).secondaryBackground,
                                                                               ),
                                                                               child: Padding(
-                                                                                padding: EdgeInsetsDirectional.fromSTEB(20.0, 0.0, 20.0, 0.0),
+                                                                                padding: EdgeInsetsDirectional.fromSTEB(20.0, 0.0, 20.0, custom_widgets.navBarClearance(context)),
                                                                                 child: Column(
                                                                                   mainAxisSize: MainAxisSize.max,
                                                                                   children: [
@@ -5149,7 +5165,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                 color: AppPalette.c(0xFFF6F6FB),
                                                                               ),
                                                                               child: Padding(
-                                                                                padding: EdgeInsetsDirectional.fromSTEB(20.0, 0.0, 20.0, 0.0),
+                                                                                padding: EdgeInsetsDirectional.fromSTEB(20.0, 0.0, 20.0, custom_widgets.navBarClearance(context)),
                                                                                 child: Column(
                                                                                   mainAxisSize: MainAxisSize.max,
                                                                                   crossAxisAlignment: (FFCrossAxisAlignment.center).flutterValue,
@@ -5474,7 +5490,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                             .fromSTEB(15.0, 0.0,
                                                                 15.0, 0.0),
                                                     child:
-                                                        SingleChildScrollView(
+                                                        SingleChildScrollView(padding: EdgeInsets.only(bottom: custom_widgets.navBarClearance(context)),
                                                       child: Column(
                                                         mainAxisSize:
                                                             MainAxisSize.max,

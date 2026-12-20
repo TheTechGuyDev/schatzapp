@@ -35,7 +35,27 @@ double bottomSafeGap(BuildContext context) {
 }
 
 /// Where the floating nav bar sits above the bottom edge.
-double navBarBottom(BuildContext context) => 14.0 + bottomSafeGap(context);
+/// On iPhone the gap between the nav and the home bar line equals the gap
+/// between that line and the bottom edge (line: 5 high, 8 above the edge,
+/// so the nav sits 8 above the line's top, 21 from the edge).
+double navBarBottom(BuildContext context) {
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    return 14.0 + bottomSafeGap(context);
+  }
+  final pad = MediaQuery.viewPaddingOf(context).bottom;
+  // Home bar reported (installed iPhone app): 34 high, line near its bottom.
+  if (pad > 0) return pad * 0.62;
+  return 21.0;
+}
+
+/// Height of the floating nav bar on Home.
+const double kGlassNavHeight = 68.0;
+
+/// Bottom space a scrolling list needs so its last row can scroll up
+/// past the floating nav bar (0 where the nav is not floating).
+double navBarClearance(BuildContext context) => useGlassNavBar()
+    ? kGlassNavHeight + navBarBottom(context) + 12.0
+    : 0.0;
 
 /// Gap under chat message input bars.
 double chatInputBottom(BuildContext context) => 10.0 + bottomSafeGap(context);
@@ -285,8 +305,12 @@ class _DrawerNavBarState extends State<DrawerNavBar>
   void _go(int i) {
     homeTabRequest.value = i;
     final nav = Navigator.of(context);
-    nav.pop(); // close the drawer
-    GoRouter.of(context).goNamed('HomePage');
+    final router = GoRouter.of(context);
+    Scaffold.maybeOf(context)?.closeDrawer();
+    // Also leave pages opened on top of the router's pages (e.g. the AI
+    // chat); otherwise Home changes tab underneath and stays hidden.
+    nav.popUntil((r) => r.settings is Page || r.isFirst);
+    router.goNamed('HomePage');
   }
 
   @override
@@ -311,15 +335,7 @@ class _DrawerNavBarState extends State<DrawerNavBar>
       items: items,
       currentUserId: widget.currentUserId,
       height: 62,
-      onTap: (i) {
-        if (i == 0) {
-          Navigator.of(context).pop();
-          GoRouter.of(context).goNamed('HomePage');
-          homeTabRequest.value = 0;
-          return;
-        }
-        _go(i);
-      },
+      onTap: _go,
     );
   }
 }

@@ -857,7 +857,12 @@ class _ChatListPanelState extends State<ChatListPanel> {
             child: rows.isEmpty
                 ? _emptyState(context)
                 : ListView.separated(
-                    padding: const EdgeInsets.only(bottom: 70),
+                    // Last row can scroll up past the floating nav bar.
+                    // (also the chat drawer's nav, so never under 100).
+                    padding: EdgeInsets.only(
+                        bottom: navBarClearance(context) > 100
+                            ? navBarClearance(context)
+                            : 100),
                     itemCount: rows.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 5),
                     itemBuilder: (context, i) {
