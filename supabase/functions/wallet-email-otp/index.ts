@@ -1,5 +1,6 @@
 // wallet-email-otp
 // Sends and checks the 6-digit email code used when creating a SchatzWallet.
+// Email aliases (name+tag@, Gmail dots) count as the same email (SQL 069).
 // Codes are emailed with SendGrid (the same sender as gift card emails) and
 // only a hash is stored. Signed-in users only.
 //
@@ -102,8 +103,14 @@ Deno.serve(async (req) => {
 
   const b = await req.json().catch(() => ({}));
   const action = String(b.action ?? "");
-  const email = String(b.destination ?? "").trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) {
+  // "name+anything@x.com" reaches the same inbox as "name@x.com", so the
+  // +part is dropped: the code goes to, and is checked for, the plain address.
+  const typed = String(b.destination ?? "").trim().toLowerCase();
+  const at = typed.lastIndexOf("@");
+  const email = at > 0
+    ? `${typed.slice(0, at).split("+")[0]}@${typed.slice(at + 1)}`
+    : typed;
+  if (!/^[^\s@+]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
     return json({ success: false, error: "Enter a valid email address" }, 400);
   }
 
@@ -112,9 +119,19 @@ Deno.serve(async (req) => {
 
   if (action === "start") {
     // Already used by another person's wallet?
-    const { data: taken } = await admin.from("wallets").select("user_id")
-      .ilike("email", email).neq("user_id", user.id).limit(1);
-    if ((taken ?? []).length > 0) {
+    // Aliases count too: name+1@, and dots in Gmail (SQL 069).
+    const { data: taken, error: takenErr } = await admin.rpc("wallet_email_taken", {
+      p_email: email,
+      p_user: user.id,
+    });
+    let inUse = taken === true;
+    if (takenErr) {
+      console.error("wallet_email_taken", takenErr.message);
+      const { data: rows } = await admin.from("wallets").select("user_id")
+        .ilike("email", email).neq("user_id", user.id).limit(1);
+      inUse = (rows ?? []).length > 0;
+    }
+    if (inUse) {
       return json({ success: false, error: "This email is already used by another wallet. Use a different email." }, 409);
     }
     // A real email domain: it must accept mail (has MX records).

@@ -76,11 +76,22 @@ Future<List<Map<String, dynamic>>> supportListRows() async {
           'last_message_content': '${e['last_sender'] == 'customer' ? 'You: ' : ''}${e['last_body'] ?? ''}',
           'last_message_at': e['last_at'],
           'open_status': e['open_status'],
+          // Replies from the business or its AI not seen yet (SQL 069).
+          'unread_count': (e['unread'] as num?)?.toInt() ?? 0,
         }
     ];
   } catch (_) {
     return [];
   }
+}
+
+/// The customer has seen this business's support chat up to now.
+Future<void> markSupportRead(dynamic merchantId) async {
+  final id = '${merchantId ?? ''}';
+  if (id.isEmpty) return;
+  try {
+    await SupaFlow.client.rpc('sp_support_mark_read', params: {'p_merchant': id});
+  } catch (_) {}
 }
 
 /// Business logo for the chat list.
@@ -365,6 +376,7 @@ class _MerchantSupportPageState extends State<MerchantSupportPage> {
 
   @override
   void dispose() {
+    markSupportRead(_m?['id']);
     _ch?.unsubscribe();
     _text.dispose();
     _scroll.dispose();
@@ -433,6 +445,7 @@ class _MerchantSupportPageState extends State<MerchantSupportPage> {
         _loadCases(),
       ]);
       await _loadMessages();
+      markSupportRead(m['id']);
     } catch (e) {
       if (mounted && _m == null) setState(() => _notFound = true);
     }

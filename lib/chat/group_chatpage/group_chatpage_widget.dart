@@ -57,6 +57,25 @@ class _GroupChatpageWidgetState extends State<GroupChatpageWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => GroupChatpageModel());
+    // Locked state known from before (or from Private Chat Lock): the back
+    // arrow shows at once instead of swapping in after loading.
+    _model.isPrivateLocked = actions
+            .privateLockByConversation[widget.groupConversationId ?? ''] ??
+        false;
+    // Lock check first, at the same time as the rest of the page loads.
+    final lockCheck = () async {
+      final id = widget.groupConversationId ?? '';
+      if (id.isEmpty) return;
+      final r = await Future.wait(
+          [actions.isPrivateLocked(id), actions.isGroupPrivate(id)]);
+      _model.lockResult2 = r[0];
+      final locked = r[0] || r[1];
+      actions.rememberPrivateLock(id, locked);
+      if (locked != _model.isPrivateLocked) {
+        _model.isPrivateLocked = locked;
+        safeSetState(() {});
+      }
+    }();
 
     // On page load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
@@ -77,14 +96,9 @@ class _GroupChatpageWidgetState extends State<GroupChatpageWidget> {
         widget.groupConversationId!,
         currentUserUid,
       );
-      _model.lockResult2 = await actions.isPrivateLocked(
-        widget.groupConversationId!,
-      );
       // A private group (made in Private Chat Lock) counts as locked too:
-      // back arrow instead of the drawer, no calls.
-      _model.isPrivateLocked = _model.lockResult2! ||
-          await actions.isGroupPrivate(widget.groupConversationId!);
-      safeSetState(() {});
+      // back arrow instead of the drawer, no calls (checked above).
+      await lockCheck;
       if (widget.startSearch == true) {
         _model.isSearching = true;
         safeSetState(() {});

@@ -758,11 +758,13 @@ class _ChatListPanelState extends State<ChatListPanel> {
   Widget _supportTile(Map<String, dynamic> row) {
     final m = Map<String, dynamic>.from(row['merchant'] as Map);
     final timeLabel = _timeLabel(row['last_message_at']);
+    final unread = (row['unread_count'] as int?) ?? 0;
     return InkWell(
       onTap: _selectionMode
           ? null
           : () async {
               await openMerchantSupport(context, '${m['username']}');
+              await markSupportRead(m['id']);
               _loadSupport();
             },
       onLongPress: _selectionMode
@@ -777,6 +779,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
                       onTap: () async {
                         Navigator.pop(sheet);
                         await openMerchantSupport(context, '${m['username']}');
+                        await markSupportRead(m['id']);
                         _loadSupport();
                       },
                     ),
@@ -829,8 +832,36 @@ class _ChatListPanelState extends State<ChatListPanel> {
                   style: TextStyle(color: AppPalette.black54, fontSize: 13)),
             ]),
           ),
-          if (timeLabel.isNotEmpty)
-            Text(timeLabel, style: TextStyle(fontSize: 11.5, color: AppPalette.black45)),
+          const SizedBox(width: 8),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              if (timeLabel.isNotEmpty)
+                Text(timeLabel,
+                    style: TextStyle(
+                        fontSize: 11.5,
+                        color: unread > 0
+                            ? const Color(0xFF935CCC)
+                            : AppPalette.black45,
+                        fontWeight:
+                            unread > 0 ? FontWeight.w600 : FontWeight.normal)),
+              // New replies from the business or its AI.
+              if (unread > 0 && !_selectionMode)
+                Container(
+                  margin: const EdgeInsets.only(top: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF935CCC),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(unread > 99 ? '99+' : '$unread',
+                      style:
+                          const TextStyle(color: Colors.white, fontSize: 12)),
+                ),
+            ],
+          ),
         ]),
       ),
     );

@@ -38,6 +38,9 @@ class _TransactionLeadIconState extends State<TransactionLeadIcon> {
   String? _imageUrl;
   bool _isLogo = false;
 
+  /// SchatzPay payment, refund or payout: shows the merchant's logo.
+  bool get _isMerchant => (_meta['schatzpay'] ?? '').toString().isNotEmpty;
+
   Map<String, dynamic> get _meta {
     final m = widget.metadata;
     if (m is Map) return Map<String, dynamic>.from(m);
@@ -72,6 +75,22 @@ class _TransactionLeadIconState extends State<TransactionLeadIcon> {
     var logo = false;
 
     try {
+      if (_isMerchant) {
+        logo = true;
+        final pid = (meta['payment_id'] ?? '').toString();
+        final name = (meta['merchant'] ?? '').toString();
+        final key = 'm:$pid:$name';
+        if (_txAvatarCache.containsKey(key)) {
+          url = _txAvatarCache[key];
+        } else {
+          final r = await SupaFlow.client.rpc('merchant_logo_lookup', params: {
+            'p_payment': pid.isEmpty ? null : pid,
+            'p_name': name.isEmpty ? null : name,
+          });
+          url = r is String ? r : null;
+          _txAvatarCache[key] = url;
+        }
+      } else
       switch (widget.type) {
         case 'send_money_out':
         case 'send_money_in':
@@ -126,6 +145,7 @@ class _TransactionLeadIconState extends State<TransactionLeadIcon> {
   }
 
   IconData get _fallbackIcon {
+    if (_isMerchant) return Icons.storefront_rounded;
     switch (widget.type) {
       case 'send_money_out':
       case 'send_money_in':
@@ -147,14 +167,24 @@ class _TransactionLeadIconState extends State<TransactionLeadIcon> {
   @override
   Widget build(BuildContext context) {
     final size = widget.width ?? widget.height ?? 48.0;
-    final fallback = Center(
-      child:
-          Icon(_fallbackIcon, size: size * 0.5, color: const Color(0xFF935CCC)),
-    );
+    final fallback = _isMerchant
+        // No logo (or it failed to load): the store icon.
+        ? Container(
+            color: const Color(0xFFF1ECFB),
+            alignment: Alignment.center,
+            child: Icon(Icons.storefront_rounded,
+                size: size * 0.46, color: const Color(0xFF7B3FE4)),
+          )
+        : Center(
+            child: Icon(_fallbackIcon,
+                size: size * 0.5, color: const Color(0xFF935CCC)),
+          );
 
     Widget content = fallback;
     if (_imageUrl != null) {
-      final src = _isLogo ? buildImageProxyUrl(_imageUrl!) : _imageUrl!;
+      final src = _isLogo && !_isMerchant
+          ? buildImageProxyUrl(_imageUrl!)
+          : _imageUrl!;
       content = Padding(
         padding: EdgeInsets.all(_isLogo ? size * 0.14 : 0),
         child: ClipOval(

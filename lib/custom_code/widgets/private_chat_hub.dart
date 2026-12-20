@@ -194,6 +194,8 @@ class _PrivateChatHubState extends State<PrivateChatHub> {
 
   Future<void> _openChat(Map<String, dynamic> r) async {
     final id = (r['conversation_id'] ?? '').toString();
+    // Everything here is locked: the chat opens with the back arrow at once.
+    rememberPrivateLock(id, true);
     final name = _nameOf(r);
     final avatar = (r['display_avatar'] ?? '').toString();
     if (r['type'] == 'group') {
@@ -405,6 +407,7 @@ class _PrivateChatHubState extends State<PrivateChatHub> {
       }
       await _load();
       if (!mounted) return;
+      rememberPrivateLock(cid, true);
       await context.pushNamed('Group_chatpage',
           queryParameters: {
             'conversationId': serializeParam(cid, ParamType.String),

@@ -206,7 +206,7 @@ export '/custom_code/actions/get_mutual_phone.dart' show getMutualPhone;
 export '/custom_code/actions/init_offline_store.dart' show initOfflineStore;
 export '/custom_code/actions/send_text_message.dart' show sendTextMessage;
 export '/custom_code/actions/is_private_locked.dart'
-    show isPrivateLocked, rememberPrivateLock, privateLockByPeer, peerByConversation;
+    show isPrivateLocked, rememberPrivateLock, privateLockByPeer, peerByConversation, privateLockByConversation;
 export '/custom_code/actions/send_bimp.dart' show sendBimp;
 export '/custom_code/actions/remove_private_group.dart' show removePrivateGroup;
 export '/custom_code/actions/show_call_link_sheet.dart' show showCallLinkSheet;

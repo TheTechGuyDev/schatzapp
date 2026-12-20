@@ -24,6 +24,12 @@ Future<bool> createWallet(
     if (dialDigits.isNotEmpty && digitsOnly.startsWith(dialDigits)) {
       digitsOnly = digitsOnly.substring(dialDigits.length);
     }
+    // "name+tag@x.com" is the same inbox as "name@x.com": save the plain one.
+    final e = email.trim().toLowerCase();
+    final at = e.lastIndexOf('@');
+    if (at > 0) {
+      email = '${e.substring(0, at).split('+').first}@${e.substring(at + 1)}';
+    }
     final currency = currencyForCountryCode(isoCode);
     await SupaFlow.client.from('profiles').update({
       'full_name': fullName,

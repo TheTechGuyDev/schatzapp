@@ -86,6 +86,10 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
       actions.peerByConversation[widget.conversationId!] =
           widget.otherUserId ?? '';
     }
+    // Known locked state shows at once (back arrow, no drawer).
+    _model.isPrivateLocked =
+        actions.privateLockByConversation[widget.conversationId ?? ''] ??
+            false;
 
     // On page load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {

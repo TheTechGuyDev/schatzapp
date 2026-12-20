@@ -75,6 +75,16 @@ class _SignUpComponentWidgetState extends State<SignUpComponentWidget> {
   /// domain accepts email).
   static final _emailRe = RegExp(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$');
 
+  /// Error shown under the email box: the server's answer (e.g. already
+  /// used) or a hint while the address is not valid yet.
+  String? get _emailFieldError {
+    final t = _model.enterEmailTextFieldTextController!.text.trim();
+    return _emailError ??
+        (t.isNotEmpty && !_emailRe.hasMatch(t)
+            ? 'Enter a real email address, e.g. name@gmail.com'
+            : null);
+  }
+
   bool get _filled =>
       _model.enterFullNameTextFieldTextController!.text.trim().isNotEmpty &&
       _emailRe.hasMatch(_model.enterEmailTextFieldTextController!.text.trim()) &&
@@ -338,7 +348,9 @@ class _SignUpComponentWidgetState extends State<SignUpComponentWidget> {
               color: FlutterFlowTheme.of(context).secondaryBackground,
               borderRadius: BorderRadius.circular(10.0),
               border: Border.all(
-                color: Color(0xFFD0BFF2),
+                color: _emailFieldError != null
+                    ? FlutterFlowTheme.of(context).error
+                    : Color(0xFFD0BFF2),
               ),
             ),
             child: Padding(
@@ -369,14 +381,8 @@ class _SignUpComponentWidgetState extends State<SignUpComponentWidget> {
                         enabled: true,
                         obscureText: false,
                         decoration: InputDecoration(
-                            // Server answer (e.g. email already used) or a
-                            // hint while the address is not valid yet.
-                            errorText: _emailError ??
-                                (_model.enterEmailTextFieldTextController!.text.trim().isNotEmpty &&
-                                        !_emailRe.hasMatch(_model.enterEmailTextFieldTextController!.text.trim())
-                                    ? 'Enter a real email address, e.g. name@gmail.com'
-                                    : null),
-                            errorMaxLines: 3,
+                          // The error is shown under the box (see below),
+                          // so the field never shrinks.
                           isDense: true,
                           labelStyle:
                               FlutterFlowTheme.of(context).labelMedium.override(
@@ -466,7 +472,9 @@ class _SignUpComponentWidgetState extends State<SignUpComponentWidget> {
                                   .bodyMedium
                                   .fontStyle,
                             ),
-                        maxLength: 30,
+                        // Any length a real email can have, on one line.
+                        maxLength: 254,
+                        maxLines: 1,
                         buildCounter: (context,
                                 {required currentLength,
                                 required isFocused,
@@ -486,6 +494,18 @@ class _SignUpComponentWidgetState extends State<SignUpComponentWidget> {
               ),
             ),
           ),
+          if (_emailFieldError != null)
+            Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(4.0, 6.0, 4.0, 0.0),
+              child: Text(
+                _emailFieldError!,
+                style: TextStyle(
+                  color: FlutterFlowTheme.of(context).error,
+                  fontSize: 12.5,
+                  height: 1.3,
+                ),
+              ),
+            ),
           Padding(
             padding: EdgeInsetsDirectional.fromSTEB(0.0, 20.0, 0.0, 5.0),
             child: Text(
