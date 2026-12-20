@@ -8,7 +8,7 @@
 //
 // Secrets used (Supabase > Edge Functions > Secrets):
 //   TWILIO_API_KEY, TWILIO_API_SECRET  Twilio Email (see sendEmail)
-//   TWILIO_EMAIL_FROM     sender on the domain authenticated in Twilio Email
+//   TWILIO_GIFTCARD_FROM  optional; default giftcard@schatzapp.com
 //   SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY (automatic)
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -25,7 +25,9 @@ async function sendEmail(
 ): Promise<{ ok: boolean; status: number; detail: string }> {
   const user = Deno.env.get("TWILIO_API_KEY") || Deno.env.get("TWILIO_ACCOUNT_SID");
   const pass = Deno.env.get("TWILIO_API_SECRET") || Deno.env.get("TWILIO_AUTH_TOKEN");
-  const from = Deno.env.get("TWILIO_EMAIL_FROM") || "contact@schatzapp.com";
+  // Gift cards come from their own address (any address on the
+  // authenticated schatzapp.com domain can send).
+  const from = Deno.env.get("TWILIO_GIFTCARD_FROM") || "giftcard@schatzapp.com";
   if (!user || !pass) return { ok: false, status: 0, detail: "Twilio keys missing" };
   const res = await fetch("https://comms.twilio.com/v1/Emails", {
     method: "POST",
