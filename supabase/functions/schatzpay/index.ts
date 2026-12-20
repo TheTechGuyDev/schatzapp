@@ -92,7 +92,18 @@ function clean(m: string): string {
     "Customer wallet not found", "Amount too small", "callback_url must be a web address",
     "Files can be sent once an agent has joined", "This case is not yours", "Bad file",
     "File is too large (max 10 MB)", "Please update the app to send photos",
+    // SchatzAuth
+    "Only the owner or a Director can buy SchatzAuth credits", "Choose a plan",
+    "You already have an active plan this month. You can buy extra credits instead.",
+    "Extra credits need an active monthly plan", "You can buy extra credits when you have fewer than",
+    "Not enough Schatz in your Merchant Wallet", "Enter a valid phone number with country code",
+    "This phone number is not on SchatzApp", "Please wait 30 seconds before sending another code",
+    "No SchatzAuth plan. Buy a plan in your dashboard.", "No SchatzAuth credits left",
+    "Code request not found", "This code has expired", "Too many wrong tries. Send a new code.",
+    "Exchange rate unavailable. Try again.",
   ];
+  const few = m.match(/You can buy extra credits when you have fewer than \d+ left/);
+  if (few) return few[0];
   for (const k of known) if (m.includes(k)) return k;
   const pay = m.match(/This payment is (\w+)/);
   if (pay) return `This payment is ${pay[1]}`;
@@ -888,6 +899,112 @@ const MOD_LABELS: Record<string, string> = {
   "self-harm/instructions": "Self-harm",
 };
 
+// ---------------------------------------------------------------------
+// AI suggested replies for staff (SchatzApp Admin support chats, SchatzPay
+// admin inbox, merchant Customer Support). Staff copy or edit one; nothing
+// is sent automatically. Access is checked by support_assist_context,
+// called as the signed-in staff member.
+// ---------------------------------------------------------------------
+async function supportSuggest(req: Request, b: any) {
+  const userId = await userFromSession(req);
+  const kind = String(b.kind ?? "");
+  const id = String(b.id ?? "");
+  if (!["app", "schatzpay", "merchant"].includes(kind) || !/^[0-9a-f-]{36}$/i.test(id)) {
+    throw new Fail("Bad request");
+  }
+  const auth = req.headers.get("Authorization") ?? "";
+  const asUser = createClient(URL_, ANON, {
+    global: { headers: { Authorization: auth } },
+    auth: { persistSession: false },
+  });
+  const { data: ctx, error } = await asUser.rpc("support_assist_context", { p_kind: kind, p_id: id });
+  if (error) throw new Fail("Not allowed", 403);
+  const history: { from: string; text: string }[] = ctx?.history ?? [];
+  if (!history.length) return { success: true, suggestions: [] };
+  if (!OPENAI_KEY) throw new Fail("AI suggestions are not set up yet", 503);
+
+  let notes = "";
+  if (kind === "app") {
+    const { data } = await admin.from("app_support_ai").select("notes").eq("id", 1).maybeSingle();
+    notes = data?.notes ?? "";
+  } else if (kind === "schatzpay") {
+    const { data } = await admin.from("sp_admin_ai").select("notes").eq("id", 1).maybeSingle();
+    notes = data?.notes ?? "";
+  } else {
+    const { data: c } = await admin.from("support_cases").select("merchant_id").eq("id", id).maybeSingle();
+    if (c?.merchant_id) {
+      const { data: m } = await admin.from("merchants").select("support_notes").eq("id", c.merchant_id).maybeSingle();
+      notes = m?.support_notes ?? "";
+    }
+  }
+  const who = kind === "app" ? "the SchatzApp support team"
+    : kind === "schatzpay" ? "the SchatzPay support team (helping businesses)"
+    : `the support team of ${ctx?.business ?? "a business"}`;
+  const system = [
+    `You help a support agent at ${who} write replies.`,
+    notes ? `Information from the team (do not invent anything beyond it):\n${notes}` : ``,
+    `Read the chat and write 3 different short replies (1 to 3 sentences each) the agent could send next, in the customer's language.`,
+    `Never make up prices, fees, policies or promises. Never ask for passwords, PINs, card numbers, codes or bank details.`,
+    `Answer only with JSON: {"suggestions": ["...", "...", "..."]}`,
+  ].filter((l) => l !== "").join("\n");
+  const chat = history.map((h) => `${h.from === "customer" ? "Customer" : "Agent"}: ${h.text}`).join("\n");
+  const r = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${OPENAI_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: OPENAI_MODEL,
+      messages: [{ role: "system", content: system }, { role: "user", content: chat.slice(-8000) }],
+      max_tokens: 400, temperature: 0.6, user: userId,
+      response_format: { type: "json_object" },
+    }),
+  });
+  const out = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    console.error("suggest ai error", r.status, JSON.stringify(out).slice(0, 300));
+    throw new Fail("Could not get suggestions right now", 502);
+  }
+  let list: string[] = [];
+  try {
+    const parsed = JSON.parse(String(out?.choices?.[0]?.message?.content ?? "{}"));
+    list = (parsed?.suggestions ?? []).map((x: unknown) => String(x).trim()).filter((x: string) => x);
+  } catch (_) { /* ignore */ }
+  return { success: true, suggestions: list.slice(0, 3) };
+}
+
+// ---------------------------------------------------------------------
+// SchatzAuth: verification codes delivered inside SchatzApp.
+//  Dashboard (signed in):  POST /schatzauth/buy   {merchant_id, kind: "plan"|"extra", plan_id?}
+//  API (secret key):       POST /schatzauth/send  {phone}            -> {request_id, recipient}
+//                          POST /schatzauth/verify {request_id, code} -> {verified}
+// ---------------------------------------------------------------------
+async function schatzAuthBuy(req: Request, b: any) {
+  const userId = await userFromSession(req);
+  const merchantId = String(b.merchant_id ?? "");
+  const kind = String(b.kind ?? "");
+  const planId = b.plan_id ? String(b.plan_id) : null;
+  if (!/^[0-9a-f-]{36}$/i.test(merchantId) || !["plan", "extra"].includes(kind)) throw new Fail("Bad request");
+  if (planId && !/^[0-9a-f-]{36}$/i.test(planId)) throw new Fail("Bad request");
+  const rate = await sfzPerNgn();
+  return await rpc("sa_buy", {
+    p_user: userId, p_merchant: merchantId, p_kind: kind, p_plan: planId, p_sfz_per_ngn: rate,
+  });
+}
+
+async function schatzAuthSend(req: Request, b: any) {
+  const merchantId = await merchantFromSecret(req);
+  const phone = String(b.phone ?? "").trim();
+  if (!phone) throw new Fail("phone is required (with country code, e.g. +2348012345678)");
+  return await rpc("sa_send", { p_merchant: merchantId, p_phone: phone });
+}
+
+async function schatzAuthVerify(req: Request, b: any) {
+  const merchantId = await merchantFromSecret(req);
+  const id = String(b.request_id ?? "");
+  const code = String(b.code ?? "").trim();
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !/^\d{6}$/.test(code)) throw new Fail("request_id and a 6-digit code are required");
+  return await rpc("sa_verify", { p_merchant: merchantId, p_request: id, p_code: code });
+}
+
 async function moderate(text: string | null, imageUrl: string | null): Promise<string[]> {
   if (!OPENAI_KEY) return [];
   const input: any[] = [];
@@ -1098,6 +1215,10 @@ Deno.serve(async (req) => {
     if (req.method === "POST" && path === "/support/send-file") return json(await supportSendFile(req, b));
     if (req.method === "POST" && path === "/inbox/ai-reply") return json(await inboxAiReply(req, b));
     if (req.method === "POST" && path === "/app-support/ai-reply") return json(await appSupportAiReply(req, b));
+    if (req.method === "POST" && path === "/support/suggest") return json(await supportSuggest(req, b));
+    if (req.method === "POST" && path === "/schatzauth/buy") return json(await schatzAuthBuy(req, b));
+    if (req.method === "POST" && path === "/schatzauth/send") return json(await schatzAuthSend(req, b));
+    if (req.method === "POST" && path === "/schatzauth/verify") return json(await schatzAuthVerify(req, b));
 
     // Safety monitor (called by the database)
     if (req.method === "POST" && path === "/safety/scan") return json(await safetyScan(b));

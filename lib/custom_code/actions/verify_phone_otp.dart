@@ -12,11 +12,15 @@ import '/custom_code/widgets/active_device_guard.dart';
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
 import '/custom_code/actions/firebase_phone.dart';
+import '/flutter_flow/nav/nav.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '/auth/supabase_auth/auth_util.dart';
 
 Future<bool> verifyPhoneOtp(String phone, String token) async {
   try {
+    // We go to Home ourselves right after, so the sign-in must not make the
+    // router rebuild this page first (it showed Verify Mobile twice).
+    AppStateNotifier.instance.updateNotifyOnAuthChange(false);
     // Firebase checks the code; our server then signs in to Supabase.
     final session = await FirebasePhone.signIn(token);
 
@@ -45,6 +49,7 @@ Future<bool> verifyPhoneOtp(String phone, String token) async {
     // is valid.
     return true;
   } catch (e) {
+    AppStateNotifier.instance.updateNotifyOnAuthChange(true);
     // Banned/suspended: replace the page's generic error with the reason.
     if (isBannedAuthError(e)) {
       showServerError(e, delayMs: 300);

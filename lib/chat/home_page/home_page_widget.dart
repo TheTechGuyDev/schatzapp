@@ -70,6 +70,8 @@ class _HomePageWidgetState extends State<HomePageWidget>
       unawaited(custom_widgets.prefetchForYou(currentUserUid));
       // Settings shows Plans with everything else, no delay.
       unawaited(custom_widgets.ProfilePlansRow.prefetch());
+      // Calls tab opens with its list ready (no spinner).
+      unawaited(custom_widgets.CallsTabView.prefetch());
       unawaited(_loadStories());
       unawaited(() async {
         try {
@@ -4920,7 +4922,9 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                             size: 30.0,
                                                                                           ),
                                                                                           onPressed: () async {
-                                                                                            context.pop();
+                                                                                            // Back to the previous sign-up step.
+                                                                                            _model.walletAuthStep = 'signup';
+                                                                                            safeSetState(() {});
                                                                                           },
                                                                                         ),
                                                                                       ],
@@ -5039,7 +5043,9 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                             size: 30.0,
                                                                                           ),
                                                                                           onPressed: () async {
-                                                                                            context.pop();
+                                                                                            // Back to the previous sign-up step.
+                                                                                            _model.walletAuthStep = 'email';
+                                                                                            safeSetState(() {});
                                                                                           },
                                                                                         ),
                                                                                       ],

@@ -33,8 +33,26 @@ class _WalletPendingVerifyWidgetState extends State<WalletPendingVerifyWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => WalletPendingVerifyModel());
+    _loadSubmitted();
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
+  }
+
+  DateTime? _submittedAt;
+
+  Future<void> _loadSubmitted() async {
+    try {
+      final r = await SupaFlow.client
+          .from('kyc_submissions')
+          .select('created_at')
+          .eq('user_id', currentUserUid)
+          .order('created_at', ascending: false)
+          .limit(1);
+      final list = r as List;
+      if (list.isEmpty || !mounted) return;
+      setState(() => _submittedAt =
+          DateTime.tryParse('${list.first['created_at']}')?.toLocal());
+    } catch (_) {}
   }
 
   @override
@@ -309,9 +327,11 @@ class _WalletPendingVerifyWidgetState extends State<WalletPendingVerifyWidget> {
                               padding: EdgeInsetsDirectional.fromSTEB(
                                   15.0, 0.0, 0.0, 15.0),
                               child: Text(
-                                FFLocalizations.of(context).getText(
-                                  'vka8oa5r' /* 12 OCT 2026, 10:24 AM */,
-                                ),
+                                _submittedAt == null
+                                    ? ''
+                                    : DateFormat('d MMM yyyy, h:mm a')
+                                        .format(_submittedAt!)
+                                        .toUpperCase(),
                                 textAlign: TextAlign.start,
                                 style: FlutterFlowTheme.of(context)
                                     .bodyMedium
@@ -932,43 +952,11 @@ in Progress */
                               hoverColor: Colors.transparent,
                               highlightColor: Colors.transparent,
                               onTap: () async {
-                                _model.kycSelfieResult =
-                                    await actions.pickAndUploadKycSelfie();
-                                FFAppState().kycSelfieUrl =
-                                    _model.kycSelfieResult!;
-                                safeSetState(() {});
-                                await KycSubmissionsTable().insert({
-                                  'user_id': currentUserUid,
-                                  'first_name': FFAppState().kycFirstName,
-                                  'last_name': FFAppState().kycLastName,
-                                  'date_of_birth': FFAppState().kycDateOfBirth,
-                                  'gender': FFAppState().kycGender,
-                                  'street_address':
-                                      FFAppState().kycStreetAddress,
-                                  'city': FFAppState().kycCity,
-                                  'state': FFAppState().kycState,
-                                  'postcode': FFAppState().kycPostcode,
-                                  'country': FFAppState().kycCountry,
-                                  'id_type': FFAppState().kycIdType,
-                                  'id_front_url': FFAppState().kycIdFrontUrl,
-                                  'id_back_url': FFAppState().kycIdBackUrl,
-                                  'selfie_url': FFAppState().kycSelfieUrl,
-                                  'status': 'pending',
-                                });
-                                await WalletsTable().update(
-                                  data: {
-                                    'kyc_status': 'pending',
-                                  },
-                                  matchingRows: (rows) => rows.eqOrNull(
-                                    'user_id',
-                                    currentUserUid,
-                                  ),
-                                );
-
-                                context.pushNamed(
-                                    WalletStartKYCReviewWidget.routeName);
-
-                                safeSetState(() {});
+                                if (context.canPop()) {
+                                  context.pop();
+                                } else {
+                                  context.goNamed(WalletProfileWidget.routeName);
+                                }
                               },
                               child: Container(
                                 width: 450.0,

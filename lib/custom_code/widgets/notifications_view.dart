@@ -13,6 +13,8 @@ import 'app_tr.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
+import 'package:flutter/services.dart';
+
 import 'dart:async';
 
 class NotificationsView extends StatefulWidget {
@@ -162,6 +164,7 @@ class _NotificationsViewState extends State<NotificationsView> {
     if (type == 'new_login') icon = Icons.shield_outlined;
     if (type == 'admin_message') icon = Icons.campaign_outlined;
     if (type == 'ad') icon = Icons.local_offer_outlined;
+    if (type == 'schatzauth') icon = Icons.lock_outline_rounded;
     return Container(
       width: 46,
       height: 46,
@@ -248,6 +251,14 @@ class _NotificationsViewState extends State<NotificationsView> {
       onTap: () {
         _markRead(n);
         if (type == 'new_story') _openStory(n['from_user_id']?.toString());
+        if (type == 'schatzauth') {
+          final code = RegExp(r'\b\d{6}\b').firstMatch(body)?.group(0);
+          if (code != null) {
+            Clipboard.setData(ClipboardData(text: code));
+            ScaffoldMessenger.of(context)
+                .showSnackBar(const SnackBar(content: Text('Code copied')));
+          }
+        }
       },
       child: Container(
         color: unread ? _purple.withOpacity(0.06) : Colors.transparent,

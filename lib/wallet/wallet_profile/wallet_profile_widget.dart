@@ -57,8 +57,8 @@ class _WalletProfileWidgetState extends State<WalletProfileWidget> {
         ),
       );
       _model.kycStatus =
-          _model.walletProfileQueryResult!.firstOrNull!.kycStatus!;
-      _model.fullName = _model.profileQueryResult!.firstOrNull!.fullName;
+          _model.walletProfileQueryResult?.firstOrNull?.kycStatus ?? '';
+      _model.fullName = _model.profileQueryResult?.firstOrNull?.fullName ?? '';
       safeSetState(() {});
     });
 
@@ -389,9 +389,26 @@ class _WalletProfileWidgetState extends State<WalletProfileWidget> {
                                               highlightColor:
                                                   Colors.transparent,
                                               onTap: () async {
-                                                context.pushNamed(
-                                                    WalletPendingVerifyWidget
-                                                        .routeName);
+                                                if (_model.kycStatus ==
+                                                    'verified') {
+                                                  context.pushNamed(
+                                                      WalletVerifyCompletedWidget
+                                                          .routeName);
+                                                } else if (_model.kycStatus ==
+                                                    'pending') {
+                                                  context.pushNamed(
+                                                      WalletPendingVerifyWidget
+                                                          .routeName);
+                                                } else if (_model.kycStatus ==
+                                                    'rejected') {
+                                                  context.pushNamed(
+                                                      WalletVerifyFailWidget
+                                                          .routeName);
+                                                } else {
+                                                  context.pushNamed(
+                                                      WalletStartVerifyWidget
+                                                          .routeName);
+                                                }
                                               },
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.max,

@@ -71,6 +71,22 @@ function html(code: string) {
 </table></td></tr></table></body></html>`;
 }
 
+// Checks the domain accepts email (MX records), using DNS over HTTPS.
+// If the lookup itself fails, the email is allowed rather than blocked.
+async function domainTakesMail(domain: string): Promise<boolean> {
+  try {
+    const r = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=MX`, {
+      headers: { accept: "application/dns-json" },
+    });
+    if (!r.ok) return true;
+    const j = await r.json();
+    if (j.Status === 3) return false; // the domain does not exist
+    return Array.isArray(j.Answer) && j.Answer.some((a: any) => a.type === 15);
+  } catch {
+    return true;
+  }
+}
+
 Deno.serve(async (req) => {
   cors = corsFor(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -95,6 +111,16 @@ Deno.serve(async (req) => {
     .eq("user_id", user.id).maybeSingle();
 
   if (action === "start") {
+    // Already used by another person's wallet?
+    const { data: taken } = await admin.from("wallets").select("user_id")
+      .ilike("email", email).neq("user_id", user.id).limit(1);
+    if ((taken ?? []).length > 0) {
+      return json({ success: false, error: "This email is already used by another wallet. Use a different email." }, 409);
+    }
+    // A real email domain: it must accept mail (has MX records).
+    if (!(await domainTakesMail(email.split("@")[1]))) {
+      return json({ success: false, error: "Enter a real email address (for example name@gmail.com)." }, 400);
+    }
     const now = Date.now();
     if (row) {
       const since = (now - new Date(row.sent_at).getTime()) / 1000;
@@ -127,9 +153,11 @@ Deno.serve(async (req) => {
       }),
     });
     if (!res.ok) {
-      console.error("sendgrid error", res.status, (await res.text()).slice(0, 300));
-      return json({ success: false, error: "Email could not be sent" }, 502);
+      const detail = (await res.text()).slice(0, 300);
+      console.error("sendgrid error", res.status, detail);
+      return json({ success: false, error: `Email could not be sent (SendGrid ${res.status})`, detail }, 502);
     }
+    console.log("wallet email code sent", user.id, email.replace(/^(.).*@/, "$1***@"));
     const inHour = row && now - new Date(row.hour_start).getTime() < 3600 * 1000;
     await admin.from("wallet_email_codes").upsert({
       user_id: user.id,

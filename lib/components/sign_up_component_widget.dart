@@ -44,11 +44,46 @@ class _SignUpComponentWidgetState extends State<SignUpComponentWidget> {
     _model.enterEmailTextFieldTextController ??= TextEditingController();
     _model.enterEmailTextFieldFocusNode ??= FocusNode();
 
-    _model.enterPhoneTextFieldTextController ??=
-        TextEditingController(text: currentPhoneNumber);
+    // The phone number is the one used to register on SchatzApp: its
+    // country (flag and code) is picked from it, e.g. +44 for the UK.
+    final digits = currentPhoneNumber.replaceAll(RegExp(r'[^0-9]'), '');
+    final country = digits.isEmpty ? null : actions.countryFromNumber('+$digits', '');
+    var national = digits;
+    if (country != null) {
+      _dialDigits = country.dialCode.replaceAll(RegExp(r'[^0-9]'), '');
+      if (digits.startsWith(_dialDigits)) national = digits.substring(_dialDigits.length);
+      FFAppState().selectedCountry = country;
+    }
+    _model.enterPhoneTextFieldTextController ??= TextEditingController(text: national);
     _model.enterPhoneTextFieldFocusNode ??= FocusNode();
+    _model.enterFullNameTextFieldTextController!.addListener(_changed);
+    _model.enterEmailTextFieldTextController!.addListener(_changed);
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
+  }
+
+  String _dialDigits = '';
+  bool _sending = false;
+  String? _emailError;
+
+  void _changed() {
+    if (_emailError != null) _emailError = null;
+    safeSetState(() {});
+  }
+
+  /// A real-looking email: name@domain.tld (the server also checks the
+  /// domain accepts email).
+  static final _emailRe = RegExp(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$');
+
+  bool get _filled =>
+      _model.enterFullNameTextFieldTextController!.text.trim().isNotEmpty &&
+      _emailRe.hasMatch(_model.enterEmailTextFieldTextController!.text.trim()) &&
+      _model.enterPhoneTextFieldTextController!.text.trim().isNotEmpty;
+
+  /// The full number with its country code, as before.
+  String get _fullPhone {
+    final n = _model.enterPhoneTextFieldTextController!.text.replaceAll(RegExp(r'[^0-9]'), '');
+    return _dialDigits.isEmpty || n.startsWith(_dialDigits) ? n : '$_dialDigits$n';
   }
 
   @override
@@ -334,6 +369,14 @@ class _SignUpComponentWidgetState extends State<SignUpComponentWidget> {
                         enabled: true,
                         obscureText: false,
                         decoration: InputDecoration(
+                            // Server answer (e.g. email already used) or a
+                            // hint while the address is not valid yet.
+                            errorText: _emailError ??
+                                (_model.enterEmailTextFieldTextController!.text.trim().isNotEmpty &&
+                                        !_emailRe.hasMatch(_model.enterEmailTextFieldTextController!.text.trim())
+                                    ? 'Enter a real email address, e.g. name@gmail.com'
+                                    : null),
+                            errorMaxLines: 3,
                           isDense: true,
                           labelStyle:
                               FlutterFlowTheme.of(context).labelMedium.override(
@@ -700,30 +743,41 @@ class _SignUpComponentWidgetState extends State<SignUpComponentWidget> {
                   focusColor: Colors.transparent,
                   hoverColor: Colors.transparent,
                   highlightColor: Colors.transparent,
-                  onTap: () async {
-                    await actions.sendWalletOtp(
-                      'email',
-                      _model.enterEmailTextFieldTextController.text,
-                    );
-                    await widget.onSignUpComplete?.call(
-                      _model.enterFullNameTextFieldTextController.text,
-                      _model.enterEmailTextFieldTextController.text,
-                      _model.enterPhoneTextFieldTextController.text,
-                    );
-                  },
+                  // Continue only works once everything is filled in and
+                  // the code was sent.
+                  onTap: !_filled || _sending
+                      ? null
+                      : () async {
+                          final email = _model.enterEmailTextFieldTextController.text.trim();
+                          safeSetState(() => _sending = true);
+                          final ok = await actions.sendWalletOtp('email', email);
+                          if (!mounted) return;
+                          safeSetState(() {
+                            _sending = false;
+                            _emailError = ok ? null : actions.walletOtpError;
+                          });
+                          if (!ok) return;
+                          await widget.onSignUpComplete?.call(
+                            _model.enterFullNameTextFieldTextController.text.trim(),
+                            email,
+                            _fullPhone,
+                          );
+                        },
                   child: Container(
                     width: 450.0,
                     height: 50.0,
                     decoration: BoxDecoration(
-                      color: Color(0xFF935CCC),
+                      color: _filled && !_sending ? Color(0xFF935CCC) : Color(0x80935CCC),
                       borderRadius: BorderRadius.circular(30.0),
                     ),
                     child: Align(
                       alignment: AlignmentDirectional(0.0, 0.0),
                       child: Text(
-                        FFLocalizations.of(context).getText(
-                          'tcc11yj2' /*  Continue */,
-                        ),
+                        _sending
+                            ? 'Sending code…'
+                            : FFLocalizations.of(context).getText(
+                                'tcc11yj2' /*  Continue */,
+                              ),
                         style: FlutterFlowTheme.of(context).bodyMedium.override(
                               font: GoogleFonts.plusJakartaSans(
                                 fontWeight: FontWeight.bold,

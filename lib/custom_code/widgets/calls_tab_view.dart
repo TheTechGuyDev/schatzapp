@@ -33,6 +33,9 @@ class CallsTabView extends StatefulWidget {
 
   @override
   State<CallsTabView> createState() => _CallsTabViewState();
+
+  /// Loads the Calls list early so the tab opens without a spinner.
+  static Future<void> prefetch() => _CallsTabViewState.prefetch();
 }
 
 class _CallsTabViewState extends State<CallsTabView> {
@@ -82,6 +85,11 @@ class _CallsTabViewState extends State<CallsTabView> {
     _loadWhenSignedIn();
     FFAppState().addListener(_onApp);
     _searchFocus.addListener(_onSearchFocus);
+    if (_cacheUser != null && _cacheUser == _me) {
+      _history = List.of(_cacheHistory ?? []);
+      _contacts = List.of(_cacheContacts ?? []);
+      _loading = false;
+    }
     _load();
   }
 
@@ -117,10 +125,10 @@ class _CallsTabViewState extends State<CallsTabView> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
   }
 
-  String _clean(String s) => s.replaceAll(RegExp(r'\s+'), ' ').trim();
+  static String _clean(String s) => s.replaceAll(RegExp(r'\s+'), ' ').trim();
 
   // Same order the chat list uses: saved name, then username, then full name.
-  String _nameFor(String id, Map<String, String> saved,
+  static String _nameFor(String id, Map<String, String> saved,
       Map<String, Map<String, dynamic>> profiles) {
     final s = saved[id];
     if (s != null && _clean(s).isNotEmpty) return _clean(s);
@@ -133,9 +141,23 @@ class _CallsTabViewState extends State<CallsTabView> {
     return ph.isNotEmpty ? ph : 'Unknown';
   }
 
-  Future<void> _load() async {
-    final me = _me;
+  // Last loaded list (per user), so the Calls tab shows at once next time
+  // and refreshes quietly in the background.
+  static String? _cacheUser;
+  static List<Map<String, dynamic>>? _cacheHistory;
+  static List<Map<String, dynamic>>? _cacheContacts;
+
+  /// Loads the Calls tab early (called when the home page opens).
+  static Future<void> prefetch() async {
+    final me = SupaFlow.client.auth.currentUser?.id ?? '';
+    if (me.isEmpty || _cacheUser == me) return;
     try {
+      await _fetch(me);
+    } catch (_) {}
+  }
+
+  static Future<void> _fetch(String me) async {
+
       // Calls I joined (this also finds link calls and group calls).
       final joinedIds = <String>{};
       try {
@@ -300,16 +322,26 @@ class _CallsTabViewState extends State<CallsTabView> {
           .toLowerCase()
           .compareTo((b['name'] as String).toLowerCase()));
 
+      _cacheUser = me;
+      _cacheHistory = history;
+      _cacheContacts = contacts;
+  }
+
+  Future<void> _load() async {
+    final me = _me;
+    try {
+      await _fetch(me);
       if (!mounted) return;
       setState(() {
-        _history = history;
-        _contacts = contacts;
+        _history = _cacheHistory ?? [];
+        _contacts = _cacheContacts ?? [];
         _loading = false;
       });
     } catch (e) {
       if (!mounted) return;
+      final hadList = !_loading;
       setState(() => _loading = false);
-      _toast('Could not load calls');
+      if (!hadList) _toast('Could not load calls');
     }
   }
 

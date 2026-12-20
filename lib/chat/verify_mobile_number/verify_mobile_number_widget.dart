@@ -267,12 +267,12 @@ class _VerifyMobileNumberWidgetState extends State<VerifyMobileNumberWidget>
                                       _model.pinCodeController!.text,
                                     );
                                     if (_model.otpVerified == true) {
-                                      await actions.setUserOnline(
-                                        currentUserUid,
-                                      );
+                                      // Straight to Home; going online
+                                      // happens in the background.
                                       await actions.goToHomeReplacing(
                                         context,
                                       );
+                                      actions.setUserOnline(currentUserUid);
                                     } else {
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(

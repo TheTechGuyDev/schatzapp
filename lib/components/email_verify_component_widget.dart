@@ -61,7 +61,9 @@ class _EmailVerifyComponentWidgetState
     _resending = false;
     if (!mounted) return;
     if (!ok) {
-      say('Could not send the code. Check your connection and try again.');
+      say(actions.walletOtpError.isNotEmpty
+          ? actions.walletOtpError
+          : 'Could not send the code. Check your connection and try again.');
       safeSetState(() {});
       return;
     }
