@@ -10,6 +10,9 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
+/// Why the last createWallet failed (shown to the user).
+String createWalletError = '';
+
 Future<bool> createWallet(
   String userId,
   String fullName,
@@ -18,6 +21,7 @@ Future<bool> createWallet(
   String isoCode,
   String localPhone,
 ) async {
+  createWalletError = '';
   try {
     final dialDigits = dialCode.replaceAll(RegExp(r'[^0-9]'), '');
     var digitsOnly = localPhone.replaceAll(RegExp(r'[^0-9]'), '');
@@ -34,6 +38,21 @@ Future<bool> createWallet(
     await SupaFlow.client.from('profiles').update({
       'full_name': fullName,
     }).eq('id', userId);
+    // A wallet from an earlier try (e.g. PIN step not finished): update it
+    // instead of failing on a second insert.
+    final existing = await SupaFlow.client
+        .from('wallets')
+        .select('user_id')
+        .eq('user_id', userId)
+        .maybeSingle();
+    if (existing != null) {
+      await SupaFlow.client.from('wallets').update({
+        'wallet_phone_number': digitsOnly,
+        'wallet_country_code': isoCode,
+        'email': email,
+      }).eq('user_id', userId);
+      return true;
+    }
     await SupaFlow.client.from('wallets').insert({
       'user_id': userId,
       'wallet_phone_number': digitsOnly,
@@ -46,8 +65,15 @@ Future<bool> createWallet(
       'wallet_status': 'active',
     });
     return true;
+  } on PostgrestException catch (e) {
+    print('createWallet failed: ${e.message}');
+    createWalletError = e.message.contains('already used')
+        ? 'This email is already used by another wallet. Go back and use a different email.'
+        : e.message;
+    return false;
   } catch (e) {
     print('createWallet failed: $e');
+    createWalletError = 'Wallet could not be created. Check your connection and try again.';
     return false;
   }
 }

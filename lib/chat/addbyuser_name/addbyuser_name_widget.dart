@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
@@ -289,6 +290,10 @@ class _AddbyuserNameWidgetState extends State<AddbyuserNameWidget> {
                                 width: 200.0,
                                 child: TextFormField(
                                   controller: _model.textController,
+                                  // 25 characters at most, like usernames.
+                                  maxLength: 25,
+                                  maxLengthEnforcement:
+                                      MaxLengthEnforcement.enforced,
                                   focusNode: _model.textFieldFocusNode,
                                   onChanged: (_) => EasyDebounce.debounce(
                                     '_model.textController',
@@ -316,6 +321,7 @@ class _AddbyuserNameWidgetState extends State<AddbyuserNameWidget> {
                                   enabled: true,
                                   obscureText: false,
                                   decoration: InputDecoration(
+                                    counterText: '',
                                     isDense: true,
                                     labelStyle: FlutterFlowTheme.of(context)
                                         .labelMedium

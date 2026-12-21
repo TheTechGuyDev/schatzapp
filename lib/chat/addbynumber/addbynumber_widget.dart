@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/chat/list_of_countries/list_of_countries_widget.dart';
@@ -27,6 +28,24 @@ class AddbynumberWidget extends StatefulWidget {
 }
 
 class _AddbynumberWidgetState extends State<AddbynumberWidget> {
+  /// Shortest national number per country (without the country code).
+  static const _minDigits = {
+    'NG': 10, 'GB': 10, 'US': 10, 'CA': 10, 'GH': 9, 'KE': 9, 'ZA': 9,
+    'UG': 9, 'TZ': 9, 'RW': 9, 'CM': 9, 'SN': 9, 'CI': 10, 'EG': 10,
+    'IN': 10, 'AE': 9, 'DE': 10, 'FR': 9, 'IT': 9, 'ES': 9, 'NL': 9,
+    'IE': 9, 'AU': 9, 'BR': 10, 'CN': 11,
+  };
+
+  /// Error for the phone number box, or null when it is fine.
+  String? get _numberError {
+    final t = _model.textController2.text;
+    if (t.isEmpty) return null;
+    if (t.length > 15) return 'Phone number should be at most 15 digits.';
+    final min = _minDigits[FFAppState().selectedCountry.isoCode.toUpperCase()] ?? 7;
+    if (t.length < min) return 'Phone number should be at least $min digits.';
+    return null;
+  }
+
   late AddbynumberModel _model;
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
@@ -568,6 +587,13 @@ class _AddbynumberWidgetState extends State<AddbynumberWidget> {
                                       child: TextFormField(
                                         controller: _model.textController2,
                                         focusNode: _model.textFieldFocusNode2,
+                                        // Numbers only; error past 15 digits.
+                                        keyboardType: TextInputType.number,
+                                        inputFormatters: [
+                                          FilteringTextInputFormatter.digitsOnly,
+                                          LengthLimitingTextInputFormatter(16),
+                                        ],
+                                        onChanged: (_) => safeSetState(() {}),
                                         onFieldSubmitted: (_) async {
                                           _model.previewResult2 = await actions
                                               .lookupContactPreview(
@@ -593,6 +619,8 @@ class _AddbynumberWidgetState extends State<AddbynumberWidget> {
                                         obscureText: false,
                                         decoration: InputDecoration(
                                           isDense: true,
+                                          errorText: _numberError,
+                                          errorMaxLines: 2,
                                           labelStyle: FlutterFlowTheme.of(
                                                   context)
                                               .labelMedium
@@ -744,6 +772,15 @@ class _AddbynumberWidgetState extends State<AddbynumberWidget> {
                           EdgeInsetsDirectional.fromSTEB(20.0, 35.0, 20.0, 0.0),
                       child: FFButtonWidget(
                         onPressed: () async {
+                          final err = _numberError ??
+                              (_model.textController2.text.isEmpty
+                                  ? 'Enter a phone number.'
+                                  : null);
+                          if (err != null) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(err)));
+                            return;
+                          }
                           _model.saveContactByNumber =
                               await actions.saveContactByNumber(
                             currentUserUid,

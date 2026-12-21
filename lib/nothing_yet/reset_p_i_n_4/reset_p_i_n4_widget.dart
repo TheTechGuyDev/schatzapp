@@ -1,6 +1,7 @@
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
+import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/custom_code/actions/index.dart' as actions;
 import '/index.dart';
 import 'package:flutter/services.dart';
@@ -167,7 +168,7 @@ class _ResetPIN4WidgetState extends State<ResetPIN4Widget> {
                         ),
                       ),
                     ),
-                    PinCodeTextField(
+                    custom_widgets.PinTapFix(focusNode: _model.pinCode1FocusNode, child: PinCodeTextField(
                       autoDisposeControllers: false,
                       appContext: context,
                       length: 6,
@@ -220,7 +221,7 @@ class _ResetPIN4WidgetState extends State<ResetPIN4Widget> {
                       onChanged: (_) {},
                       autovalidateMode: AutovalidateMode.onUserInteraction,
                       validator: _model.pinCode1Validator.asValidator(context),
-                    ),
+                    )),
                     Align(
                       alignment: AlignmentDirectional(-1.0, -1.0),
                       child: Padding(
@@ -247,7 +248,7 @@ class _ResetPIN4WidgetState extends State<ResetPIN4Widget> {
                         ),
                       ),
                     ),
-                    PinCodeTextField(
+                    custom_widgets.PinTapFix(focusNode: _model.pinCode2FocusNode, child: PinCodeTextField(
                       autoDisposeControllers: false,
                       appContext: context,
                       length: 6,
@@ -300,7 +301,7 @@ class _ResetPIN4WidgetState extends State<ResetPIN4Widget> {
                       onChanged: (_) {},
                       autovalidateMode: AutovalidateMode.onUserInteraction,
                       validator: _model.pinCode2Validator.asValidator(context),
-                    ),
+                    )),
                     Padding(
                       padding:
                           EdgeInsetsDirectional.fromSTEB(0.0, 20.0, 0.0, 0.0),

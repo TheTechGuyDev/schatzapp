@@ -1,6 +1,7 @@
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
+import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/custom_code/actions/index.dart' as actions;
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
@@ -156,7 +157,7 @@ class _ResetPIN2WidgetState extends State<ResetPIN2Widget> {
                     Padding(
                       padding:
                           EdgeInsetsDirectional.fromSTEB(0.0, 50.0, 0.0, 0.0),
-                      child: PinCodeTextField(
+                      child: custom_widgets.PinTapFix(focusNode: _model.pinCodeFocusNode, child: PinCodeTextField(
                         autoDisposeControllers: false,
                         appContext: context,
                         length: 6,
@@ -257,7 +258,7 @@ class _ResetPIN2WidgetState extends State<ResetPIN2Widget> {
                         autovalidateMode: AutovalidateMode.onUserInteraction,
                         validator: _model.pinCodeControllerValidator
                             .asValidator(context),
-                      ),
+                      )),
                     ),
                     Text(
                       FFLocalizations.of(context).getText(

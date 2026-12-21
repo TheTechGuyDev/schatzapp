@@ -367,6 +367,19 @@ class _ChatListPanelState extends State<ChatListPanel> {
       requestPeers = {for (final x in (q as List)) x.toString()};
     } catch (_) {}
 
+    // Exact unread number per chat (SQL 073); the view only said 0 or 1.
+    try {
+      final u = await SupaFlow.client.rpc('my_unread_counts');
+      final byId = <String, int>{
+        for (final x in (u as List))
+          '${x['conversation_id']}': (x['unread'] as num?)?.toInt() ?? 0,
+      };
+      for (final r in rows) {
+        final id = '${r['conversation_id']}';
+        if (!id.startsWith('ai-companion:')) r['unread_count'] = byId[id] ?? 0;
+      }
+    } catch (_) {/* keep the view's numbers */}
+
     if (!mounted) return;
     _gotRemote = true;
     setState(() {

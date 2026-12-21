@@ -31,3 +31,15 @@ void _apply(int argb) {
     web.document.body?.setAttribute('style', 'background-color: $hex;');
   } catch (_) {}
 }
+
+/// iPhone/Android browser keyboard is showing (the visible area is much
+/// shorter than the window). Flutter web does not report it as an inset.
+bool webKeyboardOpen() {
+  try {
+    final vv = web.window.visualViewport;
+    if (vv == null) return false;
+    return web.window.innerHeight - vv.height > 120;
+  } catch (_) {
+    return false;
+  }
+}

@@ -5385,7 +5385,7 @@ final kTranslationsMap = <Map<String, Map<String, String>>>[
       'zh_Hant': '使用者名稱',
     },
     '0oo17mln': {
-      'en': 'St Username',
+      'en': 'Set Username',
       'de': 'St Benutzername',
       'fr': 'Nom d\'utilisateur St',
       'it': 'Nome utente St',

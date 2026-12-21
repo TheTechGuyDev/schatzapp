@@ -99,6 +99,9 @@ class _CreateAStoryWidgetState extends State<CreateAStoryWidget>
           },
           child: Scaffold(
             key: scaffoldKey,
+            // The keyboard goes over the page instead of squeezing the
+            // photo, settings and Post button together.
+            resizeToAvoidBottomInset: false,
             backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
             body: SafeArea(
               top: true,

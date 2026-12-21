@@ -1,6 +1,7 @@
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
+import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/custom_code/actions/index.dart' as actions;
 import '/flutter_flow/custom_functions.dart' as functions;
 import 'package:flutter/services.dart';
@@ -114,7 +115,7 @@ class _EmailVerifyComponentWidgetState
       children: [
         Padding(
           padding: EdgeInsetsDirectional.fromSTEB(0.0, 20.0, 0.0, 20.0),
-          child: PinCodeTextField(
+          child: custom_widgets.PinTapFix(focusNode: _model.verifyPinCodeFocusNode, child: PinCodeTextField(
             autoDisposeControllers: false,
             appContext: context,
             length: 6,
@@ -158,7 +159,7 @@ class _EmailVerifyComponentWidgetState
             onChanged: (_) {},
             autovalidateMode: AutovalidateMode.onUserInteraction,
             validator: _model.verifyPinCodeValidator.asValidator(context),
-          ),
+          )),
         ),
         Row(
           mainAxisSize: MainAxisSize.max,

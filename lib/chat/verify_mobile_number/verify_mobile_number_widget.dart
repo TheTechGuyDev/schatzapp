@@ -5,6 +5,7 @@ import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_timer.dart';
 import '/flutter_flow/flutter_flow_util.dart';
+import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/flutter_flow/flutter_flow_widgets.dart';
 import '/custom_code/actions/index.dart' as actions;
 import 'package:flutter/services.dart';
@@ -197,7 +198,7 @@ class _VerifyMobileNumberWidgetState extends State<VerifyMobileNumberWidget>
                           mainAxisSize: MainAxisSize.max,
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            PinCodeTextField(
+                            custom_widgets.PinTapFix(focusNode: _model.pinCodeFocusNode, child: PinCodeTextField(
                               autoDisposeControllers: false,
                               appContext: context,
                               length: 6,
@@ -254,7 +255,7 @@ class _VerifyMobileNumberWidgetState extends State<VerifyMobileNumberWidget>
                                   AutovalidateMode.onUserInteraction,
                               validator: _model.pinCodeControllerValidator
                                   .asValidator(context),
-                            ),
+                            )),
                             Row(
                               mainAxisSize: MainAxisSize.max,
                               mainAxisAlignment: MainAxisAlignment.end,

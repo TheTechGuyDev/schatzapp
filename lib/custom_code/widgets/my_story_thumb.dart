@@ -80,3 +80,31 @@ class MyStoryThumb extends StatelessWidget {
     );
   }
 }
+
+/// Round profile picture, or a person icon when there is none (instead of
+/// a stock photo).
+class PersonAvatar extends StatelessWidget {
+  const PersonAvatar({super.key, required this.url, this.size = 40});
+
+  final String? url;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final u = (url ?? '').trim();
+    final icon = Container(
+      color: const Color(0xFFE9E1F5),
+      alignment: Alignment.center,
+      child: Icon(Icons.person, color: const Color(0xFF935CCC), size: size * 0.55),
+    );
+    return ClipOval(
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: u.isEmpty || u == 'null'
+            ? icon
+            : Image.network(u, fit: BoxFit.cover, errorBuilder: (_, __, ___) => icon),
+      ),
+    );
+  }
+}

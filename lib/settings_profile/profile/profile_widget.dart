@@ -176,6 +176,9 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                     '@${profileProfilesRow?.username}',
                                     '@username',
                                   ),
+                                  maxLines: 1,
+                                  minFontSize: 11.0,
+                                  overflow: TextOverflow.ellipsis,
                                   style: FlutterFlowTheme.of(context)
                                       .bodyMedium
                                       .override(
@@ -810,7 +813,8 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                                                               null &&
                                                                           profileProfilesRow?.username !=
                                                                               '')
-                                                                        Padding(
+                                                                        // Long usernames end with "..." instead of overflowing.
+                                                                        Flexible(child: Padding(
                                                                           padding: EdgeInsetsDirectional.fromSTEB(
                                                                               0.0,
                                                                               0.0,
@@ -833,7 +837,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                                                             overflow:
                                                                                 TextOverflow.ellipsis,
                                                                           ),
-                                                                        ),
+                                                                        )),
                                                                       if (profileProfilesRow?.username ==
                                                                               null ||
                                                                           profileProfilesRow?.username ==

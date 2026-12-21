@@ -1,6 +1,7 @@
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
+import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/custom_code/actions/index.dart' as actions;
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
@@ -161,7 +162,7 @@ t... */
                     Padding(
                       padding:
                           EdgeInsetsDirectional.fromSTEB(0.0, 10.0, 0.0, 10.0),
-                      child: PinCodeTextField(
+                      child: custom_widgets.PinTapFix(focusNode: _model.pinCodeFocusNode, child: PinCodeTextField(
                         autoDisposeControllers: false,
                         appContext: context,
                         length: 6,
@@ -216,13 +217,15 @@ t... */
                           if (functions.isPinComplete(
                                   _model.pinCodeController!.text) ==
                               true) {
-                            if (_model.pinCodeController!.text ==
-                                widget.firstPin) {
+                            if (_model.pinCodeController!.text.trim() ==
+                                (widget.firstPin ?? '').trim()) {
+                              _model.showMismatchError = false;
                               _model.setPinResult = await actions.setWalletPin(
                                 _model.pinCodeController!.text,
                               );
                               if (_model.setPinResult == true) {
-                                context.pushNamed(HomePageWidget.routeName);
+                                // Back to Home (not a second Home on top).
+                                context.goNamed(HomePageWidget.routeName);
                               } else {
                                 _model.showSaveError = true;
                                 safeSetState(() {});
@@ -241,7 +244,7 @@ t... */
                         autovalidateMode: AutovalidateMode.onUserInteraction,
                         validator: _model.pinCodeControllerValidator
                             .asValidator(context),
-                      ),
+                      )),
                     ),
                     if (_model.showSaveError == true)
                       Text(

@@ -676,7 +676,36 @@ class _GroupChatThreadState extends State<GroupChatThread> {
     });
   }
 
+  // While this chat is open, new messages from the other side are read at
+  // once, so their ticks turn "seen" (not only when the chat is reopened).
+  DateTime? _readMarkedUpTo;
+  Timer? _readTimer;
+  void _maybeMarkRead() {
+    DateTime? newest;
+    for (final r in _remoteRaw) {
+      if ('${r['sender_id']}' == widget.currentUserId) continue;
+      final t = DateTime.tryParse('${r['created_at'] ?? ''}');
+      if (t != null && (newest == null || t.isAfter(newest))) newest = t;
+    }
+    if (newest == null) return;
+    if (_readMarkedUpTo != null && !newest.isAfter(_readMarkedUpTo!)) return;
+    if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed &&
+        WidgetsBinding.instance.lifecycleState != null) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    _readMarkedUpTo = newest;
+    _readTimer?.cancel();
+    _readTimer = Timer(const Duration(milliseconds: 600), () {
+      SupaFlow.client
+          .from('conversation_participants')
+          .update({'last_read_at': DateTime.now().toUtc().toIso8601String()})
+          .eq('conversation_id', widget.conversationId)
+          .eq('user_id', widget.currentUserId)
+          .then((_) {}, onError: (_) {});
+    });
+  }
+
   void _emitMessages() {
+    _maybeMarkRead();
     final c = _msgController;
     if (c == null || c.isClosed || !mounted) return;
     final serverClientIds = _remoteRaw

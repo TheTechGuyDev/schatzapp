@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '/index.dart';
 import 'editcall_model.dart';
 export 'editcall_model.dart';
 
@@ -153,6 +154,17 @@ class _EditcallWidgetState extends State<EditcallWidget>
                             ),
                           ),
                           Expanded(
+                            // Opens the scheduled calls page.
+                            child: InkWell(
+                              splashColor: Colors.transparent,
+                              focusColor: Colors.transparent,
+                              hoverColor: Colors.transparent,
+                              highlightColor: Colors.transparent,
+                              onTap: () async {
+                                final router = GoRouter.of(context);
+                                Navigator.pop(context);
+                                router.pushNamed(ScheduledCallsWidget.routeName);
+                              },
                             child: Row(
                               mainAxisSize: MainAxisSize.max,
                               children: [
@@ -185,6 +197,7 @@ class _EditcallWidgetState extends State<EditcallWidget>
                                       ),
                                 ),
                               ].divide(SizedBox(width: 15.0)),
+                            ),
                             ),
                           ),
                         ].divide(SizedBox(height: 5.0)),

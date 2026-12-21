@@ -157,7 +157,7 @@ export '/custom_code/actions/lookup_recipient_by_username.dart'
     show lookupRecipientByUsername;
 export '/custom_code/actions/send_wallet_otp.dart' show sendWalletOtp, walletOtpError;
 export '/custom_code/actions/check_wallet_otp.dart' show checkWalletOtp;
-export '/custom_code/actions/create_wallet.dart' show createWallet;
+export '/custom_code/actions/create_wallet.dart' show createWallet, createWalletError;
 export '/custom_code/actions/pick_and_upload_kyc_id_front.dart'
     show pickAndUploadKycIdFront;
 export '/custom_code/actions/pick_and_upload_kyc_id_back.dart'

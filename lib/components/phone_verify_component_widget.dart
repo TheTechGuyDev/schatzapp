@@ -2,6 +2,7 @@ import '/auth/supabase_auth/auth_util.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
+import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/custom_code/actions/index.dart' as actions;
 import '/flutter_flow/custom_functions.dart' as functions;
 import 'package:flutter/services.dart';
@@ -40,6 +41,8 @@ class PhoneVerifyComponentWidget extends StatefulWidget {
 class _PhoneVerifyComponentWidgetState
     extends State<PhoneVerifyComponentWidget> {
   late PhoneVerifyComponentModel _model;
+  bool _busy = false;
+  String? _verifiedCode;
 
   @override
   void setState(VoidCallback callback) {
@@ -86,7 +89,7 @@ class _PhoneVerifyComponentWidgetState
       children: [
         Padding(
           padding: EdgeInsetsDirectional.fromSTEB(0.0, 20.0, 0.0, 20.0),
-          child: PinCodeTextField(
+          child: custom_widgets.PinTapFix(focusNode: _model.phonePinCodeFocusNode, child: PinCodeTextField(
             autoDisposeControllers: false,
             appContext: context,
             length: 6,
@@ -130,7 +133,7 @@ class _PhoneVerifyComponentWidgetState
             onChanged: (_) {},
             autovalidateMode: AutovalidateMode.onUserInteraction,
             validator: _model.phonePinCodeValidator.asValidator(context),
-          ),
+          )),
         ),
         Padding(
           padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 10.0),
@@ -160,13 +163,24 @@ class _PhoneVerifyComponentWidgetState
             hoverColor: Colors.transparent,
             highlightColor: Colors.transparent,
             onTap: () async {
-              _model.walletCreateResult = await actions.checkWalletOtp(
-                'sms',
-                widget.parameter3,
-                _model.phonePinCode!.text,
-              );
-              if (_model.walletCreateResult == true) {
-                await actions.createWallet(
+              if (_busy) return;
+              _busy = true;
+              safeSetState(() {});
+              try {
+              // A code is used up once checked: after a failed wallet step,
+              // "Verify" again creates the wallet without asking again.
+              final checked = _verifiedCode == _model.phonePinCode!.text ||
+                  await actions.checkWalletOtp(
+                    'sms',
+                    widget.parameter3,
+                    _model.phonePinCode!.text,
+                  );
+              _model.walletCreateResult = checked;
+              if (checked) {
+                _verifiedCode = _model.phonePinCode!.text;
+                // Use the real result of creating the wallet (it used to
+                // carry on to the PIN step even when this failed).
+                final created = await actions.createWallet(
                   currentUserUid,
                   widget.parameter1,
                   widget.parameter2,
@@ -174,13 +188,15 @@ class _PhoneVerifyComponentWidgetState
                   FFAppState().selectedCountry.isoCode,
                   widget.parameter3,
                 );
-                if (_model.walletCreateResult == true) {
+                if (created) {
                   await widget.onWalletCreated?.call();
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
-                        'Wallet creation failed. Please try again.',
+                        actions.createWalletError.isNotEmpty
+                            ? actions.createWalletError
+                            : 'Wallet creation failed. Please try again.',
                         style: TextStyle(
                           color: Colors.white,
                         ),
@@ -202,8 +218,10 @@ class _PhoneVerifyComponentWidgetState
                   ),
                 );
               }
-
-              safeSetState(() {});
+              } finally {
+                _busy = false;
+                safeSetState(() {});
+              }
             },
             child: Container(
               width: double.infinity,
@@ -266,11 +284,31 @@ class _PhoneVerifyComponentWidgetState
                 hoverColor: Colors.transparent,
                 highlightColor: Colors.transparent,
                 onTap: () async {
-                  if (_model.secondsLeft == 0) {
-                    await actions.sendWalletOtp(
+                  if (_model.secondsLeft > 0) {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      content: Text(
+                          'You can ask for a new code in ${_model.secondsLeft}s.'),
+                      duration: const Duration(milliseconds: 2500),
+                    ));
+                    return;
+                  }
+                  {
+                    final sent = await actions.sendWalletOtp(
                       'sms',
                       widget.parameter3,
                     );
+                    if (!mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      content: Text(sent
+                          ? 'A new code has been sent.'
+                          : (actions.walletOtpError.isNotEmpty
+                              ? actions.walletOtpError
+                              : 'Could not send the code. Please try again.')),
+                      duration: const Duration(milliseconds: 4000),
+                    ));
+                    if (!sent) return;
+                    _verifiedCode = null;
+                    _model.phonePinCode?.clear();
                     _model.secondsLeft = 45;
                     safeSetState(() {});
                     while (_model.secondsLeft > 0) {

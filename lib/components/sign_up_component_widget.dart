@@ -79,15 +79,19 @@ class _SignUpComponentWidgetState extends State<SignUpComponentWidget> {
   /// used) or a hint while the address is not valid yet.
   String? get _emailFieldError {
     final t = _model.enterEmailTextFieldTextController!.text.trim();
+    if (t.length > 30) return 'Email must be 30 characters or fewer.';
     return _emailError ??
         (t.isNotEmpty && !_emailRe.hasMatch(t)
             ? 'Enter a real email address, e.g. name@gmail.com'
-            : null);
+            : t.length > 30
+                ? 'Email must be 30 characters or fewer.'
+                : null);
   }
 
   bool get _filled =>
       _model.enterFullNameTextFieldTextController!.text.trim().isNotEmpty &&
       _emailRe.hasMatch(_model.enterEmailTextFieldTextController!.text.trim()) &&
+      _model.enterEmailTextFieldTextController!.text.trim().length <= 30 &&
       _model.enterPhoneTextFieldTextController!.text.trim().isNotEmpty;
 
   /// The full number with its country code, as before.
@@ -472,8 +476,8 @@ class _SignUpComponentWidgetState extends State<SignUpComponentWidget> {
                                   .bodyMedium
                                   .fontStyle,
                             ),
-                        // Any length a real email can have, on one line.
-                        maxLength: 254,
+                        // 30 characters at most (error shown when over).
+                        maxLength: 31,
                         maxLines: 1,
                         buildCounter: (context,
                                 {required currentLength,
@@ -624,9 +628,10 @@ class _SignUpComponentWidgetState extends State<SignUpComponentWidget> {
                     ),
                   ),
                   Expanded(
+                    // Number on the same line as the country code.
                     child: Padding(
                       padding:
-                          EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 6.0),
+                          EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 0.0),
                       child: Container(
                         width: 200.0,
                         child: TextFormField(
@@ -638,6 +643,7 @@ class _SignUpComponentWidgetState extends State<SignUpComponentWidget> {
                           obscureText: false,
                           decoration: InputDecoration(
                             isDense: true,
+                            contentPadding: EdgeInsets.zero,
                             labelStyle: FlutterFlowTheme.of(context)
                                 .labelMedium
                                 .override(

@@ -2752,6 +2752,19 @@ Schatz Gift Cards */
                               )),
                             ].divide(SizedBox(width: 5.0)),
                           ),
+                          // 1% purchase fee: the card keeps its full value.
+                          if (_model.amountValid)
+                            Padding(
+                              padding: EdgeInsetsDirectional.fromSTEB(0.0, 16.0, 0.0, 0.0),
+                              child: Text(
+                                'Fee (1%): ${formatNumber(_model.selectedSchatzAmount * 0.01, formatType: FormatType.decimal, decimalType: DecimalType.automatic)} Schatz  ·  You pay: ${formatNumber(_model.selectedSchatzAmount * 1.01, formatType: FormatType.decimal, decimalType: DecimalType.automatic)} Schatz',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: FlutterFlowTheme.of(context).secondaryText,
+                                  fontSize: 13.0,
+                                ),
+                              ),
+                            ),
                           Expanded(
                             child: Align(
                               alignment: AlignmentDirectional(0.0, 1.0),

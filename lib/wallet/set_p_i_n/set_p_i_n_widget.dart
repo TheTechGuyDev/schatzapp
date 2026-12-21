@@ -29,6 +29,7 @@ class _SetPINWidgetState extends State<SetPINWidget> {
 
   /// A PIN already exists, so this page changes it.
   bool _changing = false;
+  bool _opening = false;
 
   @override
   void initState() {
@@ -161,7 +162,7 @@ class _SetPINWidgetState extends State<SetPINWidget> {
                     Padding(
                       padding:
                           EdgeInsetsDirectional.fromSTEB(0.0, 10.0, 0.0, 10.0),
-                      child: PinCodeTextField(
+                      child: custom_widgets.PinTapFix(focusNode: _model.firstPinCodeFocusNode, child: PinCodeTextField(
                         autoDisposeControllers: false,
                         appContext: context,
                         length: 6,
@@ -215,22 +216,29 @@ class _SetPINWidgetState extends State<SetPINWidget> {
                         onChanged: (_) async {
                           if (functions
                                   .isPinComplete(_model.firstPinCode!.text) ==
-                              true) {
-                            context.pushNamed(
+                              true && !_opening) {
+                            // Open the confirm page once (onChanged can fire
+                            // again with the same 6 digits).
+                            _opening = true;
+                            final first = _model.firstPinCode!.text;
+                            await context.pushNamed(
                               SetPINConfirmWidget.routeName,
                               queryParameters: {
                                 'firstPin': serializeParam(
-                                  _model.firstPinCode!.text,
+                                  first,
                                   ParamType.String,
                                 ),
                               }.withoutNulls,
                             );
+                            // Back here: start again with empty boxes.
+                            _opening = false;
+                            if (mounted) _model.firstPinCode?.clear();
                           }
                         },
                         autovalidateMode: AutovalidateMode.onUserInteraction,
                         validator:
                             _model.firstPinCodeValidator.asValidator(context),
-                      ),
+                      )),
                     ),
                     Container(
                       width: double.infinity,

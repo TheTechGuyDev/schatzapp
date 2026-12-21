@@ -189,11 +189,15 @@ class _UsernameChangingPageWidgetState
                                         child: TextFormField(
                                           controller: _model.textController ??=
                                               TextEditingController(
-                                            text: valueOrDefault<String>(
-                                              usernameChangingPageProfilesRow
-                                                  ?.username,
-                                              '@temidayo',
-                                            ),
+                                            // Not the person's name: empty
+                                            // until they have chosen one.
+                                            text: usernameChangingPageProfilesRow
+                                                        ?.usernameChanged ==
+                                                    true
+                                                ? (usernameChangingPageProfilesRow
+                                                        ?.username ??
+                                                    '')
+                                                : '',
                                           ),
                                           focusNode: _model.textFieldFocusNode,
                                           onChanged: (_) =>
@@ -207,6 +211,8 @@ class _UsernameChangingPageWidgetState
                                           obscureText: false,
                                           decoration: InputDecoration(
                                             isDense: false,
+                                            hintText: 'e.g. @username',
+                                            counterText: '',
                                             labelStyle:
                                                 FlutterFlowTheme.of(context)
                                                     .labelMedium
@@ -347,7 +353,9 @@ class _UsernameChangingPageWidgetState
                                                         .bodyMedium
                                                         .fontStyle,
                                               ),
-                                          maxLines: null,
+                                          maxLines: 1,
+                                          // 25 characters (plus the @).
+                                          maxLength: 26,
                                           cursorColor:
                                               FlutterFlowTheme.of(context)
                                                   .primaryText,
@@ -383,6 +391,14 @@ class _UsernameChangingPageWidgetState
                                         SnackBar(content: Text(t)));
                               if (name.isEmpty) {
                                 say('Enter a username');
+                                return;
+                              }
+                              if (name.length < 5) {
+                                say('Username must be at least 5 characters.');
+                                return;
+                              }
+                              if (name.length > 25) {
+                                say('Username can be at most 25 characters.');
                                 return;
                               }
                               // Words that are not allowed in usernames

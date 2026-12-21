@@ -168,23 +168,10 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget>
                       Row(
                         mainAxisSize: MainAxisSize.max,
                         children: [
-                          Container(
-                            width: 35.0,
-                            height: 35.0,
-                            decoration: BoxDecoration(
-                              color: FlutterFlowTheme.of(context)
-                                  .secondaryBackground,
-                              image: DecorationImage(
-                                fit: BoxFit.cover,
-                                image: cachedNetworkImage(
-                                  valueOrDefault<String>(
-                                    '${FFAppState().myStoryGroup.avatarUrl}',
-                                    'https://plus.unsplash.com/premium_photo-1689551670902-19b441a6afde?q=80&w=387&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-                                  ),
-                                ).image,
-                              ),
-                              shape: BoxShape.circle,
-                            ),
+                          // No profile picture: a person icon.
+                          custom_widgets.PersonAvatar(
+                            url: FFAppState().myStoryGroup.avatarUrl,
+                            size: 35.0,
                           ),
                           Column(
                             mainAxisSize: MainAxisSize.max,
@@ -1154,12 +1141,9 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget>
                                                                               decoration: BoxDecoration(
                                                                                 shape: BoxShape.circle,
                                                                               ),
-                                                                              child: Image.network(
-                                                                                valueOrDefault<String>(
-                                                                                  '${viewedByItem.avatarUrl}',
-                                                                                  'https://plus.unsplash.com/premium_photo-1689551670902-19b441a6afde?q=80&w=387&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-                                                                                ),
-                                                                                fit: BoxFit.cover,
+                                                                              child: custom_widgets.PersonAvatar(
+                                                                                url: viewedByItem.avatarUrl,
+                                                                                size: 45.0,
                                                                               ),
                                                                             ),
                                                                             Container(

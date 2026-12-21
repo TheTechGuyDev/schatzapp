@@ -343,6 +343,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
   @override
   void dispose() {
     web_chrome.setWebChromeOverride(null);
+    _welcomeTimer?.cancel();
     custom_widgets.homeTabRequest.removeListener(_onHomeTabRequest);
     custom_widgets.WalletSession.signedOut.removeListener(_onWalletSession);
     _walletPoll?.cancel();
@@ -366,7 +367,25 @@ class _HomePageWidgetState extends State<HomePageWidget>
         _model.walletAuthStep == 'onboarding';
     WidgetsBinding.instance.addPostFrameCallback((_) =>
         web_chrome.setWebChromeOverride(welcome ? 0xFF983FE1 : null));
+    // Welcome screen: open sign-up by itself after 2 seconds (no button).
+    if (welcome) {
+      _welcomeTimer ??= Timer(const Duration(milliseconds: 2000), () {
+        _welcomeTimer = null;
+        if (!mounted) return;
+        if (_model.tabBarController1?.index == 2 &&
+            _model.walletAuthStep == 'onboarding' &&
+            _model.hasWallet == false) {
+          _model.walletAuthStep = 'signup';
+          safeSetState(() {});
+        }
+      });
+    } else {
+      _welcomeTimer?.cancel();
+      _welcomeTimer = null;
+    }
   }
+
+  Timer? _welcomeTimer;
 
   @override
   Widget build(BuildContext context) {
@@ -1133,7 +1152,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                     return;
                                                                                   }
                                                                                   {
-                                                                                    context.pushNamed(
+                                                                                    await context.pushNamed(
                                                                                       UsersStoryWidget.routeName,
                                                                                       queryParameters: {
                                                                                         'groupIndex': serializeParam(
@@ -1145,7 +1164,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                           ParamType.String,
                                                                                         ),
                                                                                       }.withoutNulls,
-                                                                                    );
+                                                                                    ); _loadStories(); // ring shows viewed at once
                                                                                   }
                                                                                 },
                                                                                 child: Container(
@@ -4097,7 +4116,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                                                     fontWeight: FontWeight.w800,
                                                                                                                     fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
                                                                                                                   ),
-                                                                                                                  color: FlutterFlowTheme.of(context).secondaryBackground,
+                                                                                                                  color: Colors.white,
                                                                                                                   fontSize: 35.0,
                                                                                                                   letterSpacing: 0.0,
                                                                                                                   fontWeight: FontWeight.w800,
@@ -4114,7 +4133,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                                                     fontWeight: FontWeight.w500,
                                                                                                                     fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
                                                                                                                   ),
-                                                                                                                  color: FlutterFlowTheme.of(context).secondaryBackground,
+                                                                                                                  color: Colors.white,
                                                                                                                   fontSize: 16.0,
                                                                                                                   letterSpacing: 0.0,
                                                                                                                   fontWeight: FontWeight.w500,
@@ -4140,12 +4159,12 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                                               decoration: BoxDecoration(
                                                                                                                 borderRadius: BorderRadius.circular(15.0),
                                                                                                                 border: Border.all(
-                                                                                                                  color: FlutterFlowTheme.of(context).alternate,
+                                                                                                                  color: Colors.white70,
                                                                                                                 ),
                                                                                                               ),
                                                                                                               child: Icon(
                                                                                                                 Icons.arrow_upward,
-                                                                                                                color: FlutterFlowTheme.of(context).secondaryBackground,
+                                                                                                                color: Colors.white,
                                                                                                                 size: 24.0,
                                                                                                               ),
                                                                                                             ),
@@ -4158,7 +4177,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                                                       fontWeight: FontWeight.w600,
                                                                                                                       fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
                                                                                                                     ),
-                                                                                                                    color: FlutterFlowTheme.of(context).secondaryBackground,
+                                                                                                                    color: Colors.white,
                                                                                                                     letterSpacing: 0.0,
                                                                                                                     fontWeight: FontWeight.w600,
                                                                                                                     fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
@@ -4175,12 +4194,12 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                                               decoration: BoxDecoration(
                                                                                                                 borderRadius: BorderRadius.circular(15.0),
                                                                                                                 border: Border.all(
-                                                                                                                  color: FlutterFlowTheme.of(context).alternate,
+                                                                                                                  color: Colors.white70,
                                                                                                                 ),
                                                                                                               ),
                                                                                                               child: Icon(
                                                                                                                 Icons.arrow_downward,
-                                                                                                                color: FlutterFlowTheme.of(context).secondaryBackground,
+                                                                                                                color: Colors.white,
                                                                                                                 size: 24.0,
                                                                                                               ),
                                                                                                             ),
@@ -4193,7 +4212,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                                                       fontWeight: FontWeight.w600,
                                                                                                                       fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
                                                                                                                     ),
-                                                                                                                    color: FlutterFlowTheme.of(context).secondaryBackground,
+                                                                                                                    color: Colors.white,
                                                                                                                     letterSpacing: 0.0,
                                                                                                                     fontWeight: FontWeight.w600,
                                                                                                                     fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
@@ -4210,12 +4229,12 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                                               decoration: BoxDecoration(
                                                                                                                 borderRadius: BorderRadius.circular(15.0),
                                                                                                                 border: Border.all(
-                                                                                                                  color: FlutterFlowTheme.of(context).alternate,
+                                                                                                                  color: Colors.white70,
                                                                                                                 ),
                                                                                                               ),
                                                                                                               child: Icon(
                                                                                                                 Icons.add,
-                                                                                                                color: FlutterFlowTheme.of(context).secondaryBackground,
+                                                                                                                color: Colors.white,
                                                                                                                 size: 24.0,
                                                                                                               ),
                                                                                                             ),
@@ -4228,7 +4247,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                                                       fontWeight: FontWeight.w600,
                                                                                                                       fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
                                                                                                                     ),
-                                                                                                                    color: FlutterFlowTheme.of(context).secondaryBackground,
+                                                                                                                    color: Colors.white,
                                                                                                                     letterSpacing: 0.0,
                                                                                                                     fontWeight: FontWeight.w600,
                                                                                                                     fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
@@ -4245,14 +4264,14 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                                               decoration: BoxDecoration(
                                                                                                                 borderRadius: BorderRadius.circular(15.0),
                                                                                                                 border: Border.all(
-                                                                                                                  color: FlutterFlowTheme.of(context).alternate,
+                                                                                                                  color: Colors.white70,
                                                                                                                 ),
                                                                                                               ),
                                                                                                               child: Align(
                                                                                                                 alignment: AlignmentDirectional(0.0, 0.0),
                                                                                                                 child: FaIcon(
                                                                                                                   FaIconData(const IconData(/* ellipsisH */ 0xf141, fontFamily: 'FontAwesomeSolid', fontPackage: 'font_awesome_flutter')),
-                                                                                                                  color: FlutterFlowTheme.of(context).secondaryBackground,
+                                                                                                                  color: Colors.white,
                                                                                                                   size: 24.0,
                                                                                                                 ),
                                                                                                               ),
@@ -4266,7 +4285,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                                                       fontWeight: FontWeight.w600,
                                                                                                                       fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
                                                                                                                     ),
-                                                                                                                    color: FlutterFlowTheme.of(context).secondaryBackground,
+                                                                                                                    color: Colors.white,
                                                                                                                     letterSpacing: 0.0,
                                                                                                                     fontWeight: FontWeight.w600,
                                                                                                                     fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
@@ -4277,51 +4296,8 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                                       ],
                                                                                                     ),
                                                                                                   ),
-                                                                                                  Expanded(
-                                                                                                    child: Align(
-                                                                                                      alignment: AlignmentDirectional(0.0, 1.0),
-                                                                                                      child: Padding(
-                                                                                                        padding: EdgeInsetsDirectional.fromSTEB(20.0, 0.0, 20.0, 0.0),
-                                                                                                        child: InkWell(
-                                                                                                          splashColor: Colors.transparent,
-                                                                                                          focusColor: Colors.transparent,
-                                                                                                          hoverColor: Colors.transparent,
-                                                                                                          highlightColor: Colors.transparent,
-                                                                                                          onTap: () async {
-                                                                                                            _model.walletAuthStep = 'signup';
-                                                                                                            safeSetState(() {});
-                                                                                                          },
-                                                                                                          child: Container(
-                                                                                                            width: 450.0,
-                                                                                                            height: 50.0,
-                                                                                                            decoration: BoxDecoration(
-                                                                                                              color: FlutterFlowTheme.of(context).secondaryBackground,
-                                                                                                              borderRadius: BorderRadius.circular(30.0),
-                                                                                                            ),
-                                                                                                            child: Align(
-                                                                                                              alignment: AlignmentDirectional(0.0, 0.0),
-                                                                                                              child: Text(
-                                                                                                                FFLocalizations.of(context).getText(
-                                                                                                                  'z9yqwbnk' /* Get Started */,
-                                                                                                                ),
-                                                                                                                style: FlutterFlowTheme.of(context).bodyMedium.override(
-                                                                                                                      font: GoogleFonts.plusJakartaSans(
-                                                                                                                        fontWeight: FontWeight.bold,
-                                                                                                                        fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                                                                      ),
-                                                                                                                      color: Color(0xFF935CCC),
-                                                                                                                      fontSize: 16.0,
-                                                                                                                      letterSpacing: 0.0,
-                                                                                                                      fontWeight: FontWeight.bold,
-                                                                                                                      fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                                                                    ),
-                                                                                                              ),
-                                                                                                            ),
-                                                                                                          ),
-                                                                                                        ),
-                                                                                                      ),
-                                                                                                    ),
-                                                                                                  ),
+                                                                                                  // No button: new users go to sign-up after 2 seconds.
+                                                                                                  Spacer(),
                                                                                                   Padding(
                                                                                                     padding: EdgeInsetsDirectional.fromSTEB(0.0, 30.0, 0.0, math.max(30.0, custom_widgets.navBarClearance(context))),
                                                                                                     child: Row(
@@ -4337,7 +4313,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                                                   fontWeight: FontWeight.w500,
                                                                                                                   fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
                                                                                                                 ),
-                                                                                                                color: FlutterFlowTheme.of(context).secondaryBackground,
+                                                                                                                color: Colors.white,
                                                                                                                 fontSize: 12.0,
                                                                                                                 letterSpacing: 0.0,
                                                                                                                 fontWeight: FontWeight.w500,
@@ -4348,7 +4324,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                                           width: 5.0,
                                                                                                           height: 5.0,
                                                                                                           decoration: BoxDecoration(
-                                                                                                            color: FlutterFlowTheme.of(context).secondaryBackground,
+                                                                                                            color: Colors.white,
                                                                                                             shape: BoxShape.circle,
                                                                                                           ),
                                                                                                         ),
@@ -4361,7 +4337,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                                                   fontWeight: FontWeight.w500,
                                                                                                                   fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
                                                                                                                 ),
-                                                                                                                color: FlutterFlowTheme.of(context).secondaryBackground,
+                                                                                                                color: Colors.white,
                                                                                                                 fontSize: 12.0,
                                                                                                                 letterSpacing: 0.0,
                                                                                                                 fontWeight: FontWeight.w500,
@@ -4372,7 +4348,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                                           width: 5.0,
                                                                                                           height: 5.0,
                                                                                                           decoration: BoxDecoration(
-                                                                                                            color: FlutterFlowTheme.of(context).secondaryBackground,
+                                                                                                            color: Colors.white,
                                                                                                             shape: BoxShape.circle,
                                                                                                           ),
                                                                                                         ),
@@ -4385,7 +4361,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                                                   fontWeight: FontWeight.w500,
                                                                                                                   fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
                                                                                                                 ),
-                                                                                                                color: FlutterFlowTheme.of(context).secondaryBackground,
+                                                                                                                color: Colors.white,
                                                                                                                 fontSize: 12.0,
                                                                                                                 letterSpacing: 0.0,
                                                                                                                 fontWeight: FontWeight.w500,
@@ -4785,7 +4761,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                                                     decoration: BoxDecoration(
                                                                                                                       borderRadius: BorderRadius.circular(10.0),
                                                                                                                     ),
-                                                                                                                    child: PinCodeTextField(
+                                                                                                                    child: custom_widgets.PinTapFix(focusNode: _model.pinCodeFocusNode, child: PinCodeTextField(
                                                                                                                       autoDisposeControllers: false,
                                                                                                                       appContext: context,
                                                                                                                       length: 6,
@@ -4829,7 +4805,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                                                       onChanged: (_) {},
                                                                                                                       autovalidateMode: AutovalidateMode.onUserInteraction,
                                                                                                                       validator: _model.pinCodeControllerValidator.asValidator(context),
-                                                                                                                    ),
+                                                                                                                    )),
                                                                                                                   ),
                                                                                                                 ),
                                                                                                                 Expanded(
@@ -5221,7 +5197,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                     ),
                                                                                     Padding(
                                                                                       padding: EdgeInsetsDirectional.fromSTEB(0.0, 20.0, 0.0, 0.0),
-                                                                                      child: PinCodeTextField(
+                                                                                      child: custom_widgets.PinTapFix(focusNode: _model.pinCodeEnterFocusNode, child: PinCodeTextField(
                                                                                         autoDisposeControllers: false,
                                                                                         appContext: context,
                                                                                         length: 6,
@@ -5290,7 +5266,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                         },
                                                                                         autovalidateMode: AutovalidateMode.onUserInteraction,
                                                                                         validator: _model.pinCodeEnterValidator.asValidator(context),
-                                                                                      ),
+                                                                                      )),
                                                                                     ),
                                                                                     if ((_model.showPinLoginError == true) && (_model.pinBlocked == false))
                                                                                       Text(
@@ -5986,7 +5962,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                               Colors.transparent,
                                                                           onTap:
                                                                               () async {
-                                                                            context.pushNamed(
+                                                                            await context.pushNamed(
                                                                               UsersStoryWidget.routeName,
                                                                               queryParameters: {
                                                                                 'groupIndex': serializeParam(
@@ -6005,7 +5981,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                   duration: Duration(milliseconds: 0),
                                                                                 ),
                                                                               },
-                                                                            );
+                                                                            ); _loadStories(); // ring shows viewed at once
                                                                           },
                                                                           child:
                                                                               Row(
@@ -6219,7 +6195,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                               Colors.transparent,
                                                                           onTap:
                                                                               () async {
-                                                                            context.pushNamed(
+                                                                            await context.pushNamed(
                                                                               UsersStoryWidget.routeName,
                                                                               queryParameters: {
                                                                                 'groupIndex': serializeParam(
@@ -6238,7 +6214,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                   duration: Duration(milliseconds: 0),
                                                                                 ),
                                                                               },
-                                                                            );
+                                                                            ); _loadStories(); // ring shows viewed at once
                                                                           },
                                                                           child:
                                                                               Row(
