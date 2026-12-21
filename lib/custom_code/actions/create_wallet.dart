@@ -61,7 +61,12 @@ Future<bool> createWallet(
       });
       iso = '${active.first['iso_code']}';
     }
-    if (iso != null) isoCode = iso;
+    if (iso != null) {
+      isoCode = iso;
+    } else if (dialDigits == '1') {
+      // List not readable here: +1 wallets are United States wallets.
+      isoCode = 'US';
+    }
     final currency = currencyForCountryCode(isoCode);
     await SupaFlow.client.from('profiles').update({
       'full_name': fullName,
