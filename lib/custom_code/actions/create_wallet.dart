@@ -42,7 +42,7 @@ Future<bool> createWallet(
     try {
       supported = List<Map<String, dynamic>>.from(await SupaFlow.client
           .from('supported_countries')
-          .select('iso_code, dial_code, is_active')
+          .select('iso_code, dial_code, is_active, currency_code')
           .or('iso_code.eq.${isoCode.toUpperCase()},dial_code.eq.$dialPlus,dial_code.eq.$dialDigits'));
     } catch (_) {/* not readable: keep the number's own country */}
     final active = supported.where((r) => r['is_active'] != false).toList();
@@ -67,7 +67,15 @@ Future<bool> createWallet(
       // List not readable here: +1 wallets are United States wallets.
       isoCode = 'US';
     }
-    final currency = currencyForCountryCode(isoCode);
+    // The country's own currency from the list (SQL 074), else the app's map.
+    String? listCurrency;
+    for (final r in active) {
+      if ('${r['iso_code']}'.toUpperCase() == isoCode.toUpperCase() &&
+          '${r['currency_code'] ?? ''}'.isNotEmpty) {
+        listCurrency = '${r['currency_code']}';
+      }
+    }
+    final currency = listCurrency ?? currencyForCountryCode(isoCode);
     await SupaFlow.client.from('profiles').update({
       'full_name': fullName,
     }).eq('id', userId);
