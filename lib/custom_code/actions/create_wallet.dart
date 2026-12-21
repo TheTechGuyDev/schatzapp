@@ -34,6 +34,31 @@ Future<bool> createWallet(
     if (at > 0) {
       email = '${e.substring(0, at).split('+').first}@${e.substring(at + 1)}';
     }
+    // wallets.wallet_country_code must be a SchatzWallet country
+    // (supported_countries). +1 numbers can match several countries
+    // (US, Canada, islands...): use the supported one with the same code.
+    final dialPlus = '+$dialDigits';
+    final supported = List<Map<String, dynamic>>.from(await SupaFlow.client
+        .from('supported_countries')
+        .select('iso_code, dial_code, is_active')
+        .or('iso_code.eq.${isoCode.toUpperCase()},dial_code.eq.$dialPlus,dial_code.eq.$dialDigits'));
+    final active = supported.where((r) => r['is_active'] != false).toList();
+    String? iso;
+    for (final r in active) {
+      if ('${r['iso_code']}'.toUpperCase() == isoCode.toUpperCase()) iso = '${r['iso_code']}';
+    }
+    if (iso == null && active.isNotEmpty) {
+      const prefer = ['US', 'CA', 'GB'];
+      active.sort((a, b) {
+        int rank(Map r) {
+          final i = prefer.indexOf('${r['iso_code']}'.toUpperCase());
+          return i < 0 ? 99 : i;
+        }
+        return rank(a).compareTo(rank(b));
+      });
+      iso = '${active.first['iso_code']}';
+    }
+    if (iso != null) isoCode = iso;
     final currency = currencyForCountryCode(isoCode);
     await SupaFlow.client.from('profiles').update({
       'full_name': fullName,
@@ -69,7 +94,9 @@ Future<bool> createWallet(
     print('createWallet failed: ${e.message}');
     createWalletError = e.message.contains('already used')
         ? 'This email is already used by another wallet. Go back and use a different email.'
-        : e.message;
+        : e.message.contains('wallet_country_code')
+            ? 'SchatzWallet is not available for this phone number\'s country yet. Please contact support.'
+            : e.message;
     return false;
   } catch (e) {
     print('createWallet failed: $e');
