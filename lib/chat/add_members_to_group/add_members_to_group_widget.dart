@@ -8,6 +8,7 @@ import '/custom_code/actions/index.dart' as actions;
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/custom_code/widgets/index.dart' as custom_widgets;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'add_members_to_group_model.dart';
 export 'add_members_to_group_model.dart';
@@ -241,6 +242,9 @@ class _AddMembersToGroupWidgetState extends State<AddMembersToGroupWidget> {
                                   autofocus: false,
                                   enabled: true,
                                   obscureText: false,
+                                  inputFormatters: [
+                                    LengthLimitingTextInputFormatter(13),
+                                  ],
                                   decoration: InputDecoration(
                                     isDense: true,
                                     labelStyle: FlutterFlowTheme.of(context)

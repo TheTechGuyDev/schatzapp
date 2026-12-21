@@ -11,6 +11,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '/backend/supabase/supabase.dart';
 import '/firebase_options.dart';
+import '/custom_code/actions/resend_cooldown.dart';
 
 class FirebasePhone {
   static bool _ready = false;
@@ -42,7 +43,13 @@ class FirebasePhone {
   /// Sends the SMS code. Throws with a readable message on failure.
   static Future<void> send(String phone) async {
     await init();
-    _phone = e164(phone);
+    final phoneNow = e164(phone);
+    // Wait between code requests: 45 s, then 2 min, then 25 min.
+    await ResendCooldown.init();
+    final cdKey = ResendCooldown.keyFor('sms', phoneNow);
+    final left = ResendCooldown.secondsLeft(cdKey);
+    if (left > 0) throw Exception(ResendCooldown.waitMessage(left));
+    _phone = phoneNow;
     _verificationId = null;
     _webResult = null;
 
@@ -63,6 +70,7 @@ class FirebasePhone {
     if (kIsWeb) {
       // Invisible "not a robot" check, then the SMS.
       _webResult = await auth.signInWithPhoneNumber(_phone);
+      ResendCooldown.markSent(cdKey);
       return;
     }
     final done = Completer<void>();
@@ -79,6 +87,7 @@ class FirebasePhone {
       codeSent: (id, token) {
         _verificationId = id;
         _resendToken = token;
+        ResendCooldown.markSent(cdKey);
         if (!done.isCompleted) done.complete();
       },
       codeAutoRetrievalTimeout: (id) => _verificationId ??= id,

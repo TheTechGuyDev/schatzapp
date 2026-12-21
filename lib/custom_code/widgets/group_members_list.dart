@@ -208,13 +208,13 @@ class _GroupMembersListState extends State<GroupMembersList> {
       height: 46,
       clipBehavior: Clip.antiAlias,
       decoration:
-          BoxDecoration(shape: BoxShape.circle, color: AppPalette.c(0xFFE9DDF5)),
+          BoxDecoration(shape: BoxShape.circle, color: AppPalette.c(0xFFEFEBF2)),
       child: has
           ? cachedNetworkImage(url,
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) =>
-                  const Icon(Icons.person, color: _purple))
-          : const Icon(Icons.person, color: _purple),
+                  const Icon(Icons.person_outline, color: _purple, size: 26))
+          : const Icon(Icons.person_outline, color: _purple, size: 26),
     );
   }
 

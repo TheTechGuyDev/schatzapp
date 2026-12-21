@@ -10,6 +10,7 @@ import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'createagroup_model.dart';
 export 'createagroup_model.dart';
@@ -58,9 +59,9 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
 
+  // Typing stops at the limit; the note shows once it is reached.
   bool get _groupNameTooLong =>
-      _model.textController1.text.trim().length >
-      custom_widgets.kGroupNameMax;
+      _model.textController1.text.length >= custom_widgets.kGroupNameMax;
 
   @override
   void dispose() {
@@ -505,11 +506,15 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                               enabled: true,
                               obscureText: false,
                               onChanged: (_) => safeSetState(() {}),
+                              inputFormatters: [
+                                LengthLimitingTextInputFormatter(
+                                    custom_widgets.kGroupNameMax),
+                              ],
                               decoration: InputDecoration(
                                 isDense: true,
                                 contentPadding:
                                     EdgeInsetsDirectional.fromSTEB(
-                                        6.0, 12.0, 6.0, 12.0),
+                                        6.0, 12.0, 12.0, 12.0),
                                 // The limit message shows under the box.
                                 labelStyle: FlutterFlowTheme.of(context)
                                     .labelMedium
@@ -611,10 +616,16 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                             ),
                           ),
                         ),
-                        Icon(
-                          Icons.close,
-                          color: FlutterFlowTheme.of(context).secondaryText,
-                          size: 24.0,
+                        // Clears the name; kept clear of the text.
+                        const SizedBox(width: 8.0),
+                        InkWell(
+                          onTap: () => safeSetState(
+                              () => _model.textController1?.clear()),
+                          child: Icon(
+                            Icons.close,
+                            color: FlutterFlowTheme.of(context).secondaryText,
+                            size: 24.0,
+                          ),
                         ),
                       ],
                     ),
@@ -688,6 +699,10 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                                 controller: _model.textController2,
                                 focusNode: _model.textFieldFocusNode2,
                                 onChanged: (_) => safeSetState(() {}),
+                                // 13 characters is enough to find someone.
+                                inputFormatters: [
+                                  LengthLimitingTextInputFormatter(13),
+                                ],
                                 autofocus: false,
                                 enabled: true,
                                 obscureText: false,

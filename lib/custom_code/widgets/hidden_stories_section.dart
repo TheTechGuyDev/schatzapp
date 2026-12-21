@@ -1,3 +1,4 @@
+import '/custom_code/widgets/app_palette.dart';
 // Automatic FlutterFlow imports
 import '/backend/schema/structs/index.dart';
 import '/backend/supabase/supabase.dart';
@@ -246,13 +247,14 @@ class _HiddenStoriesSectionState extends State<HiddenStoriesSection> {
             ),
             child: CircleAvatar(
               radius: 27,
-              backgroundColor: theme.alternate,
+              backgroundColor: AppPalette.c(0xFFEFEBF2),
               backgroundImage: (p['avatar'] ?? '').startsWith('http')
                   ? NetworkImage(p['avatar']!)
                   : null,
               child: (p['avatar'] ?? '').startsWith('http')
                   ? null
-                  : Icon(Icons.person, color: theme.secondaryText),
+                  : const Icon(Icons.person_outline,
+                      color: Color(0xFF935CCC), size: 30),
             ),
           ),
           const SizedBox(width: 16),

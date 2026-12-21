@@ -227,12 +227,12 @@ class _ContactsListWidgetState extends State<ContactsListWidget> {
                         clipBehavior: Clip.antiAlias,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: theme.alternate,
+                          color: AppPalette.c(0xFFEFEBF2),
                         ),
-                        child: (row.avatarUrl ?? '').startsWith('http')
+                        child: !isNoPhotoUrl(row.avatarUrl)
                             ? cachedNetworkImage(row.avatarUrl!, fit: BoxFit.cover)
-                            : Icon(Icons.person,
-                                color: theme.secondaryText, size: 26),
+                            : const Icon(Icons.person_outline,
+                                color: Color(0xFF935CCC), size: 27),
                       ),
                       const SizedBox(width: 14),
                       Expanded(

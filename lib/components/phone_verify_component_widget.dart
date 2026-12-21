@@ -43,6 +43,20 @@ class _PhoneVerifyComponentWidgetState
   late PhoneVerifyComponentModel _model;
   bool _busy = false;
   String? _verifiedCode;
+  bool _counting = false;
+
+  String get _cdKey => actions.ResendCooldown.keyFor('sms', widget.parameter3);
+
+  Future<void> _runCountdown() async {
+    if (_counting) return;
+    _counting = true;
+    while (mounted && _model.secondsLeft > 0) {
+      await Future.delayed(const Duration(seconds: 1));
+      _model.secondsLeft = actions.ResendCooldown.secondsLeft(_cdKey);
+      safeSetState(() {});
+    }
+    _counting = false;
+  }
 
   @override
   void setState(VoidCallback callback) {
@@ -55,17 +69,13 @@ class _PhoneVerifyComponentWidgetState
     super.initState();
     _model = createModel(context, () => PhoneVerifyComponentModel());
 
-    // On component load action.
+    // Resend wait: 45 s, then 2 min, then 25 min (saved on the device).
+    _model.secondsLeft = actions.ResendCooldown.secondsLeft(_cdKey);
     SchedulerBinding.instance.addPostFrameCallback((_) async {
-      while (_model.secondsLeft > 0) {
-        await Future.delayed(
-          Duration(
-            milliseconds: 1000,
-          ),
-        );
-        _model.secondsLeft = _model.secondsLeft + -1;
-        safeSetState(() {});
-      }
+      await actions.ResendCooldown.init();
+      _model.secondsLeft = actions.ResendCooldown.secondsLeft(_cdKey);
+      safeSetState(() {});
+      _runCountdown();
     });
 
     _model.phonePinCodeFocusNode ??= FocusNode();
@@ -287,7 +297,7 @@ class _PhoneVerifyComponentWidgetState
                   if (_model.secondsLeft > 0) {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       content: Text(
-                          'You can ask for a new code in ${_model.secondsLeft}s.'),
+                          actions.ResendCooldown.waitMessage(_model.secondsLeft)),
                       duration: const Duration(milliseconds: 2500),
                     ));
                     return;
@@ -309,17 +319,10 @@ class _PhoneVerifyComponentWidgetState
                     if (!sent) return;
                     _verifiedCode = null;
                     _model.phonePinCode?.clear();
-                    _model.secondsLeft = 45;
+                    _model.secondsLeft =
+                        actions.ResendCooldown.secondsLeft(_cdKey);
                     safeSetState(() {});
-                    while (_model.secondsLeft > 0) {
-                      await Future.delayed(
-                        Duration(
-                          milliseconds: 1000,
-                        ),
-                      );
-                      _model.secondsLeft = _model.secondsLeft + -1;
-                      safeSetState(() {});
-                    }
+                    _runCountdown();
                   }
                 },
                 child: Row(

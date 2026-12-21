@@ -776,7 +776,14 @@ class _SignUpComponentWidgetState extends State<SignUpComponentWidget> {
                       : () async {
                           final email = _model.enterEmailTextFieldTextController.text.trim();
                           safeSetState(() => _sending = true);
-                          final ok = await actions.sendWalletOtp('email', email);
+                          // A code sent moments ago is still valid: go on
+                          // to the code screen without asking for another.
+                          await actions.ResendCooldown.init();
+                          final waiting = actions.ResendCooldown.secondsLeft(
+                                  actions.ResendCooldown.keyFor('email', email)) >
+                              0;
+                          final ok = waiting ||
+                              await actions.sendWalletOtp('email', email);
                           if (!mounted) return;
                           safeSetState(() {
                             _sending = false;

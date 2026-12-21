@@ -5734,7 +5734,10 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                               boxShadow: [
                                                                                 BoxShadow(
                                                                                   blurRadius: 0.0,
-                                                                                  color: FlutterFlowTheme.of(context).primary,
+                                                                                  // Purple ring only while I have a story up.
+                                                                                  color: FFAppState().myStoryGroup.items.isNotEmpty
+                                                                                      ? FlutterFlowTheme.of(context).primary
+                                                                                      : AppPalette.c(0xFFE4DAEF),
                                                                                   offset: Offset(
                                                                                     0.0,
                                                                                     0.0,

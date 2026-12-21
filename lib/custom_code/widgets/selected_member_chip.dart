@@ -63,8 +63,8 @@ class SelectedMemberChip extends StatelessWidget {
                       ),
                       child: hasPhoto
                           ? cachedNetworkImage(url, fit: BoxFit.cover)
-                          : const Icon(Icons.person_rounded,
-                              color: Color(0xFF935CCC), size: 28),
+                          : const Icon(Icons.person_outline,
+                              color: Color(0xFF935CCC), size: 29),
                     ),
                   ),
                   Positioned(

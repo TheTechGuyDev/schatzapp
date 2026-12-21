@@ -698,12 +698,22 @@ class _ResetPIN1WidgetState extends State<ResetPIN1Widget> {
                                       _model.rateLimitResult =
                                           await actions.checkOtpRateLimit();
                                       if (_model.rateLimitResult == true) {
-                                        await actions.sendWalletOtp(
+                                        final sentOk =
+                                            await actions.sendWalletOtp(
                                           'email',
                                           _model
                                               .enterEmailTextFieldTextController
                                               .text,
                                         );
+                                        // e.g. "Please wait 1:45 before
+                                        // requesting a new code."
+                                        if (!sentOk &&
+                                            actions.walletOtpError.isNotEmpty) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(SnackBar(
+                                                  content: Text(actions
+                                                      .walletOtpError)));
+                                        }
 
                                         context.pushNamed(
                                           ResetPIN2Widget.routeName,

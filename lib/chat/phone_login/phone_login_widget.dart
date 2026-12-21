@@ -739,9 +739,17 @@ class _PhoneLoginWidgetState extends State<PhoneLoginWidget>
                             EdgeInsetsDirectional.fromSTEB(0.0, 16.0, 0.0, 0.0),
                         child: FFButtonWidget(
                           onPressed: () async {
-                            _model.otpSent = await actions.sendPhoneOtp(
-                              '+${FFAppState().selectedCountry.dialCode}${functions.stripLeadingZero(_model.textController.text)}',
-                            );
+                            // A code sent moments ago is still valid: go
+                            // straight to the code screen.
+                            final loginPhone =
+                                '+${FFAppState().selectedCountry.dialCode}${functions.stripLeadingZero(_model.textController.text)}';
+                            await actions.ResendCooldown.init();
+                            final waiting = actions.ResendCooldown.secondsLeft(
+                                    actions.ResendCooldown.keyFor(
+                                        'sms', loginPhone)) >
+                                0;
+                            _model.otpSent = waiting ||
+                                await actions.sendPhoneOtp(loginPhone);
                             if (_model.otpSent == true) {
                               if (Navigator.of(context).canPop()) {
                                 context.pop();

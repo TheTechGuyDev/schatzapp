@@ -40,14 +40,14 @@ class MyStoryThumb extends StatelessWidget {
     Widget child;
     if (items.isEmpty) {
       final a = group.avatarUrl;
-      child = a.isNotEmpty
+      child = !isNoPhotoUrl(a)
           ? Image.network(a,
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) =>
-                  Container(color: const Color(0xFFE9E1F5)))
+                  Container(color: AppPalette.c(0xFFEFEBF2)))
           : Container(
-              color: const Color(0xFFE9E1F5),
-              child: Icon(Icons.person, color: const Color(0xFF935CCC), size: size * 0.5),
+              color: AppPalette.c(0xFFEFEBF2),
+              child: Icon(Icons.person_outline, color: const Color(0xFF935CCC), size: size * 0.55),
             );
     } else {
       final last = items.last;
@@ -93,15 +93,15 @@ class PersonAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final u = (url ?? '').trim();
     final icon = Container(
-      color: const Color(0xFFE9E1F5),
+      color: AppPalette.c(0xFFEFEBF2),
       alignment: Alignment.center,
-      child: Icon(Icons.person, color: const Color(0xFF935CCC), size: size * 0.55),
+      child: Icon(Icons.person_outline, color: const Color(0xFF935CCC), size: size * 0.55),
     );
     return ClipOval(
       child: SizedBox(
         width: size,
         height: size,
-        child: u.isEmpty || u == 'null'
+        child: isNoPhotoUrl(u)
             ? icon
             : Image.network(u, fit: BoxFit.cover, errorBuilder: (_, __, ___) => icon),
       ),

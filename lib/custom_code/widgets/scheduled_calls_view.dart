@@ -14,6 +14,7 @@ import 'app_tr.dart';
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
 import 'dart:async';
+import '/custom_code/actions/init_offline_store.dart';
 import 'package:intl/intl.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
@@ -149,9 +150,36 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
   Timer? _tick;
   RealtimeChannel? _channel;
 
+  // Last lists seen, so the page opens with them at once and then
+  // refreshes quietly in the background.
+  static final Map<String, List<Map<String, dynamic>>> _memItems = {};
+  static final Map<String, List<Map<String, dynamic>>> _memChats = {};
+  String get _itemsKey => 'sched_calls_${widget.currentUserId}';
+  String get _chatsKey => 'sched_chats_${widget.currentUserId}';
+
+  void _restoreCache() {
+    List<Map<String, dynamic>>? saved(String key) {
+      final v = OfflineStore.getJson(key);
+      if (v is! List) return null;
+      return v
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
+    }
+
+    final items = _memItems[_itemsKey] ?? saved(_itemsKey);
+    final chats = _memChats[_chatsKey] ?? saved(_chatsKey);
+    if (chats != null && chats.isNotEmpty) _chats = chats;
+    if (items != null) {
+      _items = items;
+      _loading = false;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    _restoreCache();
     _load();
     // Countdowns ("in 12 min") stay live.
     _tick = Timer.periodic(const Duration(seconds: 30), (_) {
@@ -268,13 +296,19 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
         .toLowerCase()
         .compareTo((b['name'] as String).toLowerCase()));
     _chats = out;
+    _memChats[_chatsKey] = out;
+    if (OfflineStore.ready) unawaited(OfflineStore.putJson(_chatsKey, out));
+    if (mounted) setState(() {});
   }
 
   Future<void> _load() async {
-    try {
-      await _loadChats().timeout(const Duration(seconds: 15));
-    } catch (_) {}
-    await _loadCalls();
+    // Calls and chat names load side by side, not one after the other.
+    await Future.wait([
+      _loadChats()
+          .timeout(const Duration(seconds: 15))
+          .catchError((_) {}),
+      _loadCalls(),
+    ]);
   }
 
   Future<void> _loadCalls() async {
@@ -287,10 +321,13 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
             .toList();
         _loading = false;
       });
+      _memItems[_itemsKey] = _items;
+      if (OfflineStore.ready) unawaited(OfflineStore.putJson(_itemsKey, _items));
     } catch (e) {
       if (!mounted) return;
+      final hadCache = !_loading;
       setState(() => _loading = false);
-      _toast(serverErrorText(e));
+      if (!hadCache) _toast(serverErrorText(e));
     }
   }
 
@@ -371,11 +408,11 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
   Widget _avatar(String url, bool isGroup, {double size = 28}) {
     return CircleAvatar(
       radius: size / 2,
-      backgroundColor: _kTint,
-      backgroundImage: url.isNotEmpty ? cachedNetworkImageProvider(url) : null,
-      child: url.isEmpty
-          ? Icon(isGroup ? Icons.groups_rounded : Icons.person_rounded,
-              color: _kPurple, size: size * 0.6)
+      backgroundColor: AppPalette.c(0xFFEFEBF2),
+      backgroundImage: isNoPhotoUrl(url) ? null : cachedNetworkImageProvider(url),
+      child: isNoPhotoUrl(url)
+          ? Icon(isGroup ? Icons.groups_outlined : Icons.person_outline,
+              color: _kPurple, size: size * 0.55)
           : null,
     );
   }

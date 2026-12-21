@@ -40,6 +40,21 @@ class _EmailVerifyComponentWidgetState
   }
 
   bool _resending = false;
+  bool _counting = false;
+
+  String get _cdKey => actions.ResendCooldown.keyFor(
+      'email', (widget.signupEmail ?? '').trim());
+
+  Future<void> _runCountdown() async {
+    if (_counting) return;
+    _counting = true;
+    while (mounted && _model.secondsLeft > 0) {
+      await Future.delayed(const Duration(seconds: 1));
+      _model.secondsLeft = actions.ResendCooldown.secondsLeft(_cdKey);
+      safeSetState(() {});
+    }
+    _counting = false;
+  }
 
   /// Sends a new email code and tells the user whether it worked.
   Future<void> _resendEmailCode() async {
@@ -48,7 +63,7 @@ class _EmailVerifyComponentWidgetState
       ..showSnackBar(SnackBar(content: Text(t)));
     if (_resending) return;
     if (_model.secondsLeft > 0) {
-      say('You can resend in ${_model.secondsLeft}s');
+      say(actions.ResendCooldown.waitMessage(_model.secondsLeft));
       return;
     }
     final email = (widget.signupEmail ?? '').trim();
@@ -69,13 +84,9 @@ class _EmailVerifyComponentWidgetState
       return;
     }
     say('A new code was sent to $email');
-    _model.secondsLeft = 45;
+    _model.secondsLeft = actions.ResendCooldown.secondsLeft(_cdKey);
     safeSetState(() {});
-    while (mounted && _model.secondsLeft > 0) {
-      await Future.delayed(const Duration(seconds: 1));
-      _model.secondsLeft = _model.secondsLeft - 1;
-      safeSetState(() {});
-    }
+    _runCountdown();
   }
 
   @override
@@ -83,17 +94,13 @@ class _EmailVerifyComponentWidgetState
     super.initState();
     _model = createModel(context, () => EmailVerifyComponentModel());
 
-    // On component load action.
+    // Resend wait: 45 s, then 2 min, then 25 min (saved on the device).
+    _model.secondsLeft = actions.ResendCooldown.secondsLeft(_cdKey);
     SchedulerBinding.instance.addPostFrameCallback((_) async {
-      while (_model.secondsLeft > 0) {
-        await Future.delayed(
-          Duration(
-            milliseconds: 1000,
-          ),
-        );
-        _model.secondsLeft = _model.secondsLeft + -1;
-        safeSetState(() {});
-      }
+      await actions.ResendCooldown.init();
+      _model.secondsLeft = actions.ResendCooldown.secondsLeft(_cdKey);
+      safeSetState(() {});
+      _runCountdown();
     });
 
     _model.verifyPinCodeFocusNode ??= FocusNode();

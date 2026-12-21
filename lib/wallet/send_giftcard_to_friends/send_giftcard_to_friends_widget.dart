@@ -461,9 +461,9 @@ class _SendGiftcardToFriendsWidgetState
                                 ? cachedNetworkImage(_foundAvatar,
                                     fit: BoxFit.cover)
                                 : Container(
-                                    color: AppPalette.c(0xFFE4DAEF),
-                                    child: const Icon(Icons.person,
-                                        color: Color(0xFF935CCC)),
+                                    color: AppPalette.c(0xFFEFEBF2),
+                                    child: const Icon(Icons.person_outline,
+                                        color: Color(0xFF935CCC), size: 28),
                                   ),
                           ),
                         ),

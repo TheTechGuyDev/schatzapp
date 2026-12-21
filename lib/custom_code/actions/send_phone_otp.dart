@@ -44,7 +44,7 @@ Future<bool> sendPhoneOtp(String phone) async {
 /// A clear reason for a failed OTP request.
 String _otpReason(Object e) {
   final plain = '$e'.replaceFirst('Exception: ', '');
-  if (plain.startsWith('That phone number') || plain.startsWith('Too many codes') ||
+  if (plain.startsWith('Please wait') || plain.startsWith('That phone number') || plain.startsWith('Too many codes') ||
       plain.startsWith('Could not reach') || plain.startsWith('SMS codes are not')) {
     return plain;
   }

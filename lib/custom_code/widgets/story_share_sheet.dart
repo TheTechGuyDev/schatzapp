@@ -353,8 +353,8 @@ class _StoryShareSheetState extends State<_StoryShareSheet> {
                                       hasPhoto ? NetworkImage(avatar) : null,
                                   child: hasPhoto
                                       ? null
-                                      : const Icon(Icons.person_rounded,
-                                          color: _purple),
+                                      : const Icon(Icons.person_outline,
+                                          color: _purple, size: 24),
                                 ),
                                 title: Text(
                                   '${c['_name']}'.isEmpty

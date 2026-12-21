@@ -430,13 +430,13 @@ class _PrivateChatHubState extends State<PrivateChatHub> {
       height: size,
       clipBehavior: Clip.antiAlias,
       decoration:
-          const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFE9DDF5)),
+          BoxDecoration(shape: BoxShape.circle, color: AppPalette.c(0xFFEFEBF2)),
       child: has
           ? cachedNetworkImage(url,
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) =>
-                  const Icon(Icons.person, color: _purple))
-          : const Icon(Icons.person, color: _purple),
+                  const Icon(Icons.person_outline, color: _purple, size: 24))
+          : const Icon(Icons.person_outline, color: _purple, size: 24),
     );
   }
 
@@ -725,13 +725,13 @@ class _PickerSheetState extends State<_PickerSheet> {
       height: 42,
       clipBehavior: Clip.antiAlias,
       decoration:
-          const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFE9DDF5)),
+          BoxDecoration(shape: BoxShape.circle, color: AppPalette.c(0xFFEFEBF2)),
       child: has
           ? cachedNetworkImage(url,
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) =>
-                  const Icon(Icons.person, color: _purple))
-          : const Icon(Icons.person, color: _purple),
+                  const Icon(Icons.person_outline, color: _purple, size: 24))
+          : const Icon(Icons.person_outline, color: _purple, size: 24),
     );
   }
 

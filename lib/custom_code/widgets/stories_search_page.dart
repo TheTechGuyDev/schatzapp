@@ -195,7 +195,8 @@ class _StoriesSearchPageState extends State<StoriesSearchPage> {
                           ? cachedNetworkImageProvider(g.avatarUrl)
                           : null,
                       child: g.avatarUrl.isEmpty
-                          ? const Icon(Icons.person, color: _purple)
+                          ? const Icon(Icons.person_outline,
+                              color: _purple, size: 27)
                           : null,
                     ),
                   ),

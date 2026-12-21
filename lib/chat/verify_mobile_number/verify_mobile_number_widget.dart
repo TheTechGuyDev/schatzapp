@@ -16,6 +16,8 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'verify_mobile_number_model.dart';
+import 'dart:async';
+import '/flutter_flow/custom_functions.dart' as functions;
 export 'verify_mobile_number_model.dart';
 
 class VerifyMobileNumberWidget extends StatefulWidget {
@@ -42,6 +44,16 @@ class _VerifyMobileNumberWidgetState extends State<VerifyMobileNumberWidget>
 
   final animationsMap = <String, AnimationInfo>{};
 
+  // Seconds before another code may be requested.
+  int _left = 0;
+  Timer? _ticker;
+
+  void _tickLeft() {
+    final v = actions.ResendCooldown.secondsLeft(
+        actions.ResendCooldown.keyFor('sms', widget.phoneNumber ?? ''));
+    if (v != _left && mounted) setState(() => _left = v);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -49,8 +61,9 @@ class _VerifyMobileNumberWidgetState extends State<VerifyMobileNumberWidget>
 
     // On page load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
-      _model.timerController.onStartTimer();
-      _model.timerController.onStartTimer();
+      await actions.ResendCooldown.init();
+      _tickLeft();
+      _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tickLeft());
     });
 
     _model.pinCodeFocusNode ??= FocusNode();
@@ -76,6 +89,7 @@ class _VerifyMobileNumberWidgetState extends State<VerifyMobileNumberWidget>
 
   @override
   void dispose() {
+    _ticker?.cancel();
     _model.dispose();
 
     super.dispose();
@@ -358,25 +372,10 @@ class _VerifyMobileNumberWidgetState extends State<VerifyMobileNumberWidget>
                                             .fontStyle,
                                       ),
                                 ),
-                                FlutterFlowTimer(
-                                  initialTime: _model.timerInitialTimeMs,
-                                  getDisplayTime: (value) =>
-                                      StopWatchTimer.getDisplayTime(
-                                    value,
-                                    hours: false,
-                                    milliSecond: false,
-                                  ),
-                                  controller: _model.timerController,
-                                  updateStateInterval:
-                                      Duration(milliseconds: 1000),
-                                  onChanged:
-                                      (value, displayTime, shouldUpdate) {
-                                    _model.timerMilliseconds = value;
-                                    _model.timerValue = displayTime;
-                                    if (shouldUpdate) safeSetState(() {});
-                                  },
-                                  textAlign: TextAlign.start,
-                                  style: FlutterFlowTheme.of(context)
+                                Text(
+  // Wait before the next code: 45 s, then 2 min, then 25 min.
+  functions.formatCountdown(_left),
+  style: FlutterFlowTheme.of(context)
                                       .headlineSmall
                                       .override(
                                         font: GoogleFonts.plusJakartaSans(
@@ -399,7 +398,7 @@ class _VerifyMobileNumberWidgetState extends State<VerifyMobileNumberWidget>
                                             .headlineSmall
                                             .fontStyle,
                                       ),
-                                ),
+),
                               ].divide(SizedBox(width: 10.0)),
                             ),
                             Padding(
@@ -407,10 +406,25 @@ class _VerifyMobileNumberWidgetState extends State<VerifyMobileNumberWidget>
                                   10.0, 0.0, 10.0, 0.0),
                               child: FFButtonWidget(
                                 onPressed: () async {
-                                  await actions.sendPhoneOtp(
+                                  if (_left > 0) {
+                                    ScaffoldMessenger.of(context)
+                                      ..hideCurrentSnackBar()
+                                      ..showSnackBar(SnackBar(
+                                          content: Text(actions.ResendCooldown
+                                              .waitMessage(_left))));
+                                    return;
+                                  }
+                                  final ok = await actions.sendPhoneOtp(
                                     widget.phoneNumber!,
                                   );
-                                  _model.timerController.onResetTimer();
+                                  if (ok && mounted) {
+                                    ScaffoldMessenger.of(context)
+                                      ..hideCurrentSnackBar()
+                                      ..showSnackBar(const SnackBar(
+                                          content:
+                                              Text('A new code has been sent.')));
+                                  }
+                                  _tickLeft();
                                 },
                                 text: FFLocalizations.of(context).getText(
                                   '666l5c4j' /* Resend code */,
