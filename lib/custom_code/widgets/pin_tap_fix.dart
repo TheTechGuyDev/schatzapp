@@ -1,5 +1,6 @@
 // Automatic FlutterFlow imports
 import '/flutter_flow/flutter_flow_util.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
