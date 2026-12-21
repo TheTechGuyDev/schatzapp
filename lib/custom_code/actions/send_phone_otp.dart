@@ -53,11 +53,11 @@ String _otpReason(Object e) {
       t.contains('rate limit') || t.contains('too many') || t.contains('429')) {
     return 'Too many codes requested. Please wait a few minutes and try again.';
   }
-  // Firebase error 39: SMS to this country is switched off in the Firebase
-  // project (Authentication > Settings > SMS region policy).
+  // Firebase error 39: Firebase refused this number for now, usually after
+  // many code requests for the same number (a per-number limit).
   if (t.contains('error-code:-39') || t.contains('error code:39') ||
-      t.contains('error code: 39') || t.contains('region')) {
-    return 'SMS codes to this country are not switched on yet. Please contact SchatzApp support.';
+      t.contains('error code: 39')) {
+    return 'Too many codes were requested for this number. Please wait a few hours and try again.';
   }
   if (t.contains('invalid') && t.contains('phone')) {
     return 'That phone number is not valid. Check the country and number.';
