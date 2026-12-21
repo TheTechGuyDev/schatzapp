@@ -38,10 +38,13 @@ Future<bool> createWallet(
     // (supported_countries). +1 numbers can match several countries
     // (US, Canada, islands...): use the supported one with the same code.
     final dialPlus = '+$dialDigits';
-    final supported = List<Map<String, dynamic>>.from(await SupaFlow.client
-        .from('supported_countries')
-        .select('iso_code, dial_code, is_active')
-        .or('iso_code.eq.${isoCode.toUpperCase()},dial_code.eq.$dialPlus,dial_code.eq.$dialDigits'));
+    var supported = <Map<String, dynamic>>[];
+    try {
+      supported = List<Map<String, dynamic>>.from(await SupaFlow.client
+          .from('supported_countries')
+          .select('iso_code, dial_code, is_active')
+          .or('iso_code.eq.${isoCode.toUpperCase()},dial_code.eq.$dialPlus,dial_code.eq.$dialDigits'));
+    } catch (_) {/* not readable: keep the number's own country */}
     final active = supported.where((r) => r['is_active'] != false).toList();
     String? iso;
     for (final r in active) {
