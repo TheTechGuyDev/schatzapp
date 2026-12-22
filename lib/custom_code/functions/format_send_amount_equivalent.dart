@@ -38,6 +38,7 @@ String formatSendAmountEquivalent(
     default:
       symbol = '$currencyCode ';
   }
-  final formatted = localAmount.toStringAsFixed(2);
+  // 14,570.25 and 14,560,339.24: commas between thousands.
+  final formatted = NumberFormat('#,##0.00', 'en_US').format(localAmount);
   return '~$symbol$formatted';
 }

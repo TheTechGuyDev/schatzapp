@@ -84,7 +84,10 @@ class _EditContactSheetState extends State<EditContactSheet> {
         _contactRowId = rows.first['id'] as String?;
         _nameCtrl.text = ((rows.first['saved_name'] as String?) ?? '').trim();
         _origPhone = ((rows.first['phone_number'] as String?) ?? '').trim();
-        _phoneCtrl.text = prettyPhone(_origPhone);
+        _phoneCtrl.text = _IntlPhoneFormatter()
+            .formatEditUpdate(TextEditingValue.empty,
+                TextEditingValue(text: _origPhone))
+            .text;
       } else if (prof.isNotEmpty) {
         _nameCtrl.text = ((prof.first['full_name'] as String?) ?? '').trim();
       }
@@ -97,7 +100,10 @@ class _EditContactSheetState extends State<EditContactSheet> {
               .trim();
           if (mutual.isNotEmpty) {
             _origPhone = mutual;
-            _phoneCtrl.text = prettyPhone(mutual);
+            _phoneCtrl.text = _IntlPhoneFormatter()
+                .formatEditUpdate(TextEditingValue.empty,
+                    TextEditingValue(text: mutual))
+                .text;
           }
         } catch (_) {}
       }
@@ -308,6 +314,12 @@ class _IntlPhoneFormatter extends TextInputFormatter {
   TextEditingValue formatEditUpdate(
       TextEditingValue oldValue, TextEditingValue newValue) {
     var d = phoneDigits(newValue.text);
+    // A local number (0701 ...) gets the user's country code, so it is
+    // never read as another country (+7 ...).
+    if (d.startsWith('0')) {
+      final dial = phoneDigits(FFAppState().selectedCountry.dialCode);
+      d = (dial.isEmpty ? '234' : dial) + d.substring(1);
+    }
     if (d.length > 15) d = phoneDigits(oldValue.text);
     if (d.length > 15) d = d.substring(0, 15);
     final text = d.isEmpty ? '' : (d.length < 6 ? '+$d' : prettyPhone('+$d'));

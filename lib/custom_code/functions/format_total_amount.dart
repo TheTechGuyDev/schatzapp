@@ -21,7 +21,7 @@ String formatTotalAmount(
 ) {
   final total = amount * quantity;
   final formattedTotal = total == total.roundToDouble()
-      ? total.toInt().toString()
-      : total.toStringAsFixed(2);
+      ? NumberFormat('#,##0', 'en_US').format(total)
+      : NumberFormat('#,##0.00', 'en_US').format(total);
   return '$currencyCode $formattedTotal';
 }

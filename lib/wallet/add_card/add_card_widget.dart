@@ -1,3 +1,4 @@
+import '/custom_code/widgets/add_card_form.dart' show AddCardForm;
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_drop_down.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
@@ -76,6 +77,9 @@ class _AddCardWidgetState extends State<AddCardWidget> {
 
   @override
   Widget build(BuildContext context) {
+    // Rebuilt page: real country list, card checks, MM/YY, CVV.
+    return const AddCardForm();
+    // ignore: dead_code
     return Title(
         title: 'AddCard',
         color: FlutterFlowTheme.of(context).primary.withAlpha(0XFF),

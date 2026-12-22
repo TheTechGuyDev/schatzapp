@@ -358,6 +358,17 @@ class _PaymentCard extends StatelessWidget {
           _tile(context, Icons.storefront_rounded, 'Merchant Name',
               '${data['merchant_name'] ?? 'Merchant'}',
               verified: data['merchant_verified'] == true),
+          // Paying a till / branch account: show which one.
+          if ('${data['account_number'] ?? ''}'.isNotEmpty) ...[
+            Divider(height: 26, color: AppPalette.c(0xFFEDE7F6)),
+            _tile(
+                context,
+                Icons.point_of_sale_rounded,
+                '${data['account_alias'] ?? ''}'.trim().isNotEmpty
+                    ? '${data['merchant_name'] ?? ''} ${data['account_alias']}'
+                    : 'Merchant Account',
+                '${data['account_number']}'),
+          ],
           Divider(height: 26, color: AppPalette.c(0xFFEDE7F6)),
           _tile(context, Icons.inventory_2_outlined, 'Service Paying For',
               desc.isEmpty ? 'Payment' : desc),

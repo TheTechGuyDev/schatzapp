@@ -775,10 +775,17 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                               EdgeInsetsDirectional.fromSTEB(
                                                   0.0, 1.0, 0.0, 2.0),
                                           child: Text(
-                                            valueOrDefault<String>(
-                                              '${stackProfilesRow?.username}',
-                                              '@username',
-                                            ),
+                                            // No username: show nothing
+                                            // (never "null").
+                                            ((stackProfilesRow?.username ?? '')
+                                                            .trim()
+                                                            .isEmpty ||
+                                                    stackProfilesRow!.username!
+                                                            .trim()
+                                                            .toLowerCase() ==
+                                                        'null')
+                                                ? ''
+                                                : '@${stackProfilesRow.username!.trim()}',
                                             style: FlutterFlowTheme.of(context)
                                                 .bodyMedium
                                                 .override(

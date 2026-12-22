@@ -166,10 +166,146 @@ class WalletProfileExtras extends StatefulWidget {
 }
 
 class _WalletProfileExtrasState extends State<WalletProfileExtras> {
-  // Plans moved to Profile settings and Business support moved to the chat
-  // list, so the wallet profile has nothing extra to show.
+  // Merchant accounts (MP numbers) a business has linked this user to.
+  List<Map<String, dynamic>> _linked = [];
+
   @override
-  Widget build(BuildContext context) => const SizedBox.shrink();
+  void initState() {
+    super.initState();
+    SupaFlow.client.rpc('sp_my_linked_accounts').then((r) {
+      if (!mounted) return;
+      setState(() => _linked =
+          (r as List).map((e) => Map<String, dynamic>.from(e)).toList());
+    }).catchError((_) {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_linked.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+          child: Text('Merchant accounts linked to you',
+              style: TextStyle(color: _soft, fontWeight: FontWeight.w700)),
+        ),
+        for (final a in _linked)
+          ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 6),
+            leading: CircleAvatar(
+              backgroundColor: _tint,
+              child: const Icon(Icons.point_of_sale_rounded, color: _brand),
+            ),
+            title: Text(
+                '${a['merchant_name']}${'${a['alias'] ?? ''}'.trim().isEmpty ? '' : ' ${a['alias']}'}',
+                style: TextStyle(color: _ink, fontWeight: FontWeight.w700)),
+            subtitle: Text(
+                '${a['account_number']}${a['status'] == 'suspended' ? '  ·  Suspended' : ''}',
+                style: TextStyle(color: _soft)),
+            trailing: Icon(Icons.chevron_right_rounded, color: _soft),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => LinkedAccountPaymentsPage(account: a))),
+          ),
+      ]),
+    );
+  }
+}
+
+/// Payments into one linked account, last 2 months only.
+class LinkedAccountPaymentsPage extends StatefulWidget {
+  const LinkedAccountPaymentsPage({super.key, required this.account});
+  final Map<String, dynamic> account;
+  @override
+  State<LinkedAccountPaymentsPage> createState() => _LinkedAccountPaymentsPageState();
+}
+
+class _LinkedAccountPaymentsPageState extends State<LinkedAccountPaymentsPage> {
+  List<Map<String, dynamic>>? _rows;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final r = await SupaFlow.client.rpc('sp_linked_account_payments',
+          params: {'p_account': widget.account['account_id']});
+      if (mounted) {
+        setState(() => _rows =
+            (r as List).map((e) => Map<String, dynamic>.from(e)).toList());
+      }
+    } catch (e) {
+      if (mounted) setState(() => _error = 'Could not load payments.');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = widget.account;
+    final title =
+        '${a['merchant_name']}${'${a['alias'] ?? ''}'.trim().isEmpty ? '' : ' ${a['alias']}'}';
+    return Scaffold(
+      backgroundColor: AppPalette.surface,
+      appBar: AppBar(
+        backgroundColor: AppPalette.surface,
+        foregroundColor: _ink,
+        elevation: 0,
+        title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+          Text('${a['account_number']}', style: TextStyle(color: _soft, fontSize: 12)),
+        ]),
+      ),
+      body: _error != null
+          ? Center(child: Text(_error!))
+          : _rows == null
+              ? const Center(child: CircularProgressIndicator())
+              : RefreshIndicator(
+                  onRefresh: _load,
+                  child: ListView(padding: const EdgeInsets.all(12), children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
+                      child: Text('Payments from the last 2 months',
+                          style: TextStyle(color: _soft, fontSize: 12)),
+                    ),
+                    if (_rows!.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 60),
+                        child: Center(
+                            child: Text('No payments yet', style: TextStyle(color: _soft))),
+                      ),
+                    for (final p in _rows!)
+                      ListTile(
+                        title: Text(SchatzPayRequestsPrice.of(p),
+                            style: TextStyle(color: _ink, fontWeight: FontWeight.w800)),
+                        subtitle: Text(
+                            '${p['payer_name'] ?? 'Customer'} · ${p['sp_reference'] ?? ''}\n'
+                            '${DateFormat('d MMM y, HH:mm').format(DateTime.parse('${p['paid_at'] ?? p['created_at']}').toLocal())}',
+                            style: TextStyle(color: _soft)),
+                        isThreeLine: true,
+                        trailing: Text('${p['status']}' == 'success' ? 'Paid' : '${p['status']}'.replaceAll('_', ' '),
+                            style: TextStyle(
+                                color: '${p['status']}' == 'success' ? Colors.green : _soft,
+                                fontWeight: FontWeight.w700)),
+                      ),
+                  ]),
+                ),
+    );
+  }
+}
+
+/// Same price text as the pay sheet (€10.00, ₦5,000.00 ...).
+class SchatzPayRequestsPrice {
+  static String of(Map r) {
+    final cur = '${r['currency'] ?? 'NGN'}'.toUpperCase();
+    final v = (r['amount'] as num?) ?? 0;
+    const sym = {'NGN': '₦', 'EUR': '€', 'USD': '\$', 'GBP': '£', 'SFZ': 'SFZ '};
+    final f = NumberFormat('#,##0.00', 'en_US').format(v);
+    return sym[cur] != null ? '${sym[cur]}$f' : '$cur $f';
+  }
 }
 
 /// "Plans" row for Profile settings (right after Security).

@@ -38,6 +38,6 @@ String formatOutgoingAmount(
     default:
       symbol = '$currencyCode ';
   }
-  final formatted = localAmount.toStringAsFixed(2);
+  final formatted = NumberFormat('#,##0.00', 'en_US').format(localAmount);
   return '-$symbol$formatted';
 }

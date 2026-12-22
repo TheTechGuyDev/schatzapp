@@ -8,6 +8,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import '/wallet/sendmoney_final/sendmoney_final_widget.dart';
 import '/custom_code/actions/index.dart' as actions;
+import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
 import 'package:auto_size_text/auto_size_text.dart';
@@ -30,6 +31,135 @@ class SendmoneyWidget extends StatefulWidget {
 }
 
 class _SendmoneyWidgetState extends State<SendmoneyWidget> {
+  // ---- Paying a SchatzPay merchant account (MP + 10 digits) ----
+  Map<String, dynamic>? _mp;
+  bool _mpBusy = false;
+
+  bool get _isMpText => RegExp(r'^MP', caseSensitive: false)
+      .hasMatch((_model.textController1?.text ?? '').trim());
+
+  /// True when the text is a merchant account (handled here).
+  Future<bool> _checkMp(String text) async {
+    final t = text.toUpperCase().replaceAll(RegExp(r'\s'), '');
+    if (!t.startsWith('MP')) {
+      if (_mp != null) safeSetState(() => _mp = null);
+      return false;
+    }
+    _model.recipientFound = false;
+    if (!RegExp(r'^MP[0-9]{10}$').hasMatch(t)) {
+      safeSetState(() => _mp = null);
+      return true;
+    }
+    try {
+      final r = await SupaFlow.client
+          .rpc('sp_account_lookup', params: {'p_number': t});
+      safeSetState(() => _mp = r is Map ? Map<String, dynamic>.from(r) : null);
+      if (_mp == null && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Merchant account not found or not active.')));
+      }
+    } catch (_) {
+      safeSetState(() => _mp = null);
+    }
+    return true;
+  }
+
+  Widget _mpCard() {
+    final alias = '${_mp?['alias'] ?? ''}'.trim();
+    final name = '${_mp?['name'] ?? ''}';
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(children: [
+        const Icon(Icons.storefront_rounded, color: Color(0xFF935CCC), size: 22),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              Flexible(
+                child: Text(alias.isEmpty ? name : '$name $alias',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w800, fontSize: 14)),
+              ),
+              if (_mp?['verified'] == true) ...[
+                const SizedBox(width: 4),
+                const Icon(Icons.verified_rounded,
+                    color: Color(0xFF1D9BF0), size: 16),
+              ],
+            ]),
+            Text('${_mp?['account_number'] ?? ''}',
+                style: const TextStyle(fontSize: 12, color: Color(0xFF6B6480))),
+          ]),
+        ),
+      ]),
+    );
+  }
+
+  /// Scan: a payment link QR opens the pay sheet; an account QR fills
+  /// in the account number so the customer types the amount.
+  Future<void> _scan() async {
+    final v = await custom_widgets.QrScanSheet.open(context);
+    if (v == null || !mounted) return;
+    final link = RegExp(r'[?&]p=(sp_[0-9a-f]{24})').firstMatch(v);
+    if (link != null) {
+      try {
+        await SupaFlow.client.functions
+            .invoke('schatzpay/app/scan-pay', body: {'code': link.group(1)});
+        // The confirm sheet (merchant, account, amount, PIN) opens itself.
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(_fnError(e, 'Could not open this payment.'))));
+        }
+      }
+      return;
+    }
+    final mp = RegExp(r'MP[0-9]{10}').firstMatch(v.toUpperCase());
+    if (mp != null) {
+      _model.textController1?.text = mp.group(0)!;
+      await _checkMp(mp.group(0)!);
+      return;
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('This is not a SchatzPay QR code.')));
+    }
+  }
+
+  String _fnError(Object e, String fallback) {
+    try {
+      final d = (e as dynamic).details;
+      if (d is Map && d['message'] != null) return '${d['message']}';
+    } catch (_) {}
+    return fallback;
+  }
+
+  Future<void> _payMp() async {
+    if (_mpBusy) return;
+    final amount = _model.sfzAmount;
+    if (amount <= 0) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Enter an amount')));
+      return;
+    }
+    setState(() => _mpBusy = true);
+    try {
+      await SupaFlow.client.functions.invoke('schatzpay/app/account-pay', body: {
+        'account_number': _mp!['account_number'],
+        'amount_sfz': amount,
+      });
+      // The confirm sheet with the PIN opens next.
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(_fnError(e, 'Could not start this payment.'))));
+      }
+    } finally {
+      if (mounted) setState(() => _mpBusy = false);
+    }
+  }
+
   late SendmoneyModel _model;
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
@@ -252,10 +382,12 @@ class _SendmoneyWidgetState extends State<SendmoneyWidget> {
                                           mainAxisSize: MainAxisSize.max,
                                           children: [
                                             Text(
-                                              FFLocalizations.of(context)
-                                                  .getText(
-                                                'ex56tyvn' /* SFZ */,
-                                              ),
+                                              _isMpText
+                                                  ? ''
+                                                  : FFLocalizations.of(context)
+                                                      .getText(
+                                                      'ex56tyvn' /* SFZ */,
+                                                    ),
                                               style:
                                                   FlutterFlowTheme.of(context)
                                                       .bodyMedium
@@ -295,6 +427,13 @@ class _SendmoneyWidgetState extends State<SendmoneyWidget> {
                                                     Duration(
                                                         milliseconds: 2000),
                                                     () async {
+                                                      // MP0000007393: a merchant
+                                                      // account, not a person.
+                                                      if (await _checkMp(_model
+                                                          .textController1
+                                                          .text)) {
+                                                        return;
+                                                      }
                                                       _model.recipientAccountNumber =
                                                           _model.textController1
                                                               .text;
@@ -754,7 +893,21 @@ class _SendmoneyWidgetState extends State<SendmoneyWidget> {
                                                                   size: 22,
                                                                 ),
                                                               )
-                                                            : null,
+                                                            // Empty: scan a
+                                                            // SchatzPay QR code.
+                                                            : InkWell(
+                                                                onTap: _scan,
+                                                                child: Icon(
+                                                                  Icons
+                                                                      .qr_code_scanner_rounded,
+                                                                  color: Color(
+                                                                      0xFF1B1230),
+                                                                  size: 26,
+                                                                ),
+                                                              ),
+                                                    helper: _mp == null
+                                                        ? null
+                                                        : _mpCard(),
                                                   ),
                                                   style: FlutterFlowTheme.of(
                                                           context)
@@ -2282,6 +2435,10 @@ class _SendmoneyWidgetState extends State<SendmoneyWidget> {
                           EdgeInsetsDirectional.fromSTEB(0.0, 20.0, 0.0, 0.0),
                       child: FFButtonWidget(
                         onPressed: () async {
+                          if (_mp != null) {
+                            await _payMp();
+                            return;
+                          }
                           if (_model.exceedsSenderLimit != true) {
                             if (_model.recipientFound == false) {
                               ScaffoldMessenger.of(context).showSnackBar(

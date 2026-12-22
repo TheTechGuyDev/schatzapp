@@ -490,6 +490,60 @@ async function checkoutStatus(code: string) {
 // ---------------------------------------------------------------------
 // SchatzApp (signed-in payer)
 // ---------------------------------------------------------------------
+/// SchatzApp scanned a payment QR: send the pay request to this user's app,
+/// where the usual confirm sheet (merchant, account, amount, PIN) opens.
+async function requestForUser(paymentId: string, userId: string) {
+  await admin.from("sp_approvals").update({ status: "expired" })
+    .eq("payment_id", paymentId).eq("user_id", userId).eq("status", "pending");
+  const { data, error } = await admin.from("sp_approvals").insert({
+    payment_id: paymentId, user_id: userId, kind: "app",
+    expires_at: new Date(Date.now() + 10 * 60000).toISOString(),
+  }).select("id").single();
+  if (error) throw new Fail("Could not open the payment. Try again.");
+  return data.id as string;
+}
+
+async function appScanPay(req: Request, b: any) {
+  const userId = await userFromSession(req);
+  const code = String(b.code ?? "").trim();
+  const p = await paymentByCode(code);
+  if (p.status !== "pending") throw new Fail(`This payment is ${p.status}`);
+  if (new Date(p.expires_at).getTime() < Date.now()) throw new Fail("This payment link has expired");
+  await tooManyRequests(p.id);
+  if (p.account_id) {
+    const { data: acc } = await admin.from("sp_merchant_accounts").select("status")
+      .eq("id", p.account_id).maybeSingle();
+    if (acc?.status !== "active") throw new Fail("This merchant account is suspended");
+  }
+  return { success: true, approval_id: await requestForUser(p.id, userId) };
+}
+
+/// Customer pays an MP account (printed QR or typed number) and types the
+/// amount in Schatz. Nothing is charged until they confirm with their PIN.
+async function appAccountPay(req: Request, b: any) {
+  const userId = await userFromSession(req);
+  const number = String(b.account_number ?? "").toUpperCase().replace(/\s/g, "");
+  if (!/^MP[0-9]{10}$/.test(number)) throw new Fail("Enter a valid merchant account number");
+  const amount = Number(b.amount_sfz);
+  if (!Number.isFinite(amount) || amount <= 0) throw new Fail("Enter an amount");
+  const { data: acc } = await admin.from("sp_merchant_accounts")
+    .select("id, merchant_id, status, account_number").eq("account_number", number).maybeSingle();
+  if (!acc) throw new Fail("Merchant account not found", 404);
+  if (acc.status !== "active") throw new Fail("This merchant account is suspended");
+  const spReference = "SPY-" + crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase();
+  const p = await createPricedPayment(acc.merchant_id, Math.round(amount * 100) / 100, "SFZ", {
+    reference: spReference,
+    spReference,
+    description: null,
+    callback_url: null,
+    customer_email: null,
+    metadata: { created_from: "account", account_number: acc.account_number, payer: userId },
+    source: "link",
+  });
+  await admin.from("sp_payments").update({ account_id: acc.id }).eq("id", p.id);
+  return { success: true, approval_id: await requestForUser(p.id, userId), reference: p.sp_reference };
+}
+
 async function appDecide(req: Request, b: any, approve: boolean) {
   const userId = await userFromSession(req);
   const { data: a } = await admin.from("sp_approvals").select("*")
@@ -594,6 +648,14 @@ async function dashCreateLink(req: Request, b: any) {
   const amount = Number(b.amount);
   if (!Number.isFinite(amount)) throw new Fail("Enter an amount");
   const currency = cleanCurrency(b.currency);
+  let accountId: string | null = null;
+  if (b.account_id) {
+    const { data: acc } = await admin.from("sp_merchant_accounts").select("id, status")
+      .eq("id", String(b.account_id)).eq("merchant_id", merchantId).maybeSingle();
+    if (!acc) throw new Fail("Account not found");
+    if (acc.status !== "active") throw new Fail("This account is suspended");
+    accountId = acc.id;
+  }
   // A link's reference is its SchatzPay reference, so it is the same everywhere.
   const spReference = "SPY-" + crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase();
   const reference = String(b.reference ?? "").trim() || spReference;
@@ -606,6 +668,10 @@ async function dashCreateLink(req: Request, b: any) {
     metadata: { created_from: "dashboard", created_by: userId },
     source: "link",
   });
+  // Paid into one of the merchant's MP accounts (till / branch).
+  if (accountId) {
+    await admin.from("sp_payments").update({ account_id: accountId }).eq("id", p.id);
+  }
   return {
     success: true, checkout_url: `${CHECKOUT_URL}?p=${p.code}`, reference: p.sp_reference,
     order_reference: p.reference, code: p.code,
@@ -1204,6 +1270,8 @@ Deno.serve(async (req) => {
     // SchatzApp
     if (req.method === "POST" && path === "/app/approve") return json(await appDecide(req, b, true));
     if (req.method === "POST" && path === "/app/decline") return json(await appDecide(req, b, false));
+    if (req.method === "POST" && path === "/app/scan-pay") return json(await appScanPay(req, b));
+    if (req.method === "POST" && path === "/app/account-pay") return json(await appAccountPay(req, b));
 
     // Dashboard
     if (req.method === "POST" && path === "/dashboard/refund") return json(await dashRefund(req, b));

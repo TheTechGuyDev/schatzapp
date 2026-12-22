@@ -168,3 +168,4 @@ export '/custom_code/widgets/notification_bell.dart' show NotificationBell;
 export '/custom_code/widgets/my_story_thumb.dart' show MyStoryThumb, PersonAvatar;
 export '/custom_code/widgets/pin_tap_fix.dart' show PinTapFix;
 export 'expandable_caption.dart' show ExpandableCaption;
+export 'qr_scan_sheet.dart' show QrScanSheet;
