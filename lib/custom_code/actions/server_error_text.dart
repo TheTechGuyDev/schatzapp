@@ -49,6 +49,11 @@ String serverErrorText(Object e, {String fallback = 'Something went wrong. Try a
     msg = e.toString().replaceFirst(RegExp(r'^Exception:\s*'), '');
   }
   msg = msg.trim();
+  // Fraud protection held this payment: record it, maybe ask for a selfie.
+  if (FraudGuard.isFraud(msg)) {
+    FraudGuard.onError(msg);
+    return FraudGuard.clean(msg);
+  }
   if (msg.isEmpty || msg.length > 240 || msg.contains('Instance of')) {
     return fallback;
   }

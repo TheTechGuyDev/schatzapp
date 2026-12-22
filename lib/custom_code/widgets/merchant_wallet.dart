@@ -195,7 +195,7 @@ class _WalletProfileExtrasState extends State<WalletProfileExtras> {
             contentPadding: const EdgeInsets.symmetric(horizontal: 6),
             leading: CircleAvatar(
               backgroundColor: _tint,
-              child: const Icon(Icons.point_of_sale_rounded, color: _brand),
+              child: const Icon(Icons.storefront_rounded, color: _brand),
             ),
             title: Text(
                 '${a['merchant_name']}${'${a['alias'] ?? ''}'.trim().isEmpty ? '' : ' ${a['alias']}'}',
@@ -506,14 +506,14 @@ class _PlansPageState extends State<PlansPage> {
     ),
     (
       'business', 'Business Plan', 'Grow your small business and get a verified store badge.',
-      Icons.storefront_rounded, '₦2,000', '/month',
+      Icons.work_outline_rounded, '₦2,000', '/month',
       ['Verified store badge (in your name)', 'AI Salesman', 'AI Auto Reply (24/7)',
        'Upload custom background on profile', 'Business profile with store details',
        'Enhanced business tools and customer management'],
     ),
     (
       'merchant', 'Merchant Plan', 'A complete solution for merchants and payments.',
-      Icons.point_of_sale_rounded, '', '',
+      Icons.storefront_rounded, '', '',
       ['Merchant AI Relay', 'Link multiple devices (up to 12)', 'Merchant chat page linked to SchatzPay Admin',
        'Accept and manage payments', 'Order and customer management', 'Priority support'],
     ),

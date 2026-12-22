@@ -1078,7 +1078,7 @@ class _ForYouCardState extends State<_ForYouCard> {
             width: box.maxWidth,
             child: Text(
               storyTextLimit(item.caption),
-              textAlign: TextAlign.center,
+              textAlign: storyTextAlign(item.fontIndex),
               style: _feedFontStyle(item.fontIndex,
                   size: 22, color: Colors.white),
             ),
@@ -1394,7 +1394,8 @@ List<Color> _parseGradientColors(String? hex) {
 
 TextStyle _feedFontStyle(int index,
     {required double size, required Color color}) {
-  switch (index) {
+  // 100+ means left-aligned (same font).
+    switch (index % 100) {
     case 0:
       return GoogleFonts.roboto(
           fontSize: size, color: color, fontWeight: FontWeight.w600);

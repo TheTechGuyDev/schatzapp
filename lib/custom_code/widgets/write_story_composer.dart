@@ -78,6 +78,8 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
 
   int _bgGradientIndex = 0;
   int _fontIndex = 0;
+  // Text starts on the left; the button switches to centred.
+  bool _alignLeft = true;
 
   bool _friendsLoading = false;
   List<Map<String, dynamic>> _friends = [];
@@ -85,7 +87,7 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
 
   TextStyle _fontStyle(int index,
       {required double size, required Color color}) {
-    switch (index) {
+    switch (index % 100) {
       case 0:
         return GoogleFonts.roboto(
             fontSize: size, color: color, fontWeight: FontWeight.bold);
@@ -348,7 +350,7 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
         _textController.text.trim(),
         _gradientToHex(_bgGradients[_bgGradientIndex]),
         _taggedFriendIds.toList(),
-        _fontIndex,
+        _fontIndex + (_alignLeft ? 100 : 0),
         storySettings.durationHours ?? 24,
         '',
       );
@@ -494,6 +496,13 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
                         _pillIconButton(label: 'Aa', onTap: _showFontPicker),
                         const SizedBox(width: 8),
                         _pillIconButton(
+                            icon: _alignLeft
+                                ? Icons.format_align_left_rounded
+                                : Icons.format_align_center_rounded,
+                            onTap: () =>
+                                setState(() => _alignLeft = !_alignLeft)),
+                        const SizedBox(width: 8),
+                        _pillIconButton(
                             icon: Icons.palette_outlined,
                             onTap: _cycleGradient),
                         const SizedBox(width: 8),
@@ -545,13 +554,18 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
   textCapitalization: TextCapitalization.sentences,
                                 controller: _textController,
                                 maxLines: null,
-                                textAlign: TextAlign.center,
+                                textAlign: _alignLeft
+                                    ? TextAlign.left
+                                    : TextAlign.center,
                                 // Up to 250 words; text gets smaller as it
                                 // grows so it fits like the posted story.
                                 inputFormatters: [
+                                  // 250 words and 14 lines at most
+                                  // (an empty line counts as a line).
                                   TextInputFormatter.withFunction((o, n) =>
                                       RegExp(r'\S+').allMatches(n.text).length >
-                                              kStoryTextMaxWords
+                                                  kStoryTextMaxWords ||
+                                              '\n'.allMatches(n.text).length > 13
                                           ? o
                                           : n),
                                 ],

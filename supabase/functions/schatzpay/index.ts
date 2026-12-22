@@ -650,9 +650,10 @@ async function dashCreateLink(req: Request, b: any) {
   const currency = cleanCurrency(b.currency);
   let accountId: string | null = null;
   if (b.account_id) {
-    const { data: acc } = await admin.from("sp_merchant_accounts").select("id, status")
-      .eq("id", String(b.account_id)).eq("merchant_id", merchantId).maybeSingle();
-    if (!acc) throw new Fail("Account not found");
+    const { data: acc, error: accErr } = await admin.from("sp_merchant_accounts")
+      .select("id, status, merchant_id").eq("id", String(b.account_id)).maybeSingle();
+    if (accErr) throw new Fail("Could not check the account: " + accErr.message, 500);
+    if (!acc || acc.merchant_id !== merchantId) throw new Fail("Account not found");
     if (acc.status !== "active") throw new Fail("This account is suspended");
     accountId = acc.id;
   }

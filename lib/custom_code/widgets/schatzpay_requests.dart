@@ -363,7 +363,7 @@ class _PaymentCard extends StatelessWidget {
             Divider(height: 26, color: AppPalette.c(0xFFEDE7F6)),
             _tile(
                 context,
-                Icons.point_of_sale_rounded,
+                Icons.storefront_rounded,
                 '${data['account_alias'] ?? ''}'.trim().isNotEmpty
                     ? '${data['merchant_name'] ?? ''} ${data['account_alias']}'
                     : 'Merchant Account',

@@ -252,3 +252,4 @@ export 'story_prefs.dart' show StoryOwnerPrefs, defaultStoryHours, resetStoryDra
 export '/custom_code/actions/contact_display_name.dart' show contactDisplayName, contactDisplayNameCache;
 export '/custom_code/actions/country_from_number.dart' show countryFromNumber;
 export '/custom_code/actions/resend_cooldown.dart' show ResendCooldown;
+export '/custom_code/actions/fraud_guard.dart' show FraudGuard;

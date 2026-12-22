@@ -35,7 +35,8 @@ class StoryPreviewCard extends StatefulWidget {
 class _StoryPreviewCardState extends State<StoryPreviewCard> {
   TextStyle _fontStyle(int index,
       {required double size, required Color color}) {
-    switch (index) {
+    // 100+ means left-aligned (same font).
+    switch (index % 100) {
       case 0:
         return GoogleFonts.roboto(
             fontSize: size, color: color, fontWeight: FontWeight.w600);

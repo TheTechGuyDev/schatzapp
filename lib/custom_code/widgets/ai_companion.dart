@@ -1290,7 +1290,7 @@ class _AiCompanionCustomizePageState extends State<AiCompanionCustomizePage> {
   String _age = '26-35';
   String _region = 'africa';
   final Set<String> _picked = {'lovely'};
-  bool _voice = true, _support = true, _daily = true, _remember = true;
+  bool _voice = true, _support = true, _daily = true, _remember = true, _checkins = true;
   bool _busy = false;
 
   bool get _editing => widget.existing != null;
@@ -1311,6 +1311,7 @@ class _AiCompanionCustomizePageState extends State<AiCompanionCustomizePage> {
       _support = e['supportive_tough'] != false;
       _daily = e['daily_motivation'] != false;
       _remember = e['remember_chats'] != false;
+      _checkins = e['checkins_enabled'] != false;
     }
     _fixTraits();
   }
@@ -1351,6 +1352,7 @@ class _AiCompanionCustomizePageState extends State<AiCompanionCustomizePage> {
         'supportive_tough': _support,
         'daily_motivation': _daily,
         'remember_chats': _remember,
+        'checkins_enabled': _checkins,
         'updated_at': DateTime.now().toUtc().toIso8601String(),
       };
       Map<String, dynamic> saved;
@@ -1666,6 +1668,9 @@ class _AiCompanionCustomizePageState extends State<AiCompanionCustomizePage> {
                         (v) => setState(() => _daily = v)),
                     _toggle('Remember our chats', null, _remember,
                         (v) => setState(() => _remember = v)),
+                    _toggle('Check in on me',
+                        'Up to 2 a day, never at night',
+                        _checkins, (v) => setState(() => _checkins = v)),
                   ], 2),
                   const SizedBox(height: 28),
                   _bigButton(

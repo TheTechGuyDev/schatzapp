@@ -329,7 +329,8 @@ class _StoryPlayerState extends State<StoryPlayer>
 
   TextStyle _fontStyle(int index,
       {required double size, required Color color}) {
-    switch (index) {
+    // 100+ means left-aligned (same font).
+    switch (index % 100) {
       case 0:
         return GoogleFonts.roboto(
             fontSize: size, color: color, fontWeight: FontWeight.w600);
@@ -483,7 +484,7 @@ class _StoryPlayerState extends State<StoryPlayer>
                                       width: box.maxWidth,
                                       child: Text(
                                         storyTextLimit(item.caption),
-                                        textAlign: TextAlign.center,
+                                        textAlign: storyTextAlign(item.fontIndex),
                                         style: _fontStyle(item.fontIndex,
                                             size: 22, color: Colors.white),
                                       ),
@@ -714,6 +715,11 @@ class _StoryPlayerState extends State<StoryPlayer>
 }
 /// Text stories show at most 250 words.
 const int kStoryTextMaxWords = 250;
+
+/// Text stories: font index + 100 = left-aligned (new default);
+/// below 100 = centred (older stories and the centre option).
+TextAlign storyTextAlign(int fontIndex) =>
+    fontIndex >= 100 ? TextAlign.left : TextAlign.center;
 
 String storyTextLimit(String text) {
   final words = RegExp(r'\S+').allMatches(text).toList();

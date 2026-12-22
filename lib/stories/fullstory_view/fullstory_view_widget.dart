@@ -1,5 +1,6 @@
 import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
+import '/backend/supabase/supabase.dart';
 import '/chat/viewer_eye/viewer_eye_widget.dart';
 import '/components/delete_post_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -41,6 +42,21 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => FullstoryViewModel());
+    // My photo in the header: load it if the story group has none.
+    if (FFAppState().myStoryGroup.avatarUrl.trim().isEmpty) {
+      SupaFlow.client
+          .from('profiles')
+          .select('avatar_url')
+          .eq('id', currentUserUid)
+          .maybeSingle()
+          .then((r) {
+        final u = '${r?['avatar_url'] ?? ''}'.trim();
+        if (u.startsWith('http') && mounted) {
+          FFAppState().myStoryGroup.avatarUrl = u;
+          safeSetState(() {});
+        }
+      }).catchError((_) {});
+    }
 
     // On page load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {

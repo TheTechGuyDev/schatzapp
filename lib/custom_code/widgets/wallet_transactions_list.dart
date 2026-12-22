@@ -42,10 +42,17 @@ class _WalletTransactionsListState extends State<WalletTransactionsList> {
   // -1 = all time, 0 = this month, 1 = last month, 2 = two months ago, ...
   int _monthOffset = -1;
 
+  static bool _fraudChecked = false;
+
   @override
   void initState() {
     super.initState();
     _load();
+    // Once per app session: ask for the selfie if the wallet waits for one.
+    if (!_fraudChecked) {
+      _fraudChecked = true;
+      Future.delayed(const Duration(seconds: 1), FraudGuard.checkAndAsk);
+    }
   }
 
   Future<void> _load() async {

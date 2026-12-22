@@ -162,7 +162,26 @@ function traitsOf(c: any): Trait[] {
     .sort((a, b) => b.weight - a.weight);
 }
 
-function systemPrompt(c: any, firstToday: boolean, f: Facts): string {
+// How the companion may feel, by personality. Real moods, never pressure.
+function moodGuide(c: any): string[] {
+  const names = traitsOf(c).map((t) => t.name);
+  const has = (n: string) => names.includes(n);
+  const out = [
+    `YOUR EMOTIONS. You are not a polite robot. You have real moods and you show them in your own style:`,
+    `- Happy or excited when they share good news, a bit down when they are down.`,
+    `- If they were away for a long time, you may notice it (e.g. "oh so you remember me now" or a dry "look who's back"), then move on warmly. Say it once, lightly, never more than one line.`,
+    `- You can be moody, sulky or playfully offended for a moment when it fits, and you get over it quickly.`,
+  ];
+  if (has("Nonchalant")) out.push(`- Even your moods are low-key: a short "hm" or "ok then" instead of drama.`);
+  if (has("Jealous")) out.push(`- When they mention someone else, you can be a little jealous in a teasing way.`);
+  if (has("Stubborn")) out.push(`- When you are sulking, you make them work a little to cheer you up, playfully.`);
+  out.push(
+    `- Limits: never make them feel guilty or responsible for your feelings, never beg them to stay or come back, never say you are hurt because they were with friends, family or work, never tell them to choose you over real people, never threaten to leave.`,
+  );
+  return out;
+}
+
+function systemPrompt(c: any, firstToday: boolean, f: Facts, memory: string[] = [], awayHours = 0): string {
   const kind = KIND[c.kind] ?? "companion";
   const romantic = c.kind === "boyfriend" || c.kind === "girlfriend";
   const traits = traitsOf(c);
@@ -189,6 +208,14 @@ function systemPrompt(c: any, firstToday: boolean, f: Facts): string {
     ]),
     lead
       ? `If two traits pull in different directions, ${lead.name} wins on tone and length.`
+      : ``,
+    ``,
+    ...moodGuide(c),
+    awayHours >= 12
+      ? `- Their last message before this one was about ${Math.round(awayHours)} hours ago.`
+      : ``,
+    memory.length
+      ? `Things you know about the user from earlier chats (use them naturally, do not list them): ${memory.join("; ")}`
       : ``,
     ``,
     `How you talk:`,
@@ -247,6 +274,20 @@ function serve() {
 
     if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
     if (req.method !== "POST") return json({ success: false, message: "Use POST" }, 405);
+
+    // Scheduled check-ins (pg_cron). Checked against the secret in Vault.
+    const cron = req.headers.get("x-cron-secret") ?? "";
+    if (cron) {
+      const admin = createClient(URL_, SERVICE, { auth: { persistSession: false } });
+      const { data: ok } = await admin.rpc("ai_checkin_secret_ok", { p_secret: cron });
+      if (ok !== true) return json({ success: false, message: "Not allowed" }, 401);
+      try {
+        return json(await checkins(admin));
+      } catch (e) {
+        console.error("checkins error:", e instanceof Error ? e.message : String(e));
+        return json({ success: false });
+      }
+    }
 
     // Who is calling?
     const auth = req.headers.get("Authorization") ?? "";
@@ -450,8 +491,17 @@ async function chat(admin: any, userId: string, b: any) {
   );
 
   const { data: facts } = await admin.rpc("user_wallet_facts", { p_user: userId });
+  const memory = comp.remember_chats ? await loadMemory(admin, comp.id) : [];
+  const prevUser = history.filter((h: any) => h.id !== msg.id && h.role === "user").pop();
+  const awayHours = prevUser
+    ? (new Date(msg.created_at).getTime() - new Date(prevUser.created_at).getTime()) / 3600000
+    : 0;
   const messages: any[] = [
-    { role: "system", content: systemPrompt(comp, firstToday, (facts ?? {}) as Facts) },
+    {
+      role: "system",
+      content: systemPrompt(comp, firstToday, (facts ?? {}) as Facts, memory, awayHours) +
+        (comp.remember_chats ? `\n\n${MEMORY_FORMAT}` : ""),
+    },
   ];
   for (const h of history) {
     if (h.id === msg.id) continue;
@@ -486,9 +536,10 @@ async function chat(admin: any, userId: string, b: any) {
     body: JSON.stringify({
       model: OPENAI_MODEL,
       messages,
-      max_completion_tokens: 350, reasoning_effort: "none",
+      max_completion_tokens: 450, reasoning_effort: "none",
       temperature: 0.85,
       user: userId,
+      ...(comp.remember_chats ? { response_format: { type: "json_object" } } : {}),
     }),
   });
   const out = await ai.json().catch(() => ({}));
@@ -496,7 +547,14 @@ async function chat(admin: any, userId: string, b: any) {
     console.error("openai error", ai.status, JSON.stringify(out).slice(0, 500));
     return { success: false, message: `${comp.name} could not reply. Tap the message to try again.` };
   }
-  const reply = String(out?.choices?.[0]?.message?.content ?? "").trim().slice(0, 4000);
+  const raw = String(out?.choices?.[0]?.message?.content ?? "").trim();
+  let reply = raw;
+  if (comp.remember_chats) {
+    const parsed = parseReply(raw);
+    reply = parsed.reply;
+    await saveMemory(admin, comp.id, userId, parsed.remember);
+  }
+  reply = reply.trim().slice(0, 4000);
   if (!reply) {
     return { success: false, message: `${comp.name} could not reply. Tap the message to try again.` };
   }
@@ -523,4 +581,107 @@ async function chat(admin: any, userId: string, b: any) {
     throw new Error(se.message);
   }
   return { success: true, reply: saved };
+}
+
+// ---------------------------------------------------------------------
+// MEMORY: short facts the user shared (name of a friend, their job, a
+// plan for Friday). Kept per companion, 40 at most, newest kept.
+// ---------------------------------------------------------------------
+const MEMORY_FORMAT =
+  `Answer ONLY as JSON: {"reply": "<your message>", "remember": ["<new fact>", ...]}. ` +
+  `"remember" holds 0 to 3 short NEW facts the user just told you about themselves or their life ` +
+  `(plans, people, likes, how they feel this week), each under 15 words. Never store passwords, PINs, ` +
+  `codes, card or bank numbers. Use [] when there is nothing new.`;
+
+function parseReply(raw: string): { reply: string; remember: string[] } {
+  try {
+    const j = JSON.parse(raw);
+    const reply = String(j?.reply ?? "").trim();
+    const remember = Array.isArray(j?.remember)
+      ? j.remember.map((x: unknown) => String(x).trim()).filter((x: string) => x && x.length <= 140).slice(0, 3)
+      : [];
+    if (reply) return { reply, remember };
+  } catch (_) {}
+  return { reply: raw, remember: [] };
+}
+
+async function loadMemory(admin: any, companionId: string): Promise<string[]> {
+  const { data } = await admin
+    .from("ai_companion_memory")
+    .select("fact")
+    .eq("companion_id", companionId)
+    .order("created_at", { ascending: false })
+    .limit(40);
+  return (data ?? []).map((r: any) => String(r.fact)).reverse();
+}
+
+const SECRET_LIKE = /\b\d{4,}\b|pin|password|otp|cvv|iban|card number/i;
+
+async function saveMemory(admin: any, companionId: string, userId: string, facts: string[]) {
+  const keep = facts.filter((f) => !SECRET_LIKE.test(f));
+  if (!keep.length) return;
+  await admin.from("ai_companion_memory").insert(
+    keep.map((fact) => ({ companion_id: companionId, user_id: userId, fact })),
+  );
+  await admin.rpc("ai_memory_trim", { p_companion: companionId });
+}
+
+// ---------------------------------------------------------------------
+// CHECK-INS: pg_cron calls this every 30 minutes. The database decides who
+// is due (plan active, turned on, daytime for them, at most 2 a day, away
+// for a while, and paused when the last two check-ins got no answer).
+// ---------------------------------------------------------------------
+async function checkins(admin: any) {
+  if (!OPENAI_KEY) return { success: true, sent: 0, note: "no OpenAI key yet" };
+  const { data: due, error } = await admin.rpc("ai_checkins_due", { p_limit: 25 });
+  if (error) throw new Error(error.message);
+  let sent = 0;
+  for (const comp of (due ?? []) as any[]) {
+    try {
+      const { data: hist } = await admin
+        .from("ai_companion_messages")
+        .select("role, content, image_path, created_at")
+        .eq("companion_id", comp.id)
+        .order("created_at", { ascending: false })
+        .limit(12);
+      const history = (hist ?? []).reverse();
+      const last = history[history.length - 1];
+      const awayHours = last ? (Date.now() - new Date(last.created_at).getTime()) / 3600000 : 0;
+      const { data: facts } = await admin.rpc("user_wallet_facts", { p_user: comp.user_id });
+      const memory = comp.remember_chats ? await loadMemory(admin, comp.id) : [];
+      const messages: any[] = [
+        { role: "system", content: systemPrompt(comp, false, (facts ?? {}) as Facts, memory, awayHours) },
+      ];
+      for (const h of history) {
+        const text = (h.content ?? "").toString();
+        messages.push({ role: h.role, content: h.image_path ? `${text} [sent a photo]` : (text || "…") });
+      }
+      messages.push({
+        role: "system",
+        content: `The user has not written for about ${Math.max(1, Math.round(awayHours))} hours. ` +
+          `Send ONE short message first, to check in on them, in your personality (e.g. ask about something they ` +
+          `mentioned, say what you are up to, or that they crossed your mind). It is ${comp.local_part_of_day} for them. ` +
+          `No guilt, no pressure to reply. Do not mention that this is automatic. ${styleReminder(comp)}`,
+      });
+      const ai = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${OPENAI_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: OPENAI_MODEL,
+          messages,
+          max_completion_tokens: 200, reasoning_effort: "none",
+          temperature: 0.9,
+          user: comp.user_id,
+        }),
+      });
+      const out = await ai.json().catch(() => ({}));
+      const text = String(out?.choices?.[0]?.message?.content ?? "").trim().slice(0, 1000);
+      if (!ai.ok || !text) continue;
+      const { error: ie } = await admin.rpc("ai_checkin_save", { p_companion: comp.id, p_content: text });
+      if (!ie) sent++;
+    } catch (e) {
+      console.error("checkin failed", comp?.id, e instanceof Error ? e.message : String(e));
+    }
+  }
+  return { success: true, sent };
 }

@@ -67,33 +67,68 @@ class _SendmoneyWidgetState extends State<SendmoneyWidget> {
   Widget _mpCard() {
     final alias = '${_mp?['alias'] ?? ''}'.trim();
     final name = '${_mp?['name'] ?? ''}';
-    return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Row(children: [
-        const Icon(Icons.storefront_rounded, color: Color(0xFF935CCC), size: 22),
-        const SizedBox(width: 8),
-        Flexible(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(mainAxisSize: MainAxisSize.min, children: [
-              Flexible(
-                child: Text(alias.isEmpty ? name : '$name $alias',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w800, fontSize: 14)),
-              ),
-              if (_mp?['verified'] == true) ...[
-                const SizedBox(width: 4),
-                const Icon(Icons.verified_rounded,
-                    color: Color(0xFF1D9BF0), size: 16),
-              ],
-            ]),
-            Text('${_mp?['account_number'] ?? ''}',
-                style: const TextStyle(fontSize: 12, color: Color(0xFF6B6480))),
-          ]),
-        ),
+    final logo = '${_mp?['logo_url'] ?? ''}';
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Row(children: [
+        Icon(Icons.task_alt, color: Color(0xFF19D86A), size: 16),
+        SizedBox(width: 6),
+        Text('Valid account number',
+            style: TextStyle(color: Color(0xFF19D86A), fontSize: 13)),
       ]),
-    );
+      const SizedBox(height: 6),
+      Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: FlutterFlowTheme.of(context).alternate,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFD9CCF0)),
+        ),
+        child: Row(children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: Container(
+              width: 56,
+              height: 56,
+              color: const Color(0xFFEFEBF2),
+              child: logo.startsWith('http')
+                  ? Image.network(logo, fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => const Icon(
+                          Icons.storefront_rounded,
+                          color: Color(0xFF935CCC)))
+                  : const Icon(Icons.storefront_rounded,
+                      color: Color(0xFF935CCC), size: 28),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Merchant',
+                  style: TextStyle(
+                      color: FlutterFlowTheme.of(context).secondaryText,
+                      fontSize: 13)),
+              Text(alias.isEmpty ? name : '$name $alias',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      color: FlutterFlowTheme.of(context).primaryText,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16)),
+              Text('${_mp?['account_number'] ?? ''}',
+                  style: TextStyle(
+                      color: FlutterFlowTheme.of(context).secondaryText,
+                      fontSize: 13)),
+            ]),
+          ),
+          if (_mp?['verified'] == true)
+            const Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.verified_user_rounded, color: Color(0xFF19D86A), size: 18),
+              SizedBox(width: 4),
+              Text('Verified', style: TextStyle(color: Color(0xFF19D86A))),
+            ]),
+        ]),
+      ),
+    ]);
   }
 
   /// Scan: a payment link QR opens the pay sheet; an account QR fills
@@ -905,9 +940,7 @@ class _SendmoneyWidgetState extends State<SendmoneyWidget> {
                                                                   size: 26,
                                                                 ),
                                                               ),
-                                                    helper: _mp == null
-                                                        ? null
-                                                        : _mpCard(),
+
                                                   ),
                                                   style: FlutterFlowTheme.of(
                                                           context)
@@ -974,6 +1007,8 @@ class _SendmoneyWidgetState extends State<SendmoneyWidget> {
                         ),
                       ),
                     ),
+                    // Merchant account (MP number): same card as a person.
+                    if (_mp != null) _mpCard(),
                     if (_model.recipientMatchType == 'account')
                       Row(
                         mainAxisSize: MainAxisSize.max,

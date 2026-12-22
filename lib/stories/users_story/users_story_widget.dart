@@ -601,6 +601,37 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                   ],
                                 ),
                               ),
+                              // Caption of the photo / video story:
+                              // 3 lines with "See more".
+                              Builder(builder: (context) {
+                                final it = FFAppState()
+                                    .friendsStoriesList
+                                    .elementAtOrNull(widget.groupIndex!)
+                                    ?.items
+                                    .elementAtOrNull(
+                                        _model.currentStoryItemIndex);
+                                final cap = (it?.mediaType ?? '') == 'text'
+                                    ? ''
+                                    : (it?.caption ?? '').trim();
+                                if (cap.isEmpty) return const SizedBox.shrink();
+                                return Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                      18, 0, 18, 12),
+                                  child: custom_widgets.ExpandableCaption(
+                                    key: ValueKey(
+                                        'cap-${widget.groupIndex}-${_model.currentStoryItemIndex}'),
+                                    text: cap,
+                                    textAlign: TextAlign.center,
+                                    pauseStoryWhileOpen: true,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
+                                      shadows: kOnMediaTextShadows,
+                                    ),
+                                  ),
+                                );
+                              }),
                               Container(
                                 height: 80.0,
                                 decoration: BoxDecoration(
