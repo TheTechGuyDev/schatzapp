@@ -630,7 +630,7 @@ async function dashTestWebhook(req: Request, b: any) {
 // Customer support AI (the customer's SchatzApp calls this after sending)
 // ---------------------------------------------------------------------
 const OPENAI_KEY = Deno.env.get("OPENAI_API_KEY") ?? "";
-const OPENAI_MODEL = Deno.env.get("OPENAI_MODEL") || "gpt-4o-mini";
+const OPENAI_MODEL = Deno.env.get("OPENAI_MODEL") || "gpt-6-luna";
 const HUMAN = "[[HUMAN]]";
 const MAX_AI_REPLIES_PER_CASE = 25;
 
@@ -698,7 +698,7 @@ async function supportAiReply(req: Request, b: any) {
     const r = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${OPENAI_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: OPENAI_MODEL, messages, max_tokens: 300, temperature: 0.4, user: userId }),
+      body: JSON.stringify({ model: OPENAI_MODEL, messages, max_completion_tokens: 300, reasoning_effort: "none", temperature: 0.4, user: userId }),
     });
     const out = await r.json().catch(() => ({}));
     if (!r.ok) {
@@ -781,7 +781,7 @@ async function inboxAiReply(req: Request, b: any) {
     const r = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${OPENAI_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: OPENAI_MODEL, messages, max_tokens: 300, temperature: 0.4, user: userId }),
+      body: JSON.stringify({ model: OPENAI_MODEL, messages, max_completion_tokens: 300, reasoning_effort: "none", temperature: 0.4, user: userId }),
     });
     const out = await r.json().catch(() => ({}));
     if (!r.ok) {
@@ -858,7 +858,7 @@ async function appSupportAiReply(req: Request, b: any) {
     const r = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${OPENAI_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: OPENAI_MODEL, messages, max_tokens: 300, temperature: 0.4, user: userId }),
+      body: JSON.stringify({ model: OPENAI_MODEL, messages, max_completion_tokens: 300, reasoning_effort: "none", temperature: 0.4, user: userId }),
     });
     const out = await r.json().catch(() => ({}));
     if (!r.ok) {
@@ -954,7 +954,7 @@ async function supportSuggest(req: Request, b: any) {
     body: JSON.stringify({
       model: OPENAI_MODEL,
       messages: [{ role: "system", content: system }, { role: "user", content: chat.slice(-8000) }],
-      max_tokens: 400, temperature: 0.6, user: userId,
+      max_completion_tokens: 400, reasoning_effort: "none", temperature: 0.6, user: userId,
       response_format: { type: "json_object" },
     }),
   });

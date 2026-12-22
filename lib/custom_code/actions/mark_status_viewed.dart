@@ -13,6 +13,10 @@ import 'package:flutter/material.dart' hide RepeatMode;
 /// Stories this person has seen (filled when stories load, and as they view).
 final Set<String> viewedStoryIds = <String>{};
 
+/// Goes up each time a story is seen anywhere (Simplified, For You), so
+/// Home and the Stories lists refresh their "viewed" rings.
+final ValueNotifier<int> storyViewedTick = ValueNotifier<int>(0);
+
 /// Moves a person from "Recent" to "Viewed" as soon as all their stories
 /// have been seen, without waiting for a reload.
 void _refreshViewedGroups(String statusId) {
@@ -32,7 +36,7 @@ void _refreshViewedGroups(String statusId) {
 }
 
 Future<void> markStatusViewed(String statusId, String viewerId) async {
-  viewedStoryIds.add(statusId);
+  final isNew = viewedStoryIds.add(statusId);
   _refreshViewedGroups(statusId);
   try {
     await SupaFlow.client.from('status_views').upsert(
@@ -44,6 +48,7 @@ Future<void> markStatusViewed(String statusId, String viewerId) async {
       ignoreDuplicates: true,
     );
   } catch (_) {}
+  if (isNew) storyViewedTick.value++;
 }
 // Set your action name, define your arguments and return parameter,
 // and then add the boilerplate code using the `</>` button on the right!

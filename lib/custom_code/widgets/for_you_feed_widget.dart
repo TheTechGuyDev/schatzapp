@@ -286,6 +286,15 @@ class _ForYouFeedWidgetState extends State<ForYouFeedWidget> {
     if (newActive != _activeVideoIndex && mounted) {
       setState(() => _activeVideoIndex = newActive);
     }
+    // A post mostly on screen counts as viewed, so it also shows as
+    // viewed in Simplified and on the Chats rings.
+    if (newActive != null) {
+      final g = _feed.elementAtOrNull(newActive);
+      final it = g?.items.elementAtOrNull(0);
+      if (it != null && it.id.isNotEmpty && g!.userId != widget.currentUserId) {
+        actions.markStatusViewed(it.id, widget.currentUserId);
+      }
+    }
   }
 
   void _openStory(StoryGroupStruct group, {int startIndex = 0}) {
@@ -517,6 +526,12 @@ class _ForYouCardState extends State<_ForYouCard> {
   }
 
   void _onPageChanged(int index) {
+    final seen = widget.group.items.elementAtOrNull(index);
+    if (seen != null &&
+        seen.id.isNotEmpty &&
+        widget.group.userId != widget.viewerId) {
+      actions.markStatusViewed(seen.id, widget.viewerId);
+    }
     _disposeVideo();
     setState(() {
       _currentIndex = index;

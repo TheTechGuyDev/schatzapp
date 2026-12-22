@@ -289,7 +289,7 @@ class _GroupChatpageWidgetState extends State<GroupChatpageWidget> {
                                           child: custom_widgets.GroupAvatar(
                                             width: 50.0,
                                             height: 50.0,
-                                            imageUrl: widget.groupAvatarParam!,
+                                            imageUrl: (widget.groupAvatarParam ?? ''),
                                             size: 50.0,
                                           ),
                                         ),

@@ -27,7 +27,8 @@ async function sendEmail(
   const pass = Deno.env.get("TWILIO_API_SECRET") || Deno.env.get("TWILIO_AUTH_TOKEN");
   // Gift cards come from their own address (any address on the
   // authenticated schatzapp.com domain can send).
-  const from = Deno.env.get("TWILIO_GIFTCARD_FROM") || "giftcard@schatzapp.com";
+  // No-reply sender: gift card emails are not a conversation.
+  const from = Deno.env.get("TWILIO_GIFTCARD_FROM") || "noreply@schatzapp.com";
   if (!user || !pass) return { ok: false, status: 0, detail: "Twilio keys missing" };
   const res = await fetch("https://comms.twilio.com/v1/Emails", {
     method: "POST",
@@ -36,7 +37,7 @@ async function sendEmail(
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: { address: from, name: "SchatzWallet" },
+      from: { address: from, name: "SchatzWallet (no-reply)" },
       to: [{ address: to }],
       content: { subject, html, text },
     }),
@@ -165,6 +166,7 @@ function emailHtml(code: string, amount: number) {
 
   <tr><td align="center" style="padding:18px 20px 26px;font:13px/1.6 Arial,sans-serif;color:#6B6B85;">
     Thank you for being part of the Schatz community.<br>Spend &middot; Send &middot; Grow
+    <br><br><span style="font-size:11px;color:#9A9AB0;">This is an automated email. Replies are not read. For help, use Support in SchatzApp.</span>
   </td></tr>
 
 </table>

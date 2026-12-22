@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/actions/get_friends_stories.dart' show mutualSavedContactIds;
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -40,6 +41,9 @@ Future<List<StoryGroupStruct>> getForYouFeed(String currentUserId) async {
   ]);
   final statusRows = r1[0].reversed.toList();
   final hidden = r1[1].map((r) => r['hidden_user_id'] as String).toSet();
+  // Only people who saved me with a name and whom I saved with a name.
+  final mutual = await mutualSavedContactIds(currentUserId);
+  statusRows.removeWhere((r) => !mutual.contains('${r['user_id']}'));
   // People whose stories this viewer chose to hide (story ⋮ → Hide).
   statusRows.removeWhere((r) => hidden.contains(r['user_id']));
   if (statusRows.isEmpty) return [];

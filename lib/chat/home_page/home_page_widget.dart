@@ -75,6 +75,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
       // Calls tab opens with its list ready (no spinner).
       unawaited(custom_widgets.CallsTabView.prefetch());
       unawaited(_loadStories());
+      _subscribeStories();
       unawaited(() async {
         try {
           _model.callHistoryResult = await actions.getCallHistory(
@@ -191,6 +192,31 @@ class _HomePageWidgetState extends State<HomePageWidget>
 
   bool _walletLoading = false;
   RealtimeChannel? _walletChannel;
+  RealtimeChannel? _storiesChannel;
+  Timer? _storiesDebounce;
+  Timer? _storiesPoll;
+
+  /// New or deleted stories show at once (live), with a 30 s backup.
+  void _subscribeStories() {
+    if (_storiesChannel != null || currentUserUid.isEmpty) return;
+    void reload() {
+      _storiesDebounce?.cancel();
+      _storiesDebounce =
+          Timer(const Duration(milliseconds: 600), () => _loadStories());
+    }
+    _storiesChannel = SupaFlow.client
+        .channel('stories-live-$currentUserUid')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'statuses',
+          callback: (_) => reload(),
+        )
+        .subscribe();
+    _storiesPoll =
+        Timer.periodic(const Duration(seconds: 30), (_) => reload());
+    actions.storyViewedTick.addListener(reload);
+  }
   Timer? _walletPoll;
   Timer? _walletDebounce;
 
@@ -348,6 +374,10 @@ class _HomePageWidgetState extends State<HomePageWidget>
     custom_widgets.WalletSession.signedOut.removeListener(_onWalletSession);
     _walletPoll?.cancel();
     _walletDebounce?.cancel();
+    _storiesPoll?.cancel();
+    _storiesDebounce?.cancel();
+    final sch = _storiesChannel;
+    if (sch != null) SupaFlow.client.removeChannel(sch);
     final ch = _walletChannel;
     if (ch != null) SupaFlow.client.removeChannel(ch);
     custom_widgets.WalletAutoLock.onWallet = false;

@@ -18,6 +18,43 @@ Future<List<StoryGroupStruct>> getFriendsStories(
 ) async =>
     _friendsStoriesImpl(currentUserId, privateMode, false);
 
+/// A contact counts only when saved with a real name (not just a number).
+bool storyNameSaved(dynamic name) {
+  final n = '${name ?? ''}'.trim();
+  if (n.isEmpty || n.toLowerCase() == 'null') return false;
+  return RegExp(r'[^0-9+\-() ]').hasMatch(n);
+}
+
+/// People who saved me with a name and whom I saved with a name.
+Future<Set<String>> mutualSavedContactIds(String me) async {
+  final db = SupaFlow.client;
+  try {
+    final r = await Future.wait([
+      db
+          .from('contacts')
+          .select('contact_user_id, saved_name')
+          .eq('owner_id', me)
+          .not('contact_user_id', 'is', null),
+      db
+          .from('contacts')
+          .select('owner_id, saved_name')
+          .eq('contact_user_id', me)
+          .not('owner_id', 'is', null),
+    ]);
+    final mine = {
+      for (final x in r[0] as List)
+        if (storyNameSaved(x['saved_name'])) '${x['contact_user_id']}'
+    };
+    final theirs = {
+      for (final x in r[1] as List)
+        if (storyNameSaved(x['saved_name'])) '${x['owner_id']}'
+    };
+    return mine.intersection(theirs);
+  } catch (_) {
+    return <String>{};
+  }
+}
+
 Future<List<StoryGroupStruct>> _friendsStoriesImpl(
   String currentUserId,
   bool? privateMode,
@@ -36,12 +73,12 @@ Future<List<StoryGroupStruct>> _friendsStoriesImpl(
   final r1 = await Future.wait([
     safe(db
         .from('contacts')
-        .select('contact_user_id')
+        .select('contact_user_id, saved_name')
         .eq('owner_id', currentUserId)
         .not('contact_user_id', 'is', null)),
     safe(db
         .from('contacts')
-        .select('owner_id')
+        .select('owner_id, saved_name')
         .eq('contact_user_id', currentUserId)
         .not('owner_id', 'is', null)),
     safe(db
@@ -64,12 +101,16 @@ Future<List<StoryGroupStruct>> _friendsStoriesImpl(
   ]);
   final addedByMeRows = r1[0], addedMeRows = r1[1];
 
-  final friendIds = {
-    ...addedByMeRows
-        .map((row) => row['contact_user_id'] as String?)
-        .whereType<String>(),
-    ...addedMeRows.map((row) => row['owner_id'] as String?).whereType<String>(),
-  }.toList();
+  // Stories are shared only when BOTH people saved each other with a name.
+  final iSaved = {
+    for (final row in addedByMeRows)
+      if (storyNameSaved(row['saved_name'])) '${row['contact_user_id']}'
+  };
+  final savedMe = {
+    for (final row in addedMeRows)
+      if (storyNameSaved(row['saved_name'])) '${row['owner_id']}'
+  };
+  final friendIds = iSaved.intersection(savedMe).toList();
 
   final lockedIds = r1[2]
       .map((r) => r['other_user_id'] as String?)

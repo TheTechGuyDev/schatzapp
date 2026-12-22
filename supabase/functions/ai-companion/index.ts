@@ -13,7 +13,8 @@
 //
 // Secrets (Supabase > Edge Functions > Secrets):
 //   OPENAI_API_KEY   add later; until then chat says replies are not on yet
-//   OPENAI_MODEL     optional, default "gpt-4o-mini" (must read images)
+//   OPENAI_MODEL     optional, default "gpt-6-luna" (reads images).
+//                    GPT-4o mini is retired by OpenAI on 14 Jan 2027.
 //   SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY (automatic)
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -22,7 +23,7 @@ const URL_ = Deno.env.get("SUPABASE_URL")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const OPENAI_KEY = Deno.env.get("OPENAI_API_KEY") ?? "";
-const OPENAI_MODEL = Deno.env.get("OPENAI_MODEL") || "gpt-4o-mini";
+const OPENAI_MODEL = Deno.env.get("OPENAI_MODEL") || "gpt-6-luna";
 
 const DAILY_REPLY_LIMIT = 300; // per user, keeps AI costs safe
 const PLAN_IDS = ["ai_companion", "business", "merchant"];
@@ -485,9 +486,8 @@ async function chat(admin: any, userId: string, b: any) {
     body: JSON.stringify({
       model: OPENAI_MODEL,
       messages,
-      max_tokens: 350,
+      max_completion_tokens: 350, reasoning_effort: "none",
       temperature: 0.85,
-      frequency_penalty: 0.4,
       user: userId,
     }),
   });

@@ -49,7 +49,7 @@ export '/custom_code/actions/get_other_participant_id.dart'
     show getOtherParticipantId;
 export '/custom_code/actions/get_friends_stories.dart' show getFriendsStories, getHiddenStoryGroups;
 export '/custom_code/actions/get_my_stories.dart' show getMyStories;
-export '/custom_code/actions/mark_status_viewed.dart' show markStatusViewed, viewedStoryIds;
+export '/custom_code/actions/mark_status_viewed.dart' show markStatusViewed, viewedStoryIds, storyViewedTick;
 export '/custom_code/actions/post_story.dart' show postStory;
 export '/custom_code/actions/archive_selected_conversations.dart'
     show archiveSelectedConversations;

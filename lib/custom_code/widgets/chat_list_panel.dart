@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/phone_format.dart';
 import '/custom_code/widgets/app_palette.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
@@ -270,8 +271,15 @@ class _ChatListPanelState extends State<ChatListPanel> {
         .order('last_message_at', ascending: false);
 
     // Pinned first by pin time (newest pin on top), then by last message.
-    final rows = await sortChatRowsWhatsApp(
-        List<Map<String, dynamic>>.from(data));
+    // A one-to-one chat with no messages yet (someone only opened it) is
+    // not listed, for either person, until a message is sent.
+    final rows = (await sortChatRowsWhatsApp(
+            List<Map<String, dynamic>>.from(data)))
+        .where((r) =>
+            r['type'] == 'group' ||
+            MySpace.isRow(r) ||
+            r['last_message_at'] != null)
+        .toList();
 
     final otherUserIds = rows
         .where((r) => r['type'] != 'group')
@@ -299,11 +307,15 @@ class _ChatListPanelState extends State<ChatListPanel> {
 
       final profileRows = await SupaFlow.client
           .from('profiles')
-          .select('id, username')
+          .select('id, username, full_name')
           .inFilter('id', otherUserIds);
       for (final row in profileRows) {
         final id = row['id'] as String?;
-        final uname = row['username'] as String?;
+        // Not saved: their profile name, else their username.
+        final full = '${row['full_name'] ?? ''}'.trim();
+        final uname = (full.isNotEmpty && full.toLowerCase() != 'null')
+            ? full
+            : (row['username'] as String?);
         if (id != null && uname != null && uname.trim().isNotEmpty) {
           usernameByUser[id] = uname;
         }
@@ -525,6 +537,17 @@ class _ChatListPanelState extends State<ChatListPanel> {
     return cleaned.isEmpty ? 'Unknown' : cleaned;
   }
 
+  /// One-to-one chat with someone I have not saved by name: the name
+  /// shown is theirs, in italics.
+  bool _isUnsaved(Map<String, dynamic> row) {
+    if (row['type'] == 'group' || MySpace.isRow(row)) return false;
+    final id = (row['other_user_id'] as String?) ?? '';
+    if (id.isEmpty || id.startsWith('ai-') || row['is_support'] == true) {
+      return false;
+    }
+    return !_savedNameByUser.containsKey(id);
+  }
+
   String _resolveDisplayName(Map<String, dynamic> row) {
     final isGroup = row['type'] == 'group';
     if (isGroup) {
@@ -534,8 +557,7 @@ class _ChatListPanelState extends State<ChatListPanel> {
     if (MySpace.isRow(row)) return MySpace.name;
     return _cleanName(_savedNameByUser[otherUserId] ??
         _usernameByUser[otherUserId] ??
-        (row['display_name'] as String?) ??
-        'Unknown');
+        prettyPhone(row['display_name'] as String?));
   }
 
   // Status of a message I sent (1:1 chats only):
@@ -1097,8 +1119,11 @@ class _ChatListPanelState extends State<ChatListPanel> {
                                         maxLines: 1,
                                         softWrap: false,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                             fontWeight: FontWeight.bold,
+                                            fontStyle: _isUnsaved(row)
+                                                ? FontStyle.italic
+                                                : FontStyle.normal,
                                             fontSize: 15)),
                                     const SizedBox(height: 2),
                                     Row(
