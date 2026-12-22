@@ -1,3 +1,4 @@
+import '/custom_code/phone_format.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/chat/list_of_countries/list_of_countries_widget.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
@@ -54,7 +55,11 @@ class _SignUpComponentWidgetState extends State<SignUpComponentWidget> {
       if (digits.startsWith(_dialDigits)) national = digits.substring(_dialDigits.length);
       FFAppState().selectedCountry = country;
     }
-    _model.enterPhoneTextFieldTextController ??= TextEditingController(text: national);
+    // Shown spaced, e.g. 903 287 7996.
+    final spaced = PhoneInputFormatter(() => FFAppState().selectedCountry.isoCode)
+        .formatEditUpdate(TextEditingValue.empty, TextEditingValue(text: national))
+        .text;
+    _model.enterPhoneTextFieldTextController ??= TextEditingController(text: spaced);
     _model.enterPhoneTextFieldFocusNode ??= FocusNode();
     _model.enterFullNameTextFieldTextController!.addListener(_changed);
     _model.enterEmailTextFieldTextController!.addListener(_changed);
@@ -749,7 +754,8 @@ class _SignUpComponentWidgetState extends State<SignUpComponentWidget> {
                               .enterPhoneTextFieldTextControllerValidator
                               .asValidator(context),
                           inputFormatters: [
-                            FilteringTextInputFormatter.allow(RegExp('[0-9]'))
+                            PhoneInputFormatter(
+                                () => FFAppState().selectedCountry.isoCode),
                           ],
                         ),
                       ),

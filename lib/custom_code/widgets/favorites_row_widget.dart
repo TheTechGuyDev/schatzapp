@@ -86,8 +86,27 @@ class _FavoritesRowWidgetState extends State<FavoritesRowWidget> {
       blocked = {for (final x in (b as List)) x.toString()};
     } catch (_) {}
 
+    // Favorites are only people you saved with a name.
+    var saved = <String>{};
+    try {
+      final c = await SupaFlow.client
+          .from('contacts_directory')
+          .select('contact_user_id, saved_name')
+          .eq('owner_id', SupaFlow.client.auth.currentUser?.id ?? '')
+          .not('contact_user_id', 'is', null);
+      for (final x in (c as List)) {
+        final n = '${x['saved_name'] ?? ''}'.trim();
+        if (n.isNotEmpty &&
+            n.toLowerCase() != 'null' &&
+            RegExp(r'[^0-9+\-() ]').hasMatch(n)) {
+          saved.add('${x['contact_user_id']}');
+        }
+      }
+    } catch (_) {}
+
     final filtered = chatRows
         .where((r) =>
+            saved.contains('${r['other_user_id']}') &&
             !blocked.contains('${r['other_user_id']}') &&
             r['is_archived'] != true &&
             r['other_user_id'] != null &&

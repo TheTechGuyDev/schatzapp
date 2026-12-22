@@ -111,7 +111,20 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                             },
                           ),
                         ),
-                        Align(
+                        // Press and hold the story: name, time and
+                        // caption hide until the finger is lifted.
+                        ValueListenableBuilder<bool>(
+                          valueListenable:
+                              custom_widgets.StoryPlayer.chromeHidden,
+                          builder: (_, hidden, child) => IgnorePointer(
+                            ignoring: hidden,
+                            child: AnimatedOpacity(
+                              opacity: hidden ? 0 : 1,
+                              duration: const Duration(milliseconds: 150),
+                              child: child,
+                            ),
+                          ),
+                          child: Align(
                           alignment: AlignmentDirectional(0.0, 0.0),
                           child: Column(
                             mainAxisSize: MainAxisSize.max,
@@ -388,9 +401,11 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                     }())
                                       Padding(
                                         padding: EdgeInsetsDirectional.fromSTEB(
-                                            0.0, 70.0, 0.0, 0.0),
-                                        child: AutoSizeText(
-                                          FFAppState()
+                                            0.0, 95.0, 0.0, 0.0),
+                                        child: custom_widgets.ExpandableCaption(
+                                          // New post: starts folded again.
+                                          key: ValueKey(_model.currentIndex),
+                                          text: FFAppState()
                                                   .myStoryGroup
                                                   .items
                                                   .elementAtOrNull(
@@ -399,30 +414,16 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                                   ?.caption ??
                                               '',
                                           textAlign: TextAlign.center,
-                                          maxLines: 27,
-                                          style: FlutterFlowTheme.of(context)
-                                              .bodyMedium
-                                              .override(
-                                                font:
-                                                    GoogleFonts.plusJakartaSans(
-                                                  fontWeight: FontWeight.w500,
-                                                  fontStyle:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .bodyMedium
-                                                          .fontStyle,
-                                                ),
-                                                color: Colors.white,
- shadows: kOnMediaTextShadows,
-                                                fontSize: 17.0,
-                                                letterSpacing: 0.0,
-                                                fontWeight: FontWeight.w500,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodyMedium
-                                                        .fontStyle,
-                                              ),
-                                          overflow: TextOverflow.visible,
+                                          pauseStoryWhileOpen: true,
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 17.0,
+                                            fontWeight: FontWeight.w500,
+                                            fontFamily: GoogleFonts
+                                                    .plusJakartaSans()
+                                                .fontFamily,
+                                            shadows: kOnMediaTextShadows,
+                                          ),
                                         ),
                                       ),
                                     Align(
@@ -634,7 +635,7 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                               ),
                             ],
                           ),
-                        ),
+                        )),
                       ],
                     ),
                   ),

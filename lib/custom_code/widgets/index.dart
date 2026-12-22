@@ -12,7 +12,7 @@ export '/custom_code/widgets/server_status_panel.dart' show ServerStatusPanel;
 export '/custom_code/widgets/swappable_call_videos.dart'
     show SwappableCallVideos;
 export '/custom_code/widgets/call_duration_timer.dart' show CallDurationTimer;
-export '/custom_code/widgets/story_player.dart' show StoryPlayer;
+export '/custom_code/widgets/story_player.dart' show StoryPlayer, storyTextLimit, kStoryTextMaxWords;
 export '/custom_code/widgets/story_preview_card.dart' show StoryPreviewCard;
 export '/custom_code/widgets/write_story_composer.dart' show WriteStoryComposer;
 export '/custom_code/widgets/live_camera_capture.dart' show LiveCameraCapture;
@@ -167,3 +167,4 @@ export '/custom_code/widgets/app_support_chat.dart' show AppSupportChatPage;
 export '/custom_code/widgets/notification_bell.dart' show NotificationBell;
 export '/custom_code/widgets/my_story_thumb.dart' show MyStoryThumb, PersonAvatar;
 export '/custom_code/widgets/pin_tap_fix.dart' show PinTapFix;
+export 'expandable_caption.dart' show ExpandableCaption;

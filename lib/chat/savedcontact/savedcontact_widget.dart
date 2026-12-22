@@ -1,3 +1,4 @@
+import '/custom_code/phone_format.dart';
 import '/custom_code/widgets/app_palette.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/flutter_flow/flutter_flow_animations.dart';
@@ -39,6 +40,20 @@ class SavedcontactWidget extends StatefulWidget {
 
 class _SavedcontactWidgetState extends State<SavedcontactWidget>
     with TickerProviderStateMixin {
+  /// Saved name, or their profile name (shown in italics) when the
+  /// contact was saved without a name. Never "Null".
+  bool get _unnamed {
+    final n = (widget.savedName ?? '').trim();
+    return n.isEmpty || n.toLowerCase() == 'null';
+  }
+
+  String get _shownName {
+    if (!_unnamed) return widget.savedName!.trim();
+    final f = (widget.matchedFullName ?? '').trim();
+    if (f.isNotEmpty && f.toLowerCase() != 'null') return '~$f';
+    return prettyPhone(widget.phoneOrUsername);
+  }
+
   late SavedcontactModel _model;
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
@@ -246,16 +261,13 @@ class _SavedcontactWidgetState extends State<SavedcontactWidget>
                           padding: EdgeInsetsDirectional.fromSTEB(
                               0.0, 5.0, 0.0, 30.0),
                           child: Text(
-                            valueOrDefault<String>(
-                              widget.savedName,
-                              'Null',
-                            ),
+                            _shownName,
                             style: FlutterFlowTheme.of(context)
                                 .bodyMedium
                                 .override(
                                   font: GoogleFonts.plusJakartaSans(
                                     fontWeight: FontWeight.bold,
-                                    fontStyle: FlutterFlowTheme.of(context)
+                                    fontStyle: _unnamed ? FontStyle.italic : FlutterFlowTheme.of(context)
                                         .bodyMedium
                                         .fontStyle,
                                   ),
@@ -263,7 +275,7 @@ class _SavedcontactWidgetState extends State<SavedcontactWidget>
                                   fontSize: 14.0,
                                   letterSpacing: 0.0,
                                   fontWeight: FontWeight.bold,
-                                  fontStyle: FlutterFlowTheme.of(context)
+                                  fontStyle: _unnamed ? FontStyle.italic : FlutterFlowTheme.of(context)
                                       .bodyMedium
                                       .fontStyle,
                                 ),
@@ -391,10 +403,7 @@ class _SavedcontactWidgetState extends State<SavedcontactWidget>
                                               CrossAxisAlignment.start,
                                           children: [
                                             Text(
-                                              valueOrDefault<String>(
-                                                widget.savedName,
-                                                'Null',
-                                              ),
+                                              _shownName,
                                               style:
                                                   FlutterFlowTheme.of(context)
                                                       .bodyMedium
@@ -403,7 +412,7 @@ class _SavedcontactWidgetState extends State<SavedcontactWidget>
                                                             .plusJakartaSans(
                                                           fontWeight:
                                                               FontWeight.bold,
-                                                          fontStyle:
+                                                          fontStyle: _unnamed ? FontStyle.italic :
                                                               FlutterFlowTheme.of(
                                                                       context)
                                                                   .bodyMedium
@@ -413,7 +422,7 @@ class _SavedcontactWidgetState extends State<SavedcontactWidget>
                                                         letterSpacing: 0.0,
                                                         fontWeight:
                                                             FontWeight.bold,
-                                                        fontStyle:
+                                                        fontStyle: _unnamed ? FontStyle.italic :
                                                             FlutterFlowTheme.of(
                                                                     context)
                                                                 .bodyMedium
@@ -421,10 +430,7 @@ class _SavedcontactWidgetState extends State<SavedcontactWidget>
                                                       ),
                                             ),
                                             Text(
-                                              valueOrDefault<String>(
-                                                widget.phoneOrUsername,
-                                                '+234803 123 5689',
-                                              ),
+                                              prettyPhone(widget.phoneOrUsername),
                                               style:
                                                   FlutterFlowTheme.of(context)
                                                       .bodyMedium

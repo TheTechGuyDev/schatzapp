@@ -1,3 +1,4 @@
+import '/custom_code/phone_format.dart';
 import '/custom_code/widgets/app_palette.dart';
 import '/chat/list_of_countries/list_of_countries_widget.dart';
 import '/flutter_flow/flutter_flow_animations.dart';
@@ -720,8 +721,14 @@ class _PhoneLoginWidgetState extends State<PhoneLoginWidget>
                                             validator: _model
                                                 .textControllerValidator
                                                 .asValidator(context),
+                                            // Spaced as typed, e.g.
+                                            // 0903 287 7996; stops at the
+                                            // country's longest number.
                                             inputFormatters: [
-                                              _model.textFieldMask
+                                              PhoneInputFormatter(() =>
+                                                  FFAppState()
+                                                      .selectedCountry
+                                                      .isoCode),
                                             ],
                                           ),
                                         ),
@@ -742,7 +749,7 @@ class _PhoneLoginWidgetState extends State<PhoneLoginWidget>
                             // A code sent moments ago is still valid: go
                             // straight to the code screen.
                             final loginPhone =
-                                '+${FFAppState().selectedCountry.dialCode}${functions.stripLeadingZero(_model.textController.text)}';
+                                '+${FFAppState().selectedCountry.dialCode}${functions.stripLeadingZero(phoneDigits(_model.textController.text))}';
                             await actions.ResendCooldown.init();
                             final waiting = actions.ResendCooldown.secondsLeft(
                                     actions.ResendCooldown.keyFor(
@@ -758,7 +765,7 @@ class _PhoneLoginWidgetState extends State<PhoneLoginWidget>
                                 VerifyMobileNumberWidget.routeName,
                                 queryParameters: {
                                   'phoneNumber': serializeParam(
-                                    '+${FFAppState().selectedCountry.dialCode}${functions.stripLeadingZero(_model.textController.text)}',
+                                    '+${FFAppState().selectedCountry.dialCode}${functions.stripLeadingZero(phoneDigits(_model.textController.text))}',
                                     ParamType.String,
                                   ),
                                 }.withoutNulls,

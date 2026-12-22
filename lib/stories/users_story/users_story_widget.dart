@@ -287,7 +287,20 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                           },
                         ),
                       ),
-                      Stack(
+                      // Press and hold the story: name, time and
+                      // reply bar hide until the finger is lifted.
+                      ValueListenableBuilder<bool>(
+                        valueListenable:
+                            custom_widgets.StoryPlayer.chromeHidden,
+                        builder: (_, hidden, child) => IgnorePointer(
+                          ignoring: hidden,
+                          child: AnimatedOpacity(
+                            opacity: hidden ? 0 : 1,
+                            duration: const Duration(milliseconds: 150),
+                            child: child,
+                          ),
+                        ),
+                        child: Stack(
                         children: [
                           Column(
                             mainAxisSize: MainAxisSize.max,
@@ -1270,7 +1283,7 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                             ],
                           ),
                         ],
-                      ),
+                      )),
                     ],
                   ),
                 ),

@@ -1,4 +1,6 @@
 // Automatic FlutterFlow imports
+import '/custom_code/phone_format.dart';
+import 'package:flutter/services.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -82,7 +84,7 @@ class _EditContactSheetState extends State<EditContactSheet> {
         _contactRowId = rows.first['id'] as String?;
         _nameCtrl.text = ((rows.first['saved_name'] as String?) ?? '').trim();
         _origPhone = ((rows.first['phone_number'] as String?) ?? '').trim();
-        _phoneCtrl.text = _origPhone;
+        _phoneCtrl.text = prettyPhone(_origPhone);
       } else if (prof.isNotEmpty) {
         _nameCtrl.text = ((prof.first['full_name'] as String?) ?? '').trim();
       }
@@ -95,7 +97,7 @@ class _EditContactSheetState extends State<EditContactSheet> {
               .trim();
           if (mutual.isNotEmpty) {
             _origPhone = mutual;
-            _phoneCtrl.text = mutual;
+            _phoneCtrl.text = prettyPhone(mutual);
           }
         } catch (_) {}
       }
@@ -113,7 +115,8 @@ class _EditContactSheetState extends State<EditContactSheet> {
   Future<void> _save() async {
     if (_saving) return;
     final name = _nameCtrl.text.replaceAll(RegExp(r'\s+'), ' ').trim();
-    final phone = _phoneCtrl.text.trim();
+    // Saved as digits with the country code, as before.
+    final phone = phoneDigits(_phoneCtrl.text);
     if (name.isEmpty) {
       _toast('Enter a name');
       return;
@@ -228,6 +231,8 @@ class _EditContactSheetState extends State<EditContactSheet> {
                     TextField(
                       controller: _phoneCtrl,
                       keyboardType: TextInputType.phone,
+                      // +234 906 600 9309; stops at 15 digits.
+                      inputFormatters: [_IntlPhoneFormatter()],
                       decoration: _dec('Phone number', Icons.phone_outlined),
                     ),
                   ] else ...[
@@ -295,3 +300,18 @@ class _EditContactSheetState extends State<EditContactSheet> {
 // boilerplate code using the `</>` button on the right!
 // Set your widget name, define your parameter, and then add the
 // boilerplate code using the `</>` button on the right!
+
+
+/// Spaced international number while typing; no more than 15 digits.
+class _IntlPhoneFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+      TextEditingValue oldValue, TextEditingValue newValue) {
+    var d = phoneDigits(newValue.text);
+    if (d.length > 15) d = phoneDigits(oldValue.text);
+    if (d.length > 15) d = d.substring(0, 15);
+    final text = d.isEmpty ? '' : (d.length < 6 ? '+$d' : prettyPhone('+$d'));
+    return TextEditingValue(
+        text: text, selection: TextSelection.collapsed(offset: text.length));
+  }
+}

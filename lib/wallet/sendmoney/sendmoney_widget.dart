@@ -1590,9 +1590,22 @@ class _SendmoneyWidgetState extends State<SendmoneyWidget> {
                                                                           .none),
                                                             );
                                                           }),
-                                                        FilteringTextInputFormatter
-                                                            .allow(
-                                                                RegExp('[0-9]'))
+                                                        // Decimals allowed, up to 2
+                                                        // places: 306.8, 306.93.
+                                                        TextInputFormatter
+                                                            .withFunction(
+                                                                (o, n) {
+                                                          final t = n.text
+                                                              .replaceAll(
+                                                                  ',', '.');
+                                                          if (!RegExp(
+                                                                  r'^\d*\.?\d{0,2}$')
+                                                              .hasMatch(t)) {
+                                                            return o;
+                                                          }
+                                                          return n.copyWith(
+                                                              text: t);
+                                                        }),
                                                       ],
                                                     ),
                                                   ),

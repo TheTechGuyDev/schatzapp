@@ -818,22 +818,16 @@ class _ForYouCardState extends State<_ForYouCard> {
               Padding(
                 padding: const EdgeInsetsDirectional.fromSTEB(
                     15.0, 10.0, 15.0, 10.0),
-                child: AutoSizeText(
-                  item.caption,
-                  maxLines: 4,
-                  minFontSize: 13.0,
-                  style: FlutterFlowTheme.of(context).bodyMedium.override(
-                        font: GoogleFonts.plusJakartaSans(
-                          fontWeight: FontWeight.w600,
-                          fontStyle:
-                              FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                        ),
-                        letterSpacing: 0.0,
-                        fontWeight: FontWeight.w600,
-                        fontStyle:
-                            FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                      ),
-                  overflow: TextOverflow.ellipsis,
+                child: ExpandableCaption(
+                  // 3 lines with "See more"; folds again off screen.
+                  key: ValueKey('cap-${item.id}'),
+                  text: item.caption,
+                  style: TextStyle(
+                    fontFamily: GoogleFonts.plusJakartaSans().fontFamily,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14.0,
+                    color: FlutterFlowTheme.of(context).primaryText,
+                  ),
                 ),
               ),
             Padding(
@@ -1060,11 +1054,21 @@ class _ForYouCardState extends State<_ForYouCard> {
         ),
       ),
       alignment: Alignment.center,
-      padding: const EdgeInsets.all(24),
-      child: Text(
-        item.caption,
-        textAlign: TextAlign.center,
-        style: _feedFontStyle(item.fontIndex, size: 22, color: Colors.white),
+      padding: const EdgeInsets.fromLTRB(24, 90, 24, 24),
+      // Long text shrinks to fit; only the first 250 words are shown.
+      child: LayoutBuilder(
+        builder: (context, box) => FittedBox(
+          fit: BoxFit.scaleDown,
+          child: SizedBox(
+            width: box.maxWidth,
+            child: Text(
+              storyTextLimit(item.caption),
+              textAlign: TextAlign.center,
+              style: _feedFontStyle(item.fontIndex,
+                  size: 22, color: Colors.white),
+            ),
+          ),
+        ),
       ),
     );
   }

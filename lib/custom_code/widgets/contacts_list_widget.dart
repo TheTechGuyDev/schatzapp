@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/phone_format.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -242,7 +243,7 @@ class _ContactsListWidgetState extends State<ContactsListWidget> {
                             Text(
                               (row.savedName?.isNotEmpty ?? false)
                                   ? row.savedName!
-                                  : (row.phoneNumber ?? ''),
+                                  : prettyPhone(row.phoneNumber),
                               style: TextStyle(
                                 fontWeight: FontWeight.w600,
                                 fontSize: 15,
@@ -254,7 +255,7 @@ class _ContactsListWidgetState extends State<ContactsListWidget> {
                               Text(
                                 PresenceStore.isOnline(row.contactUserId)
                                     ? 'Online'
-                                    : (row.phoneNumber ?? ''),
+                                    : prettyPhone(row.phoneNumber),
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: theme.secondaryText,
@@ -262,7 +263,7 @@ class _ContactsListWidgetState extends State<ContactsListWidget> {
                               )
                             else ...[
                               Text(
-                                row.phoneNumber ?? '',
+                                prettyPhone(row.phoneNumber),
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: theme.secondaryText,
@@ -331,7 +332,16 @@ List<ContactsDirectoryRow> dedupeContacts(
     if (pKey != 'p:') seen[pKey] = out.length;
     out.add(r);
   }
-  return out;
+  // Only people saved with a name are friends; a number on its own
+  // (someone who just opened a chat) is left out.
+  return out.where(contactHasName).toList();
+}
+
+/// True when the contact was saved with a real name, not only a number.
+bool contactHasName(ContactsDirectoryRow r) {
+  final n = (r.savedName ?? '').trim();
+  if (n.isEmpty || n.toLowerCase() == 'null') return false;
+  return RegExp(r'[^0-9+\-() ]').hasMatch(n);
 }
 // Set your widget name, define your parameter, and then add the
 // boilerplate code using the `</>` button on the right!

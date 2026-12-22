@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import 'package:flutter/services.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -478,13 +479,20 @@ class _StoryDraftImageRowState extends State<StoryDraftImageRow> {
   textCapitalization: TextCapitalization.sentences,
                         controller: _controllerFor(i, initialText),
                         onChanged: (value) => _updateCaption(i, value),
-                        maxLength: 300,
+                        // Box grows from 1 to 3 lines, then scrolls.
+                        keyboardType: TextInputType.multiline,
+                        minLines: 1,
+                        maxLines: 3,
+                        // About 12 lines when shown under a post.
+                        maxLength: kCaptionMaxChars,
+                        inputFormatters: [_MaxLineBreaks(11)],
                         style: TextStyle(color: AppPalette.ink),
                         decoration: InputDecoration(
                           hintText: tr('Write a caption...'),
                           hintStyle: TextStyle(color: AppPalette.black45),
                           border: InputBorder.none,
-                          counterText: '',
+                          counterStyle: TextStyle(
+                              color: AppPalette.black45, fontSize: 11),
                           contentPadding: EdgeInsets.symmetric(
                               horizontal: 18, vertical: 12),
                         ),
@@ -502,6 +510,21 @@ class _StoryDraftImageRowState extends State<StoryDraftImageRow> {
 }
 // Set your widget name, define your parameter, and then add the
 // boilerplate code using the `</>` button on the right!
+
+/// Caption limit: about 12 lines (40 characters a line on a phone).
+const int kCaptionMaxChars = 480;
+
+/// No more than [max] line breaks (so at most max + 1 lines).
+class _MaxLineBreaks extends TextInputFormatter {
+  _MaxLineBreaks(this.max);
+  final int max;
+  @override
+  TextEditingValue formatEditUpdate(
+      TextEditingValue oldValue, TextEditingValue newValue) {
+    final breaks = '\n'.allMatches(newValue.text).length;
+    return breaks > max ? oldValue : newValue;
+  }
+}
 
 /// iPhone Safari does not draw a video's first frame until it has played a
 /// little. Play it muted for a moment, then pause at the start.

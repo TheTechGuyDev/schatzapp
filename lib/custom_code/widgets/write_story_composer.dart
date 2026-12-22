@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import 'package:flutter/services.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -435,6 +436,16 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
     }
   }
 
+  /// Font size while typing: smaller as the text gets longer.
+  double _composeSize() {
+    final n = _textController.text.length;
+    if (n < 80) return 26;
+    if (n < 200) return 22;
+    if (n < 400) return 18;
+    if (n < 800) return 15;
+    return 13;
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_selectedTab == 'camera') {
@@ -535,8 +546,17 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
                                 controller: _textController,
                                 maxLines: null,
                                 textAlign: TextAlign.center,
+                                // Up to 250 words; text gets smaller as it
+                                // grows so it fits like the posted story.
+                                inputFormatters: [
+                                  TextInputFormatter.withFunction((o, n) =>
+                                      RegExp(r'\S+').allMatches(n.text).length >
+                                              kStoryTextMaxWords
+                                          ? o
+                                          : n),
+                                ],
                                 style: _fontStyle(_fontIndex,
-                                    size: 26, color: textColor),
+                                    size: _composeSize(), color: textColor),
                                 decoration: InputDecoration(
                                   hintText: tr('Share a thought...'),
                                   hintStyle: _fontStyle(_fontIndex,

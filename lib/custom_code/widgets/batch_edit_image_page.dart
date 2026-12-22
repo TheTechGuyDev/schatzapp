@@ -304,6 +304,7 @@ class _BatchEditorPage extends StatefulWidget {
 }
 
 class _BatchEditorPageState extends State<_BatchEditorPage> {
+  double _scaleBase = 28;
   Uint8List? _original;
   Uint8List? _baseImage;
   double? _imgWidth;
@@ -583,8 +584,15 @@ class _BatchEditorPageState extends State<_BatchEditorPage> {
                                 left: t.position.dx,
                                 top: t.position.dy,
                                 child: GestureDetector(
-                                  onPanUpdate: (details) => setState(
-                                      () => t.position += details.delta),
+                                  // Drag to move; pinch to zoom the text.
+                                  onScaleStart: (_) => _scaleBase = t.fontSize,
+                                  onScaleUpdate: (d) => setState(() {
+                                    t.position += d.focalPointDelta;
+                                    if (d.pointerCount > 1) {
+                                      t.fontSize = (_scaleBase * d.scale)
+                                          .clamp(12.0, 120.0);
+                                    }
+                                  }),
                                   onLongPress: () =>
                                       setState(() => _textLayers.remove(t)),
                                   child: Text(

@@ -47,6 +47,10 @@ class StoryPlayer extends StatefulWidget {
   /// ⋮ menu open: the story pauses on the current post until it is false.
   static final ValueNotifier<bool> hold = ValueNotifier<bool>(false);
 
+  /// True while the user presses and holds the story: the page hides the
+  /// name, avatar, time and caption until the finger is lifted.
+  static final ValueNotifier<bool> chromeHidden = ValueNotifier<bool>(false);
+
   @override
   State<StoryPlayer> createState() => _StoryPlayerState();
 }
@@ -64,6 +68,13 @@ class _StoryPlayerState extends State<StoryPlayer>
   StoryVideoEdit _edit = StoryVideoEdit();
   DateTime? _downAt;
   Offset? _downPos;
+  Timer? _holdTimer;
+
+  void _endHold() {
+    _holdTimer?.cancel();
+    _holdTimer = null;
+    if (StoryPlayer.chromeHidden.value) StoryPlayer.chromeHidden.value = false;
+  }
 
   static const _imageDuration = Duration(seconds: 5);
   static const _voiceFallbackDuration = Duration(seconds: 5);
@@ -133,6 +144,7 @@ class _StoryPlayerState extends State<StoryPlayer>
 
   @override
   void dispose() {
+    _endHold();
     StoryPlayer.hold.removeListener(_onHold);
     _controller.dispose();
     _videoController?.dispose();
@@ -270,9 +282,15 @@ class _StoryPlayerState extends State<StoryPlayer>
           _downAt = DateTime.now();
           _downPos = e.position;
           _pause();
+          // Held (not a tap): hide the name, time and caption.
+          _holdTimer?.cancel();
+          _holdTimer = Timer(const Duration(milliseconds: 250), () {
+            if (_fingerDown) StoryPlayer.chromeHidden.value = true;
+          });
         },
         onPointerUp: (e) {
           _fingerDown = false;
+          _endHold();
           final held = _downAt == null
               ? 999
               : DateTime.now().difference(_downAt!).inMilliseconds;
@@ -287,6 +305,7 @@ class _StoryPlayerState extends State<StoryPlayer>
         },
         onPointerCancel: (_) {
           _fingerDown = false;
+          _endHold();
           if (!StoryPlayer.hold.value) _resume();
         },
         child: const SizedBox.expand(),
@@ -446,17 +465,30 @@ class _StoryPlayerState extends State<StoryPlayer>
                             ),
                           ),
                           alignment: Alignment.center,
-                          padding: const EdgeInsets.all(24),
+                          // Room above for the name and time, and below
+                          // for the reply bar, so text never sits under them.
+                          padding:
+                              const EdgeInsets.fromLTRB(24, 110, 24, 110),
                           // Stories with a link draw their text and card
                           // in a tappable layer further down.
                           child: StoryLinkPreview.firstLink(item.caption) !=
                                   null
                               ? const SizedBox.shrink()
-                              : Text(
-                                  item.caption,
-                                  textAlign: TextAlign.center,
-                                  style: _fontStyle(item.fontIndex,
-                                      size: 22, color: Colors.white),
+                              // Long text shrinks to fit the screen;
+                              // only the first 250 words are shown.
+                              : LayoutBuilder(
+                                  builder: (context, box) => FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: SizedBox(
+                                      width: box.maxWidth,
+                                      child: Text(
+                                        storyTextLimit(item.caption),
+                                        textAlign: TextAlign.center,
+                                        style: _fontStyle(item.fontIndex,
+                                            size: 22, color: Colors.white),
+                                      ),
+                                    ),
+                                  ),
                                 ),
                         )
                       : item.mediaType == 'voice'
@@ -583,7 +615,13 @@ class _StoryPlayerState extends State<StoryPlayer>
             top: 12,
             left: 8,
             right: 8,
-            child: Row(
+            child: ValueListenableBuilder<bool>(
+              valueListenable: StoryPlayer.chromeHidden,
+              builder: (_, hidden, child) => AnimatedOpacity(
+                  opacity: hidden ? 0 : 1,
+                  duration: const Duration(milliseconds: 150),
+                  child: child),
+              child: Row(
               children: List.generate(widget.items.length, (i) {
                 return Expanded(
                   child: Container(
@@ -618,7 +656,7 @@ class _StoryPlayerState extends State<StoryPlayer>
                   ),
                 );
               }),
-            ),
+            )),
           ),
         ],
       ),
@@ -674,6 +712,15 @@ class _StoryPlayerState extends State<StoryPlayer>
     return [single, single];
   }
 }
+/// Text stories show at most 250 words.
+const int kStoryTextMaxWords = 250;
+
+String storyTextLimit(String text) {
+  final words = RegExp(r'\S+').allMatches(text).toList();
+  if (words.length <= kStoryTextMaxWords) return text;
+  return text.substring(0, words[kStoryTextMaxWords - 1].end);
+}
+
 // Set your widget name, define your parameter, and then add the
 // boilerplate code using the `</>` button on the right!
 // Set your widget name, define your parameter, and then add the

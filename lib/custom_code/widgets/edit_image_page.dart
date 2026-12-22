@@ -122,6 +122,7 @@ class EditImagePage extends StatefulWidget {
 }
 
 class _EditImagePageState extends State<EditImagePage> {
+  double _scaleBase = 28;
   late Uint8List _baseImage;
   double? _imgWidth;
   double? _imgHeight;
@@ -500,10 +501,27 @@ class _EditImagePageState extends State<EditImagePage> {
                                                   left: t.position.dx,
                                                   top: t.position.dy,
                                                   child: GestureDetector(
-                                                    onPanUpdate: (details) {
+                                                    // One finger moves the
+                                                    // text; two fingers pinch
+                                                    // to zoom it in or out.
+                                                    onScaleStart: (_) =>
+                                                        _scaleBase =
+                                                            t.fontSize,
+                                                    onScaleUpdate: (details) {
                                                       setState(() {
-                                                        t.position +=
-                                                            details.delta;
+                                                        t.position += details
+                                                            .focalPointDelta;
+                                                        if (details
+                                                                .pointerCount >
+                                                            1) {
+                                                          t.fontSize =
+                                                              (_scaleBase *
+                                                                      details
+                                                                          .scale)
+                                                                  .clamp(
+                                                                      12.0,
+                                                                      120.0);
+                                                        }
                                                       });
                                                     },
                                                     onLongPress: () {

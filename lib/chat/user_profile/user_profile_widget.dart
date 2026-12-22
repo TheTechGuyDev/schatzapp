@@ -1,3 +1,4 @@
+import '/custom_code/phone_format.dart';
 import 'dart:async';
 import '/backend/schema/structs/index.dart';
 import '/custom_code/widgets/app_palette.dart';
@@ -814,10 +815,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                 EdgeInsetsDirectional.fromSTEB(
                                                     0.0, 1.0, 0.0, 2.0),
                                             child: Text(
-                                              valueOrDefault<String>(
-                                                _model.mutualPhone,
-                                                'Name',
-                                              ),
+                                              prettyPhone(_model.mutualPhone),
                                               style:
                                                   FlutterFlowTheme.of(context)
                                                       .bodyMedium
