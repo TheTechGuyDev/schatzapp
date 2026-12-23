@@ -326,7 +326,7 @@ class _StickerSheetState extends State<_StickerSheet> {
           height: 4,
           margin: const EdgeInsets.only(top: 10, bottom: 6),
           decoration: BoxDecoration(
-              color: AppPalette.black26,
+              color: AppPalette.handle,
               borderRadius: BorderRadius.circular(2)),
         ),
         Row(children: [tab('SchatzApp', 0), tab('My stickers', 1)]),

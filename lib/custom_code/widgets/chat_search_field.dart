@@ -81,7 +81,7 @@ class _ChatSearchFieldState extends State<ChatSearchField> {
   textCapitalization: TextCapitalization.sentences,
                 controller: _controller,
                 focusNode: _focus,
-                maxLength: 150,
+                maxLength: 20,
                 textInputAction: TextInputAction.search,
                 onChanged: (v) => widget.onQueryChanged(v),
                 style: TextStyle(fontSize: 15, color: AppPalette.black87),

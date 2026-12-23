@@ -1,5 +1,6 @@
 // Automatic FlutterFlow imports
 import '/custom_code/widgets/app_palette.dart';
+import 'package:flutter/services.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -769,7 +770,7 @@ class _FriendPickerSheetState extends State<_FriendPickerSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                  color: AppPalette.c(0xFFD1D5DB),
+                  color: AppPalette.handle,
                   borderRadius: BorderRadius.circular(2))),
           Padding(
             padding: EdgeInsets.fromLTRB(16, 14, 16, 6),
@@ -782,6 +783,7 @@ class _FriendPickerSheetState extends State<_FriendPickerSheet> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             child: TextField(
+  inputFormatters: [LengthLimitingTextInputFormatter(13)],
   textCapitalization: TextCapitalization.sentences,
               onChanged: (v) => setState(() => _q = v),
               decoration: InputDecoration(

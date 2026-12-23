@@ -1,5 +1,6 @@
 // Automatic FlutterFlow imports
 import '/custom_code/widgets/app_palette.dart';
+import 'package:flutter/services.dart';
 import '/backend/supabase/supabase.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/custom_code/actions/index.dart'; // Imports custom actions
@@ -285,6 +286,7 @@ class _MerchantSupportSearchPageState extends State<MerchantSupportSearchPage> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
           child: TextField(
+  inputFormatters: [LengthLimitingTextInputFormatter(13)],
             controller: _q,
             autofocus: true,
             onChanged: _search,

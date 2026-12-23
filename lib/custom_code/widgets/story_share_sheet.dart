@@ -1,5 +1,6 @@
 // Automatic FlutterFlow imports
 import '/custom_code/widgets/app_palette.dart';
+import 'package:flutter/services.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -279,7 +280,7 @@ class _StoryShareSheetState extends State<_StoryShareSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                    color: AppPalette.c(0xFFD9D9D9),
+                    color: AppPalette.handle,
                     borderRadius: BorderRadius.circular(2)),
               ),
               Padding(
@@ -308,6 +309,7 @@ class _StoryShareSheetState extends State<_StoryShareSheet> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                 child: TextField(
+  inputFormatters: [LengthLimitingTextInputFormatter(13)],
   textCapitalization: TextCapitalization.sentences,
                   onChanged: (v) => setState(() => _q = v),
                   decoration: InputDecoration(

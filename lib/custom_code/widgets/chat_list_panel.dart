@@ -278,7 +278,9 @@ class _ChatListPanelState extends State<ChatListPanel> {
         .where((r) =>
             r['type'] == 'group' ||
             MySpace.isRow(r) ||
-            r['last_message_at'] != null)
+            (r['last_message_at'] != null &&
+                ('${r['last_message_content'] ?? ''}'.trim().isNotEmpty ||
+                    '${r['last_message_type'] ?? ''}'.trim().isNotEmpty)))
         .toList();
 
     final otherUserIds = rows
@@ -1119,8 +1121,12 @@ class _ChatListPanelState extends State<ChatListPanel> {
                                         maxLines: 1,
                                         softWrap: false,
                                         overflow: TextOverflow.ellipsis,
+                                        // Unsaved: lighter and italic;
+                                        // saved contacts stay bold.
                                         style: TextStyle(
-                                            fontWeight: FontWeight.bold,
+                                            fontWeight: _isUnsaved(row)
+                                                ? FontWeight.w400
+                                                : FontWeight.bold,
                                             fontStyle: _isUnsaved(row)
                                                 ? FontStyle.italic
                                                 : FontStyle.normal,
@@ -1239,7 +1245,8 @@ class _ChatListPanelState extends State<ChatListPanel> {
             SafeArea(
               top: false,
               child: Container(
-                margin: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                // Sits above the floating nav bar (it used to hide under it).
+                margin: const EdgeInsets.fromLTRB(16, 4, 16, 96),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(

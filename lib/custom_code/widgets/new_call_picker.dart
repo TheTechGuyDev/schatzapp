@@ -1,5 +1,6 @@
 // Automatic FlutterFlow imports
 import '/backend/schema/structs/index.dart';
+import 'package:flutter/services.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -497,6 +498,7 @@ class _NewCallPickerState extends State<NewCallPicker> {
       child: Column(
         children: [
           TextField(
+  inputFormatters: [LengthLimitingTextInputFormatter(13)],
             controller: _search,
             onChanged: _onChanged,
             style: TextStyle(color: _ink),

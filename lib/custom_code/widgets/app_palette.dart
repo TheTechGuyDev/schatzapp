@@ -103,6 +103,9 @@ class AppPalette {
   static Color get black38 => Color(dark ? 0x99FFFFFF : 0x61000000);
   static Color get black26 => Color(dark ? 0x52FFFFFF : 0x42000000);
   static Color get black12 => Color(dark ? 0x26FFFFFF : 0x1F000000);
+
+  /// Drag handle on bottom sheets: clearly visible in light and dark mode.
+  static Color get handle => Color(dark ? 0x80FFFFFF : 0xFFD5CFDD);
 }
 
 /// Rebuilds every screen when Light / Dark changes, so the colours above

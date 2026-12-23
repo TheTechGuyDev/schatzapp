@@ -1,4 +1,5 @@
 import '/custom_code/widgets/app_palette.dart';
+import 'package:flutter/services.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
@@ -148,6 +149,7 @@ class _FinephonenumberWidgetState extends State<FinephonenumberWidget> {
                         child: Container(
                           width: 200.0,
                           child: TextFormField(
+  inputFormatters: [LengthLimitingTextInputFormatter(13)],
   textCapitalization: TextCapitalization.sentences,
                             controller: _model.textController,
                             focusNode: _model.textFieldFocusNode,

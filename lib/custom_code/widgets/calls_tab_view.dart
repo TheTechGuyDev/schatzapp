@@ -1,5 +1,6 @@
 // Automatic FlutterFlow imports
 import '/backend/schema/structs/index.dart';
+import 'package:flutter/services.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -661,6 +662,7 @@ class _CallsTabViewState extends State<CallsTabView> {
           ),
           Expanded(
             child: TextField(
+  inputFormatters: [LengthLimitingTextInputFormatter(13)],
   textCapitalization: TextCapitalization.sentences,
               controller: _search,
               focusNode: _searchFocus,

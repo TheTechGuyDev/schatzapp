@@ -4149,7 +4149,7 @@ class _MultiForwardSheetState extends State<_MultiForwardSheet> {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: Colors.black12,
+              color: AppPalette.handle,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -4177,6 +4177,7 @@ class _MultiForwardSheetState extends State<_MultiForwardSheet> {
                 borderRadius: BorderRadius.circular(24),
               ),
               child: TextField(
+  inputFormatters: [LengthLimitingTextInputFormatter(13)],
   textCapitalization: TextCapitalization.sentences,
                 onChanged: (v) => setState(() => _searchQuery = v),
                 decoration: InputDecoration(
@@ -4371,7 +4372,7 @@ class _ShareSheetState extends State<_ShareSheet> {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: Colors.black12,
+              color: AppPalette.handle,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -4423,6 +4424,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                 borderRadius: BorderRadius.circular(24),
               ),
               child: TextField(
+  inputFormatters: [LengthLimitingTextInputFormatter(13)],
   textCapitalization: TextCapitalization.sentences,
                 onChanged: (v) => setState(() => _searchQuery = v),
                 decoration: InputDecoration(

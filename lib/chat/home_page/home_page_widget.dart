@@ -754,6 +754,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                           200.0,
                                                                       child:
                                                                           TextFormField(
+  inputFormatters: [LengthLimitingTextInputFormatter(13)],
   textCapitalization: TextCapitalization.sentences,
                                                                         controller:
                                                                             _model.textForSearchTextController,

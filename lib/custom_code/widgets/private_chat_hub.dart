@@ -1,5 +1,6 @@
 // Automatic FlutterFlow imports
 import '/backend/schema/structs/index.dart';
+import 'package:flutter/services.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -615,6 +616,7 @@ class _PrivateChatHubState extends State<PrivateChatHub> {
             children: [
               Expanded(
                 child: TextField(
+  inputFormatters: [LengthLimitingTextInputFormatter(13)],
   textCapitalization: TextCapitalization.sentences,
                   controller: _search,
                   onChanged: (v) => setState(() => _query = v),
@@ -764,6 +766,7 @@ class _PickerSheetState extends State<_PickerSheet> {
                 child: TextField(
   textCapitalization: TextCapitalization.sentences,
                   controller: _name,
+                  inputFormatters: [LengthLimitingTextInputFormatter(55)],
                   decoration: InputDecoration(
                     hintText: tr('Group name'),
                     isDense: true,
@@ -775,6 +778,7 @@ class _PickerSheetState extends State<_PickerSheet> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: TextField(
+  inputFormatters: [LengthLimitingTextInputFormatter(13)],
   textCapitalization: TextCapitalization.sentences,
                 controller: _search,
                 onChanged: (v) => setState(() => _q = v),

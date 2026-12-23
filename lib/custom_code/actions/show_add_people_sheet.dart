@@ -1,5 +1,6 @@
 // Automatic FlutterFlow imports
 import '/backend/schema/structs/index.dart';
+import 'package:flutter/services.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -315,6 +316,7 @@ class _AddPeopleSheetState extends State<_AddPeopleSheet> {
               )
             else ...[
               TextField(
+  inputFormatters: [LengthLimitingTextInputFormatter(13)],
   textCapitalization: TextCapitalization.sentences,
                 controller: _search,
                 onChanged: (v) => setState(() => _query = v),

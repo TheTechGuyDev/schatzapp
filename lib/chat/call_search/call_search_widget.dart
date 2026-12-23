@@ -249,7 +249,7 @@ class _CallSearchWidgetState extends State<CallSearchWidget> {
                                                           .bodyMedium
                                                           .fontStyle,
                                                 ),
-                                            maxLength: 30,
+                                            maxLength: 13,
                                             maxLengthEnforcement:
                                                 MaxLengthEnforcement.enforced,
                                             buildCounter: (context,

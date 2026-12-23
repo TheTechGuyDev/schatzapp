@@ -74,7 +74,8 @@ class _CallLinkSheetState extends State<_CallLinkSheet> {
     if (s.contains('REMOVED_FROM_CALL')) {
       return 'You were removed from this call and cannot rejoin it.';
     }
-    return 'Something went wrong, please try again.';
+    // Show the real reason instead of a generic line.
+    return serverErrorText(e, fallback: 'Something went wrong, please try again.');
   }
 
   String _extractCode(String raw) {
@@ -389,6 +390,9 @@ class _CallLinkSheetState extends State<_CallLinkSheet> {
               const SizedBox(height: 8),
               TextField(
                 controller: _code,
+                // A pasted invite ("Join my SchatzApp video call:
+                // https://…/CODE\nCode: CODE") fits easily in 200.
+                inputFormatters: [LengthLimitingTextInputFormatter(200)],
                 autofocus: true,
                 style: TextStyle(color: _ink),
                 decoration: InputDecoration(

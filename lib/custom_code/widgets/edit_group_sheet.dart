@@ -197,5 +197,5 @@ class _EditGroupSheetState extends State<EditGroupSheet> {
 }
 
 /// Group name and bio limits (also checked on the server).
-const kGroupNameMax = 57;
+const kGroupNameMax = 55;
 const kGroupBioMax = 80;

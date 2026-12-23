@@ -136,7 +136,7 @@ class _InviteFriendsSheetState extends State<InviteFriendsSheet> {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-                color: AppPalette.c(0xFFDADADA),
+                color: AppPalette.handle,
                 borderRadius: BorderRadius.circular(2)),
           ),
           const SizedBox(height: 18),

@@ -233,7 +233,7 @@ class _ChatSearchWidgetState extends State<ChatSearchWidget> {
                                                       .bodyMedium
                                                       .fontStyle,
                                             ),
-                                        maxLength: 30,
+                                        maxLength: 13,
                                         maxLengthEnforcement:
                                             MaxLengthEnforcement.enforced,
                                         buildCounter: (context,

@@ -405,7 +405,7 @@ class _ContactPickerSheetState extends State<_ContactPickerSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                  color: AppPalette.c(0xFFDADADA),
+                  color: AppPalette.handle,
                   borderRadius: BorderRadius.circular(2))),
           const SizedBox(height: 12),
           Text(tr('Share a contact'),
@@ -413,6 +413,7 @@ class _ContactPickerSheetState extends State<_ContactPickerSheet> {
                   color: _cxInk, fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 12),
           TextField(
+  inputFormatters: [LengthLimitingTextInputFormatter(13)],
   textCapitalization: TextCapitalization.sentences,
             controller: _search,
             decoration: InputDecoration(
@@ -575,7 +576,7 @@ class _ScheduleMessageSheetState extends State<_ScheduleMessageSheet> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                      color: AppPalette.c(0xFFDADADA),
+                      color: AppPalette.handle,
                       borderRadius: BorderRadius.circular(2))),
             ),
             const SizedBox(height: 12),

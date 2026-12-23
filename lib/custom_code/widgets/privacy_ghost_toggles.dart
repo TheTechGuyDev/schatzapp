@@ -355,7 +355,7 @@ class _ConfirmPasswordSheetState extends State<_ConfirmPasswordSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                  color: AppPalette.c(0xFFD9D9D9),
+                  color: AppPalette.handle,
                   borderRadius: BorderRadius.circular(2)),
             ),
             const SizedBox(height: 16),

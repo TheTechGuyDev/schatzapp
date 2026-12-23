@@ -1,5 +1,6 @@
 // Automatic FlutterFlow imports
 import '/custom_code/widgets/app_palette.dart';
+import 'package:flutter/services.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -965,7 +966,7 @@ class _ScheduleSheetState extends State<_ScheduleSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                    color: AppPalette.c(0xFFD5CFDD),
+                    color: AppPalette.handle,
                     borderRadius: BorderRadius.circular(2)),
               ),
             ),
@@ -975,6 +976,7 @@ class _ScheduleSheetState extends State<_ScheduleSheet> {
                     fontSize: 21, fontWeight: FontWeight.w800, color: _kInk)),
             _label('Who to call'),
             TextField(
+  inputFormatters: [LengthLimitingTextInputFormatter(13)],
   textCapitalization: TextCapitalization.sentences,
               controller: _search,
               decoration: InputDecoration(
@@ -1109,7 +1111,7 @@ class _ScheduleSheetState extends State<_ScheduleSheet> {
             TextField(
   textCapitalization: TextCapitalization.sentences,
               controller: _title,
-              maxLength: 80,
+              maxLength: 20,
               decoration: InputDecoration(
                 hintText: tr('e.g. Weekly catch-up'),
                 counterText: '',

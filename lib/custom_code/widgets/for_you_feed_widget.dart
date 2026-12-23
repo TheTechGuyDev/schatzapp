@@ -393,7 +393,11 @@ class _ForYouFeedWidgetState extends State<ForYouFeedWidget> {
                             child: ListView.builder(
                               key: _listViewKey,
                               controller: _scrollController,
-                              padding: EdgeInsets.zero,
+                              // Room under the last post so its reactions
+                              // clear the floating nav bar.
+                              padding: EdgeInsets.only(
+                                  bottom: 120 +
+                                      MediaQuery.paddingOf(context).bottom),
                               itemCount: _feed.length,
                               itemBuilder: (context, index) {
                                 final group = _feed[index];
@@ -839,8 +843,9 @@ class _ForYouCardState extends State<_ForYouCard> {
                   text: item.caption,
                   style: TextStyle(
                     fontFamily: GoogleFonts.plusJakartaSans().fontFamily,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14.0,
+                    fontWeight: FontWeight.w400,
+                    fontSize: 11.0,
+                    height: 1.4,
                     color: FlutterFlowTheme.of(context).primaryText,
                   ),
                 ),

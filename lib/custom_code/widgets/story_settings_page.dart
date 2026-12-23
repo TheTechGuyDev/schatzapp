@@ -1,5 +1,6 @@
 // Automatic FlutterFlow imports
 import '/custom_code/widgets/app_palette.dart';
+import 'package:flutter/services.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -161,6 +162,7 @@ class _StorySettingsPageState extends State<StorySettingsPage> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16.0, 0, 16.0, 8.0),
                     child: TextField(
+  inputFormatters: [LengthLimitingTextInputFormatter(13)],
   textCapitalization: TextCapitalization.sentences,
                       onChanged: (v) => setSheetState(() => query = v),
                       decoration: InputDecoration(

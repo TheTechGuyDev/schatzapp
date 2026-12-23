@@ -221,7 +221,7 @@ class _GroupMoreSheetState extends State<_GroupMoreSheet> {
             height: 4,
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
-                color: AppPalette.black26,
+                color: AppPalette.handle,
                 borderRadius: BorderRadius.circular(2)),
           ),
           _row(

@@ -251,7 +251,7 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppPalette.black12,
+                      color: AppPalette.handle,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -263,6 +263,7 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
                         borderRadius: BorderRadius.circular(24),
                       ),
                       child: TextField(
+  inputFormatters: [LengthLimitingTextInputFormatter(13)],
   textCapitalization: TextCapitalization.sentences,
                         onChanged: (value) =>
                             setModalState(() => searchQuery = value),

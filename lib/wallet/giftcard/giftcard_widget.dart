@@ -1,4 +1,5 @@
 import '/custom_code/widgets/app_palette.dart';
+import 'package:flutter/services.dart';
 import '/flutter_flow/flutter_flow_drop_down.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -244,6 +245,7 @@ class _GiftcardWidgetState extends State<GiftcardWidget> {
                               child: Container(
                                 width: 200.0,
                                 child: TextFormField(
+  inputFormatters: [LengthLimitingTextInputFormatter(13)],
   textCapitalization: TextCapitalization.sentences,
                                   controller: _model.textController,
                                   focusNode: _model.textFieldFocusNode,

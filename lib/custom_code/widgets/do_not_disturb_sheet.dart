@@ -165,7 +165,7 @@ class _DoNotDisturbSheetState extends State<DoNotDisturbSheet> {
                     width: 44,
                     height: 4,
                     decoration: BoxDecoration(
-                        color: AppPalette.c(0xFFD9D9DE),
+                        color: AppPalette.handle,
                         borderRadius: BorderRadius.circular(2)),
                   ),
                 ),

@@ -1,4 +1,5 @@
 import '/backend/schema/structs/index.dart';
+import 'package:flutter/services.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/custom_code/widgets/index.dart' as custom_widgets;
@@ -300,6 +301,7 @@ class _ViewerEyeWidgetState extends State<ViewerEyeWidget> {
                               child: Container(
                                 width: 200.0,
                                 child: TextFormField(
+  inputFormatters: [LengthLimitingTextInputFormatter(13)],
   textCapitalization: TextCapitalization.sentences,
                                   controller: _model.textController,
                                   focusNode: _model.textFieldFocusNode,

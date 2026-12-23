@@ -433,7 +433,7 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                           pauseStoryWhileOpen: true,
                                           style: TextStyle(
                                             color: Colors.white,
-                                            fontSize: 14.5,
+                                            fontSize: 11.0,
                                             height: 1.35,
                                             fontWeight: FontWeight.w400,
                                             fontFamily: GoogleFonts
@@ -458,20 +458,9 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                             Align(
                                               alignment: AlignmentDirectional(
                                                   0.0, 0.0),
+                                              // No extra shadow here: the eye
+                                              // looks exactly like Share.
                                               child: Container(
-                                                decoration: BoxDecoration(
-                                                  boxShadow: [
-                                                    BoxShadow(
-                                                      blurRadius: 13.0,
-                                                      color: Color(0x33000000),
-                                                      offset: Offset(
-                                                        0.0,
-                                                        0.0,
-                                                      ),
-                                                      spreadRadius: 0.0,
-                                                    )
-                                                  ],
-                                                ),
                                                 child: InkWell(
                                                   splashColor:
                                                       Colors.transparent,

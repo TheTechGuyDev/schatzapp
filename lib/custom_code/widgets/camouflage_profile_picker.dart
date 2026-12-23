@@ -1,5 +1,6 @@
 // Automatic FlutterFlow imports
 import '/backend/schema/structs/index.dart';
+import 'package:flutter/services.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -189,6 +190,7 @@ class _CamouflageProfilePickerState extends State<CamouflageProfilePicker> {
       child: Column(
         children: [
           TextField(
+  inputFormatters: [LengthLimitingTextInputFormatter(13)],
             controller: _search,
             onChanged: (v) => setState(() => _query = v),
             style: TextStyle(color: _ink),

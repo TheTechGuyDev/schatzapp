@@ -1,5 +1,6 @@
 // Automatic FlutterFlow imports
 import '/custom_code/widgets/app_palette.dart';
+import 'package:flutter/services.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -134,7 +135,7 @@ class _HideFromPickerState extends State<HideFromPicker> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: AppPalette.black12,
+                color: AppPalette.handle,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -163,6 +164,7 @@ class _HideFromPickerState extends State<HideFromPicker> {
                   borderRadius: BorderRadius.circular(24),
                 ),
                 child: TextField(
+  inputFormatters: [LengthLimitingTextInputFormatter(13)],
   textCapitalization: TextCapitalization.sentences,
                   onChanged: (value) => setState(() => _searchQuery = value),
                   decoration: InputDecoration(

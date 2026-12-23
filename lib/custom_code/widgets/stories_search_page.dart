@@ -1,5 +1,6 @@
 // Automatic FlutterFlow imports
 import '/custom_code/widgets/app_palette.dart';
+import 'package:flutter/services.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
@@ -127,6 +128,7 @@ class _StoriesSearchPageState extends State<StoriesSearchPage> {
         title: Padding(
           padding: const EdgeInsets.only(right: 16),
           child: TextField(
+  inputFormatters: [LengthLimitingTextInputFormatter(13)],
             controller: _ctrl,
             autofocus: true,
             textInputAction: TextInputAction.search,

@@ -935,8 +935,10 @@ class _SendmoneyWidgetState extends State<SendmoneyWidget> {
                                                                 child: Icon(
                                                                   Icons
                                                                       .qr_code_scanner_rounded,
-                                                                  color: Color(
-                                                                      0xFF1B1230),
+                                                                  // Follows light / dark mode.
+                                                                  color: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .primaryText,
                                                                   size: 26,
                                                                 ),
                                                               ),
