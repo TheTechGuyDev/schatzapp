@@ -433,8 +433,8 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                           pauseStoryWhileOpen: true,
                                           style: TextStyle(
                                             color: Colors.white,
-                                            fontSize: 11.0,
-                                            height: 1.35,
+                                            fontSize: 14.0,
+                                            height: 1.6,
                                             fontWeight: FontWeight.w400,
                                             fontFamily: GoogleFonts
                                                     .plusJakartaSans()

@@ -844,8 +844,8 @@ class _ForYouCardState extends State<_ForYouCard> {
                   style: TextStyle(
                     fontFamily: GoogleFonts.plusJakartaSans().fontFamily,
                     fontWeight: FontWeight.w400,
-                    fontSize: 11.0,
-                    height: 1.4,
+                    fontSize: 14.0,
+                    height: 1.6,
                     color: FlutterFlowTheme.of(context).primaryText,
                   ),
                 ),

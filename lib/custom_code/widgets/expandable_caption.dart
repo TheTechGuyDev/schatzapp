@@ -49,8 +49,26 @@ class _ExpandableCaptionState extends State<ExpandableCaption> {
     super.dispose();
   }
 
+  /// Pasted text can carry leading spaces, tabs or hidden direction marks
+  /// that push lines away from the left. Strip them from each line.
+  static String _clean(String t) => t
+      .replaceAll(RegExp('[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]'), '')
+      .split('\n')
+      .map((l) => l.replaceFirst(RegExp(r'^[ \t\u00A0]+'), ''))
+      .join('\n')
+      .trim();
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SizedBox(
+        // Full width, so the text always starts at the left edge instead of
+        // a short block being centred.
+        width: double.infinity,
+        child: _body(context),
+      );
+
+  Widget _body(BuildContext context) {
+    final text = _clean(widget.text);
+    const align = TextAlign.start;
     final more = widget.style.copyWith(
       fontWeight: FontWeight.w700,
       color: widget.moreColor ?? widget.style.color,
@@ -65,10 +83,10 @@ class _ExpandableCaptionState extends State<ExpandableCaption> {
           child: SingleChildScrollView(
             child: Text.rich(
               TextSpan(children: [
-                TextSpan(text: widget.text, style: widget.style),
+                TextSpan(text: text, style: widget.style),
                 TextSpan(text: '  See less', style: more),
               ]),
-              textAlign: widget.textAlign,
+              textAlign: textAlign,
             ),
           ),
         ),
@@ -78,23 +96,23 @@ class _ExpandableCaptionState extends State<ExpandableCaption> {
       final dir = Directionality.of(context);
       final scaler = MediaQuery.textScalerOf(context);
       final full = TextPainter(
-        text: TextSpan(text: widget.text, style: widget.style),
+        text: TextSpan(text: text, style: widget.style),
         maxLines: widget.maxLines,
         textDirection: dir,
         textScaler: scaler,
       )..layout(maxWidth: box.maxWidth);
       if (!full.didExceedMaxLines) {
-        return Text(widget.text,
-            style: widget.style, textAlign: widget.textAlign);
+        return Text(text,
+            style: widget.style, textAlign: textAlign);
       }
       // Find how much text fits in the lines with "... See more" at the end.
       final tail = TextSpan(text: '... See more', style: more);
-      var lo = 0, hi = widget.text.length;
+      var lo = 0, hi = text.length;
       while (lo < hi) {
         final mid = (lo + hi + 1) ~/ 2;
         final tp = TextPainter(
           text: TextSpan(children: [
-            TextSpan(text: widget.text.substring(0, mid).trimRight(),
+            TextSpan(text: text.substring(0, mid).trimRight(),
                 style: widget.style),
             tail,
           ]),
@@ -114,12 +132,12 @@ class _ExpandableCaptionState extends State<ExpandableCaption> {
         child: Text.rich(
           TextSpan(children: [
             TextSpan(
-                text: widget.text.substring(0, lo).trimRight(),
+                text: text.substring(0, lo).trimRight(),
                 style: widget.style),
             tail,
           ]),
           maxLines: widget.maxLines,
-          textAlign: widget.textAlign,
+          textAlign: textAlign,
         ),
       );
     });

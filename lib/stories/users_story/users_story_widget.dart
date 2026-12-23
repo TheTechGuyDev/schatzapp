@@ -628,8 +628,8 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                     pauseStoryWhileOpen: true,
                                     style: const TextStyle(
                                       color: Colors.white,
-                                      fontSize: 11.0,
-                                      height: 1.35,
+                                      fontSize: 14.0,
+                                      height: 1.6,
                                       fontWeight: FontWeight.w400,
                                       shadows: kOnMediaTextShadows,
                                     ),
