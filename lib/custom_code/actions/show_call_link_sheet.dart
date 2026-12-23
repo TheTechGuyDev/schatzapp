@@ -125,7 +125,15 @@ class _CallLinkSheetState extends State<_CallLinkSheet> {
       final text = base.isEmpty
           ? 'Join my SchatzApp $type call.\nCode: $code'
           : 'Join my SchatzApp $type call: $base/$code\nCode: $code';
-      await Clipboard.setData(ClipboardData(text: text));
+      // iPhone browsers block copying after a network wait, which used to
+      // stop the whole call. Now the call starts anyway and the copy is
+      // offered as a button (a tap is always allowed to copy).
+      var copied = true;
+      try {
+        await Clipboard.setData(ClipboardData(text: text));
+      } catch (_) {
+        copied = false;
+      }
 
       final tokenRes = await SupaFlow.client.functions.invoke(
         'agora-token',
@@ -136,8 +144,17 @@ class _CallLinkSheetState extends State<_CallLinkSheet> {
       final root = appNavigatorKey.currentContext;
       if (mounted) Navigator.of(context).pop();
       if (root == null) return;
-      ScaffoldMessenger.of(root)
-          .showSnackBar(const SnackBar(content: Text('Call link copied')));
+      ScaffoldMessenger.of(root).showSnackBar(copied
+          ? const SnackBar(content: Text('Call link copied'))
+          : SnackBar(
+              duration: const Duration(seconds: 12),
+              content: const Text('Your call link is ready'),
+              action: SnackBarAction(
+                label: 'Copy link',
+                onPressed: () =>
+                    Clipboard.setData(ClipboardData(text: text)),
+              ),
+            ));
       GoRouter.of(root).pushNamed('ActiveCallScreen', queryParameters: {
         'callId': callId,
         'conversationId': '',
