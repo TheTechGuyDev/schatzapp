@@ -429,12 +429,13 @@ class _FullstoryViewWidgetState extends State<FullstoryViewWidget> {
                                                           widget.startIndex!)
                                                   ?.caption ??
                                               '',
-                                          textAlign: TextAlign.center,
+                                          textAlign: TextAlign.start,
                                           pauseStoryWhileOpen: true,
                                           style: TextStyle(
                                             color: Colors.white,
-                                            fontSize: 17.0,
-                                            fontWeight: FontWeight.w500,
+                                            fontSize: 14.5,
+                                            height: 1.35,
+                                            fontWeight: FontWeight.w400,
                                             fontFamily: GoogleFonts
                                                     .plusJakartaSans()
                                                 .fontFamily,
