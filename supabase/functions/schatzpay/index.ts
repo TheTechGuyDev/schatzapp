@@ -642,9 +642,11 @@ async function dashRefund(req: Request, b: any) {
 async function dashCreateLink(req: Request, b: any) {
   const userId = await userFromSession(req);
   const merchantId = String(b.merchant_id ?? "");
-  const { data: mm } = await admin.from("merchant_members").select("role")
+  const { data: mm } = await admin.from("merchant_members").select("role, roles")
     .eq("merchant_id", merchantId).eq("user_id", userId).maybeSingle();
   if (!mm) throw new Fail("You are not on this business's team", 403);
+  const myRoles: string[] = Array.isArray(mm.roles) && mm.roles.length ? mm.roles : [mm.role];
+  const seesAll = myRoles.some((r) => ["owner", "director", "manager"].includes(r));
   const amount = Number(b.amount);
   if (!Number.isFinite(amount)) throw new Fail("Enter an amount");
   const currency = cleanCurrency(b.currency);
@@ -654,7 +656,13 @@ async function dashCreateLink(req: Request, b: any) {
       .select("id, status, merchant_id").eq("id", String(b.account_id)).maybeSingle();
     if (accErr) throw new Fail("Could not check the account: " + accErr.message, 500);
     if (!acc || acc.merchant_id !== merchantId) throw new Fail("Account not found");
-    if (acc.status !== "active") throw new Fail("This account is suspended");
+    if (acc.status !== "active") throw new Fail("This account is turned off");
+    // Staff may only use the accounts they are linked to.
+    if (!seesAll) {
+      const { data: link } = await admin.from("sp_account_links").select("account_id")
+        .eq("account_id", acc.id).eq("user_id", userId).maybeSingle();
+      if (!link) throw new Fail("You are not linked to this account", 403);
+    }
     accountId = acc.id;
   }
   // A link's reference is its SchatzPay reference, so it is the same everywhere.

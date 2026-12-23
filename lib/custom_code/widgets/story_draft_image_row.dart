@@ -296,16 +296,16 @@ class _StoryDraftImageRowState extends State<StoryDraftImageRow> {
         }
 
         final totalHeight = widget.height ?? 430.0;
-        final imgHeight = totalHeight - 90;
 
+        // The photo takes whatever the caption box leaves, so a 3-line
+        // caption never runs into the options card below.
         return SizedBox(
           width: widget.width,
           height: totalHeight,
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: MainAxisSize.max,
             children: [
-              SizedBox(
-                height: imgHeight,
+              Expanded(
                 child: PageView.builder(
                   controller: _pageController,
                   itemCount: originals.length,
@@ -491,16 +491,23 @@ class _StoryDraftImageRowState extends State<StoryDraftImageRow> {
                           hintText: tr('Write a caption...'),
                           hintStyle: TextStyle(color: AppPalette.black45),
                           border: InputBorder.none,
-                          counterStyle: TextStyle(
-                              color: AppPalette.black45, fontSize: 11),
+                          isDense: true,
                           contentPadding: EdgeInsets.symmetric(
                               horizontal: 18, vertical: 12),
                         ),
+                        // No character counter row: it left a big gap
+                        // under the text. The 480 limit still applies.
+                        buildCounter: (_,
+                                {required currentLength,
+                                required isFocused,
+                                maxLength}) =>
+                            null,
                       );
                     }),
                   ),
                 ),
               ),
+              const SizedBox(height: 14),
             ],
           ),
         );

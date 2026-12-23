@@ -601,6 +601,9 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                   ],
                                 ),
                               ),
+                              // Pushes the caption down so it sits right
+                              // above the reply bar (not mid-screen).
+                              const Spacer(),
                               // Caption of the photo / video story:
                               // 3 lines with "See more".
                               Builder(builder: (context) {
@@ -621,7 +624,7 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                     key: ValueKey(
                                         'cap-${widget.groupIndex}-${_model.currentStoryItemIndex}'),
                                     text: cap,
-                                    textAlign: TextAlign.center,
+                                    textAlign: TextAlign.start,
                                     pauseStoryWhileOpen: true,
                                     style: const TextStyle(
                                       color: Colors.white,
