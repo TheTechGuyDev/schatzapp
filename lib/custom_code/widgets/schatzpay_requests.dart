@@ -11,6 +11,9 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '/custom_code/actions/server_error_text.dart' show serverErrorText;
 import '/wallet/wallet_p_i_n/wallet_p_i_n_widget.dart';
+import '/chat/home_page/home_page_widget.dart';
+import '/flutter_flow/nav/nav.dart' show appNavigatorKey;
+import '/custom_code/widgets/glass_nav_bar.dart' show homeTabRequest;
 
 // ===================================================================
 // SchatzPay requests in SchatzApp
@@ -245,6 +248,12 @@ class _SchatzPayRequestsState extends State<SchatzPayRequests> {
           content: Text(d['success'] == true
               ? 'Paid ${priceOf(r)} to ${r['merchant_name']}'
               : '${d['message'] ?? 'Payment did not go through'}')));
+      // Paid a merchant account (MP number) from Send Money: go to Wallet.
+      if (d['success'] == true && '${r['account_number'] ?? ''}'.isNotEmpty) {
+        homeTabRequest.value = 2;
+        final nav = appNavigatorKey.currentContext;
+        if (nav != null && nav.mounted) nav.goNamed(HomePageWidget.routeName);
+      }
     } catch (e) {
       String msg = serverErrorText(e, fallback: 'Payment did not go through');
       if (e is FunctionException && e.details is Map) {
@@ -282,16 +291,24 @@ class _PaymentCard extends StatelessWidget {
   final String Function(dynamic) naira;
 
   Widget _tile(BuildContext context, IconData icon, String label, String value,
-      {bool verified = false}) {
+      {bool verified = false, String? imageUrl}) {
+    final img = (imageUrl ?? '').startsWith('http') ? imageUrl! : '';
     return Row(children: [
       Container(
         width: 56,
         height: 56,
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: AppPalette.c(0xFFF1ECFC),
           borderRadius: BorderRadius.circular(16),
         ),
-        child: Icon(icon, color: _deep, size: 30),
+        // Merchant logo when there is one, otherwise the icon.
+        child: img.isNotEmpty
+            ? Image.network(img,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) =>
+                    Icon(icon, color: _deep, size: 30))
+            : Icon(icon, color: _deep, size: 30),
       ),
       const SizedBox(width: 14),
       Expanded(
@@ -357,13 +374,14 @@ class _PaymentCard extends StatelessWidget {
           ),
           _tile(context, Icons.storefront_rounded, 'Merchant Name',
               '${data['merchant_name'] ?? 'Merchant'}',
-              verified: data['merchant_verified'] == true),
+              verified: data['merchant_verified'] == true,
+              imageUrl: '${data['merchant_logo'] ?? data['logo_url'] ?? ''}'),
           // Paying a till / branch account: show which one.
           if ('${data['account_number'] ?? ''}'.isNotEmpty) ...[
             Divider(height: 26, color: AppPalette.c(0xFFEDE7F6)),
             _tile(
                 context,
-                Icons.storefront_rounded,
+                Icons.badge_outlined,
                 '${data['account_alias'] ?? ''}'.trim().isNotEmpty
                     ? '${data['merchant_name'] ?? ''} ${data['account_alias']}'
                     : 'Merchant Account',

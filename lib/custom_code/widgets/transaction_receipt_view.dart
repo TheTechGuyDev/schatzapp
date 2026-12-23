@@ -45,6 +45,8 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
   final GlobalKey _shotKey = GlobalKey();
   Map<String, dynamic>? _tx;
   Map<String, dynamic> _meta = {};
+  // SchatzPay merchant account the payment went to ("Staff · MP0000007391").
+  String _spAccount = '';
   String _title = '';
   String _name = '';
   String _account = '';
@@ -306,6 +308,19 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
         _avatarUrl = avatar;
         _loading = false;
       });
+      final payId = '${meta['payment_id'] ?? ''}';
+      if (meta['schatzpay'] != null && payId.isNotEmpty) {
+        try {
+          final r = await SupaFlow.client
+              .rpc('sp_payment_account', params: {'p_payment': payId});
+          if (r is Map && '${r['account_number'] ?? ''}'.isNotEmpty && mounted) {
+            final alias = '${r['alias'] ?? ''}'.trim();
+            setState(() => _spAccount = alias.isEmpty
+                ? '${r['account_number']}'
+                : '$alias · ${r['account_number']}');
+          }
+        } catch (_) {}
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -629,8 +644,10 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
                   const SizedBox(height: 14),
                   Divider(height: 1, color: AppPalette.c(0xFFE5E7EB)),
                   const SizedBox(height: 6),
-                  if (spMerchant.isNotEmpty)
-                    _row('Merchant', spMerchant, bold: true)
+                  if (spMerchant.isNotEmpty) ...[
+                    _row('Merchant', spMerchant, bold: true),
+                    if (_spAccount.isNotEmpty) _row('Account', _spAccount),
+                  ]
                   else if (isTransfer) ...[
                     _partyRow('Sender', _senderName, _senderAccount,
                         extra: _senderUsername),
