@@ -442,10 +442,9 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
   double _composeSize() {
     final n = _textController.text.length;
     if (n < 80) return 26;
-    if (n < 200) return 22;
-    if (n < 400) return 18;
-    if (n < 800) return 15;
-    return 13;
+    if (n < 250) return 22;
+    if (n < 500) return 19;
+    return 17;
   }
 
   @override
@@ -557,10 +556,10 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
                                 textAlign: _alignLeft
                                     ? TextAlign.left
                                     : TextAlign.center,
-                                // Up to 250 words; text gets smaller as it
+                                // Up to 150 words; text gets smaller as it
                                 // grows so it fits like the posted story.
                                 inputFormatters: [
-                                  // 250 words and 14 lines at most
+                                  // 150 words and 14 lines at most
                                   // (an empty line counts as a line).
                                   TextInputFormatter.withFunction((o, n) =>
                                       RegExp(r'\S+').allMatches(n.text).length >

@@ -475,20 +475,14 @@ class _StoryPlayerState extends State<StoryPlayer>
                           child: StoryLinkPreview.firstLink(item.caption) !=
                                   null
                               ? const SizedBox.shrink()
-                              // Long text shrinks to fit the screen;
-                              // only the first 250 words are shown.
-                              : LayoutBuilder(
-                                  builder: (context, box) => FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: SizedBox(
-                                      width: box.maxWidth,
-                                      child: Text(
-                                        storyTextLimit(item.caption),
-                                        textAlign: storyTextAlign(item.fontIndex),
-                                        style: _fontStyle(item.fontIndex,
-                                            size: 22, color: Colors.white),
-                                      ),
-                                    ),
+                              // Full width; font steps down to fit.
+                              // Only the first 150 words are shown.
+                              : Center(
+                                  child: FitStoryText(
+                                    text: storyTextLimit(item.caption),
+                                    textAlign: storyTextAlign(item.fontIndex),
+                                    styleFor: (sz) => _fontStyle(item.fontIndex,
+                                        size: sz, color: Colors.white),
                                   ),
                                 ),
                         )
@@ -713,8 +707,55 @@ class _StoryPlayerState extends State<StoryPlayer>
     return [single, single];
   }
 }
-/// Text stories show at most 250 words.
-const int kStoryTextMaxWords = 250;
+/// Text stories show at most 150 words.
+const int kStoryTextMaxWords = 150;
+
+/// Text story words at full width: the biggest font size (22 down to 15)
+/// that fits the space. Unlike scaling the whole box, the text keeps the
+/// full screen width, so long stories stay readable.
+class FitStoryText extends StatelessWidget {
+  const FitStoryText({
+    super.key,
+    required this.text,
+    required this.textAlign,
+    required this.styleFor,
+    this.maxSize = 22,
+    this.minSize = 15,
+  });
+
+  final String text;
+  final TextAlign textAlign;
+  final TextStyle Function(double size) styleFor;
+  final double maxSize;
+  final double minSize;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        final scaler = MediaQuery.textScalerOf(context);
+        double size = maxSize;
+        while (size > minSize) {
+          final tp = TextPainter(
+            text: TextSpan(text: text, style: styleFor(size)),
+            textAlign: textAlign,
+            textDirection: Directionality.of(context),
+            textScaler: scaler,
+          )..layout(maxWidth: box.maxWidth);
+          final fits = tp.height <= box.maxHeight;
+          tp.dispose();
+          if (fits) break;
+          size -= 1;
+        }
+        return SizedBox(
+          width: box.maxWidth,
+          child: Text(
+            text,
+            textAlign: textAlign,
+            style: styleFor(size),
+            overflow: TextOverflow.fade,
+          ),
+        );
+      });
+}
 
 /// Text stories: font index + 100 = left-aligned (new default);
 /// below 100 = centred (older stories and the centre option).

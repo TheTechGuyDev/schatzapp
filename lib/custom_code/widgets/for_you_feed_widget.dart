@@ -1070,20 +1070,12 @@ class _ForYouCardState extends State<_ForYouCard> {
       ),
       alignment: Alignment.center,
       padding: const EdgeInsets.fromLTRB(24, 90, 24, 24),
-      // Long text shrinks to fit; only the first 250 words are shown.
-      child: LayoutBuilder(
-        builder: (context, box) => FittedBox(
-          fit: BoxFit.scaleDown,
-          child: SizedBox(
-            width: box.maxWidth,
-            child: Text(
-              storyTextLimit(item.caption),
-              textAlign: storyTextAlign(item.fontIndex),
-              style: _feedFontStyle(item.fontIndex,
-                  size: 22, color: Colors.white),
-            ),
-          ),
-        ),
+      // Full width; font steps down to fit. First 150 words only.
+      child: FitStoryText(
+        text: storyTextLimit(item.caption),
+        textAlign: storyTextAlign(item.fontIndex),
+        styleFor: (sz) =>
+            _feedFontStyle(item.fontIndex, size: sz, color: Colors.white),
       ),
     );
   }
