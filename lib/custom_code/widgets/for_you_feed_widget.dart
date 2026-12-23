@@ -55,6 +55,39 @@ bool _forYouSoundUnlocked = !kIsWeb;
 /// True while a story is open full screen: feed videos pause.
 final ValueNotifier<bool> _forYouPaused = ValueNotifier<bool>(false);
 
+/// Where the feed can be seen. Videos only play while all three are true:
+/// the For You tab is the one showing, no other screen covers it, and the
+/// app is in the foreground.
+class ForYouVisibility {
+  static bool tabShowing = true;
+  static bool routeShowing = true;
+  static bool appShowing = true;
+  static final ValueNotifier<bool> hidden = ValueNotifier<bool>(false);
+
+  static void _update() {
+    final h = !(tabShowing && routeShowing && appShowing);
+    if (hidden.value != h) hidden.value = h;
+  }
+
+  /// Called by the home page when its tabs change.
+  static void setTab(bool showing) {
+    tabShowing = showing;
+    _update();
+  }
+
+  static void _setRoute(bool showing) {
+    routeShowing = showing;
+    _update();
+  }
+
+  static void _setApp(bool showing) {
+    appShowing = showing;
+    _update();
+  }
+}
+
+bool get _feedPaused => _forYouPaused.value || ForYouVisibility.hidden.value;
+
 class _ReactionState {
   final Map<String, int> counts = {
     for (final t in actions.kReactionTypes) t: 0
@@ -175,7 +208,8 @@ Future<void> prefetchForYou(String currentUserId) {
   }).catchError((_) {}).whenComplete(() => _forYouLoading = null);
 }
 
-class _ForYouFeedWidgetState extends State<ForYouFeedWidget> {
+class _ForYouFeedWidgetState extends State<ForYouFeedWidget>
+    with WidgetsBindingObserver {
   List<StoryGroupStruct> _feed = _forYouCache ?? [];
   bool _loading = _forYouCache == null;
   Timer? _refreshTimer;
@@ -193,10 +227,27 @@ class _ForYouFeedWidgetState extends State<ForYouFeedWidget> {
       _loadFeed(showSpinner: false);
     });
     _scrollController.addListener(_onScroll);
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  // App in the background (home button, lock screen, other app): pause.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    ForYouVisibility._setApp(state == AppLifecycleState.resumed);
+  }
+
+  // Another screen opened on top (story, chat, profile...): pause.
+  // Flutter turns tickers off for pages that are covered.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    ForYouVisibility._setRoute(TickerMode.of(context));
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    ForYouVisibility._setRoute(false);
     _refreshTimer?.cancel();
     _visibilityDebounce?.cancel();
     _scrollController.removeListener(_onScroll);
@@ -465,6 +516,7 @@ class _ForYouCardState extends State<_ForYouCard> {
     super.initState();
     _forYouMuted.addListener(_applySound);
     _forYouPaused.addListener(_applyPause);
+    ForYouVisibility.hidden.addListener(_applyPause);
     _loadReactions();
     if (widget.isActiveVideo) _activateVideo();
   }
@@ -481,7 +533,7 @@ class _ForYouCardState extends State<_ForYouCard> {
     }
     final vc = _videoController;
     if (vc == null) return;
-    _forYouPaused.value ? vc.pause() : vc.play();
+    _feedPaused ? vc.pause() : vc.play();
   }
 
   void _toggleSound() {
@@ -524,6 +576,7 @@ class _ForYouCardState extends State<_ForYouCard> {
   void dispose() {
     _forYouMuted.removeListener(_applySound);
     _forYouPaused.removeListener(_applyPause);
+    ForYouVisibility.hidden.removeListener(_applyPause);
     _disposeVideo();
     _pageController.dispose();
     super.dispose();
@@ -599,7 +652,7 @@ class _ForYouCardState extends State<_ForYouCard> {
         }
         await vc.setVolume(_forYouMuted.value ? 0.0 : 1.0);
         await vc.setLooping(true);
-        if (!_forYouPaused.value) vc.play();
+        if (!_feedPaused) vc.play();
         setState(() => _videoController = vc);
         return;
       } catch (_) {
@@ -1028,7 +1081,7 @@ class _ForYouCardState extends State<_ForYouCard> {
           url: item.mediaUrl,
           playing: widget.isActiveVideo &&
               _item?.id == item.id &&
-              !_forYouPaused.value,
+              !_feedPaused,
           muted: _forYouMuted.value || !_forYouSoundUnlocked,
         ),
       );

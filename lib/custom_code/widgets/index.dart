@@ -45,7 +45,7 @@ export '/custom_code/widgets/multi_image_preview_screen.dart'
     show MultiImagePreviewScreen;
 export '/custom_code/widgets/batch_edit_image_page.dart'
     show BatchEditImagePage;
-export '/custom_code/widgets/for_you_feed_widget.dart' show ForYouFeedWidget, prefetchForYou;
+export '/custom_code/widgets/for_you_feed_widget.dart' show ForYouFeedWidget, prefetchForYou, ForYouVisibility;
 export '/custom_code/widgets/chat_search_panel.dart' show ChatSearchPanel;
 export '/custom_code/widgets/wallet_lock_observer.dart'
     show WalletLockObserver, WalletAutoLock;

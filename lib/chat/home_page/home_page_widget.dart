@@ -174,6 +174,14 @@ class _HomePageWidgetState extends State<HomePageWidget>
       initialIndex: 0,
     )..addListener(() => safeSetState(() {}));
 
+    // For You videos only play while Stories > For You is the tab showing.
+    void forYouTab() => custom_widgets.ForYouVisibility.setTab(
+        _model.tabBarController1?.index == 3 &&
+            _model.tabBarController2?.index == 1);
+    _model.tabBarController1?.addListener(forYouTab);
+    _model.tabBarController2?.addListener(forYouTab);
+    forYouTab();
+
     _model.textController2 ??= TextEditingController();
     _model.textFieldFocusNode ??= FocusNode();
 
