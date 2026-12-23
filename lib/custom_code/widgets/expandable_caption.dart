@@ -86,7 +86,7 @@ class _ExpandableCaptionState extends State<ExpandableCaption> {
                 TextSpan(text: text, style: widget.style),
                 TextSpan(text: '  See less', style: more),
               ]),
-              textAlign: textAlign,
+              textAlign: align,
             ),
           ),
         ),
@@ -103,7 +103,7 @@ class _ExpandableCaptionState extends State<ExpandableCaption> {
       )..layout(maxWidth: box.maxWidth);
       if (!full.didExceedMaxLines) {
         return Text(text,
-            style: widget.style, textAlign: textAlign);
+            style: widget.style, textAlign: align);
       }
       // Find how much text fits in the lines with "... See more" at the end.
       final tail = TextSpan(text: '... See more', style: more);
@@ -137,7 +137,7 @@ class _ExpandableCaptionState extends State<ExpandableCaption> {
             tail,
           ]),
           maxLines: widget.maxLines,
-          textAlign: textAlign,
+          textAlign: align,
         ),
       );
     });
