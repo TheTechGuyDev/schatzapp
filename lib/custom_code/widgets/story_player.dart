@@ -476,7 +476,7 @@ class _StoryPlayerState extends State<StoryPlayer>
                                   null
                               ? const SizedBox.shrink()
                               // Full width; font steps down to fit.
-                              // Only the first 150 words are shown.
+                              // Only the first 180 words are shown.
                               : Center(
                                   child: FitStoryText(
                                     text: storyTextLimit(item.caption),
@@ -707,8 +707,8 @@ class _StoryPlayerState extends State<StoryPlayer>
     return [single, single];
   }
 }
-/// Text stories show at most 150 words.
-const int kStoryTextMaxWords = 150;
+/// Text stories show at most 180 words.
+const int kStoryTextMaxWords = 180;
 
 /// Text story words at full width: the biggest font size (22 down to 15)
 /// that fits the space. Unlike scaling the whole box, the text keeps the

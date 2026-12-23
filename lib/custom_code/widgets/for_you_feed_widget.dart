@@ -1070,7 +1070,7 @@ class _ForYouCardState extends State<_ForYouCard> {
       ),
       alignment: Alignment.center,
       padding: const EdgeInsets.fromLTRB(24, 90, 24, 24),
-      // Full width; font steps down to fit. First 150 words only.
+      // Full width; font steps down to fit. First 180 words only.
       child: FitStoryText(
         text: storyTextLimit(item.caption),
         textAlign: storyTextAlign(item.fontIndex),

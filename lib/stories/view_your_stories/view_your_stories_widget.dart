@@ -12,6 +12,7 @@ import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -379,13 +380,27 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget>
                                                   .items
                                                   .toList();
 
-                                              return Container(
+                                              // Posts still uploading show at
+                                              // the end as blurry tiles.
+                                              return ValueListenableBuilder<
+                                                  List<actions.PendingStoryUpload>>(
+                                                valueListenable:
+                                                    actions.StoryUploads.pending,
+                                                builder: (context, pending, _) =>
+                                                    Container(
                                                 width: double.infinity,
                                                 height: 300.0,
                                                 child: CarouselSlider.builder(
-                                                  itemCount: myStory.length,
+                                                  itemCount: myStory.length +
+                                                      pending.length,
                                                   itemBuilder: (context,
                                                       myStoryIndex, _) {
+                                                    if (myStoryIndex >=
+                                                        myStory.length) {
+                                                      return _PendingTile(
+                                                          pending[myStoryIndex -
+                                                              myStory.length]);
+                                                    }
                                                     final myStoryItem =
                                                         myStory[myStoryIndex];
                                                     return Column(
@@ -533,6 +548,16 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget>
                                                     autoPlay: false,
                                                     onPageChanged:
                                                         (index, _) async {
+                                                      // Uploading tile: no viewers yet.
+                                                      if (index >=
+                                                          FFAppState()
+                                                              .myStoryGroup
+                                                              .items
+                                                              .length) {
+                                                        _model.statusViewers = [];
+                                                        safeSetState(() {});
+                                                        return;
+                                                      }
                                                       _model.carouselCurrentIndex =
                                                           index;
                                                       _model.currentStoryIndex =
@@ -560,6 +585,7 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget>
                                                     },
                                                   ),
                                                 ),
+                                              ),
                                               );
                                             },
                                           ),
@@ -1667,5 +1693,53 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget>
             ),
           ),
         ));
+  }
+}
+
+/// A story post still uploading: blurry thumbnail with a spinner, or
+/// "Tap to retry" if the upload failed.
+class _PendingTile extends StatelessWidget {
+  const _PendingTile(this.p);
+  final actions.PendingStoryUpload p;
+
+  @override
+  Widget build(BuildContext context) {
+    final preview = p.preview;
+    return GestureDetector(
+      onTap: p.failed && p.retry != null ? () => p.retry!() : null,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Stack(fit: StackFit.expand, children: [
+          if (preview != null)
+            ImageFiltered(
+              imageFilter: ui.ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+              child: Image.memory(preview, fit: BoxFit.cover, gaplessPlayback: true),
+            )
+          else
+            Container(color: const Color(0xFF2A2535)),
+          Container(color: Colors.black.withValues(alpha: 0.25)),
+          Center(
+            child: p.failed
+                ? Column(mainAxisSize: MainAxisSize.min, children: const [
+                    Icon(Icons.refresh_rounded, color: Colors.white, size: 34),
+                    SizedBox(height: 6),
+                    Text('Tap to retry',
+                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                  ])
+                : const SizedBox(
+                    width: 34,
+                    height: 34,
+                    child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white),
+                  ),
+          ),
+          if (p.isVideo)
+            const Positioned(
+              left: 8,
+              bottom: 8,
+              child: Icon(Icons.videocam_rounded, color: Colors.white, size: 20),
+            ),
+        ]),
+      ),
+    );
   }
 }

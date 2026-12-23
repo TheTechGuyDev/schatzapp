@@ -213,6 +213,30 @@ void _toast(String text, {Duration duration = const Duration(seconds: 3)}) {
     ..showSnackBar(SnackBar(content: Text(text), duration: duration));
 }
 
+/// A story post still uploading (or failed). Shown as a blurry thumbnail
+/// with a spinner in "Your story" until it is posted.
+class PendingStoryUpload {
+  PendingStoryUpload(this.id, this.preview, this.isVideo);
+  final String id;
+  Uint8List? preview; // small image to blur; null = plain dark tile
+  final bool isVideo;
+  bool failed = false;
+  Future<void> Function()? retry;
+}
+
+class StoryUploads {
+  static final ValueNotifier<List<PendingStoryUpload>> pending =
+      ValueNotifier<List<PendingStoryUpload>>([]);
+
+  static void _add(PendingStoryUpload p) =>
+      pending.value = [...pending.value, p];
+
+  static void _remove(String id) =>
+      pending.value = pending.value.where((e) => e.id != id).toList();
+
+  static void _changed() => pending.value = [...pending.value];
+}
+
 /// Posts the current story draft. Returns at once (the draft is copied and
 /// cleared); uploading continues in the background with a short
 /// "Posting story..." / "Story posted" message, like WhatsApp.
@@ -279,11 +303,31 @@ Future<void> postStoryDraft(String userId) async {
         }
       }
 
+      // Each post shows straight away in "Your story" as a blurry tile.
+      final tiles = <int, PendingStoryUpload>{};
       for (var i = 0; i < originals.length; i++) {
+        final useEdited = i < edited.length && edited[i].isNotEmpty;
+        final b64 = useEdited ? edited[i] : originals[i];
+        if (b64.isEmpty) continue;
+        final isVideo = i < mediaTypes.length && mediaTypes[i] == 'video';
+        Uint8List? preview;
+        if (!isVideo) {
+          try {
+            preview = await compute(
+                _compressForUpload, <dynamic>[base64Decode(b64), 160, 50]);
+          } catch (_) {}
+        }
+        final t = PendingStoryUpload(
+            '${DateTime.now().microsecondsSinceEpoch}_$i', preview, isVideo);
+        tiles[i] = t;
+        StoryUploads._add(t);
+      }
+
+      Future<bool> postOne(int i) async {
         try {
           final useEdited = i < edited.length && edited[i].isNotEmpty;
           final base64Str = useEdited ? edited[i] : originals[i];
-          if (base64Str.isEmpty) continue;
+          if (base64Str.isEmpty) return false;
 
           final mediaType = i < mediaTypes.length ? mediaTypes[i] : 'image';
           final caption = i < captions.length ? captions[i] : '';
@@ -298,12 +342,12 @@ Future<void> postStoryDraft(String userId) async {
             final prepError = _prepErrors.remove(key);
             if (prepared == null || prepared.isEmpty) {
               if (prepError != null) lastError = prepError;
-              continue;
+              return false;
             }
             url = prepared;
           } else {
             final rawBytes = base64Decode(base64Str);
-            if (rawBytes.isEmpty) continue;
+            if (rawBytes.isEmpty) return false;
             final bytes = await compute(
                 _compressForUpload, <dynamic>[rawBytes, maxDim, jpegQuality]);
             final path =
@@ -344,14 +388,39 @@ Future<void> postStoryDraft(String userId) async {
                   .update({'comments_enabled': false}).eq('id', newStatusId);
             } catch (_) {}
           }
+          // Swap the blurry tile for the real post.
+          try {
+            FFAppState().myStoryGroup = await getMyStories(userId);
+          } catch (_) {}
+          return true;
         } catch (e) {
           lastError = serverErrorText(e);
-          continue;
+          return false;
         }
       }
 
-      final refreshed = await getMyStories(userId);
-      FFAppState().myStoryGroup = refreshed;
+      for (final i in tiles.keys.toList()) {
+        final t = tiles[i]!;
+        if (await postOne(i)) {
+          StoryUploads._remove(t.id);
+        } else {
+          // Stays in "Your story" with "Tap to retry".
+          t.failed = true;
+          t.retry = () async {
+            t.failed = false;
+            StoryUploads._changed();
+            if (await postOne(i)) {
+              StoryUploads._remove(t.id);
+              _toast('Story posted');
+            } else {
+              t.failed = true;
+              StoryUploads._changed();
+              _toast(lastError ?? 'Could not post. Check your connection and try again.');
+            }
+          };
+          StoryUploads._changed();
+        }
+      }
     } catch (_) {}
     if (hasVideo || posted == 0) {
       _toast(

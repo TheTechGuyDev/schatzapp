@@ -556,10 +556,10 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
                                 textAlign: _alignLeft
                                     ? TextAlign.left
                                     : TextAlign.center,
-                                // Up to 150 words; text gets smaller as it
+                                // Up to 180 words; text gets smaller as it
                                 // grows so it fits like the posted story.
                                 inputFormatters: [
-                                  // 150 words and 14 lines at most
+                                  // 180 words and 14 lines at most
                                   // (an empty line counts as a line).
                                   TextInputFormatter.withFunction((o, n) =>
                                       RegExp(r'\S+').allMatches(n.text).length >
