@@ -38,6 +38,9 @@ class _AddbynumberWidgetState extends State<AddbynumberWidget> {
   };
 
   /// Error for the phone number box, or null when it is fine.
+  // Shown in red under the name box when Save is tapped with no name.
+  String? _nameError;
+
   String? get _numberError {
     var t = phoneDigits(_model.textController2.text);
     if (t.isEmpty) return null;
@@ -318,6 +321,7 @@ class _AddbynumberWidgetState extends State<AddbynumberWidget> {
                                   enabled: true,
                                   obscureText: false,
                                   decoration: InputDecoration(
+                                    errorText: _nameError,
                                     isDense: true,
                                     labelStyle: FlutterFlowTheme.of(context)
                                         .labelMedium
@@ -774,6 +778,14 @@ class _AddbynumberWidgetState extends State<AddbynumberWidget> {
                           EdgeInsetsDirectional.fromSTEB(20.0, 35.0, 20.0, 0.0),
                       child: FFButtonWidget(
                         onPressed: () async {
+                          // A contact needs a name (at least 1 word).
+                          if (_model.textController1.text.trim().isEmpty) {
+                            safeSetState(() => _nameError = 'Enter a name');
+                            return;
+                          }
+                          if (_nameError != null) {
+                            safeSetState(() => _nameError = null);
+                          }
                           final err = _numberError ??
                               (_model.textController2.text.isEmpty
                                   ? 'Enter a phone number.'

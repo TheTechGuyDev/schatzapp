@@ -677,33 +677,21 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                 child: Text(
                                                   valueOrDefault<String>(
                                                     _model.resolvedName,
-                                                    'Dr Suresh',
+                                                    'SchatzApp user',
                                                   ),
                                                   maxLines: 1,
-                                                  style: FlutterFlowTheme.of(
-                                                          context)
-                                                      .bodyMedium
-                                                      .override(
-                                                        font: GoogleFonts
-                                                            .plusJakartaSans(
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                          fontStyle:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .bodyMedium
-                                                                  .fontStyle,
-                                                        ),
-                                                        fontSize: 20.0,
-                                                        letterSpacing: 0.0,
-                                                        fontWeight:
-                                                            FontWeight.bold,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .fontStyle,
-                                                      ),
+                                                  // Not saved by me: their own
+                                                  // name, italic and light.
+                                                  style: GoogleFonts.plusJakartaSans(
+                                                    color: FlutterFlowTheme.of(context).primaryText,
+                                                    fontSize: 20.0,
+                                                    fontWeight: actions.ResolvedNames.isSaved(widget.otherUserId)
+                                                        ? FontWeight.bold
+                                                        : FontWeight.w400,
+                                                    fontStyle: actions.ResolvedNames.isSaved(widget.otherUserId)
+                                                        ? FontStyle.normal
+                                                        : FontStyle.italic,
+                                                  ),
                                                   overflow:
                                                       TextOverflow.ellipsis,
                                                 ),

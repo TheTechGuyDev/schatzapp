@@ -10,6 +10,15 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
+/// Whether I saved this person with a name (true), or we show their own
+/// chosen name (false, shown italic and light). Filled by
+/// getResolvedDisplayName.
+class ResolvedNames {
+  static final Map<String, bool> _saved = {};
+  static bool isSaved(String? userId) => _saved[userId ?? ''] ?? true;
+  static bool known(String? userId) => _saved.containsKey(userId ?? '');
+}
+
 Future<String> getResolvedDisplayName(
   String currentUserId,
   String otherUserId,
@@ -28,8 +37,12 @@ Future<String> getResolvedDisplayName(
         .limit(1);
     if (contactRows.isNotEmpty) {
       final saved = (contactRows.first['saved_name'] as String?) ?? '';
-      if (clean(saved).isNotEmpty) return clean(saved);
+      if (clean(saved).isNotEmpty) {
+        ResolvedNames._saved[otherUserId] = true;
+        return clean(saved);
+      }
     }
+    ResolvedNames._saved[otherUserId] = false;
 
     final profileRows = await SupaFlow.client
         .from('profiles')
@@ -37,10 +50,13 @@ Future<String> getResolvedDisplayName(
         .eq('id', otherUserId)
         .limit(1);
     if (profileRows.isNotEmpty) {
+      // Their own chosen name first; the username only if they have none.
+      final full = (profileRows.first['full_name'] as String?) ?? '';
+      if (clean(full).isNotEmpty && clean(full).toLowerCase() != 'null') {
+        return clean(full);
+      }
       final uname = (profileRows.first['username'] as String?) ?? '';
       if (clean(uname).isNotEmpty) return clean(uname);
-      final full = (profileRows.first['full_name'] as String?) ?? '';
-      if (clean(full).isNotEmpty) return clean(full);
     }
   } catch (_) {}
   return 'Unknown';

@@ -45,6 +45,7 @@ class _EditContactSheetState extends State<EditContactSheet> {
   String _origPhone = '';
   String _username = '';
   bool _showPhone = true;
+  String? _nameError; // red under the name box
 
   @override
   void initState() {
@@ -83,6 +84,10 @@ class _EditContactSheetState extends State<EditContactSheet> {
       if (rows.isNotEmpty) {
         _contactRowId = rows.first['id'] as String?;
         _nameCtrl.text = ((rows.first['saved_name'] as String?) ?? '').trim();
+        // Saved without a name: start with their own chosen name.
+        if (_nameCtrl.text.isEmpty && prof.isNotEmpty) {
+          _nameCtrl.text = ((prof.first['full_name'] as String?) ?? '').trim();
+        }
         _origPhone = ((rows.first['phone_number'] as String?) ?? '').trim();
         _phoneCtrl.text = _IntlPhoneFormatter()
             .formatEditUpdate(TextEditingValue.empty,
@@ -123,8 +128,10 @@ class _EditContactSheetState extends State<EditContactSheet> {
     final name = _nameCtrl.text.replaceAll(RegExp(r'\s+'), ' ').trim();
     // Saved as digits with the country code, as before.
     final phone = phoneDigits(_phoneCtrl.text);
+    // At least 1 word; nothing is saved (and their own name stays) until
+    // Save works.
     if (name.isEmpty) {
-      _toast('Enter a name');
+      setState(() => _nameError = 'Enter a name');
       return;
     }
     if (_showPhone && phone.isNotEmpty && _key(phone).length < 7) {
@@ -230,7 +237,21 @@ class _EditContactSheetState extends State<EditContactSheet> {
                     controller: _nameCtrl,
                     maxLength: 25,
                     textCapitalization: TextCapitalization.words,
-                    decoration: _dec('Contact name', Icons.person_outline),
+                    onChanged: (_) {
+                      if (_nameError != null) setState(() => _nameError = null);
+                    },
+                    decoration: _dec('Contact name', Icons.person_outline)
+                        .copyWith(
+                      errorText: _nameError,
+                      errorBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: const BorderSide(color: Colors.red, width: 1.4),
+                      ),
+                      focusedErrorBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: const BorderSide(color: Colors.red, width: 1.4),
+                      ),
+                    ),
                   ),
                   if (_showPhone) ...[
                     _label('Phone number'),

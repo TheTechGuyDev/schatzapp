@@ -194,7 +194,7 @@ export '/custom_code/actions/request_chat_list_read_all.dart'
 export '/custom_code/actions/get_direct_conversation_id.dart'
     show getDirectConversationId;
 export '/custom_code/actions/get_resolved_display_name.dart'
-    show getResolvedDisplayName;
+    show getResolvedDisplayName, ResolvedNames;
 export '/custom_code/actions/get_brand_info.dart' show getBrandInfo;
 export '/custom_code/actions/media_quality_preference.dart'
     show mediaQualityPreference;

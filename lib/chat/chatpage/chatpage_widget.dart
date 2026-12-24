@@ -56,6 +56,17 @@ class ChatpageWidget extends StatefulWidget {
 }
 
 class _ChatpageWidgetState extends State<ChatpageWidget> {
+  // Name in the header: my saved name for them, or their own chosen name
+  // (italic and light) when I have not saved them.
+  String? _headerName;
+
+  Future<void> _loadHeaderName() async {
+    final id = widget.otherUserId ?? '';
+    if (id.isEmpty || id == currentUserUid) return;
+    final n = await actions.getResolvedDisplayName(currentUserUid, id);
+    if (mounted && n != 'Unknown') setState(() => _headerName = n);
+  }
+
   late ChatpageModel _model;
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
@@ -81,6 +92,7 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
     super.initState();
     _model = createModel(context, () => ChatpageModel());
     _loadPresenceHidden();
+    _loadHeaderName();
     _presence = custom_widgets.PresenceWatch(widget.otherUserId ?? '')..start();
     if ((widget.conversationId ?? '').isNotEmpty) {
       actions.peerByConversation[widget.conversationId!] =
@@ -418,7 +430,7 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                       ? custom_widgets
                                                           .MySpace.name
                                                       : valueOrDefault<String>(
-                                                    widget.displayName,
+                                                    _headerName ?? widget.displayName,
                                                     'SchatzApp user',
                                                   ),
                                                   maxLines: 1,
@@ -426,7 +438,12 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                       TextOverflow.ellipsis,
                                                   style: GoogleFonts
                                                       .plusJakartaSans(
-                                                    fontWeight: FontWeight.bold,
+                                                    fontWeight: actions.ResolvedNames.isSaved(widget.otherUserId)
+                                                        ? FontWeight.bold
+                                                        : FontWeight.w400,
+                                                    fontStyle: actions.ResolvedNames.isSaved(widget.otherUserId)
+                                                        ? FontStyle.normal
+                                                        : FontStyle.italic,
                                                     fontSize: 15.0,
                                                     color: FlutterFlowTheme.of(
                                                             context)

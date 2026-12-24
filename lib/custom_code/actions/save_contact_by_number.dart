@@ -132,7 +132,7 @@ Future<SavedContactResultStructStruct> saveContactByNumber(
       success: true,
       errorMessage: '',
       savedName: finalName,
-      phoneOrUsername: phoneNumber,
+      phoneOrUsername: dial.isEmpty ? phoneNumber : '+$key',
       contactUserId: matchedUserId ?? '',
       matchedAvatarUrl: matchedAvatarUrl,
       matchedFullName: matchedFullName,
