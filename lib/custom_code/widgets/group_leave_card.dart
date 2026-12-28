@@ -5,10 +5,13 @@ import 'package:google_fonts/google_fonts.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/backend/supabase/supabase.dart';
 import '/chat/exit_group/exit_group_widget.dart';
+import '/custom_code/actions/index.dart' as actions;
 import '/flutter_flow/flutter_flow_theme.dart';
 
-/// Bottom card of the group profile: Delete group (admins, above Exit)
-/// and Exit group.
+/// Bottom card of the group profile.
+/// Admins: Delete Group above Exit Group.
+/// Members: Exit Group and Block Group (leaves, removes the chat, and the
+/// group can't add them again).
 class GroupLeaveCard extends StatefulWidget {
   const GroupLeaveCard({
     super.key,
@@ -97,6 +100,40 @@ class _GroupLeaveCardState extends State<GroupLeaveCard> {
     }
   }
 
+  Future<void> _block() async {
+    final ok = await showDialog<bool>(
+          context: context,
+          builder: (d) => AlertDialog(
+            title: const Text('Block Group'),
+            content: Text(
+                'You will leave ${widget.groupName}, the chat will be removed, and no one can add you to this group again.'),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(d, false),
+                  child: const Text('Cancel')),
+              TextButton(
+                  onPressed: () => Navigator.pop(d, true),
+                  child: const Text('Block', style: TextStyle(color: _red))),
+            ],
+          ),
+        ) ??
+        false;
+    if (!ok) return;
+    try {
+      await SupaFlow.client.rpc('block_group',
+          params: {'p_conversation_id': widget.conversationId});
+      await actions.deleteSelectedConversations(
+          [widget.conversationId], currentUserUid);
+      await actions.leaveGroupServerSide(widget.conversationId, currentUserUid);
+      if (mounted) context.goNamed('HomePage');
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(actions.serverErrorText(e))));
+      }
+    }
+  }
+
   Future<void> _exit() async {
     await showModalBottomSheet(
       isScrollControlled: true,
@@ -122,6 +159,10 @@ class _GroupLeaveCardState extends State<GroupLeaveCard> {
         Divider(height: 32, thickness: 1, color: theme.alternate),
       ],
       _row(Icons.logout, 'Exit Group', _exit),
+      if (!_isAdmin) ...[
+        Divider(height: 32, thickness: 1, color: theme.alternate),
+        _row(Icons.block_rounded, 'Block Group', _block),
+      ],
     ]);
   }
 }

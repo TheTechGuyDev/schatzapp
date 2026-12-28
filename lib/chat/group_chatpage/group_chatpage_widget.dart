@@ -831,7 +831,9 @@ class _GroupChatpageWidgetState extends State<GroupChatpageWidget> {
                                                           width: 1.0,
                                                         ),
                                                       ),
-                                                      child: Column(
+                                                      child: custom_widgets.AdminOnlyGate(
+ conversationId: widget.groupConversationId ?? '',
+ child: Column(
                                                         mainAxisSize:
                                                             MainAxisSize.min,
                                                         mainAxisAlignment:
@@ -1408,7 +1410,7 @@ class _GroupChatpageWidgetState extends State<GroupChatpageWidget> {
                                                             ),
                                                           ),
                                                         ],
-                                                      ),
+                                                      )),
                                                     ),
                                                   ),
                                                 ),

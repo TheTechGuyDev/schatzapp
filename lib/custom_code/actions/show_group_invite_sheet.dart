@@ -118,11 +118,22 @@ class _GroupInviteSheetState extends State<_GroupInviteSheet> {
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: AppPalette.c(0xFFE9DDF5)),
                 ),
-                child: QrImageView(
-                  data: _link,
-                  size: 210,
-                  backgroundColor: AppPalette.surface,
-                ),
+                child: Builder(builder: (context) {
+                  // Dark mode: white code on the dark card.
+                  final dark =
+                      Theme.of(context).brightness == Brightness.dark;
+                  final ink = dark ? Colors.white : Colors.black;
+                  return QrImageView(
+                    data: _link,
+                    size: 210,
+                    backgroundColor: AppPalette.surface,
+                    eyeStyle:
+                        QrEyeStyle(eyeShape: QrEyeShape.square, color: ink),
+                    dataModuleStyle: QrDataModuleStyle(
+                        dataModuleShape: QrDataModuleShape.square,
+                        color: ink),
+                  );
+                }),
               )
             else
               Container(

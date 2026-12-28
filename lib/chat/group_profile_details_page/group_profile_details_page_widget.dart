@@ -801,7 +801,13 @@ class _GroupProfileDetailsPageWidgetState
                                         child: Container(
                                           height: 95.0,
                                           decoration: BoxDecoration(),
-                                          child: Row(
+                                          child: custom_widgets.AdminOnlyGate(
+                                            // "Add a member" permission on: faded for non-admins.
+                                            conversationId:
+                                                widget.groupConversationId ?? '',
+                                            column: 'only_admins_add',
+                                            fade: true,
+                                            child: Row(
                                             mainAxisSize: MainAxisSize.max,
                                             mainAxisAlignment:
                                                 (FFMainAxisAlignment.center)
@@ -1269,7 +1275,7 @@ class _GroupProfileDetailsPageWidgetState
                                                 ),
                                               ),
                                             ].divide(SizedBox(width: 10.0)),
-                                          ),
+                                          )),
                                         ),
                                       ),
                                       Padding(
@@ -1419,140 +1425,6 @@ class _GroupProfileDetailsPageWidgetState
                                                         ),
                                                       ],
                                                     ),
-                                                  ),
-                                                if (_model.isAdmin == true)
-                                                  Column(
-                                                    mainAxisSize:
-                                                        MainAxisSize.max,
-                                                    children: [
-                                                      Padding(
-                                                        padding:
-                                                            EdgeInsetsDirectional
-                                                                .fromSTEB(
-                                                                    0.0,
-                                                                    0.0,
-                                                                    0.0,
-                                                                    2.0),
-                                                        child: Row(
-                                                          mainAxisSize:
-                                                              MainAxisSize.max,
-                                                          mainAxisAlignment:
-                                                              MainAxisAlignment
-                                                                  .spaceBetween,
-                                                          children: [
-                                                            Row(
-                                                              mainAxisSize:
-                                                                  MainAxisSize
-                                                                      .max,
-                                                              children: [
-                                                                Icon(
-                                                                  Icons
-                                                                      .switch_access_shortcut_outlined,
-                                                                  color: Color(
-                                                                      0xFF935CCC),
-                                                                  size: 24.0,
-                                                                ),
-                                                                Column(
-                                                                  mainAxisSize:
-                                                                      MainAxisSize
-                                                                          .max,
-                                                                  crossAxisAlignment:
-                                                                      CrossAxisAlignment
-                                                                          .start,
-                                                                  children: [
-                                                                    Text(
-                                                                      FFLocalizations.of(
-                                                                              context)
-                                                                          .getText(
-                                                                        'gj9v7od3' /* Permissions */,
-                                                                      ),
-                                                                      style: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .bodyMedium
-                                                                          .override(
-                                                                            font:
-                                                                                GoogleFonts.plusJakartaSans(
-                                                                              fontWeight: FontWeight.w600,
-                                                                              fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                            ),
-                                                                            letterSpacing:
-                                                                                0.0,
-                                                                            fontWeight:
-                                                                                FontWeight.w600,
-                                                                            fontStyle:
-                                                                                FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                          ),
-                                                                    ),
-                                                                    AutoSizeText(
-                                                                      FFLocalizations.of(
-                                                                              context)
-                                                                          .getText(
-                                                                        '1fmemk64' /* Only admins can send messages */,
-                                                                      ),
-                                                                      minFontSize:
-                                                                          10.0,
-                                                                      style: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .bodyMedium
-                                                                          .override(
-                                                                            font:
-                                                                                GoogleFonts.plusJakartaSans(
-                                                                              fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
-                                                                              fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                            ),
-                                                                            fontSize:
-                                                                                12.0,
-                                                                            letterSpacing:
-                                                                                0.0,
-                                                                            fontWeight:
-                                                                                FlutterFlowTheme.of(context).bodyMedium.fontWeight,
-                                                                            fontStyle:
-                                                                                FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                          ),
-                                                                    ),
-                                                                  ].divide(SizedBox(
-                                                                      height:
-                                                                          5.0)),
-                                                                ),
-                                                              ].divide(SizedBox(
-                                                                  width: 20.0)),
-                                                            ),
-                                                            Switch.adaptive(
-                                                              value: _model
-                                                                  .switchValue1!,
-                                                              onChanged:
-                                                                  (newValue) async {
-                                                                await _saveGroupSwitch(
-                                                                    1,
-                                                                    newValue);
-                                                              },
-                                                              activeColor: Color(
-                                                                  0xFF935CCC),
-                                                              activeTrackColor:
-                                                                  Color(
-                                                                      0xFF935CCC),
-                                                              inactiveTrackColor:
-                                                                  FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .alternate,
-                                                              inactiveThumbColor:
-                                                                  FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .secondaryBackground,
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                      Divider(
-                                                        thickness: 1.0,
-                                                        indent: 20.0,
-                                                        endIndent: 20.0,
-                                                        color:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .alternate,
-                                                      ),
-                                                    ],
                                                   ),
                                                 Column(
                                                   mainAxisSize:
@@ -1836,6 +1708,13 @@ class _GroupProfileDetailsPageWidgetState
                                                     ),
                                                   ],
                                                 ),
+                                                if (_model.isAdmin == true)
+                                                  custom_widgets
+                                                      .GroupPermissionsRow(
+                                                    conversationId: widget
+                                                            .groupConversationId ??
+                                                        '',
+                                                  ),
                                                 if (groupProfileDetailsPageConversationsRow
                                                         ?.isPrivateGroup ==
                                                     true)
@@ -2156,7 +2035,21 @@ class _GroupProfileDetailsPageWidgetState
                                                   mainAxisSize:
                                                       MainAxisSize.max,
                                                   children: [
-                                                    Padding(
+                                                    // The whole Clear Chat row is tappable.
+                                                    InkWell(
+                                                      splashColor:
+                                                          Colors.transparent,
+                                                      highlightColor:
+                                                          Colors.transparent,
+                                                      onTap: () async {
+                                                        await actions
+                                                            .clearChatHistory(
+                                                                context,
+                                                                widget.groupConversationId ??
+                                                                    '',
+                                                                currentUserUid);
+                                                      },
+                                                      child: Padding(
                                                       padding:
                                                           EdgeInsetsDirectional
                                                               .fromSTEB(
@@ -2268,7 +2161,7 @@ class _GroupProfileDetailsPageWidgetState
                                                           ),
                                                         ],
                                                       ),
-                                                    ),
+                                                    )),
                                                     Divider(
                                                       thickness: 1.0,
                                                       indent: 20.0,

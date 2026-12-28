@@ -1,5 +1,4 @@
 import '/auth/supabase_auth/auth_util.dart';
-import '/backend/supabase/supabase.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/custom_code/actions/index.dart' as actions;
@@ -9,6 +8,11 @@ import 'package:google_fonts/google_fonts.dart';
 import 'exit_group_model.dart';
 export 'exit_group_model.dart';
 
+/// Exit sheet: the group name, then
+///  * Exit this group: leaves; the chat stays in the list, and an admin
+///    can add the person again.
+///  * Exit and delete for me: leaves and removes the chat; an admin can
+///    still add the person again.
 class ExitGroupWidget extends StatefulWidget {
   const ExitGroupWidget({
     super.key,
@@ -25,6 +29,8 @@ class ExitGroupWidget extends StatefulWidget {
 
 class _ExitGroupWidgetState extends State<ExitGroupWidget> {
   late ExitGroupModel _model;
+  static const _red = Color(0xFFE91414);
+  bool _busy = false;
 
   @override
   void setState(VoidCallback callback) {
@@ -36,226 +42,110 @@ class _ExitGroupWidgetState extends State<ExitGroupWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => ExitGroupModel());
-
-    WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
 
   @override
   void dispose() {
     _model.maybeDispose();
-
     super.dispose();
+  }
+
+  Future<void> _leave({required bool delete}) async {
+    if (_busy) return;
+    final id = widget.groupConversationId ?? '';
+    if (id.isEmpty) return;
+    setState(() => _busy = true);
+    try {
+      if (delete) {
+        await actions.deleteSelectedConversations([id], currentUserUid);
+      }
+      await actions.leaveGroupServerSide(id, currentUserUid);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _busy = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(actions.serverErrorText(e))));
+      }
+      return;
+    }
+    if (!mounted) return;
+    context.goNamed(
+      HomePageWidget.routeName,
+      extra: <String, dynamic>{
+        '__transition_info__': TransitionInfo(
+          hasTransition: true,
+          transitionType: PageTransitionType.rightToLeft,
+        ),
+      },
+    );
+  }
+
+  Widget _option(IconData icon, String label, VoidCallback onTap) {
+    return InkWell(
+      splashColor: Colors.transparent,
+      focusColor: Colors.transparent,
+      hoverColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      onTap: _busy ? null : onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(children: [
+          Icon(icon, color: _red, size: 24),
+          const SizedBox(width: 20),
+          Expanded(
+            child: Text(label,
+                style: GoogleFonts.plusJakartaSans(
+                    color: _red, fontWeight: FontWeight.w600, fontSize: 14)),
+          ),
+        ]),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = FlutterFlowTheme.of(context);
+    final name = (widget.groupNameParam ?? '').trim();
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: FlutterFlowTheme.of(context).secondaryBackground,
-        borderRadius: BorderRadius.only(
+        color: theme.secondaryBackground,
+        borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(20.0),
           topRight: Radius.circular(20.0),
         ),
       ),
-      child: Padding(
-        padding: EdgeInsets.all(15.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Column(
-              mainAxisSize: MainAxisSize.max,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.max,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.max,
-                      children: [
-                        Padding(
-                          padding: EdgeInsetsDirectional.fromSTEB(
-                              0.0, 0.0, 0.0, 0.0),
-                          child: Text(
-                            valueOrDefault<String>(
-                              'Exit group: ${widget.groupNameParam}',
-                              ' Name of the group here',
-                            ),
-                            style: FlutterFlowTheme.of(context)
-                                .bodyMedium
-                                .override(
-                                  font: GoogleFonts.plusJakartaSans(
-                                    fontWeight: FontWeight.w600,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .bodyMedium
-                                        .fontStyle,
-                                  ),
-                                  letterSpacing: 0.0,
-                                  fontWeight: FontWeight.w600,
-                                  fontStyle: FlutterFlowTheme.of(context)
-                                      .bodyMedium
-                                      .fontStyle,
-                                ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    InkWell(
-                      splashColor: Colors.transparent,
-                      focusColor: Colors.transparent,
-                      hoverColor: Colors.transparent,
-                      highlightColor: Colors.transparent,
-                      onTap: () async {
-                        context.pop();
-                      },
-                      child: Icon(
-                        Icons.close,
-                        color: FlutterFlowTheme.of(context).secondaryText,
-                        size: 24.0,
-                      ),
-                    ),
-                  ],
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 16, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(children: [
+                Expanded(
+                  child: Text(name.isEmpty ? 'Group' : name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.plusJakartaSans(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16,
+                          color: theme.primaryText)),
                 ),
-                Divider(
-                  thickness: 1.0,
-                  color: FlutterFlowTheme.of(context).alternate,
-                ),
-              ],
-            ),
-            Column(
-              mainAxisSize: MainAxisSize.max,
-              children: [
+                const SizedBox(width: 12),
                 InkWell(
-                  splashColor: Colors.transparent,
-                  focusColor: Colors.transparent,
-                  hoverColor: Colors.transparent,
-                  highlightColor: Colors.transparent,
-                  onTap: () async {
-                    await actions.leaveGroupServerSide(
-                      widget.groupConversationId!,
-                      currentUserUid,
-                    );
-
-                    context.goNamed(
-                      HomePageWidget.routeName,
-                      extra: <String, dynamic>{
-                        '__transition_info__': TransitionInfo(
-                          hasTransition: true,
-                          transitionType: PageTransitionType.rightToLeft,
-                        ),
-                      },
-                    );
-                  },
-                  child: Row(
-                    mainAxisSize: MainAxisSize.max,
-                    children: [
-                      Icon(
-                        Icons.block_sharp,
-                        color: Color(0xFFE91414),
-                        size: 24.0,
-                      ),
-                      Padding(
-                        padding:
-                            EdgeInsetsDirectional.fromSTEB(20.0, 0.0, 0.0, 0.0),
-                        child: Text(
-                          FFLocalizations.of(context).getText(
-                            'dcbcsmb0' /* Exit this group */,
-                          ),
-                          style:
-                              FlutterFlowTheme.of(context).bodyMedium.override(
-                                    font: GoogleFonts.plusJakartaSans(
-                                      fontWeight: FontWeight.w600,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontStyle,
-                                    ),
-                                    color: Color(0xFFE91414),
-                                    letterSpacing: 0.0,
-                                    fontWeight: FontWeight.w600,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .bodyMedium
-                                        .fontStyle,
-                                  ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  onTap: () => Navigator.of(context).pop(),
+                  child: Icon(Icons.close,
+                      color: theme.secondaryText, size: 24),
                 ),
-                Divider(
-                  thickness: 1.0,
-                  color: FlutterFlowTheme.of(context).alternate,
-                ),
-              ],
-            ),
-            Column(
-              mainAxisSize: MainAxisSize.max,
-              children: [
-                InkWell(
-                  splashColor: Colors.transparent,
-                  focusColor: Colors.transparent,
-                  hoverColor: Colors.transparent,
-                  highlightColor: Colors.transparent,
-                  onTap: () async {
-                    await ConversationParticipantsTable().delete(
-                      matchingRows: (rows) => rows
-                          .eqOrNull(
-                            'conversation_id',
-                            widget.groupConversationId,
-                          )
-                          .eqOrNull(
-                            'user_id',
-                            currentUserUid,
-                          ),
-                    );
-
-                    context.goNamed(
-                      HomePageWidget.routeName,
-                      extra: <String, dynamic>{
-                        '__transition_info__': TransitionInfo(
-                          hasTransition: true,
-                          transitionType: PageTransitionType.rightToLeft,
-                        ),
-                      },
-                    );
-                  },
-                  child: Row(
-                    mainAxisSize: MainAxisSize.max,
-                    children: [
-                      Icon(
-                        Icons.outlined_flag_rounded,
-                        color: Color(0xFFE91414),
-                        size: 24.0,
-                      ),
-                      Padding(
-                        padding:
-                            EdgeInsetsDirectional.fromSTEB(20.0, 0.0, 0.0, 0.0),
-                        child: Text(
-                          FFLocalizations.of(context).getText(
-                            'zyvcaq0i' /* Exit and delete for me */,
-                          ),
-                          style:
-                              FlutterFlowTheme.of(context).bodyMedium.override(
-                                    font: GoogleFonts.plusJakartaSans(
-                                      fontWeight: FontWeight.w600,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontStyle,
-                                    ),
-                                    color: Color(0xFFE91414),
-                                    letterSpacing: 0.0,
-                                    fontWeight: FontWeight.w600,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .bodyMedium
-                                        .fontStyle,
-                                  ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ],
+              ]),
+              const SizedBox(height: 8),
+              _option(Icons.logout_rounded, 'Exit this group',
+                  () => _leave(delete: false)),
+              _option(Icons.delete_outline_rounded, 'Exit and delete for me',
+                  () => _leave(delete: true)),
+            ],
+          ),
         ),
       ),
     );
