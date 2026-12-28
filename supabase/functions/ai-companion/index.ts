@@ -378,6 +378,8 @@ async function subscribe(admin: any, auth: string, userId: string, b: any) {
   let sfz = 0;
   let priceNgn: number | null = null;
   if (plan === "business" || plan === "merchant") {
+    // Make sure the saved exchange rates exist and are recent.
+    await ensureRates(admin);
     const { data: q, error: qe } = await admin.rpc("plan_quote", {
       p_user: userId,
       p_plan: plan,
@@ -714,6 +716,41 @@ async function salesman(admin: any) {
     }
   }
   return { success: true, sent };
+}
+
+// Fills public.fx_rates (EUR base) when it is empty or older than a day.
+async function ensureRates(admin: any) {
+  try {
+    const { data } = await admin
+      .from("fx_rates")
+      .select("fetched_at")
+      .eq("base", "EUR")
+      .maybeSingle();
+    const age = data?.fetched_at ? Date.now() - new Date(data.fetched_at).getTime() : Infinity;
+    if (age < 24 * 3600 * 1000) return;
+    const key = Deno.env.get("EXCHANGERATE_API_KEY");
+    const urls = [
+      ...(key ? [`https://v6.exchangerate-api.com/v6/${key}/latest/EUR`] : []),
+      "https://open.er-api.com/v6/latest/EUR",
+    ];
+    for (const u of urls) {
+      const r = await fetch(u).catch(() => null);
+      const d: any = r ? await r.json().catch(() => ({})) : {};
+      const rates = d?.conversion_rates ?? d?.rates;
+      if (d?.result === "success" && rates && Number(rates.NGN) > 0) {
+        const { error } = await admin.from("fx_rates").upsert({
+          base: "EUR",
+          rates: { ...rates, EUR: 1 },
+          fetched_at: new Date().toISOString(),
+        });
+        if (error) console.error("fx_rates save failed:", error.message);
+        return;
+      }
+    }
+    console.error("fx feed unavailable");
+  } catch (e) {
+    console.error("ensureRates:", e instanceof Error ? e.message : String(e));
+  }
 }
 
 async function checkins(admin: any) {
