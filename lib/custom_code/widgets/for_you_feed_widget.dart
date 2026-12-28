@@ -60,8 +60,12 @@ final ValueNotifier<bool> _forYouPaused = ValueNotifier<bool>(false);
 /// app is in the foreground.
 class ForYouVisibility {
   static bool tabShowing = true;
-  static bool routeShowing = true;
   static bool appShowing = true;
+  // One entry per feed on screen. A new feed can be built before the old
+  // one is removed, so each keeps its own value.
+  static final Map<Object, bool> _routes = {};
+  static bool get routeShowing =>
+      _routes.isEmpty || _routes.values.any((v) => v);
   static final ValueNotifier<bool> hidden = ValueNotifier<bool>(false);
 
   static void _update() {
@@ -75,8 +79,13 @@ class ForYouVisibility {
     _update();
   }
 
-  static void _setRoute(bool showing) {
-    routeShowing = showing;
+  static void _setRoute(Object owner, bool showing) {
+    _routes[owner] = showing;
+    _update();
+  }
+
+  static void _removeRoute(Object owner) {
+    _routes.remove(owner);
     _update();
   }
 
@@ -233,7 +242,11 @@ class _ForYouFeedWidgetState extends State<ForYouFeedWidget>
   // App in the background (home button, lock screen, other app): pause.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    ForYouVisibility._setApp(state == AppLifecycleState.resumed);
+    // Only a real background pause stops the feed. A focus change
+    // (inactive) happens on web when a video element is tapped.
+    ForYouVisibility._setApp(state != AppLifecycleState.paused &&
+        state != AppLifecycleState.hidden &&
+        state != AppLifecycleState.detached);
   }
 
   // Another screen opened on top (story, chat, profile...): pause.
@@ -241,13 +254,13 @@ class _ForYouFeedWidgetState extends State<ForYouFeedWidget>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    ForYouVisibility._setRoute(TickerMode.of(context));
+    ForYouVisibility._setRoute(this, TickerMode.of(context));
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    ForYouVisibility._setRoute(false);
+    ForYouVisibility._removeRoute(this);
     _refreshTimer?.cancel();
     _visibilityDebounce?.cancel();
     _scrollController.removeListener(_onScroll);
