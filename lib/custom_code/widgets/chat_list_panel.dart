@@ -757,6 +757,10 @@ class _ChatListPanelState extends State<ChatListPanel> {
         } catch (_) {
           return '🎁 Schatz Gift';
         }
+      case 'catalogue_order':
+        return '🛍️ Order';
+      case 'catalogue_receipt':
+        return '🧾 Purchase receipt';
       default:
         return content;
     }

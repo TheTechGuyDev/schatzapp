@@ -1278,6 +1278,11 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                 ),
                               ),
                             ),
+                            // Business plan users: their Business Centre.
+                            const Padding(
+                              padding: EdgeInsets.only(top: 16),
+                              child: custom_widgets.BusinessProfileCard(),
+                            ),
                             if (_model.showUsernameCard == true)
                               InkWell(
                                 splashColor: Colors.transparent,

@@ -40,6 +40,7 @@ declare
   v_role text;
   v_only_admins boolean;
   v_count integer := 0;
+  v_added integer := 0;
 begin
   if v_me is null then
     raise exception 'Not signed in';
@@ -47,7 +48,8 @@ begin
 
   select role into v_role
   from public.conversation_participants
-  where conversation_id = p_conversation_id and user_id = v_me;
+  where conversation_id = p_conversation_id and user_id = v_me
+    and left_at is null;
 
   if v_role is null then
     raise exception 'You are not in this group';
@@ -64,6 +66,17 @@ begin
     raise exception 'Only admins can add members to this group';
   end if;
 
+  -- People who exited (left_at set) come back into the group.
+  update public.conversation_participants cp
+     set left_at = null, role = 'member', joined_at = now()
+   where cp.conversation_id = p_conversation_id
+     and cp.user_id = any (p_user_ids)
+     and cp.left_at is not null
+     and not exists (
+       select 1 from public.group_blocks b
+       where b.conversation_id = p_conversation_id and b.user_id = cp.user_id);
+  get diagnostics v_count = row_count;
+
   insert into public.conversation_participants (conversation_id, user_id, role)
   select p_conversation_id, u.id, 'member'
   from (select distinct unnest(p_user_ids) as id) u
@@ -75,8 +88,8 @@ begin
       select 1 from public.group_blocks b
       where b.conversation_id = p_conversation_id and b.user_id = u.id);
 
-  get diagnostics v_count = row_count;
-  return v_count;
+  get diagnostics v_added = row_count;
+  return v_count + v_added;
 end;
 $$;
 

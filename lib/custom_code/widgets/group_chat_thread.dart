@@ -1499,6 +1499,10 @@ class _GroupChatThreadState extends State<GroupChatThread> {
         return isVideo ? '🎥 Video call' : '📞 Voice call';
       case 'gift_card':
         return '🎁 Schatz Gift Card';
+      case 'catalogue_order':
+        return '🛍️ Order';
+      case 'catalogue_receipt':
+        return '🧾 Purchase receipt';
       case 'sticker':
         return '🙂 Sticker';
       default:
@@ -3364,6 +3368,12 @@ class _MessageBubble extends StatelessWidget {
         return _callContent(context);
       case 'gift_card':
         return _giftCardContent(context);
+      case 'catalogue_order':
+        return CatalogueOrderBubble(
+            content: message.content ?? '', isOwn: isOwn);
+      case 'catalogue_receipt':
+        return CatalogueReceiptBubble(
+            content: message.content ?? '', isOwn: isOwn);
       default:
         return _richMessageContent(context, message.content ?? '');
     }

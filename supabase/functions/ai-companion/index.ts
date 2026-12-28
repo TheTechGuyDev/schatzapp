@@ -281,7 +281,14 @@ function serve() {
       const admin = createClient(URL_, SERVICE, { auth: { persistSession: false } });
       const { data: ok } = await admin.rpc("ai_checkin_secret_ok", { p_secret: cron });
       if (ok !== true) return json({ success: false, message: "Not allowed" }, 401);
+      let cronBody: any = {};
       try {
+        cronBody = await req.json();
+      } catch (_) {
+        cronBody = {};
+      }
+      try {
+        if (cronBody?.action === "salesman") return json(await salesman(admin));
         return json(await checkins(admin));
       } catch (e) {
         console.error("checkins error:", e instanceof Error ? e.message : String(e));
@@ -650,6 +657,65 @@ async function saveMemory(admin: any, companionId: string, userId: string, facts
 // is due (plan active, turned on, daytime for them, at most 2 a day, away
 // for a while, and paused when the last two check-ins got no answer).
 // ---------------------------------------------------------------------
+// ---------------------------------------------------------------------
+// AI SALESMAN: replies to customers of Business plan users, from the
+// owner's training (SQL 091 queues the messages). Without an OpenAI key,
+// or if a reply fails, the simple reply takes over.
+// ---------------------------------------------------------------------
+async function salesman(admin: any) {
+  const { data: items, error } = await admin.rpc("business_ai_take", { p_limit: 20 });
+  if (error) throw new Error(error.message);
+  let sent = 0;
+  for (const it of (items ?? []) as any[]) {
+    const conv = String(it.conversation_id);
+    try {
+      if (!OPENAI_KEY) throw new Error("no key");
+      const name = String(it.business_name || "this business");
+      const system =
+        `You are the AI Salesman for ${name}${it.category ? ` (${it.category})` : ""}, chatting with a customer ` +
+        `inside a messaging app. Reply as the business, warmly and briefly (1 to 4 short sentences). ` +
+        `Use ONLY the business information below. Never invent prices, products, stock, delivery times or ` +
+        `policies; if the answer is not there, say the team will get back to them shortly. ` +
+        `Never ask for card numbers, PINs or passwords. Reply in the customer's language.\n\n` +
+        `About the business: ${String(it.about || "").slice(0, 600)}\n\n` +
+        `Owner's instructions and details:\n${String(it.training || "").slice(0, 6000)}`;
+      const messages: any[] = [{ role: "system", content: system }];
+      for (const h of (it.history ?? []) as any[]) {
+        const text = String(h.content ?? "").trim();
+        if (!text) continue;
+        messages.push({ role: h.from_owner ? "assistant" : "user", content: text.slice(0, 1500) });
+      }
+      if (messages.length < 2) throw new Error("no text to answer");
+      const ai = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${OPENAI_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: OPENAI_MODEL,
+          messages,
+          max_completion_tokens: 300,
+          reasoning_effort: "none",
+          temperature: 0.4,
+          user: String(it.owner_id),
+        }),
+      });
+      const out = await ai.json().catch(() => ({}));
+      const reply = String(out?.choices?.[0]?.message?.content ?? "").trim().slice(0, 2000);
+      if (!ai.ok || !reply) throw new Error(`openai ${ai.status}`);
+      const { error: pe } = await admin.rpc("business_ai_post_reply", {
+        p_conversation_id: conv,
+        p_owner: it.owner_id,
+        p_text: reply,
+      });
+      if (pe) throw new Error(pe.message);
+      sent++;
+    } catch (e) {
+      console.error("salesman reply failed:", e instanceof Error ? e.message : String(e));
+      await admin.rpc("business_ai_fallback", { p_conversation_id: conv });
+    }
+  }
+  return { success: true, sent };
+}
+
 async function checkins(admin: any) {
   if (!OPENAI_KEY) return { success: true, sent: 0, note: "no OpenAI key yet" };
   const { data: due, error } = await admin.rpc("ai_checkins_due", { p_limit: 25 });

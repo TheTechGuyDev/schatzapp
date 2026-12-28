@@ -26,6 +26,7 @@ begin
     where conversation_id = p_conversation_id
       and user_id = v_me
       and role = 'admin'
+      and left_at is null
   ) then
     raise exception 'Only group admins can remove members';
   end if;

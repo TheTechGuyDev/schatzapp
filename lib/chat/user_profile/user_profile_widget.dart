@@ -2436,6 +2436,24 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                     ],
                                                   ),
                                                 ),
+                                                // Their business: catalogue (customers).
+                                                custom_widgets
+                                                    .BusinessCatalogueEntry(
+                                                  ownerId:
+                                                      widget.otherUserId ?? '',
+                                                ),
+                                                // My business: AI Salesman for this customer.
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                          top: 8),
+                                                  child: custom_widgets
+                                                      .BusinessAiCustomerSwitch(
+                                                    customerId:
+                                                        widget.otherUserId ??
+                                                            '',
+                                                  ),
+                                                ),
                                                 InkWell(
                                                   splashColor:
                                                       Colors.transparent,

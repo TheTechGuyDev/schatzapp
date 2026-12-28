@@ -1,0 +1,1532 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
+
+import '/app_state.dart';
+import '/auth/supabase_auth/auth_util.dart';
+import '/backend/supabase/supabase.dart';
+import '/custom_code/actions/find_or_create_conversation.dart';
+import '/custom_code/actions/server_error_text.dart';
+import '/flutter_flow/cached_image.dart';
+import '/flutter_flow/flutter_flow_theme.dart';
+import '/wallet/wallet_p_i_n/wallet_p_i_n_widget.dart';
+
+const _purple = Color(0xFF6D28D9);
+const _brand = Color(0xFF935CCC);
+
+String catalogueMoney(String currency, num amount) {
+  const signs = {'NGN': '₦', 'EUR': '€', 'USD': '\$', 'CAD': 'C\$', 'GBP': '£'};
+  final n = NumberFormat('#,##0.00').format(amount);
+  final sign = signs[currency.toUpperCase()];
+  return sign != null ? '$sign$n' : '${currency.toUpperCase()} $n';
+}
+
+void _say(BuildContext context, String t) =>
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
+
+/// The small wallet PIN sheet. True when the PIN was right.
+Future<bool> _askPin(BuildContext context) async {
+  FFAppState().walletPinBuffer = '';
+  FFAppState().walletPinResult = false;
+  await showModalBottomSheet(
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    enableDrag: false,
+    context: context,
+    builder: (c) => Padding(
+      padding: MediaQuery.viewInsetsOf(c),
+      child: WalletPINWidget(onPinVerified: (_) async {}),
+    ),
+  );
+  return FFAppState().walletPinResult == true;
+}
+
+class _Product {
+  _Product(this.m);
+  final Map<String, dynamic> m;
+  String get id => '${m['id']}';
+  String get name => '${m['name'] ?? ''}';
+  num get price => (m['price'] as num?) ?? 0;
+  String get currency => '${m['currency'] ?? 'NGN'}';
+  String get category => '${m['category'] ?? ''}'.trim();
+  String get description => '${m['description'] ?? ''}';
+  String get photo => '${m['photo_url'] ?? ''}';
+  bool get active => m['active'] != false;
+}
+
+Widget _photo(String url, {double radius = 0}) {
+  final ok = url.startsWith('http');
+  return ClipRRect(
+    borderRadius: BorderRadius.circular(radius),
+    child: ok
+        ? cachedNetworkImage(url,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => _noPhoto())
+        : _noPhoto(),
+  );
+}
+
+Widget _noPhoto() => Container(
+      color: const Color(0xFFEFEBF2),
+      alignment: Alignment.center,
+      child: const Icon(Icons.shopping_bag_outlined, color: _brand, size: 34),
+    );
+
+// ===================================================================
+// Customer entry on a business owner's profile
+// ===================================================================
+class BusinessCatalogueEntry extends StatefulWidget {
+  const BusinessCatalogueEntry({super.key, required this.ownerId});
+  final String ownerId;
+
+  @override
+  State<BusinessCatalogueEntry> createState() => _BusinessCatalogueEntryState();
+}
+
+class _BusinessCatalogueEntryState extends State<BusinessCatalogueEntry> {
+  Map<String, dynamic>? _b;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (widget.ownerId.isEmpty || widget.ownerId == currentUserUid) return;
+    try {
+      final r = await SupaFlow.client
+          .rpc('business_public', params: {'p_owner': widget.ownerId});
+      if (r is Map && mounted) setState(() => _b = Map<String, dynamic>.from(r));
+    } catch (_) {}
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final b = _b;
+    if (b == null) return const SizedBox.shrink();
+    final theme = FlutterFlowTheme.of(context);
+    final name = '${b['business_name'] ?? ''}'.trim();
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: theme.secondaryBackground,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: theme.alternate),
+      ),
+      child: Row(children: [
+        const Icon(Icons.storefront_rounded, color: _brand, size: 30),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(name.isEmpty ? 'Business' : name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                    color: theme.primaryText)),
+            Text('${b['category'] ?? ''}',
+                style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12.5, color: theme.secondaryText)),
+          ]),
+        ),
+        if (b['catalogue_enabled'] == true)
+          TextButton(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => CataloguePage(ownerId: widget.ownerId))),
+            style: TextButton.styleFrom(
+              backgroundColor: _brand,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20)),
+            ),
+            child: const Text('Catalog'),
+          ),
+      ]),
+    );
+  }
+}
+
+// ===================================================================
+// CATALOGUE (customer view)
+// ===================================================================
+class CataloguePage extends StatefulWidget {
+  const CataloguePage({super.key, required this.ownerId});
+  final String ownerId;
+
+  @override
+  State<CataloguePage> createState() => _CataloguePageState();
+}
+
+class _CataloguePageState extends State<CataloguePage> {
+  Map<String, dynamic> _biz = {};
+  String _avatar = '';
+  bool _verified = false;
+  List<_Product> _items = [];
+  double _rating = 0;
+  int _reviews = 0;
+  String _cat = 'All';
+  final Map<String, int> _cart = {};
+  static final Set<String> _liked = {};
+  bool _loading = true;
+  bool _paying = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final b = await SupaFlow.client
+          .rpc('business_public', params: {'p_owner': widget.ownerId});
+      if (b is Map) _biz = Map<String, dynamic>.from(b);
+      final p = await SupaFlow.client
+          .from('profiles')
+          .select('avatar_url')
+          .eq('id', widget.ownerId)
+          .maybeSingle();
+      _avatar = '${p?['avatar_url'] ?? ''}';
+      _verified = b is Map;
+      final rows = await SupaFlow.client
+          .from('catalogue_products')
+          .select()
+          .eq('owner_id', widget.ownerId)
+          .eq('active', true)
+          .order('created_at', ascending: false);
+      _items = [for (final r in rows as List) _Product(Map<String, dynamic>.from(r))];
+      await _loadRating();
+    } catch (_) {}
+    if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _loadRating() async {
+    try {
+      final r = await SupaFlow.client
+          .rpc('catalogue_rating', params: {'p_owner': widget.ownerId});
+      if (r is Map) {
+        _rating = ((r['average'] as num?) ?? 0).toDouble();
+        _reviews = ((r['count'] as num?) ?? 0).toInt();
+      }
+    } catch (_) {}
+  }
+
+  List<String> get _cats {
+    final s = <String>{};
+    for (final p in _items) {
+      if (p.category.isNotEmpty) s.add(p.category);
+    }
+    return ['All', ...s];
+  }
+
+  List<_Product> get _shown =>
+      _cat == 'All' ? _items : _items.where((p) => p.category == _cat).toList();
+
+  int get _count => _cart.values.fold(0, (a, b) => a + b);
+  num get _total {
+    num t = 0;
+    for (final p in _items) {
+      t += p.price * (_cart[p.id] ?? 0);
+    }
+    return t;
+  }
+
+  String get _currency => _items.isNotEmpty ? _items.first.currency : 'NGN';
+
+  void _add(_Product p) {
+    setState(() => _cart[p.id] = min(99, (_cart[p.id] ?? 0) + 1));
+  }
+
+  Future<void> _pay() async {
+    if (_count == 0) {
+      _say(context, 'Add something to your cart first');
+      return;
+    }
+    if (_paying) return;
+    if (!await _askPin(context) || !mounted) return;
+    setState(() => _paying = true);
+    try {
+      final conv = await findOrCreateConversation(currentUserUid, widget.ownerId);
+      final key = _uuid();
+      final r = await SupaFlow.client.rpc('catalogue_checkout', params: {
+        'p_owner': widget.ownerId,
+        'p_items': [
+          for (final e in _cart.entries)
+            if (e.value > 0) {'product_id': e.key, 'qty': e.value}
+        ],
+        'p_conversation_id': conv,
+        'p_key': key,
+      });
+      if (r is Map && r['success'] == true) {
+        setState(() => _cart.clear());
+        await _loadRating();
+        if (mounted) {
+          _say(context, 'Payment successful. Your order and receipt are in the chat.');
+        }
+      } else {
+        if (mounted) _say(context, 'Payment did not go through');
+      }
+    } catch (e) {
+      if (mounted) _say(context, serverErrorText(e));
+    }
+    if (mounted) setState(() => _paying = false);
+  }
+
+  String _uuid() {
+    final r = Random.secure();
+    final b = List<int>.generate(16, (_) => r.nextInt(256));
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    final h = b.map((x) => x.toRadixString(16).padLeft(2, '0')).join();
+    return '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-${h.substring(16, 20)}-${h.substring(20)}';
+  }
+
+  // ---------------------------- sheets ----------------------------
+  Future<void> _openCart() async {
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (c) => StatefulBuilder(builder: (c, set) {
+        final theme = FlutterFlowTheme.of(c);
+        final lines = _items.where((p) => (_cart[p.id] ?? 0) > 0).toList();
+        return Container(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * 0.75),
+          decoration: BoxDecoration(
+            color: theme.secondaryBackground,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
+          child: SafeArea(
+            top: false,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                      color: theme.alternate,
+                      borderRadius: BorderRadius.circular(2))),
+              const SizedBox(height: 12),
+              Text('Your cart',
+                  style: GoogleFonts.plusJakartaSans(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: theme.primaryText)),
+              const SizedBox(height: 8),
+              if (lines.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text('Your cart is empty',
+                      style: TextStyle(color: theme.secondaryText)),
+                )
+              else
+                Flexible(
+                  child: ListView(shrinkWrap: true, children: [
+                    for (final p in lines)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Row(children: [
+                          SizedBox(width: 52, height: 52, child: _photo(p.photo, radius: 12)),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(p.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                          color: theme.primaryText,
+                                          fontWeight: FontWeight.w600)),
+                                  Text(catalogueMoney(p.currency, p.price),
+                                      style: const TextStyle(
+                                          color: _purple, fontWeight: FontWeight.w700)),
+                                ]),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.remove_circle_outline),
+                            onPressed: () {
+                              setState(() {
+                                final q = (_cart[p.id] ?? 0) - 1;
+                                if (q <= 0) {
+                                  _cart.remove(p.id);
+                                } else {
+                                  _cart[p.id] = q;
+                                }
+                              });
+                              set(() {});
+                            },
+                          ),
+                          Text('${_cart[p.id] ?? 0}',
+                              style: TextStyle(color: theme.primaryText, fontSize: 15)),
+                          IconButton(
+                            icon: const Icon(Icons.add_circle_outline),
+                            onPressed: () {
+                              setState(() => _add(p));
+                              set(() {});
+                            },
+                          ),
+                        ]),
+                      ),
+                  ]),
+                ),
+              const SizedBox(height: 8),
+              Row(children: [
+                Text('Total',
+                    style: TextStyle(color: theme.secondaryText, fontSize: 15)),
+                const Spacer(),
+                Text(catalogueMoney(_currency, _total),
+                    style: TextStyle(
+                        color: theme.primaryText,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800)),
+              ]),
+            ]),
+          ),
+        );
+      }),
+    );
+  }
+
+  Future<void> _openMore() async {
+    bool canReview = false;
+    try {
+      canReview = await SupaFlow.client.rpc('catalogue_can_review',
+              params: {'p_owner': widget.ownerId}) ==
+          true;
+    } catch (_) {}
+    if (!mounted) return;
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (c) => _CatalogueMoreSheet(
+        biz: _biz,
+        ownerId: widget.ownerId,
+        canReview: canReview,
+        onReviewed: () async {
+          await _loadRating();
+          if (mounted) setState(() {});
+        },
+      ),
+    );
+  }
+
+  // ---------------------------- ui ----------------------------
+  @override
+  Widget build(BuildContext context) {
+    final theme = FlutterFlowTheme.of(context);
+    final name = '${_biz['business_name'] ?? ''}'.trim();
+    final tagline = '${_biz['about'] ?? ''}'.trim().split('\n').first;
+    final cats = _cats;
+    final visibleCats = cats.take(4).toList();
+    final moreCats = cats.skip(4).toList();
+    return Scaffold(
+      backgroundColor: theme.primaryBackground,
+      body: _loading
+          ? const Center(child: CircularProgressIndicator(color: _brand))
+          : Column(children: [
+              // Header + business banner
+              Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF2A0B5E), Color(0xFF5B1FC1)]),
+                ),
+                child: SafeArea(
+                  bottom: false,
+                  child: Column(children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                      child: Row(children: [
+                        _roundBtn(Icons.arrow_back_ios_new_rounded,
+                            () => Navigator.pop(context)),
+                        const Spacer(),
+                        Text('Catalog',
+                            style: GoogleFonts.plusJakartaSans(
+                                color: Colors.white,
+                                fontSize: 22,
+                                fontWeight: FontWeight.w800)),
+                        const Spacer(),
+                        Stack(clipBehavior: Clip.none, children: [
+                          _roundBtn(Icons.shopping_cart_outlined, _openCart),
+                          if (_count > 0)
+                            Positioned(
+                              right: -2,
+                              top: -4,
+                              child: Container(
+                                padding: const EdgeInsets.all(5),
+                                decoration: const BoxDecoration(
+                                    color: Color(0xFFE11D48),
+                                    shape: BoxShape.circle),
+                                child: Text('$_count',
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700)),
+                              ),
+                            ),
+                        ]),
+                        const SizedBox(width: 10),
+                        _roundBtn(Icons.more_horiz_rounded, _openMore),
+                      ]),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                      child: Row(children: [
+                        Container(
+                          width: 64,
+                          height: 64,
+                          clipBehavior: Clip.antiAlias,
+                          decoration: const BoxDecoration(
+                              color: Colors.white, shape: BoxShape.circle),
+                          child: _avatar.startsWith('http')
+                              ? cachedNetworkImage(_avatar, fit: BoxFit.cover)
+                              : const Icon(Icons.storefront_rounded,
+                                  color: _purple, size: 32),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(children: [
+                                  Flexible(
+                                    child: Text(name.isEmpty ? 'Business' : name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: GoogleFonts.plusJakartaSans(
+                                            color: Colors.white,
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.w800)),
+                                  ),
+                                  if (_verified) ...[
+                                    const SizedBox(width: 6),
+                                    const Icon(Icons.verified_rounded,
+                                        color: Color(0xFFA78BFA), size: 18),
+                                  ],
+                                ]),
+                                if (tagline.isNotEmpty)
+                                  Text(tagline,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: GoogleFonts.plusJakartaSans(
+                                          color: Colors.white70, fontSize: 13.5)),
+                                const SizedBox(height: 4),
+                                Row(children: [
+                                  for (var i = 1; i <= 5; i++)
+                                    Icon(
+                                        _rating >= i
+                                            ? Icons.star_rounded
+                                            : (_rating >= i - 0.5
+                                                ? Icons.star_half_rounded
+                                                : Icons.star_outline_rounded),
+                                        color: const Color(0xFFFBBF24),
+                                        size: 18),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                      _reviews == 0
+                                          ? 'No reviews yet'
+                                          : '${_rating.toStringAsFixed(1)} (${_compact(_reviews)} reviews)',
+                                      style: GoogleFonts.plusJakartaSans(
+                                          color: Colors.white, fontSize: 12.5)),
+                                ]),
+                              ]),
+                        ),
+                      ]),
+                    ),
+                  ]),
+                ),
+              ),
+              // Category chips
+              SizedBox(
+                height: 62,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                  children: [
+                    for (final c in visibleCats) _catChip(c),
+                    if (moreCats.isNotEmpty)
+                      PopupMenuButton<String>(
+                        onSelected: (v) => setState(() => _cat = v),
+                        itemBuilder: (_) => [
+                          for (final c in moreCats)
+                            PopupMenuItem(value: c, child: Text(c)),
+                        ],
+                        child: _chipBox('More', moreCats.contains(_cat),
+                            trailing: Icons.keyboard_arrow_down_rounded),
+                      ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: _shown.isEmpty
+                    ? Center(
+                        child: Text('No products yet',
+                            style: TextStyle(color: theme.secondaryText)))
+                    : GridView.builder(
+                        padding: const EdgeInsets.fromLTRB(12, 4, 12, 150),
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          mainAxisSpacing: 10,
+                          crossAxisSpacing: 10,
+                          childAspectRatio: 0.52,
+                        ),
+                        itemCount: _shown.length,
+                        itemBuilder: (_, i) => _productCard(_shown[i]),
+                      ),
+              ),
+            ]),
+      bottomSheet: _loading
+          ? null
+          : Container(
+              color: theme.primaryBackground,
+              padding: EdgeInsets.fromLTRB(
+                  14, 8, 14, 10 + MediaQuery.paddingOf(context).bottom),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                if (_count > 0)
+                  InkWell(
+                    onTap: _openCart,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: theme.secondaryBackground,
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: const [
+                          BoxShadow(color: Color(0x14000000), blurRadius: 10)
+                        ],
+                      ),
+                      child: Row(children: [
+                        Stack(clipBehavior: Clip.none, children: [
+                          const Icon(Icons.shopping_cart_outlined,
+                              color: _purple, size: 30),
+                          Positioned(
+                            right: -6,
+                            top: -6,
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: const BoxDecoration(
+                                  color: Color(0xFFE11D48),
+                                  shape: BoxShape.circle),
+                              child: Text('$_count',
+                                  style: const TextStyle(
+                                      color: Colors.white, fontSize: 10)),
+                            ),
+                          ),
+                        ]),
+                        const SizedBox(width: 16),
+                        Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('$_count item${_count == 1 ? '' : 's'}',
+                                  style: TextStyle(
+                                      color: theme.primaryText,
+                                      fontWeight: FontWeight.w600)),
+                              Text(catalogueMoney(_currency, _total),
+                                  style: TextStyle(
+                                      color: theme.primaryText,
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 16)),
+                            ]),
+                        const Spacer(),
+                        const Text('View Cart',
+                            style: TextStyle(
+                                color: _purple, fontWeight: FontWeight.w700)),
+                        const Icon(Icons.chevron_right_rounded, color: _purple),
+                      ]),
+                    ),
+                  ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  height: 54,
+                  child: ElevatedButton.icon(
+                    onPressed: _paying ? null : _pay,
+                    icon: _paying
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: Colors.white))
+                        : const Icon(Icons.credit_card_rounded),
+                    label: Text('Pay with Schatz',
+                        style: GoogleFonts.plusJakartaSans(
+                            fontWeight: FontWeight.w800, fontSize: 17)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _purple,
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor: _purple.withOpacity(0.6),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30)),
+                    ),
+                  ),
+                ),
+              ]),
+            ),
+    );
+  }
+
+  String _compact(int n) =>
+      n >= 1000 ? '${(n / 1000).toStringAsFixed(1)}k' : '$n';
+
+  Widget _roundBtn(IconData icon, VoidCallback onTap) => InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(30),
+        child: Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.15),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(icon, color: Colors.white, size: 22),
+        ),
+      );
+
+  Widget _chipBox(String label, bool on, {IconData? trailing}) {
+    final theme = FlutterFlowTheme.of(context);
+    return Container(
+      margin: const EdgeInsets.only(right: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: on ? _purple : theme.secondaryBackground,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: const [BoxShadow(color: Color(0x0F000000), blurRadius: 6)],
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Text(label,
+            style: GoogleFonts.plusJakartaSans(
+                color: on ? Colors.white : theme.primaryText,
+                fontWeight: FontWeight.w600)),
+        if (trailing != null)
+          Icon(trailing, size: 18, color: on ? Colors.white : theme.primaryText),
+      ]),
+    );
+  }
+
+  Widget _catChip(String c) => GestureDetector(
+        onTap: () => setState(() => _cat = c),
+        child: _chipBox(c, _cat == c),
+      );
+
+  Widget _productCard(_Product p) {
+    final theme = FlutterFlowTheme.of(context);
+    final liked = _liked.contains(p.id);
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: theme.secondaryBackground,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [BoxShadow(color: Color(0x12000000), blurRadius: 8)],
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Expanded(
+          child: Stack(fit: StackFit.expand, children: [
+            _photo(p.photo),
+            Positioned(
+              right: 6,
+              top: 6,
+              child: GestureDetector(
+                onTap: () => setState(
+                    () => liked ? _liked.remove(p.id) : _liked.add(p.id)),
+                child: Icon(
+                    liked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                    color: liked ? const Color(0xFFE11D48) : Colors.white,
+                    size: 24),
+              ),
+            ),
+          ]),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(p.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: theme.primaryText)),
+            const SizedBox(height: 2),
+            Text(catalogueMoney(p.currency, p.price),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                    color: _purple)),
+            const SizedBox(height: 6),
+            SizedBox(
+              width: double.infinity,
+              height: 32,
+              child: ElevatedButton(
+                onPressed: () => _add(p),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF3B0F8C),
+                  foregroundColor: Colors.white,
+                  padding: EdgeInsets.zero,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16)),
+                ),
+                child: FittedBox(
+                  child: Row(mainAxisSize: MainAxisSize.min, children: const [
+                    Icon(Icons.shopping_cart_outlined, size: 15),
+                    SizedBox(width: 4),
+                    Text('Add to Cart', style: TextStyle(fontSize: 12)),
+                  ]),
+                ),
+              ),
+            ),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+// ⋯ sheet: business details, reviews, write a review (recent buyers).
+class _CatalogueMoreSheet extends StatefulWidget {
+  const _CatalogueMoreSheet({
+    required this.biz,
+    required this.ownerId,
+    required this.canReview,
+    required this.onReviewed,
+  });
+  final Map<String, dynamic> biz;
+  final String ownerId;
+  final bool canReview;
+  final Future<void> Function() onReviewed;
+
+  @override
+  State<_CatalogueMoreSheet> createState() => _CatalogueMoreSheetState();
+}
+
+class _CatalogueMoreSheetState extends State<_CatalogueMoreSheet> {
+  int _stars = 0;
+  final _body = TextEditingController();
+  bool _writing = false;
+  bool _sending = false;
+  List<Map<String, dynamic>> _reviews = [];
+
+  @override
+  void initState() {
+    super.initState();
+    SupaFlow.client
+        .from('catalogue_reviews')
+        .select('stars, body, updated_at')
+        .eq('owner_id', widget.ownerId)
+        .order('updated_at', ascending: false)
+        .limit(20)
+        .then((r) {
+      if (mounted) {
+        setState(() => _reviews = [
+              for (final x in r as List) Map<String, dynamic>.from(x)
+            ]);
+      }
+    }).catchError((_) {});
+  }
+
+  @override
+  void dispose() {
+    _body.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    if (_stars == 0) {
+      _say(context, 'Choose a star rating');
+      return;
+    }
+    setState(() => _sending = true);
+    try {
+      await SupaFlow.client.rpc('catalogue_review', params: {
+        'p_owner': widget.ownerId,
+        'p_stars': _stars,
+        'p_body': _body.text.trim(),
+      });
+      await widget.onReviewed();
+      if (mounted) {
+        Navigator.pop(context);
+        _say(context, 'Thanks for your review');
+      }
+    } catch (e) {
+      if (mounted) _say(context, serverErrorText(e));
+    }
+    if (mounted) setState(() => _sending = false);
+  }
+
+  Widget _line(IconData i, String t) {
+    final theme = FlutterFlowTheme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(i, size: 20, color: _brand),
+        const SizedBox(width: 10),
+        Expanded(
+            child: Text(t,
+                style: TextStyle(color: theme.primaryText, fontSize: 14))),
+      ]),
+    );
+  }
+
+  String _hoursText() {
+    final h = widget.biz['hours'];
+    if (h is! Map) return '';
+    const names = {
+      'mon': 'Mon', 'tue': 'Tue', 'wed': 'Wed', 'thu': 'Thu',
+      'fri': 'Fri', 'sat': 'Sat', 'sun': 'Sun'
+    };
+    final parts = <String>[];
+    for (final e in names.entries) {
+      final d = h[e.key];
+      if (d is Map && d['open'] == true) {
+        parts.add('${e.value} ${d['from']}-${d['to']}');
+      }
+    }
+    return parts.isEmpty ? '' : parts.join('\n');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = FlutterFlowTheme.of(context);
+    final b = widget.biz;
+    final address = '${b['address'] ?? ''}'.trim();
+    final link = '${b['map_link'] ?? ''}'.trim();
+    final email = '${b['email'] ?? ''}'.trim();
+    final phone = '${b['phone'] ?? ''}'.trim();
+    final hours = _hoursText();
+    final acct = '${b['account_number'] ?? ''}'.trim();
+    return Container(
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
+      decoration: BoxDecoration(
+        color: theme.secondaryBackground,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      padding: EdgeInsets.fromLTRB(
+          18, 12, 18, 18 + MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Center(
+              child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                      color: theme.alternate,
+                      borderRadius: BorderRadius.circular(2))),
+            ),
+            const SizedBox(height: 14),
+            if (!_writing) ...[
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.rate_review_outlined,
+                    color: widget.canReview ? _brand : theme.secondaryText),
+                title: Text('Write a review',
+                    style: TextStyle(
+                        color: widget.canReview
+                            ? theme.primaryText
+                            : theme.secondaryText,
+                        fontWeight: FontWeight.w600)),
+                subtitle: Text(
+                    widget.canReview
+                        ? 'Rate this business with stars'
+                        : 'Only customers who bought from this catalogue in the last month can review',
+                    style: TextStyle(color: theme.secondaryText, fontSize: 12.5)),
+                trailing: widget.canReview
+                    ? const Icon(Icons.chevron_right_rounded)
+                    : Icon(Icons.lock_outline_rounded, color: theme.secondaryText),
+                onTap: widget.canReview ? () => setState(() => _writing = true) : null,
+              ),
+              Divider(color: theme.alternate),
+              if (hours.isNotEmpty) _line(Icons.schedule_rounded, hours),
+              if (address.isNotEmpty) _line(Icons.location_on_outlined, address),
+              if (link.isNotEmpty)
+                InkWell(
+                  onTap: () {
+                    Clipboard.setData(ClipboardData(text: link));
+                    _say(context, 'Link copied');
+                  },
+                  child: _line(Icons.directions_outlined, '$link  (tap to copy)'),
+                ),
+              if (email.isNotEmpty) _line(Icons.email_outlined, email),
+              if (phone.isNotEmpty) _line(Icons.phone_outlined, phone),
+              if (b['payment_enabled'] == true && acct.isNotEmpty)
+                InkWell(
+                  onTap: () {
+                    Clipboard.setData(ClipboardData(text: acct));
+                    _say(context, 'Account number copied');
+                  },
+                  child: _line(Icons.account_balance_wallet_outlined,
+                      '${b['business_name'] ?? ''}\n$acct  (tap to copy)'),
+                ),
+              if (_reviews.isNotEmpty) ...[
+                Divider(color: theme.alternate),
+                Text('Reviews',
+                    style: TextStyle(
+                        color: theme.primaryText,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16)),
+                for (final r in _reviews)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(children: [
+                            for (var i = 1; i <= 5; i++)
+                              Icon(
+                                  (r['stars'] as int? ?? 0) >= i
+                                      ? Icons.star_rounded
+                                      : Icons.star_outline_rounded,
+                                  color: const Color(0xFFFBBF24),
+                                  size: 16),
+                          ]),
+                          if ('${r['body'] ?? ''}'.isNotEmpty)
+                            Text('${r['body']}',
+                                style: TextStyle(
+                                    color: theme.primaryText, fontSize: 13.5)),
+                        ]),
+                  ),
+              ],
+            ] else ...[
+              Text('Write a review',
+                  style: TextStyle(
+                      color: theme.primaryText,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 18)),
+              const SizedBox(height: 12),
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                for (var i = 1; i <= 5; i++)
+                  IconButton(
+                    iconSize: 36,
+                    onPressed: () => setState(() => _stars = i),
+                    icon: Icon(
+                        _stars >= i ? Icons.star_rounded : Icons.star_outline_rounded,
+                        color: const Color(0xFFFBBF24)),
+                  ),
+              ]),
+              TextField(
+                controller: _body,
+                minLines: 3,
+                maxLines: 5,
+                textCapitalization: TextCapitalization.sentences,
+                inputFormatters: [LengthLimitingTextInputFormatter(500)],
+                decoration: InputDecoration(
+                  hintText: 'Tell others about your purchase (optional)',
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton(
+                  onPressed: _sending ? null : _send,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _purple,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(26)),
+                  ),
+                  child: const Text('Submit review'),
+                ),
+              ),
+            ],
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+// ===================================================================
+// Owner: manage catalogue products
+// ===================================================================
+class CatalogueManagePage extends StatefulWidget {
+  const CatalogueManagePage({super.key});
+
+  @override
+  State<CatalogueManagePage> createState() => _CatalogueManagePageState();
+}
+
+class _CatalogueManagePageState extends State<CatalogueManagePage> {
+  List<_Product> _items = [];
+  String _currency = 'NGN';
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final w = await SupaFlow.client
+          .from('wallets')
+          .select('currency')
+          .eq('user_id', currentUserUid)
+          .maybeSingle();
+      final c = '${w?['currency'] ?? ''}'.toUpperCase();
+      if (c.length == 3) _currency = c;
+      final rows = await SupaFlow.client
+          .from('catalogue_products')
+          .select()
+          .eq('owner_id', currentUserUid)
+          .order('created_at', ascending: false);
+      _items = [for (final r in rows as List) _Product(Map<String, dynamic>.from(r))];
+    } catch (_) {}
+    if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _edit([_Product? p]) async {
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _ProductEditor(product: p, currency: _currency),
+    );
+    if (saved == true) _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = FlutterFlowTheme.of(context);
+    return Scaffold(
+      backgroundColor: theme.primaryBackground,
+      appBar: AppBar(
+        backgroundColor: theme.primaryBackground,
+        elevation: 0,
+        leading: IconButton(
+            icon: Icon(Icons.arrow_back_rounded, color: theme.primaryText),
+            onPressed: () => Navigator.pop(context)),
+        centerTitle: true,
+        title: Text('Manage catalogue',
+            style: GoogleFonts.plusJakartaSans(
+                fontWeight: FontWeight.w700,
+                fontSize: 18,
+                color: theme.primaryText)),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: _purple,
+        foregroundColor: Colors.white,
+        onPressed: () => _edit(),
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('Add product'),
+      ),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator(color: _brand))
+          : _items.isEmpty
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(30),
+                    child: Text(
+                        'No products yet. Tap "Add product" to start your catalogue.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: theme.secondaryText)),
+                  ),
+                )
+              : ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+                  itemCount: _items.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  itemBuilder: (_, i) {
+                    final p = _items[i];
+                    return InkWell(
+                      onTap: () => _edit(p),
+                      borderRadius: BorderRadius.circular(16),
+                      child: Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: theme.secondaryBackground,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: theme.alternate),
+                        ),
+                        child: Row(children: [
+                          SizedBox(width: 64, height: 64, child: _photo(p.photo, radius: 12)),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(p.name,
+                                      style: TextStyle(
+                                          color: theme.primaryText,
+                                          fontWeight: FontWeight.w700)),
+                                  Text(catalogueMoney(p.currency, p.price),
+                                      style: const TextStyle(
+                                          color: _purple, fontWeight: FontWeight.w700)),
+                                  if (p.category.isNotEmpty)
+                                    Text(p.category,
+                                        style: TextStyle(
+                                            color: theme.secondaryText,
+                                            fontSize: 12)),
+                                ]),
+                          ),
+                          if (!p.active)
+                            Text('Hidden',
+                                style: TextStyle(color: theme.secondaryText)),
+                          const Icon(Icons.chevron_right_rounded),
+                        ]),
+                      ),
+                    );
+                  },
+                ),
+    );
+  }
+}
+
+class _ProductEditor extends StatefulWidget {
+  const _ProductEditor({this.product, required this.currency});
+  final _Product? product;
+  final String currency;
+
+  @override
+  State<_ProductEditor> createState() => _ProductEditorState();
+}
+
+class _ProductEditorState extends State<_ProductEditor> {
+  late final _name = TextEditingController(text: widget.product?.name ?? '');
+  late final _price = TextEditingController(
+      text: widget.product == null
+          ? ''
+          : widget.product!.price.toString().replaceAll(RegExp(r'\.0$'), ''));
+  late final _category =
+      TextEditingController(text: widget.product?.category ?? '');
+  late final _desc =
+      TextEditingController(text: widget.product?.description ?? '');
+  late String _photo = widget.product?.photo ?? '';
+  late bool _active = widget.product?.active ?? true;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    for (final c in [_name, _price, _category, _desc]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _pick() async {
+    final f = await ImagePicker()
+        .pickImage(source: ImageSource.gallery, maxWidth: 1200, imageQuality: 85);
+    if (f == null) return;
+    setState(() => _busy = true);
+    try {
+      final bytes = await f.readAsBytes();
+      final path =
+          '$currentUserUid/products/${DateTime.now().millisecondsSinceEpoch}.jpg';
+      await SupaFlow.client.storage.from('business-media').uploadBinary(
+          path, bytes,
+          fileOptions: const FileOptions(upsert: true, contentType: 'image/jpeg'));
+      setState(() => _photo =
+          SupaFlow.client.storage.from('business-media').getPublicUrl(path));
+    } catch (_) {
+      if (mounted) _say(context, 'Could not upload the photo');
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _save() async {
+    final price = double.tryParse(_price.text.replaceAll(',', '').trim());
+    if (_name.text.trim().isEmpty) {
+      _say(context, 'Enter the product name');
+      return;
+    }
+    if (price == null || price <= 0) {
+      _say(context, 'Enter a valid price');
+      return;
+    }
+    setState(() => _busy = true);
+    final row = {
+      'owner_id': currentUserUid,
+      'name': _name.text.trim(),
+      'price': price,
+      'currency': widget.product?.currency ?? widget.currency,
+      'category': _category.text.trim(),
+      'description': _desc.text.trim(),
+      'photo_url': _photo,
+      'active': _active,
+    };
+    try {
+      if (widget.product == null) {
+        await SupaFlow.client.from('catalogue_products').insert(row);
+      } else {
+        await SupaFlow.client
+            .from('catalogue_products')
+            .update(row)
+            .eq('id', widget.product!.id);
+      }
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) _say(context, serverErrorText(e));
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _delete() async {
+    setState(() => _busy = true);
+    try {
+      await SupaFlow.client
+          .from('catalogue_products')
+          .delete()
+          .eq('id', widget.product!.id);
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) _say(context, serverErrorText(e));
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  InputDecoration _dec(String hint) => InputDecoration(
+        hintText: hint,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = FlutterFlowTheme.of(context);
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.secondaryBackground,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      padding: EdgeInsets.fromLTRB(
+          18, 12, 18, 18 + MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(widget.product == null ? 'Add product' : 'Edit product',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    color: theme.primaryText,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 18)),
+            const SizedBox(height: 12),
+            Center(
+              child: InkWell(
+                onTap: _busy ? null : _pick,
+                child: SizedBox(
+                    width: 120, height: 120, child: _photo.isEmpty
+                        ? Container(
+                            decoration: BoxDecoration(
+                              color: theme.primaryBackground,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: const Icon(Icons.add_a_photo_outlined,
+                                color: _brand, size: 34))
+                        : _photo_(_photo)),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+                controller: _name,
+                textCapitalization: TextCapitalization.sentences,
+                inputFormatters: [LengthLimitingTextInputFormatter(60)],
+                decoration: _dec('Product name')),
+            const SizedBox(height: 10),
+            TextField(
+                controller: _price,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                  LengthLimitingTextInputFormatter(12),
+                ],
+                decoration: _dec(
+                    'Price (${widget.product?.currency ?? widget.currency})')),
+            const SizedBox(height: 10),
+            TextField(
+                controller: _category,
+                textCapitalization: TextCapitalization.words,
+                inputFormatters: [LengthLimitingTextInputFormatter(30)],
+                decoration: _dec('Category (e.g. Dresses)')),
+            const SizedBox(height: 10),
+            TextField(
+                controller: _desc,
+                minLines: 2,
+                maxLines: 4,
+                textCapitalization: TextCapitalization.sentences,
+                inputFormatters: [LengthLimitingTextInputFormatter(400)],
+                decoration: _dec('Description (optional)')),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              value: _active,
+              activeColor: _brand,
+              title: const Text('Show in catalogue'),
+              onChanged: (v) => setState(() => _active = v),
+            ),
+            const SizedBox(height: 6),
+            SizedBox(
+              height: 50,
+              child: ElevatedButton(
+                onPressed: _busy ? null : _save,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: _purple,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(26)),
+                ),
+                child: _busy
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2, color: Colors.white))
+                    : const Text('Save'),
+              ),
+            ),
+            if (widget.product != null)
+              TextButton(
+                onPressed: _busy ? null : _delete,
+                child: const Text('Delete product',
+                    style: TextStyle(color: Color(0xFFD90B0B))),
+              ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+Widget _photo_(String url) => _photo(url, radius: 16);
+
+// ===================================================================
+// Chat cards: order and purchase receipt
+// ===================================================================
+Map<String, dynamic> _decode(String s) {
+  try {
+    final v = jsonDecode(s);
+    if (v is Map) return Map<String, dynamic>.from(v);
+  } catch (_) {}
+  return {};
+}
+
+class CatalogueOrderBubble extends StatelessWidget {
+  const CatalogueOrderBubble({super.key, required this.content, required this.isOwn});
+  final String content;
+  final bool isOwn;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = _decode(content);
+    final items = (d['items'] as List?) ?? const [];
+    final cur = '${d['currency'] ?? 'NGN'}';
+    final fg = isOwn ? Colors.white : FlutterFlowTheme.of(context).primaryText;
+    final soft = isOwn ? Colors.white70 : FlutterFlowTheme.of(context).secondaryText;
+    return SizedBox(
+      width: 250,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(Icons.shopping_bag_rounded, color: fg, size: 20),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text('New order · ${d['business'] ?? ''}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: fg, fontWeight: FontWeight.w800)),
+          ),
+        ]),
+        const SizedBox(height: 8),
+        for (final it in items.take(4))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Row(children: [
+              SizedBox(
+                  width: 38,
+                  height: 38,
+                  child: _photo('${(it as Map)['photo_url'] ?? ''}', radius: 8)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text('${it['qty']} × ${it['name']}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: fg, fontSize: 13)),
+              ),
+              Text(catalogueMoney(cur, ((it['price'] as num?) ?? 0) * ((it['qty'] as num?) ?? 1)),
+                  style: TextStyle(color: fg, fontSize: 12.5, fontWeight: FontWeight.w600)),
+            ]),
+          ),
+        if (items.length > 4)
+          Text('+${items.length - 4} more', style: TextStyle(color: soft, fontSize: 12)),
+        Divider(color: soft.withOpacity(0.4)),
+        Row(children: [
+          Text('${d['count'] ?? items.length} item(s)', style: TextStyle(color: soft, fontSize: 12.5)),
+          const Spacer(),
+          Text(catalogueMoney(cur, (d['total'] as num?) ?? 0),
+              style: TextStyle(color: fg, fontWeight: FontWeight.w800, fontSize: 15)),
+        ]),
+      ]),
+    );
+  }
+}
+
+class CatalogueReceiptBubble extends StatelessWidget {
+  const CatalogueReceiptBubble({super.key, required this.content, required this.isOwn});
+  final String content;
+  final bool isOwn;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = _decode(content);
+    final cur = '${d['currency'] ?? 'NGN'}';
+    final fg = isOwn ? Colors.white : FlutterFlowTheme.of(context).primaryText;
+    final soft = isOwn ? Colors.white70 : FlutterFlowTheme.of(context).secondaryText;
+    final paid = DateTime.tryParse('${d['paid_at'] ?? ''}')?.toLocal();
+    Widget row(String a, String b) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Row(children: [
+            Text(a, style: TextStyle(color: soft, fontSize: 12.5)),
+            const Spacer(),
+            Flexible(
+              child: Text(b,
+                  textAlign: TextAlign.right,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: fg, fontSize: 12.5, fontWeight: FontWeight.w600)),
+            ),
+          ]),
+        );
+    return SizedBox(
+      width: 250,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(Icons.receipt_long_rounded, color: fg, size: 20),
+          const SizedBox(width: 6),
+          Text('Purchase receipt',
+              style: TextStyle(color: fg, fontWeight: FontWeight.w800)),
+        ]),
+        const SizedBox(height: 2),
+        Text('Purchase from Catalogue', style: TextStyle(color: soft, fontSize: 12)),
+        const SizedBox(height: 8),
+        Center(
+          child: Text(catalogueMoney(cur, (d['total'] as num?) ?? 0),
+              style: TextStyle(color: fg, fontWeight: FontWeight.w900, fontSize: 22)),
+        ),
+        const SizedBox(height: 4),
+        Center(
+          child: Text('Paid with Schatz',
+              style: TextStyle(color: soft, fontSize: 12)),
+        ),
+        Divider(color: soft.withOpacity(0.4)),
+        row('Business', '${d['business'] ?? ''}'),
+        row('Items', '${d['count'] ?? ''}'),
+        row('Order ref', '${d['reference'] ?? ''}'),
+        if (paid != null) row('Date', DateFormat('d MMM yyyy, h:mm a').format(paid)),
+      ]),
+    );
+  }
+}
