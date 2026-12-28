@@ -1231,7 +1231,7 @@ class _ProductEditorState extends State<_ProductEditor> {
           '$currentUserUid/products/${DateTime.now().millisecondsSinceEpoch}.jpg';
       await SupaFlow.client.storage.from('business-media').uploadBinary(
           path, bytes,
-          fileOptions: const FileOptions(upsert: true, contentType: 'image/jpeg'));
+          fileOptions: const FileOptions(upsert: false, contentType: 'image/jpeg'));
       setState(() => _photo =
           SupaFlow.client.storage.from('business-media').getPublicUrl(path));
     } catch (_) {

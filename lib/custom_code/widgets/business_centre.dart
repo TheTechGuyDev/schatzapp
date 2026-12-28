@@ -361,12 +361,13 @@ class _BusinessCentrePageState extends State<BusinessCentrePage> {
       await SupaFlow.client.storage.from('business-media').uploadBinary(
           path, bytes,
           fileOptions:
-              const FileOptions(upsert: true, contentType: 'image/jpeg'));
+              const FileOptions(upsert: false, contentType: 'image/jpeg'));
       final url =
           SupaFlow.client.storage.from('business-media').getPublicUrl(path);
       if (mounted) setState(() => _cover = url);
-    } catch (_) {
-      _say('Could not upload the photo. Please try again.');
+    } catch (e) {
+      debugPrint('cover upload failed: $e');
+      _say('Could not upload the photo: ${e.toString().replaceAll(RegExp(r'^\w*Exception:?\s*'), '')}');
     }
     if (mounted) setState(() => _uploading = false);
   }
