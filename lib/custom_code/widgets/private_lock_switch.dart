@@ -147,13 +147,14 @@ class _PrivateLockSwitchState extends State<PrivateLockSwitch> {
       height: widget.height,
       child: Align(
         alignment: Alignment.center,
-        child: Switch(
+        // Same look as the other switches on the profile pages.
+        child: Switch.adaptive(
           value: _on,
           onChanged: _loaded ? _onChanged : null,
-          activeColor: Colors.white,
+          activeColor: _purple,
           activeTrackColor: _purple,
-          inactiveThumbColor: Colors.white,
-          inactiveTrackColor: AppPalette.c(0xFFD5D9DE),
+          inactiveTrackColor: FlutterFlowTheme.of(context).alternate,
+          inactiveThumbColor: FlutterFlowTheme.of(context).secondaryBackground,
         ),
       ),
     );

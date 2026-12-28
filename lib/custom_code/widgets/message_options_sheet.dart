@@ -33,6 +33,7 @@ class MessageOptionsSheet extends StatefulWidget {
     required this.conversationId,
     required this.onReply,
     required this.onEnterSelection,
+    this.createdAt,
   });
 
   final double? width;
@@ -49,6 +50,8 @@ class MessageOptionsSheet extends StatefulWidget {
   final String conversationId;
   final Future Function(String messageId, String content, bool isOwn) onReply;
   final Future Function(String messageId, String action) onEnterSelection;
+  /// When the message was sent; lets Edit show at once.
+  final DateTime? createdAt;
 
   @override
   State<MessageOptionsSheet> createState() => _MessageOptionsSheetState();
@@ -72,14 +75,30 @@ class _MessageOptionsSheetState extends State<MessageOptionsSheet> {
         widget.messageId.isEmpty) {
       return;
     }
+    // Shown straight away from the local send time; the reply check below
+    // only matters between 8 and 30 minutes.
+    final local = widget.createdAt;
+    if (local != null) {
+      final age = DateTime.now().difference(local);
+      _canEdit = age <= const Duration(minutes: 30);
+      if (age <= const Duration(minutes: 8) ||
+          age > const Duration(minutes: 30)) {
+        return;
+      }
+    }
     try {
-      final row = await SupaFlow.client
-          .from('messages')
-          .select('created_at')
-          .eq('id', widget.messageId)
-          .maybeSingle();
-      if (row == null || row['created_at'] == null) return;
-      final createdAt = DateTime.parse(row['created_at'].toString());
+      DateTime createdAt;
+      if (local != null) {
+        createdAt = local;
+      } else {
+        final row = await SupaFlow.client
+            .from('messages')
+            .select('created_at')
+            .eq('id', widget.messageId)
+            .maybeSingle();
+        if (row == null || row['created_at'] == null) return;
+        createdAt = DateTime.parse(row['created_at'].toString());
+      }
       final replies = await SupaFlow.client
           .from('messages')
           .select('id')

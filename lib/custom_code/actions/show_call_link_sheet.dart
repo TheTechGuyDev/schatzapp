@@ -409,7 +409,7 @@ class _CallLinkSheetState extends State<_CallLinkSheet> {
                 controller: _code,
                 // A pasted invite ("Join my SchatzApp video call:
                 // https://…/CODE\nCode: CODE") fits easily in 200.
-                inputFormatters: [LengthLimitingTextInputFormatter(200)],
+                inputFormatters: [LengthLimitingTextInputFormatter(55)],
                 autofocus: true,
                 style: TextStyle(color: _ink),
                 decoration: InputDecoration(

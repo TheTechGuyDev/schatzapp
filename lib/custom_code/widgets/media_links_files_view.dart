@@ -377,21 +377,8 @@ class _MediaLinksFilesViewState extends State<MediaLinksFilesView>
             .from('messages')
             .update({'is_deleted': true}).inFilter('id', ids);
       } else {
-        final rows = await SupaFlow.client
-            .from('messages')
-            .select('id, deleted_for_user_ids')
-            .inFilter('id', ids);
-        for (final r in rows) {
-          final list = ((r['deleted_for_user_ids'] as List?) ?? [])
-              .map((e) => e.toString())
-              .toList();
-          if (!list.contains(widget.currentUserId)) {
-            list.add(widget.currentUserId);
-          }
-          await SupaFlow.client
-              .from('messages')
-              .update({'deleted_for_user_ids': list}).eq('id', r['id']);
-        }
+        await SupaFlow.client.rpc('hide_messages_for_me',
+            params: {'p_ids': ids.map((e) => '$e').toList()});
       }
       if (!mounted) return;
       setState(() {

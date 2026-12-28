@@ -174,6 +174,39 @@ class _GroupMembersListState extends State<GroupMembersList> {
     _busy = false;
   }
 
+  Future<void> _remove(String userId, String name) async {
+    final ok = await showDialog<bool>(
+          context: context,
+          builder: (d) => AlertDialog(
+            title: const Text('Remove member'),
+            content: Text('Remove $name from this group?'),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(d, false),
+                  child: const Text('Cancel')),
+              TextButton(
+                  onPressed: () => Navigator.pop(d, true),
+                  child: const Text('Remove',
+                      style: TextStyle(color: Color(0xFFD90B0B)))),
+            ],
+          ),
+        ) ??
+        false;
+    if (!ok || _busy) return;
+    _busy = true;
+    try {
+      await SupaFlow.client.rpc('remove_group_member', params: {
+        'p_conversation_id': widget.conversationId,
+        'p_user_id': userId,
+      });
+      _toast('$name was removed');
+      await _load();
+    } catch (_) {
+      _toast('Could not remove $name');
+    }
+    _busy = false;
+  }
+
   void _adminMenu(String userId, String name, bool isAdmin) {
     showModalBottomSheet(
       context: context,
@@ -193,6 +226,16 @@ class _GroupMembersListState extends State<GroupMembersList> {
               onTap: () {
                 Navigator.of(ctx).pop();
                 _setAdmin(userId, !isAdmin);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.person_remove_outlined,
+                  color: Color(0xFFD90B0B)),
+              title: Text('Remove $name from group',
+                  style: const TextStyle(color: Color(0xFFD90B0B))),
+              onTap: () {
+                Navigator.of(ctx).pop();
+                _remove(userId, name);
               },
             ),
           ],

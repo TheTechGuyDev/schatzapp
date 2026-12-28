@@ -1631,14 +1631,22 @@ class _ChatThreadState extends State<ChatThread> {
                 const Color(0xFF935CCC),
                 () async {
                   Navigator.pop(dialogContext);
-                  for (final m in selectedMessages) {
-                    final current = List<String>.from(m.deletedForUserIds);
-                    if (!current.contains(widget.currentUserId)) {
-                      current.add(widget.currentUserId);
-                      await SupaFlow.client
-                          .from('messages')
-                          .update({'deleted_for_user_ids': current}).eq(
-                              'id', m.id ?? '');
+                  // Server function (SQL 086): works on the other
+                  // person's messages too, which a direct update can't.
+                  final hideIds = selectedMessages
+                      .map((m) => m.id ?? '')
+                      .where((x) => x.isNotEmpty)
+                      .toList();
+                  if (hideIds.isEmpty) return;
+                  try {
+                    await SupaFlow.client.rpc('hide_messages_for_me',
+                        params: {'p_ids': hideIds});
+                  } catch (e) {
+                    debugPrint('delete for me failed: $e');
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                          content: Text(
+                              tr('Could not delete. Please try again.'))));
                     }
                   }
                 },
@@ -3497,6 +3505,7 @@ class _MessageBubble extends StatelessWidget {
                     onReply: onReply,
                     onEnterSelection: (id, action) async =>
                         onEnterSelection(id, action),
+                    createdAt: message.createdAt,
                   ),
                 ],
               ),

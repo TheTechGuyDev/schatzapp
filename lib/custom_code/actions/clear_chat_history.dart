@@ -45,16 +45,14 @@ Future<void> clearChatHistory(
   try {
     final rows = await SupaFlow.client
         .from('messages')
-        .select('id, deleted_for_user_ids')
+        .select('id')
         .eq('conversation_id', conversationId);
-
-    for (final row in rows) {
-      final ids = List<String>.from(row['deleted_for_user_ids'] ?? const []);
-      if (ids.contains(currentUserId)) continue;
-      ids.add(currentUserId);
-      await SupaFlow.client
-          .from('messages')
-          .update({'deleted_for_user_ids': ids}).eq('id', row['id']);
+    final ids = [for (final r in rows) '${r['id']}'];
+    // Server function (SQL 086): also hides the other people's messages.
+    for (var i = 0; i < ids.length; i += 500) {
+      await SupaFlow.client.rpc('hide_messages_for_me', params: {
+        'p_ids': ids.sublist(i, i + 500 > ids.length ? ids.length : i + 500)
+      });
     }
 
     if (context.mounted) {

@@ -363,6 +363,11 @@ class _GroupProfileDetailsPageWidgetState
                                           ),
                                         ),
                                       ],
+                                      // Private groups: no ... menu; its
+                                      // options are in the settings list.
+                                      if (groupProfileDetailsPageConversationsRow
+                                              ?.isPrivateGroup !=
+                                          true)
                                       Container(
                                     width: 40.0,
                                     height: 40.0,
@@ -1287,7 +1292,14 @@ class _GroupProfileDetailsPageWidgetState
                                             child: Column(
                                               mainAxisSize: MainAxisSize.max,
                                               children: [
-                                                if (_model.isAdmin == true)
+                                                // A group created locked has no Unlock.
+                                                if (_model.isAdmin == true &&
+                                                    !(groupProfileDetailsPageConversationsRow
+                                                                ?.isPrivateGroup ==
+                                                            true &&
+                                                        groupProfileDetailsPageConversationsRow
+                                                                ?.privateOrigin !=
+                                                            'converted'))
                                                   custom_widgets
                                                       .LockPrivacyGate(
                                                     // Always offered to admins, like Lock chat in 1:1 chats.
@@ -1824,6 +1836,15 @@ class _GroupProfileDetailsPageWidgetState
                                                     ),
                                                   ],
                                                 ),
+                                                if (groupProfileDetailsPageConversationsRow
+                                                        ?.isPrivateGroup ==
+                                                    true)
+                                                  custom_widgets
+                                                      .GroupDisappearingRow(
+                                                    conversationId: widget
+                                                            .groupConversationId ??
+                                                        '',
+                                                  ),
                                                 InkWell(
                                                   splashColor:
                                                       Colors.transparent,
@@ -2690,272 +2711,14 @@ class _GroupProfileDetailsPageWidgetState
                                             child: Column(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                InkWell(
-                                                  splashColor:
-                                                      Colors.transparent,
-                                                  focusColor:
-                                                      Colors.transparent,
-                                                  hoverColor:
-                                                      Colors.transparent,
-                                                  highlightColor:
-                                                      Colors.transparent,
-                                                  onTap: () async {
-                                                    await showModalBottomSheet(
-                                                      isScrollControlled: true,
-                                                      backgroundColor:
-                                                          Colors.transparent,
-                                                      enableDrag: false,
-                                                      context: context,
-                                                      builder: (context) {
-                                                        return GestureDetector(
-                                                          onTap: () {
-                                                            FocusScope.of(
-                                                                    context)
-                                                                .unfocus();
-                                                            FocusManager
-                                                                .instance
-                                                                .primaryFocus
-                                                                ?.unfocus();
-                                                          },
-                                                          child: Padding(
-                                                            padding: MediaQuery
-                                                                .viewInsetsOf(
-                                                                    context),
-                                                            child:
-                                                                ExitGroupWidget(
-                                                              groupConversationId:
-                                                                  widget
-                                                                      .groupConversationId,
-                                                              groupNameParam:
-                                                                  groupProfileDetailsPageConversationsRow
-                                                                      ?.name,
-                                                            ),
-                                                          ),
-                                                        );
-                                                      },
-                                                    ).then((value) =>
-                                                        safeSetState(() {}));
-                                                  },
-                                                  child: Row(
-                                                    mainAxisSize:
-                                                        MainAxisSize.max,
-                                                    children: [
-                                                      Icon(
-                                                        Icons.logout,
-                                                        color:
-                                                            Color(0xFFD90B0B),
-                                                        size: 24.0,
-                                                      ),
-                                                      Text(
-                                                        FFLocalizations.of(
-                                                                context)
-                                                            .getText(
-                                                          '0wlioqgd' /* Exit Group */,
-                                                        ),
-                                                        style:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .override(
-                                                                  font: GoogleFonts
-                                                                      .plusJakartaSans(
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .w600,
-                                                                    fontStyle: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .bodyMedium
-                                                                        .fontStyle,
-                                                                  ),
-                                                                  color: Color(
-                                                                      0xFFD90B0B),
-                                                                  letterSpacing:
-                                                                      0.0,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w600,
-                                                                  fontStyle: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .bodyMedium
-                                                                      .fontStyle,
-                                                                ),
-                                                      ),
-                                                    ].divide(
-                                                        SizedBox(width: 15.0)),
-                                                  ),
-                                                ),
-                                                FutureBuilder<
-                                                    List<
-                                                        ConversationParticipantsRow>>(
-                                                  future:
-                                                      ConversationParticipantsTable()
-                                                          .querySingleRow(
-                                                    queryFn: (q) => q
-                                                        .eqOrNull(
-                                                          'conversation_id',
-                                                          widget
-                                                              .groupConversationId,
-                                                        )
-                                                        .eqOrNull(
-                                                          'user_id',
-                                                          currentUserUid,
-                                                        ),
-                                                  ),
-                                                  builder: (context, snapshot) {
-                                                    // Customize what your widget looks like when it's loading.
-                                                    if (!snapshot.hasData) {
-                                                      return const SizedBox.shrink();
-                                                    }
-                                                    List<ConversationParticipantsRow>
-                                                        containerConversationParticipantsRowList =
-                                                        snapshot.data!;
-
-                                                    final containerConversationParticipantsRow =
-                                                        containerConversationParticipantsRowList
-                                                                .isNotEmpty
-                                                            ? containerConversationParticipantsRowList
-                                                                .first
-                                                            : null;
-
-                                                    return Container(
-                                                      decoration:
-                                                          BoxDecoration(),
-                                                      child: Column(
-                                                        mainAxisSize:
-                                                            MainAxisSize.max,
-                                                        children: [
-                                                          if ((containerConversationParticipantsRow
-                                                                      ?.role ==
-                                                                  'admin') &&
-                                                              (groupProfileDetailsPageConversationsRow
-                                                                      ?.isPrivateGroup !=
-                                                                  true))
-                                                            Divider(
-                                                              height: 32.0,
-                                                              thickness: 1.0,
-                                                              color: FlutterFlowTheme
-                                                                      .of(context)
-                                                                  .alternate,
-                                                            ),
-                                                          if ((containerConversationParticipantsRow
-                                                                      ?.role ==
-                                                                  'admin') &&
-                                                              (groupProfileDetailsPageConversationsRow
-                                                                      ?.isPrivateGroup !=
-                                                                  true))
-                                                            InkWell(
-                                                              splashColor: Colors
-                                                                  .transparent,
-                                                              focusColor: Colors
-                                                                  .transparent,
-                                                              hoverColor: Colors
-                                                                  .transparent,
-                                                              highlightColor:
-                                                                  Colors
-                                                                      .transparent,
-                                                              onTap: () async {
-                                                                var confirmDialogResponse =
-                                                                    await showDialog<
-                                                                            bool>(
-                                                                          context:
-                                                                              context,
-                                                                          builder:
-                                                                              (alertDialogContext) {
-                                                                            return AlertDialog(
-                                                                              title: Text('Delete Group'),
-                                                                              content: Text('This will permanently delete this group and all its messages for everyone. This cannot be undone.'),
-                                                                              actions: [
-                                                                                TextButton(
-                                                                                  onPressed: () => Navigator.pop(alertDialogContext, false),
-                                                                                  child: Text('Cancel'),
-                                                                                ),
-                                                                                TextButton(
-                                                                                  onPressed: () => Navigator.pop(alertDialogContext, true),
-                                                                                  child: Text('Delete'),
-                                                                                ),
-                                                                              ],
-                                                                            );
-                                                                          },
-                                                                        ) ??
-                                                                        false;
-                                                                if (confirmDialogResponse) {
-                                                                  await ConversationsTable()
-                                                                      .delete(
-                                                                    matchingRows:
-                                                                        (rows) =>
-                                                                            rows.eqOrNull(
-                                                                      'id',
-                                                                      widget
-                                                                          .groupConversationId,
-                                                                    ),
-                                                                  );
-
-                                                                  context
-                                                                      .goNamed(
-                                                                    HomePageWidget
-                                                                        .routeName,
-                                                                    extra: <String,
-                                                                        dynamic>{
-                                                                      '__transition_info__':
-                                                                          TransitionInfo(
-                                                                        hasTransition:
-                                                                            true,
-                                                                        transitionType:
-                                                                            PageTransitionType.leftToRight,
-                                                                      ),
-                                                                    },
-                                                                  );
-                                                                }
-                                                              },
-                                                              child: Row(
-                                                                mainAxisSize:
-                                                                    MainAxisSize
-                                                                        .max,
-                                                                children: [
-                                                                  Icon(
-                                                                    Icons
-                                                                        .delete_outline_sharp,
-                                                                    color: Color(
-                                                                        0xFFD90B0B),
-                                                                    size: 24.0,
-                                                                  ),
-                                                                  Text(
-                                                                    FFLocalizations.of(
-                                                                            context)
-                                                                        .getText(
-                                                                      '7xngt2hp' /* Delete Group */,
-                                                                    ),
-                                                                    style: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .bodyMedium
-                                                                        .override(
-                                                                          font:
-                                                                              GoogleFonts.plusJakartaSans(
-                                                                            fontWeight:
-                                                                                FontWeight.w600,
-                                                                            fontStyle:
-                                                                                FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                          ),
-                                                                          color:
-                                                                              Color(0xFFD90B0B),
-                                                                          letterSpacing:
-                                                                              0.0,
-                                                                          fontWeight:
-                                                                              FontWeight.w600,
-                                                                          fontStyle: FlutterFlowTheme.of(context)
-                                                                              .bodyMedium
-                                                                              .fontStyle,
-                                                                        ),
-                                                                  ),
-                                                                ].divide(SizedBox(
-                                                                    width:
-                                                                        15.0)),
-                                                              ),
-                                                            ),
-                                                        ],
-                                                      ),
-                                                    );
-                                                  },
+                                                custom_widgets.GroupLeaveCard(
+                                                  conversationId: widget
+                                                          .groupConversationId ??
+                                                      '',
+                                                  groupName:
+                                                      groupProfileDetailsPageConversationsRow
+                                                              ?.name ??
+                                                          'Group',
                                                 ),
                                               ],
                                             ),
