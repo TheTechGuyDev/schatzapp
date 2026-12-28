@@ -21,6 +21,7 @@ import '/settings_profile/app_password_gate/app_password_gate_widget.dart';
 import '/custom_code/actions/index.dart' as actions;
 import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/custom_code/widgets/web_chrome.dart' as web_chrome;
+import '/custom_code/phone_format.dart' as phone_fmt;
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
 import 'package:flutter/services.dart';
@@ -6562,12 +6563,10 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                   ),
                                                             ),
                                                             Text(
-                                                              valueOrDefault<
-                                                                  String>(
-                                                                rowProfilesRow
-                                                                    ?.phoneNumber,
-                                                                '',
-                                                              ),
+                                                              // +234 906 600 9309
+                                                              phone_fmt.prettyPhone(
+                                                                  rowProfilesRow
+                                                                      ?.phoneNumber),
                                                               style: FlutterFlowTheme
                                                                       .of(context)
                                                                   .bodyMedium

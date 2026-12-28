@@ -7,6 +7,7 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/custom_code/actions/index.dart' as actions;
 import '/custom_code/widgets/index.dart' as custom_widgets;
+import '/custom_code/phone_format.dart' as phone_fmt;
 import '/index.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
@@ -1012,12 +1013,10 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                                                           10.0,
                                                                           0.0),
                                                                   child: Text(
-                                                                    valueOrDefault<
-                                                                        String>(
-                                                                      profileProfilesRow
-                                                                          ?.phoneNumber,
-                                                                      '+234 907 8997699',
-                                                                    ),
+                                                                    // +234 906 600 9309
+                                                                    phone_fmt.prettyPhone(
+                                                                        profileProfilesRow
+                                                                            ?.phoneNumber),
                                                                     maxLines: 1,
                                                                     style: FlutterFlowTheme.of(
                                                                             context)

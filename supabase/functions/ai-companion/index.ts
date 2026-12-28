@@ -366,32 +366,51 @@ async function subscribe(admin: any, auth: string, userId: string, b: any) {
     return { success: false, message: "Subscriptions are for users aged 18 and over." };
   }
 
-  const { data: p, error: pe } = await admin
-    .from("subscription_plans")
-    .select("price_ngn")
-    .eq("id", plan)
-    .eq("months", months)
-    .eq("active", true)
-    .maybeSingle();
-  if (pe) {
-    console.error("plan lookup failed:", pe.message);
-    return { success: false, message: "Plans could not be loaded. Please try again shortly. (P1)" };
+  // Business and Merchant: priced in the wallet's currency on the server
+  // (SQL 090 plan_quote). AI Companion keeps its NGN price.
+  let sfz = 0;
+  let priceNgn: number | null = null;
+  if (plan === "business" || plan === "merchant") {
+    const { data: q, error: qe } = await admin.rpc("plan_quote", {
+      p_user: userId,
+      p_plan: plan,
+      p_months: months,
+    });
+    const row = Array.isArray(q) ? q[0] : q;
+    if (qe || !row) {
+      console.error("plan quote failed:", qe?.message);
+      return { success: false, message: qe?.message ?? "This plan is not available (P2)" };
+    }
+    sfz = Number(row.sfz);
+  } else {
+    const { data: p, error: pe } = await admin
+      .from("subscription_plans")
+      .select("price_ngn")
+      .eq("id", plan)
+      .eq("months", months)
+      .eq("active", true)
+      .maybeSingle();
+    if (pe) {
+      console.error("plan lookup failed:", pe.message);
+      return { success: false, message: "Plans could not be loaded. Please try again shortly. (P1)" };
+    }
+    if (!p) {
+      console.error("plan not found:", plan, months);
+      return { success: false, message: "This plan is not available (P2)" };
+    }
+    priceNgn = Number(p.price_ngn);
+    // Live NGN -> EUR rate from our own fx-rate function. 1 EUR = 100 SFZ.
+    const r = await fetch(`${URL_}/functions/v1/fx-rate?from=NGN&to=EUR`, {
+      headers: { Authorization: auth, apikey: ANON },
+    });
+    const fx = await r.json().catch(() => ({}));
+    const rate = Number(fx?.rate ?? 0);
+    if (!(rate > 0 && rate < 1)) {
+      return { success: false, message: "Could not get the exchange rate. Try again." };
+    }
+    sfz = Math.round(priceNgn * rate * 100 * 100) / 100;
   }
-  if (!p) {
-    console.error("plan not found:", plan, months);
-    return { success: false, message: "This plan is not available (P2)" };
-  }
-
-  // Live NGN -> EUR rate from our own fx-rate function. 1 EUR = 100 SFZ.
-  const r = await fetch(`${URL_}/functions/v1/fx-rate?from=NGN&to=EUR`, {
-    headers: { Authorization: auth, apikey: ANON },
-  });
-  const fx = await r.json().catch(() => ({}));
-  const rate = Number(fx?.rate ?? 0);
-  if (!(rate > 0 && rate < 1)) {
-    return { success: false, message: "Could not get the exchange rate. Try again." };
-  }
-  const sfz = Math.round(Number(p.price_ngn) * rate * 100 * 100) / 100;
+  if (!(sfz > 0)) return { success: false, message: "Could not price this plan" };
 
   const { data, error } = await admin.rpc("charge_subscription", {
     p_user: userId,
@@ -404,7 +423,7 @@ async function subscribe(admin: any, auth: string, userId: string, b: any) {
     console.error("charge_subscription failed:", error.message);
     throw new Error(error.message);
   }
-  return { ...(data ?? {}), sfz_amount: sfz, price_ngn: p.price_ngn };
+  return { ...(data ?? {}), sfz_amount: sfz, price_ngn: priceNgn };
 }
 
 // ---------------------------------------------------------------------

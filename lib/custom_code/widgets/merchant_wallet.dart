@@ -2,6 +2,7 @@
 import '/custom_code/widgets/app_palette.dart';
 import '/backend/supabase/supabase.dart';
 import '/flutter_flow/flutter_flow_util.dart';
+import '/flutter_flow/flutter_flow_theme.dart';
 import '/custom_code/actions/index.dart'; // Imports custom actions
 import 'package:flutter/material.dart' hide RepeatMode;
 // Begin custom widget code
@@ -9,6 +10,7 @@ import 'package:flutter/material.dart' hide RepeatMode;
 
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '/auth/supabase_auth/auth_util.dart';
 import '/wallet/wallet_p_i_n/wallet_p_i_n_widget.dart';
@@ -99,17 +101,20 @@ Future<bool> _askPin(BuildContext context) async {
 }
 
 /// Pays for a plan from SchatzWallet (any plan / term). True when paid.
-Future<bool> subscribeToPlan(BuildContext context, String plan, int months, String title) async {
+Future<bool> subscribeToPlan(BuildContext context, String plan, int months, String title,
+    {String? priceLabel}) async {
   num price = 0;
-  try {
-    final r = await SupaFlow.client
-        .from('subscription_plans')
-        .select('price_ngn')
-        .eq('id', plan)
-        .eq('months', months)
-        .maybeSingle();
-    price = (r?['price_ngn'] as num?) ?? 0;
-  } catch (_) {}
+  if (priceLabel == null) {
+    try {
+      final r = await SupaFlow.client
+          .from('subscription_plans')
+          .select('price_ngn')
+          .eq('id', plan)
+          .eq('months', months)
+          .maybeSingle();
+      price = (r?['price_ngn'] as num?) ?? 0;
+    } catch (_) {}
+  }
   if (!context.mounted) return false;
   final ok = await showDialog<bool>(
     context: context,
@@ -119,7 +124,7 @@ Future<bool> subscribeToPlan(BuildContext context, String plan, int months, Stri
       icon: const Text('👑', style: TextStyle(fontSize: 36)),
       title: Text(title, style: TextStyle(color: _ink, fontWeight: FontWeight.w800)),
       content: Text(
-        'Pay ${_naira(price)} from your SchatzWallet for $months month${months == 1 ? '' : 's'}?',
+        'Pay ${priceLabel ?? _naira(price)} from your SchatzWallet for $months month${months == 1 ? '' : 's'}?',
         textAlign: TextAlign.center,
         style: TextStyle(color: _soft, fontSize: 15),
       ),
@@ -358,30 +363,44 @@ class _ProfilePlansRowState extends State<ProfilePlansRow> {
   @override
   Widget build(BuildContext context) {
     if (!_show) return const SizedBox.shrink();
-    final ink = Theme.of(context).brightness == Brightness.dark ? Colors.white : const Color(0xFF14181B);
+    // Same look as the other Settings rows (Security, Privacy...).
+    final theme = FlutterFlowTheme.of(context);
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(10, 0, 0, 10),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         InkWell(
+          splashColor: Colors.transparent,
+          highlightColor: Colors.transparent,
+          hoverColor: Colors.transparent,
+          focusColor: Colors.transparent,
           onTap: () => Navigator.of(context)
               .push(MaterialPageRoute(builder: (_) => const PlansPage())),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Row(children: [
-              Icon(Icons.workspace_premium_outlined, color: ink, size: 24),
-              const SizedBox(width: 20),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Plans', style: TextStyle(color: ink, fontSize: 14, fontWeight: FontWeight.bold)),
-                  Text('AI Companion, Business, Merchant',
-                      style: TextStyle(color: AppPalette.c(0xFF57636C), fontSize: 13)),
-                ]),
-              ),
-              Icon(Icons.keyboard_arrow_right, color: AppPalette.c(0xFF57636C), size: 24),
-            ]),
-          ),
+          child: Row(children: [
+            Icon(Icons.workspace_premium_outlined,
+                color: theme.primaryText, size: 24),
+            const SizedBox(width: 20),
+            Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Plans',
+                        style: GoogleFonts.plusJakartaSans(
+                            color: theme.primaryText,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold)),
+                    Text('AI Companion, Business, Merchant',
+                        maxLines: 3,
+                        style: GoogleFonts.plusJakartaSans(
+                            color: theme.secondaryText,
+                            fontSize: 13,
+                            fontWeight: FontWeight.normal)),
+                  ]),
+            ),
+            Icon(Icons.keyboard_arrow_right,
+                color: theme.secondaryText, size: 24),
+          ]),
         ),
-        Divider(thickness: 1, indent: 60, color: AppPalette.c(0xFFE0E3E7)),
+        Divider(thickness: 1, indent: 60, color: theme.alternate),
       ]),
     );
   }
@@ -480,6 +499,30 @@ class _WalletSwitchAccountButtonState extends State<WalletSwitchAccountButton> {
 // ===================================================================
 // SUBSCRIPTION PLANS (design: 3 plan cards)
 // ===================================================================
+/// Whole-number price with the currency sign: ₦2,500, €4, $5, C$6, £4.
+String planPrice(String currency, num amount) {
+  const signs = {'NGN': '₦', 'EUR': '€', 'USD': '\$', 'CAD': 'C\$', 'GBP': '£'};
+  final n = NumberFormat('#,##0').format(amount.round());
+  final sign = signs[currency.toUpperCase()];
+  return sign != null ? '$sign$n' : '${currency.toUpperCase()} $n';
+}
+
+/// Business and Merchant prices for this user's region (SQL 090).
+Future<Map<String, List<(int, String)>>> myPlanPrices() async {
+  final out = <String, List<(int, String)>>{};
+  try {
+    final r = await SupaFlow.client.rpc('my_plan_prices');
+    for (final e in (r as List)) {
+      final m = Map<String, dynamic>.from(e as Map);
+      out.putIfAbsent('${m['plan']}', () => []).add((
+        (m['months'] as num).toInt(),
+        planPrice('${m['currency']}', m['amount'] as num),
+      ));
+    }
+  } catch (_) {}
+  return out;
+}
+
 class PlansPage extends StatefulWidget {
   const PlansPage({super.key, this.width, this.height, this.initialPlan = 0});
   final double? width;
@@ -492,8 +535,16 @@ class PlansPage extends StatefulWidget {
 
 class _PlansPageState extends State<PlansPage> {
   late int _plan = widget.initialPlan;
-  int _months = 12;
+  // Chosen term per plan.
+  final Map<String, int> _sel = {'business': 1, 'merchant': 12};
+  int get _months => _sel[_plans[_plan].$1] ?? 1;
   Map<String, DateTime?> _active = {};
+  Map<String, bool> _renew = {};
+  // Regional prices from the server; fallback until they load.
+  Map<String, List<(int, String)>> _prices = {
+    'business': [(1, '₦2,500'), (6, '₦14,000'), (12, '₦28,000')],
+    'merchant': [(12, '₦15,000'), (24, '₦30,000'), (48, '₦40,000')],
+  };
   late final PageController _pc = PageController(viewportFraction: 0.86, initialPage: widget.initialPlan);
   bool _busy = false;
 
@@ -519,17 +570,58 @@ class _PlansPageState extends State<PlansPage> {
     ),
   ];
 
-  static const _terms = [(12, '₦15,000'), (24, '₦30,000'), (48, '₦40,000')];
-
   @override
   void initState() {
     super.initState();
     _loadActive();
+    myPlanPrices().then((p) {
+      if (mounted && p.isNotEmpty) setState(() => _prices = {..._prices, ...p});
+    });
   }
 
   Future<void> _loadActive() async {
     final r = await Future.wait([planUntil('ai_companion'), planUntil('business'), planUntil('merchant')]);
-    if (mounted) setState(() => _active = {'ai_companion': r[0], 'business': r[1], 'merchant': r[2]});
+    final renew = <String, bool>{};
+    try {
+      final rows = await SupaFlow.client
+          .from('user_subscriptions')
+          .select('plan_id, auto_renew')
+          .eq('user_id', currentUserUid);
+      for (final x in rows as List) {
+        renew['${x['plan_id']}'] = x['auto_renew'] == true;
+      }
+    } catch (_) {}
+    if (mounted) {
+      setState(() {
+        _active = {'ai_companion': r[0], 'business': r[1], 'merchant': r[2]};
+        _renew = renew;
+      });
+    }
+  }
+
+  Future<void> _setRenew(String plan, bool on) async {
+    final before = _renew[plan] ?? false;
+    setState(() => _renew[plan] = on);
+    try {
+      await SupaFlow.client.rpc('set_plan_auto_renew', params: {
+        'p_plan': plan,
+        'p_on': on,
+        'p_months': plan == 'ai_companion' ? 1 : (_sel[plan] ?? 1),
+      });
+      if (mounted) _say(context, on ? 'Auto-renew is on' : 'Auto-renew is off');
+    } catch (e) {
+      if (mounted) {
+        setState(() => _renew[plan] = before);
+        _say(context, _err(e));
+      }
+    }
+  }
+
+  String _priceFor(String plan, int months) {
+    for (final t in _prices[plan] ?? const <(int, String)>[]) {
+      if (t.$1 == months) return t.$2;
+    }
+    return '';
   }
 
   Future<void> _get() async {
@@ -539,14 +631,13 @@ class _PlansPageState extends State<PlansPage> {
       _loadActive();
       return;
     }
-    if (id == 'business') {
-      _say(context, 'The Business plan is coming soon.');
-      return;
-    }
     setState(() => _busy = true);
-    final paid = await subscribeToPlan(context, 'merchant', _months, 'Merchant Plan');
+    final paid = await subscribeToPlan(
+        context, id, _months, id == 'business' ? 'Business Plan' : 'Merchant Plan',
+        priceLabel: _priceFor(id, _months).isEmpty ? null : _priceFor(id, _months));
     if (mounted) setState(() => _busy = false);
     await _loadActive();
+    if (id == 'business') return;
     if (paid && mounted) {
       await showDialog(
         context: context,
@@ -618,25 +709,26 @@ class _PlansPageState extends State<PlansPage> {
             const SizedBox(height: 4),
             Text(p.$3, style: TextStyle(color: _soft, fontSize: 13.5)),
             const SizedBox(height: 12),
-            if (p.$1 == 'merchant')
+            if (p.$1 == 'merchant' || p.$1 == 'business')
               Column(children: [
-                for (final t in _terms)
+                for (final t in _prices[p.$1] ?? const <(int, String)>[])
                   InkWell(
                     onTap: () => setState(() {
                       _plan = i;
-                      _months = t.$1;
+                      _sel[p.$1] = t.$1;
                     }),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 3),
                       child: Row(children: [
                         Icon(
-                            _months == t.$1 && on
+                            _sel[p.$1] == t.$1 && on
                                 ? Icons.radio_button_checked_rounded
                                 : Icons.radio_button_off_rounded,
                             size: 20,
                             color: _brand),
                         const SizedBox(width: 8),
-                        Text('${t.$1} Months', style: TextStyle(color: _ink, fontSize: 14)),
+                        Text('${t.$1} ${t.$1 == 1 ? 'Month' : 'Months'}',
+                            style: TextStyle(color: _ink, fontSize: 14)),
                         const Spacer(),
                         Text(t.$2, style: TextStyle(color: _ink, fontWeight: FontWeight.w800)),
                       ]),
@@ -658,10 +750,24 @@ class _PlansPageState extends State<PlansPage> {
                 child: Text('Active until ${DateFormat('d MMM yyyy').format(until)}',
                     style: const TextStyle(color: Color(0xFF16A34A), fontWeight: FontWeight.w700)),
               ),
-            if (p.$1 == 'business')
+            // Auto-renew: only once the plan is paid for.
+            if (until != null)
               Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text('Coming soon', style: TextStyle(color: _soft, fontStyle: FontStyle.italic)),
+                padding: const EdgeInsets.only(top: 4),
+                child: Row(children: [
+                  Icon(Icons.autorenew_rounded, color: _brand, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text('Auto-renew',
+                        style: TextStyle(color: _ink, fontSize: 14, fontWeight: FontWeight.w600)),
+                  ),
+                  Switch.adaptive(
+                    value: _renew[p.$1] ?? false,
+                    activeColor: _brand,
+                    activeTrackColor: _brand,
+                    onChanged: (v) => _setRenew(p.$1, v),
+                  ),
+                ]),
               ),
             const SizedBox(height: 12),
             for (final f in p.$7)
@@ -743,7 +849,7 @@ class _PlansPageState extends State<PlansPage> {
             child: Builder(builder: (_) {
               // An active plan cannot be bought again until it ends.
               final until = _active[p.$1];
-              final off = _busy || p.$1 == 'business' || until != null;
+              final off = _busy || until != null;
               return InkWell(
               onTap: off ? null : _get,
               borderRadius: BorderRadius.circular(28),
@@ -760,9 +866,7 @@ class _PlansPageState extends State<PlansPage> {
                       ? const SizedBox(
                           width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
                       : Text(
-                          p.$1 == 'business'
-                              ? 'Business Plan coming soon'
-                              : until != null
+                          until != null
                                   ? 'Active until ${DateFormat('d MMM yyyy').format(until)}'
                                   : 'Get ${p.$2}${p.$1 == 'ai_companion' ? ' Plan' : ''}',
                           style: const TextStyle(color: Colors.white, fontSize: 16.5, fontWeight: FontWeight.w700)),
