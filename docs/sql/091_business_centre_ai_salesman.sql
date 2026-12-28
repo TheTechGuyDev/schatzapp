@@ -173,7 +173,7 @@ begin
      and owner_id = new.sender_id
      and status = 'pending';
 
-  if coalesce(new.message_type, 'text') not in ('text', 'image', 'image_group', 'voice_note', 'video', 'document', 'sticker') then
+  if coalesce(new.message_type::text, 'text') not in ('text', 'image', 'image_group', 'voice_note', 'video', 'document', 'sticker') then
     return new;
   end if;
 

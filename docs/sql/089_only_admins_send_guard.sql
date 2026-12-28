@@ -12,7 +12,7 @@ begin
   if auth.uid() is null then
     return new; -- server jobs
   end if;
-  if coalesce(new.message_type, 'text') not in
+  if coalesce(new.message_type::text, 'text') not in
      ('text', 'image', 'image_group', 'video', 'document', 'sticker',
       'voice_note', 'audio', 'gif', 'location', 'contact') then
     return new;
