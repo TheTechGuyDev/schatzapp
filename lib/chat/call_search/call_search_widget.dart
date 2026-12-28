@@ -360,13 +360,14 @@ class _CallSearchWidgetState extends State<CallSearchWidget> {
                                                 decoration: BoxDecoration(
                                                   shape: BoxShape.circle,
                                                 ),
-                                                child: cachedNetworkImage(
-                                                  valueOrDefault<String>(
-                                                    '${callHistoryItemItem.otherPartyAvatar}',
-                                                    'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTuTHMouALM9GtFV92ULCO9KzgU-wSj3lyUHD1wwSlQwLylW3ma4zqU8Ms&s=10',
-                                                  ),
-                                                  fit: BoxFit.cover,
-                                                ),
+                                                child: (('${callHistoryItemItem.otherPartyAvatar}').startsWith('http')
+                                                    ? cachedNetworkImage('${callHistoryItemItem.otherPartyAvatar}',
+                                                        fit: BoxFit.cover,
+                                                        errorBuilder: (_, __, ___) => const Icon(Icons.person_outline, color: Color(0xFF935CCC), size: 28))
+                                                    : Container(
+                                                        color: const Color(0xFFEFEBF2),
+                                                        alignment: Alignment.center,
+                                                        child: const Icon(Icons.person_outline, color: Color(0xFF935CCC), size: 28))),
                                               ),
                                               Padding(
                                                 padding: EdgeInsetsDirectional
@@ -891,13 +892,14 @@ class _CallSearchWidgetState extends State<CallSearchWidget> {
                                               decoration: BoxDecoration(
                                                 shape: BoxShape.circle,
                                               ),
-                                              child: cachedNetworkImage(
-                                                valueOrDefault<String>(
-                                                  '${listViewConversationParticipantsDirectoryRow.avatarUrl}',
-                                                  'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQSx0B9pTygIDAf0Vb9ypFWTtV5QtE4VlNGQ_U7H8u_ZA&s=10',
-                                                ),
-                                                fit: BoxFit.cover,
-                                              ),
+                                              child: (('${listViewConversationParticipantsDirectoryRow.avatarUrl}').startsWith('http')
+                                                    ? cachedNetworkImage('${listViewConversationParticipantsDirectoryRow.avatarUrl}',
+                                                        fit: BoxFit.cover,
+                                                        errorBuilder: (_, __, ___) => const Icon(Icons.person_outline, color: Color(0xFF935CCC), size: 28))
+                                                    : Container(
+                                                        color: const Color(0xFFEFEBF2),
+                                                        alignment: Alignment.center,
+                                                        child: const Icon(Icons.person_outline, color: Color(0xFF935CCC), size: 28))),
                                             ),
                                             Padding(
                                               padding: EdgeInsetsDirectional

@@ -2655,28 +2655,40 @@ class _GroupProfileDetailsPageWidgetState
                                                               return Container(
                                                                 width: 55.0,
                                                                 height: 55.0,
+                                                                clipBehavior: Clip
+                                                                    .antiAlias,
                                                                 decoration:
-                                                                    BoxDecoration(
-                                                                  color: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .secondaryBackground,
-                                                                  image:
-                                                                      DecorationImage(
-                                                                    fit: BoxFit
-                                                                        .cover,
-                                                                    image: Image
-                                                                        .network(
-                                                                      valueOrDefault<
-                                                                          String>(
-                                                                        rowConversationParticipantsDirectoryRow
-                                                                            .avatarUrl,
-                                                                        'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQotI6gI1lcqbAT3HFMs8jeWBPpdKxICNBNQMr19AjjEMWePhFA0Syg19iP&s=10',
-                                                                      ),
-                                                                    ).image,
-                                                                  ),
+                                                                    const BoxDecoration(
+                                                                  color: Color(
+                                                                      0xFFEFEBF2),
                                                                   shape: BoxShape
                                                                       .circle,
                                                                 ),
+                                                                // No photo: person icon.
+                                                                child: (rowConversationParticipantsDirectoryRow
+                                                                                .avatarUrl ??
+                                                                            '')
+                                                                        .startsWith(
+                                                                            'http')
+                                                                    ? cachedNetworkImage(
+                                                                        rowConversationParticipantsDirectoryRow
+                                                                            .avatarUrl!,
+                                                                        fit: BoxFit
+                                                                            .cover,
+                                                                        errorBuilder: (_,
+                                                                                __,
+                                                                                ___) =>
+                                                                            const Icon(
+                                                                                Icons.person_outline,
+                                                                                color: Color(0xFF935CCC),
+                                                                                size: 30),
+                                                                      )
+                                                                    : const Icon(
+                                                                        Icons
+                                                                            .person_outline,
+                                                                        color: Color(
+                                                                            0xFF935CCC),
+                                                                        size: 30),
                                                               );
                                                             }).divide(SizedBox(
                                                                 width: 10.0)),

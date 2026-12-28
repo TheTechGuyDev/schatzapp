@@ -41,7 +41,18 @@ Future<String> declineCall(String callId) async {
         .select();
 
     if (result.isEmpty) {
-      return 'ERROR: update matched 0 rows (likely blocked by RLS)';
+      // The call already ended (or this is a group call the row can't be
+      // changed for): just stop ringing here. Nothing went wrong.
+      if (me != null) {
+        try {
+          await SupaFlow.client
+              .from('active_incoming_calls')
+              .delete()
+              .eq('call_id', callId)
+              .eq('user_id', me);
+        } catch (_) {}
+      }
+      return 'SUCCESS';
     }
 
     final callRow = result.first;

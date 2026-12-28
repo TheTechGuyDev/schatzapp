@@ -580,6 +580,7 @@ class _ModernCallViewState extends State<ModernCallView>
   bool _keepTone = false;
   Timer? _dialTimer;
   bool _isGroup = false;
+  final Map<String, String> _knownNames = {};
   List<Map<String, dynamic>> _members = [];
   String _hostId = '';
   bool _viaLink = false;
@@ -789,7 +790,13 @@ class _ModernCallViewState extends State<ModernCallView>
             .select('id, full_name, avatar_url')
             .inFilter('id', ids);
         profs = List<Map<String, dynamic>>.from(rows as List);
+        final missing = ids.where((x) => !_knownNames.containsKey(x)).toList();
+        if (missing.isNotEmpty) {
+          _knownNames.addAll(await callKnownNames(missing));
+        }
       }
+      // Me first, shown as "You".
+      profs.sort((a, b) => (a['id'] == me ? 0 : 1) - (b['id'] == me ? 0 : 1));
       if (mounted) {
         setState(() {
           _isGroup = true;
@@ -1199,12 +1206,16 @@ class _ModernCallViewState extends State<ModernCallView>
         ),
       );
 
-  Widget _initialBox(String initial) => Container(
-        color: _purple.withOpacity(0.2),
-        alignment: Alignment.center,
-        child: Text(initial,
-            style: GoogleFonts.plusJakartaSans(
-                fontSize: 48, fontWeight: FontWeight.w700, color: _purple)),
+  // No photo: a person icon (a group icon for the group's own picture).
+  Widget _initialBox(String initial, {bool group = false, double size = 0}) =>
+      LayoutBuilder(
+        builder: (_, c) => Container(
+          color: _purple.withOpacity(0.2),
+          alignment: Alignment.center,
+          child: Icon(group ? Icons.groups_rounded : Icons.person_rounded,
+              color: _purple,
+              size: (c.maxWidth.isFinite ? c.maxWidth : 110) * 0.55),
+        ),
       );
 
   Widget _avatar() {
@@ -1243,7 +1254,9 @@ class _ModernCallViewState extends State<ModernCallView>
         width: 110,
         height: 110,
         decoration: BoxDecoration(
-          shape: BoxShape.circle,
+          // Group calls: square group photo.
+          shape: _isGroup ? BoxShape.rectangle : BoxShape.circle,
+          borderRadius: _isGroup ? BorderRadius.circular(28) : null,
           border: Border.all(color: Colors.white, width: 3),
           boxShadow: [
             BoxShadow(
@@ -1252,12 +1265,14 @@ class _ModernCallViewState extends State<ModernCallView>
                 offset: const Offset(0, 8))
           ],
         ),
-        child: ClipOval(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(_isGroup ? 25 : 60),
           child: url.startsWith('http')
               ? cachedNetworkImage(url,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => _initialBox(initial))
-              : _initialBox(initial),
+                  errorBuilder: (_, __, ___) =>
+                      _initialBox(initial, group: _isGroup))
+              : _initialBox(initial, group: _isGroup),
         ),
       ),
     );
@@ -1324,7 +1339,12 @@ class _ModernCallViewState extends State<ModernCallView>
               separatorBuilder: (_, __) => const SizedBox(width: 12),
               itemBuilder: (_, i) {
                 final m = _members[i];
-                final name = (m['full_name'] ?? '').toString();
+                final uid = (m['id'] ?? '').toString();
+                final isMe =
+                    uid == SupaFlow.client.auth.currentUser?.id;
+                final full = (_knownNames[uid] ?? m['full_name'] ?? '')
+                    .toString();
+                final name = isMe ? 'You' : callShortName(full);
                 final url = (m['avatar_url'] ?? '').toString();
                 final initial = name.isNotEmpty ? name[0].toUpperCase() : '?';
                 return Column(
@@ -1344,7 +1364,7 @@ class _ModernCallViewState extends State<ModernCallView>
                     const SizedBox(height: 4),
                     SizedBox(
                       width: 52,
-                      child: Text(name.split(' ').first,
+                      child: Text(name,
                           maxLines: 1,
                           textAlign: TextAlign.center,
                           overflow: TextOverflow.ellipsis,

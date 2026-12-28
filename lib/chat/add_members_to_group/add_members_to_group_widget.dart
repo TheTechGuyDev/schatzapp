@@ -53,6 +53,13 @@ class _AddMembersToGroupWidgetState extends State<AddMembersToGroupWidget> {
     super.dispose();
   }
 
+  Widget _noPhoto() => Container(
+        color: const Color(0xFFEFEBF2),
+        alignment: Alignment.center,
+        child: const Icon(Icons.person_outline,
+            color: Color(0xFF935CCC), size: 30),
+      );
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -148,11 +155,19 @@ class _AddMembersToGroupWidgetState extends State<AddMembersToGroupWidget> {
                         ),
                         FFButtonWidget(
                           onPressed: () async {
-                            _model.addSuccess =
-                                await actions.addMembersToExistingGroup(
-                              widget.groupConversationId!,
-                              _model.selectedMembers.toList(),
-                            );
+                            try {
+                              _model.addSuccess =
+                                  await actions.addMembersToExistingGroup(
+                                widget.groupConversationId!,
+                                _model.selectedMembers.toList(),
+                              );
+                            } catch (e) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                      content: Text(
+                                          actions.serverErrorText(e))));
+                              return;
+                            }
                             if (_model.addSuccess == true) {
                               context.safePop();
                             } else {
@@ -531,16 +546,23 @@ class _AddMembersToGroupWidgetState extends State<AddMembersToGroupWidget> {
                                                               shape: BoxShape
                                                                   .circle,
                                                             ),
-                                                            child:
-                                                                cachedNetworkImage(
-                                                              valueOrDefault<
-                                                                  String>(
-                                                                columnContactsDirectoryRow
-                                                                    .avatarUrl,
-                                                                'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSM4zo-ocVs3k2L11uohXsOBMT-cb4Z-yUqxuYj-f5XELjPplTTCDvS7M4&s=10',
-                                                              ),
-                                                              fit: BoxFit.cover,
-                                                            ),
+                                                            // No photo: person icon.
+                                                            child: (columnContactsDirectoryRow
+                                                                            .avatarUrl ??
+                                                                        '')
+                                                                    .startsWith(
+                                                                        'http')
+                                                                ? cachedNetworkImage(
+                                                                    columnContactsDirectoryRow
+                                                                        .avatarUrl!,
+                                                                    fit: BoxFit
+                                                                        .cover,
+                                                                    errorBuilder: (_,
+                                                                            __,
+                                                                            ___) =>
+                                                                        _noPhoto(),
+                                                                  )
+                                                                : _noPhoto(),
                                                           ),
                                                           if (custom_widgets.PresenceStore.isOnline(columnContactsDirectoryRow.contactUserId))
                                                             Container(

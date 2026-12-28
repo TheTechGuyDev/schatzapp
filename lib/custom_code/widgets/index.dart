@@ -172,3 +172,4 @@ export 'qr_scan_sheet.dart' show QrScanSheet;
 export 'group_settings_rows.dart' show GroupSettingRow, GroupDisappearingRow;
 export 'group_leave_card.dart' show GroupLeaveCard;
 export 'amount_comma_formatter.dart' show AmountCommaFormatter;
+export 'call_names.dart' show callShortName, callKnownNames, callNamesLine;

@@ -15,19 +15,12 @@ Future<bool> addMembersToExistingGroup(
   List<GroupMemberStructStruct> members,
 ) async {
   if (members.isEmpty) return false;
-
-  final participantRows = members
-      .map((m) => {
-            'conversation_id': conversationId,
-            'user_id': m.memberId,
-            'role': 'member',
-          })
-      .toList();
-
-  await SupaFlow.client
-      .from('conversation_participants')
-      .insert(participantRows);
-
+  // Server function (SQL 088): checks the group's "Add a member" setting
+  // and skips people who blocked the group.
+  await SupaFlow.client.rpc('add_group_members', params: {
+    'p_conversation_id': conversationId,
+    'p_user_ids': members.map((m) => m.memberId).toList(),
+  });
   return true;
 }
 // Set your action name, define your arguments and return parameter,

@@ -231,18 +231,27 @@ class _CallsTabViewState extends State<CallsTabView> {
         if (cv is String && cv.isNotEmpty) convIds.add(cv);
       }
       final joinedCount = <String, int>{};
+      final joinedPeople = <String, List<String>>{};
       final convInfo = <String, Map<String, dynamic>>{};
+      Map<String, String> peopleNames = {};
       try {
         if (groupIds.isNotEmpty) {
           final gp = await SupaFlow.client
               .from('call_participants')
-              .select('call_id')
+              .select('call_id, user_id')
               .inFilter('call_id', groupIds)
               .not('joined_at', 'is', null);
+          final ids = <String>{};
           for (final p in gp as List) {
             final k = p['call_id'].toString();
             joinedCount[k] = (joinedCount[k] ?? 0) + 1;
+            final u = '${p['user_id'] ?? ''}';
+            if (u.isNotEmpty && u != me) {
+              joinedPeople.putIfAbsent(k, () => []).add(u);
+              ids.add(u);
+            }
           }
+          peopleNames = await callKnownNames(ids.toList());
         }
         if (convIds.isNotEmpty) {
           final cr = await SupaFlow.client
@@ -283,7 +292,14 @@ class _CallsTabViewState extends State<CallsTabView> {
         if (isGroup) {
           final ci = convInfo[(r['conversation_id'] ?? '').toString()];
           final gn = _clean((ci?['name'] ?? '').toString());
-          name = gn.isNotEmpty ? gn : 'Group call';
+          // No group chat: the people in it ("Kesta, Mr John +2 others").
+          final people = [
+            for (final u in joinedPeople[id] ?? const <String>[])
+              if ((peopleNames[u] ?? '').isNotEmpty) peopleNames[u]!
+          ];
+          name = gn.isNotEmpty
+              ? gn
+              : (people.isNotEmpty ? callNamesLine(people) : 'Group call');
           avatar = (ci?['avatar_url'] ?? '').toString();
         } else {
           name = otherId.isEmpty
@@ -432,9 +448,27 @@ class _CallsTabViewState extends State<CallsTabView> {
   }
 
   // ------------------------------ ui bits ------------------------------
-  Widget _avatar(String url, String name, double size) {
+  Widget _avatar(String url, String name, double size, {bool group = false}) {
     final ok = url.toLowerCase().startsWith('http') &&
         !url.toLowerCase().contains('unsplash.com');
+    if (group) {
+      // Group calls: square group photo.
+      return Container(
+        width: size,
+        height: size,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: const Color(0xFFEFEBF2),
+          borderRadius: BorderRadius.circular(size * 0.26),
+        ),
+        child: ok
+            ? cachedNetworkImage(url,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Icon(Icons.groups_outlined,
+                    color: _purple, size: size * 0.55))
+            : Icon(Icons.groups_outlined, color: _purple, size: size * 0.55),
+      );
+    }
     return CircleAvatar(
       radius: size / 2,
       backgroundColor: const Color(0xFFEFEBF2),
@@ -524,7 +558,7 @@ class _CallsTabViewState extends State<CallsTabView> {
                 child: const Icon(Icons.groups_rounded, color: _purple),
               )
             else
-              _avatar(c['avatar'] as String, name, 48),
+              _avatar(c['avatar'] as String, name, 48, group: c['group'] == true),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -581,7 +615,7 @@ class _CallsTabViewState extends State<CallsTabView> {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          _avatar(c['avatar'] as String, name, 46),
+          _avatar(c['avatar'] as String, name, 46, group: c['group'] == true),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

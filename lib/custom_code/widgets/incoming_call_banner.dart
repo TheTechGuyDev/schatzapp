@@ -42,6 +42,61 @@ class _IncomingCallBannerState extends State<IncomingCallBanner> {
   String? _camName;
   String? _camAvatar;
   String? _savedName;
+  // Group calls: the group's name and photo, or the people already in an
+  // added call ("Kesta, Mr John +2 others").
+  Map<String, String>? _group;
+
+  Future<void> _loadGroup(String callId, String? callerId) async {
+    _group = null;
+    try {
+      final call = await SupaFlow.client
+          .from('calls')
+          .select('is_group, conversation_id')
+          .eq('id', callId)
+          .maybeSingle();
+      if (call == null || call['is_group'] != true) return;
+      String title = '';
+      String avatar = '';
+      final convId = '${call['conversation_id'] ?? ''}';
+      if (convId.isNotEmpty) {
+        final conv = await SupaFlow.client
+            .from('conversations')
+            .select('name, avatar_url, type')
+            .eq('id', convId)
+            .maybeSingle();
+        if (conv != null && '${conv['type']}' == 'group') {
+          title = '${conv['name'] ?? ''}'.trim();
+          avatar = '${conv['avatar_url'] ?? ''}'.trim();
+        }
+      }
+      // Who started it, and who is already in the call.
+      final parts = await SupaFlow.client
+          .from('call_participants')
+          .select('user_id')
+          .eq('call_id', callId)
+          .not('joined_at', 'is', null)
+          .filter('left_at', 'is', null);
+      final ids = <String>[
+        if ((callerId ?? '').isNotEmpty) callerId!,
+        for (final r in parts as List)
+          if ('${r['user_id']}' != widget.currentUserId &&
+              '${r['user_id']}' != callerId)
+            '${r['user_id']}',
+      ];
+      final names = await callKnownNames(ids);
+      final ordered = [for (final i in ids) if ((names[i] ?? '').isNotEmpty) names[i]!];
+      final initiator =
+          callShortName(names[callerId ?? ''] ?? (_savedName ?? ''));
+      if (title.isEmpty) title = callNamesLine(ordered);
+      if (_ringingFor == callId && mounted) {
+        setState(() => _group = {
+              'title': title,
+              'avatar': avatar,
+              'initiator': initiator,
+            });
+      }
+    } catch (_) {}
+  }
 
   // A Bimp never shows the caller's real identity: it shows one of the
   // receiver's camouflage profiles instead.
@@ -119,8 +174,10 @@ class _IncomingCallBannerState extends State<IncomingCallBanner> {
         _pickCamouflage();
       }
       _savedName = null;
+      _group = null;
       if (c?['call_type'] != 'bimp') {
         _loadSavedName(id, c?['caller_id']?.toString());
+        _loadGroup(id, c?['caller_id']?.toString());
       }
       startRingtoneAndVibration();
       _ackRinging(id);
@@ -189,13 +246,16 @@ class _IncomingCallBannerState extends State<IncomingCallBanner> {
       final channel = c['agora_channel_name']?.toString();
       final result = await acceptCall(callId, channel, widget.currentUserId);
       if (result != null) {
+        final g = _group;
         await goToConnectedCallScreen(
           callId,
           c['conversation_id']?.toString(),
-          ((_savedName ?? '').isNotEmpty
-              ? _savedName!
-              : (c['caller_name'] ?? '').toString()),
-          c['caller_avatar']?.toString(),
+          g != null
+              ? g['title']!
+              : ((_savedName ?? '').isNotEmpty
+                  ? _savedName!
+                  : (c['caller_name'] ?? '').toString()),
+          g != null ? g['avatar'] : c['caller_avatar']?.toString(),
           c['call_type']?.toString(),
           channel,
         );
@@ -243,9 +303,20 @@ class _IncomingCallBannerState extends State<IncomingCallBanner> {
         : ((_savedName ?? '').isNotEmpty
             ? _savedName!
             : (c['caller_name'] ?? 'Unknown').toString());
-    final avatar =
-        bimp ? (_camAvatar ?? '') : (c['caller_avatar'] ?? '').toString();
+    final g = bimp ? null : _group;
+    final title = g != null && g['title']!.isNotEmpty ? g['title']! : name;
+    final avatar = bimp
+        ? (_camAvatar ?? '')
+        : (g != null ? g['avatar']! : (c['caller_avatar'] ?? '').toString());
     final video = c['call_type'] == 'video';
+    final hasPhoto = avatar.toLowerCase().startsWith('http') &&
+        !avatar.toLowerCase().contains('unsplash.com');
+    final subtitle = bimp
+        ? 'calling'
+        : g != null
+            ? '${video ? 'Incoming group video call' : 'Incoming group call'}'
+                '${g['initiator']!.isNotEmpty ? ' · ${g['initiator']}' : ''}'
+            : (video ? 'Incoming video call' : 'Incoming Call');
     return Container(
       width: widget.width ?? double.infinity,
       margin: const EdgeInsets.fromLTRB(10, 20, 10, 0),
@@ -261,17 +332,25 @@ class _IncomingCallBannerState extends State<IncomingCallBanner> {
       ),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 24,
-            backgroundColor: AppPalette.c(0xFFEFEBF2),
-            backgroundImage: (avatar.toLowerCase().startsWith('http') &&
-                    !avatar.toLowerCase().contains('unsplash.com'))
-                ? cachedNetworkImageProvider(avatar)
-                : null,
-            child: (avatar.toLowerCase().startsWith('http') &&
-                    !avatar.toLowerCase().contains('unsplash.com'))
-                ? null
-                : const Icon(Icons.person_outline, color: _purple, size: 28),
+          // Group calls use a square group photo.
+          Container(
+            width: 48,
+            height: 48,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: AppPalette.c(0xFFEFEBF2),
+              shape: g != null ? BoxShape.rectangle : BoxShape.circle,
+              borderRadius: g != null ? BorderRadius.circular(12) : null,
+            ),
+            child: hasPhoto
+                ? cachedNetworkImage(avatar,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Icon(
+                        g != null ? Icons.groups_outlined : Icons.person_outline,
+                        color: _purple,
+                        size: 28))
+                : Icon(g != null ? Icons.groups_outlined : Icons.person_outline,
+                    color: _purple, size: 28),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -279,7 +358,7 @@ class _IncomingCallBannerState extends State<IncomingCallBanner> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(name,
+                Text(title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -287,10 +366,9 @@ class _IncomingCallBannerState extends State<IncomingCallBanner> {
                         fontWeight: FontWeight.w700,
                         fontSize: 16)),
                 const SizedBox(height: 3),
-                Text(
-                    bimp
-                        ? 'calling'
-                        : (video ? 'Incoming video call' : 'Incoming Call'),
+                Text(subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: theme.secondaryText, fontSize: 13)),
               ],
             ),
