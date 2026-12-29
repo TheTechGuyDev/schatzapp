@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.mycompany.schatzapp",
+      "sha256_cert_fingerprints": ["E7:85:4A:48:E0:0F:50:B3:A4:0F:3B:49:C3:84:B6:80:7F:40:A1:15:DA:19:84:16:E0:61:4B:CA:5B:46:B5:05"]
+    }
+  }
+]
