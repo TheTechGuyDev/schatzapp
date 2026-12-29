@@ -60,6 +60,7 @@ jobs:
         run: |
           FP=$(keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk | grep -m1 'SHA256:' | sed 's/.*SHA256: //')
           echo "Signing SHA-256: $FP"
+          echo "::notice title=AppLinksSHA256::$FP"
           mkdir -p web-links/.well-known
           cat > web-links/.well-known/assetlinks.json <<JSON
           [
@@ -79,5 +80,7 @@ jobs:
             git config user.email "github-actions@users.noreply.github.com"
             git add web-links/.well-known/assetlinks.json
             git commit -m "App Links file from the release signing key [skip ci]"
-            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" || echo "push skipped"
+            git fetch --depth=20 origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}" || { git rebase --abort; echo "rebase skipped"; }
+            git push origin "HEAD:${GITHUB_REF_NAME}" || echo "::warning::assetlinks push skipped"
           fi
