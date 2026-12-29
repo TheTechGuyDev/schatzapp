@@ -6,6 +6,7 @@ do $$
 declare
   v_type text;
   v_val text := 'https://checkout.schatzpay.com/call';
+  n int;
 begin
   select data_type into v_type
     from information_schema.columns
@@ -14,7 +15,8 @@ begin
   if v_type in ('json', 'jsonb') then
     execute format('update public.app_config set value = to_jsonb(%L::text) where key = %L',
                    v_val, 'call_link_base');
-    if not found then
+    get diagnostics n = row_count;
+    if n = 0 then
       execute format('insert into public.app_config (key, value) values (%L, to_jsonb(%L::text))',
                      'call_link_base', v_val);
     end if;
