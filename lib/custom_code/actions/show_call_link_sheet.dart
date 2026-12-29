@@ -19,6 +19,7 @@ import 'package:go_router/go_router.dart';
 /// Call code inside an invite ("…/call/ABC123DEF456" or "Code: ABC…").
 String? callInviteCode(String text) {
   final m = RegExp(r'/call/([A-Za-z0-9]{12})\b').firstMatch(text) ??
+      RegExp(r'https?://\S+/([A-Za-z0-9]{12})\b').firstMatch(text) ??
       RegExp(r'code\s*[:\-]?\s*([A-Za-z0-9]{12})\b', caseSensitive: false)
           .firstMatch(text);
   if (m == null || !text.toLowerCase().contains('schatzapp')) return null;
