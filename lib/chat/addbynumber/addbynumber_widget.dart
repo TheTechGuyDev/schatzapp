@@ -321,8 +321,10 @@ class _AddbynumberWidgetState extends State<AddbynumberWidget> {
                                   enabled: true,
                                   obscureText: false,
                                   decoration: InputDecoration(
-                                    errorText: _nameError,
                                     isDense: true,
+                                    contentPadding:
+                                        const EdgeInsets.symmetric(
+                                            horizontal: 8, vertical: 12),
                                     labelStyle: FlutterFlowTheme.of(context)
                                         .labelMedium
                                         .override(
@@ -760,11 +762,17 @@ class _AddbynumberWidgetState extends State<AddbynumberWidget> {
                                       ),
                                     ),
                                   ),
-                                  Icon(
-                                    Icons.close,
-                                    color: FlutterFlowTheme.of(context)
-                                        .secondaryText,
-                                    size: 20.0,
+                                  // Clears the phone number.
+                                  InkWell(
+                                    onTap: () => safeSetState(() {
+                                      _model.textController2?.clear();
+                                    }),
+                                    child: Icon(
+                                      Icons.close,
+                                      color: FlutterFlowTheme.of(context)
+                                          .secondaryText,
+                                      size: 20.0,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -778,14 +786,8 @@ class _AddbynumberWidgetState extends State<AddbynumberWidget> {
                           EdgeInsetsDirectional.fromSTEB(20.0, 35.0, 20.0, 0.0),
                       child: FFButtonWidget(
                         onPressed: () async {
-                          // A contact needs a name (at least 1 word).
-                          if (_model.textController1.text.trim().isEmpty) {
-                            safeSetState(() => _nameError = 'Enter a name');
-                            return;
-                          }
-                          if (_nameError != null) {
-                            safeSetState(() => _nameError = null);
-                          }
+                          // The name is optional: not everyone wants to
+                          // name a contact.
                           final err = _numberError ??
                               (_model.textController2.text.isEmpty
                                   ? 'Enter a phone number.'

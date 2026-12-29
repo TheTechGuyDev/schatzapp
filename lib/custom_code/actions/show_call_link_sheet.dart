@@ -16,19 +16,30 @@ import '/custom_code/actions/index.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
-Future<void> showCallLinkSheet() async {
+/// Call code inside an invite ("…/call/ABC123DEF456" or "Code: ABC…").
+String? callInviteCode(String text) {
+  final m = RegExp(r'/call/([A-Za-z0-9]{12})\b').firstMatch(text) ??
+      RegExp(r'code\s*[:\-]?\s*([A-Za-z0-9]{12})\b', caseSensitive: false)
+          .firstMatch(text);
+  if (m == null || !text.toLowerCase().contains('schatzapp')) return null;
+  return m.group(1)!.toUpperCase();
+}
+
+/// Opens the call link sheet. With [joinCode] it joins that call at once.
+Future<void> showCallLinkSheet({String? joinCode}) async {
   final ctx = appNavigatorKey.currentContext;
   if (ctx == null) return;
   await showModalBottomSheet<void>(
     context: ctx,
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
-    builder: (_) => const _CallLinkSheet(),
+    builder: (_) => _CallLinkSheet(joinCode: joinCode),
   );
 }
 
 class _CallLinkSheet extends StatefulWidget {
-  const _CallLinkSheet();
+  const _CallLinkSheet({this.joinCode});
+  final String? joinCode;
 
   @override
   State<_CallLinkSheet> createState() => _CallLinkSheetState();
@@ -48,6 +59,17 @@ class _CallLinkSheetState extends State<_CallLinkSheet> {
   Color get _bg => _dark ? const Color(0xFF1E1630) : Colors.white;
   Color get _ink => _dark ? Colors.white : const Color(0xFF1B1230);
   Color get _soft => _dark ? Colors.white70 : const Color(0xFF6B6480);
+
+  @override
+  void initState() {
+    super.initState();
+    final code = widget.joinCode;
+    if (code != null && code.isNotEmpty) {
+      _code.text = code;
+      _joining = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _join());
+    }
+  }
 
   @override
   void dispose() {
@@ -119,12 +141,12 @@ class _CallLinkSheetState extends State<_CallLinkSheet> {
             .maybeSingle();
         base = (cfg?['value'] ?? '').toString().trim();
       } catch (_) {}
+      if (base.isEmpty) base = 'https://checkout.schatzpay.com/call';
       while (base.endsWith('/')) {
         base = base.substring(0, base.length - 1);
       }
-      final text = base.isEmpty
-          ? 'Join my SchatzApp $type call.\nCode: $code'
-          : 'Join my SchatzApp $type call: $base/$code\nCode: $code';
+      // One tap on this link joins the call.
+      final text = 'Join my SchatzApp $type call:\n$base/$code';
       // iPhone browsers block copying after a network wait, which used to
       // stop the whole call. Now the call starts anyway and the copy is
       // offered as a button (a tap is always allowed to copy).

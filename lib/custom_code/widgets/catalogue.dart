@@ -13,6 +13,7 @@ import '/auth/supabase_auth/auth_util.dart';
 import '/backend/supabase/supabase.dart';
 import '/custom_code/actions/find_or_create_conversation.dart';
 import '/custom_code/actions/server_error_text.dart';
+import '/custom_code/actions/show_call_link_sheet.dart';
 import '/flutter_flow/cached_image.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/wallet/wallet_p_i_n/wallet_p_i_n_widget.dart';
@@ -1960,5 +1961,59 @@ class _BusinessCoverBannerState extends State<BusinessCoverBanner> {
         ),
       ),
     ]);
+  }
+}
+
+/// A call invite in chat: one tap joins the call.
+class CallInviteBubble extends StatelessWidget {
+  const CallInviteBubble({super.key, required this.text, required this.code, required this.isOwn});
+  final String text;
+  final String code;
+  final bool isOwn;
+
+  @override
+  Widget build(BuildContext context) {
+    final video = text.toLowerCase().contains('video call');
+    final fg = isOwn ? Colors.white : FlutterFlowTheme.of(context).primaryText;
+    final soft = isOwn ? Colors.white70 : FlutterFlowTheme.of(context).secondaryText;
+    return SizedBox(
+      width: 240,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: (isOwn ? Colors.white : _brand).withOpacity(0.18),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(video ? Icons.videocam_rounded : Icons.call_rounded,
+                color: isOwn ? Colors.white : _brand, size: 20),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(video ? 'Video call link' : 'Voice call link',
+                  style: TextStyle(color: fg, fontWeight: FontWeight.w700)),
+              Text('SchatzApp call', style: TextStyle(color: soft, fontSize: 12)),
+            ]),
+          ),
+        ]),
+        const SizedBox(height: 10),
+        SizedBox(
+          width: double.infinity,
+          height: 38,
+          child: ElevatedButton(
+            onPressed: () => showCallLinkSheet(joinCode: code),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: isOwn ? Colors.white : _brand,
+              foregroundColor: isOwn ? _brand : Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            ),
+            child: const Text('Join call', style: TextStyle(fontWeight: FontWeight.w700)),
+          ),
+        ),
+      ]),
+    );
   }
 }

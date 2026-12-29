@@ -142,6 +142,7 @@ class _ExitGroupWidgetState extends State<ExitGroupWidget> {
               const SizedBox(height: 8),
               _option(Icons.logout_rounded, 'Exit this group',
                   () => _leave(delete: false)),
+              Divider(height: 1, thickness: 1, color: theme.alternate),
               _option(Icons.delete_outline_rounded, 'Exit and delete for me',
                   () => _leave(delete: true)),
             ],

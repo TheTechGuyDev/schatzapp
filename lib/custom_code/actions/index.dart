@@ -209,7 +209,7 @@ export '/custom_code/actions/is_private_locked.dart'
     show isPrivateLocked, rememberPrivateLock, privateLockByPeer, peerByConversation, privateLockByConversation;
 export '/custom_code/actions/send_bimp.dart' show sendBimp;
 export '/custom_code/actions/remove_private_group.dart' show removePrivateGroup;
-export '/custom_code/actions/show_call_link_sheet.dart' show showCallLinkSheet;
+export '/custom_code/actions/show_call_link_sheet.dart' show showCallLinkSheet, callInviteCode;
 export '/custom_code/actions/show_call_people_sheet.dart'
     show showCallPeopleSheet;
 export '/custom_code/actions/show_add_people_sheet.dart'

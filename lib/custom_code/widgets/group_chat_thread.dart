@@ -3375,6 +3375,12 @@ class _MessageBubble extends StatelessWidget {
         return CatalogueReceiptBubble(
             content: message.content ?? '', isOwn: isOwn);
       default:
+        // A SchatzApp call link: one tap joins the call.
+        final callCode = callInviteCode(message.content ?? '');
+        if (callCode != null) {
+          return CallInviteBubble(
+              text: message.content ?? '', code: callCode, isOwn: isOwn);
+        }
         return _richMessageContent(context, message.content ?? '');
     }
   }

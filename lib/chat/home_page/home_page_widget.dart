@@ -27,6 +27,7 @@ import '/index.dart';
 import 'package:flutter/services.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/scheduler.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -34,6 +35,8 @@ import 'package:provider/provider.dart';
 import 'package:simple_gradient_text/simple_gradient_text.dart';
 import 'home_page_model.dart';
 export 'home_page_model.dart';
+
+bool _callLinkHandled = false;
 
 class HomePageWidget extends StatefulWidget {
   const HomePageWidget({super.key});
@@ -188,6 +191,15 @@ class _HomePageWidgetState extends State<HomePageWidget>
       length: 2,
       initialIndex: 0,
     )..addListener(() => safeSetState(() {}));
+    // Opened from a call link (…/?call=CODE): join that call.
+    if (kIsWeb && !_callLinkHandled) {
+      final code = Uri.base.queryParameters['call'] ?? '';
+      if (RegExp(r'^[A-Za-z0-9]{12}$').hasMatch(code)) {
+        _callLinkHandled = true;
+        WidgetsBinding.instance.addPostFrameCallback(
+            (_) => actions.showCallLinkSheet(joinCode: code));
+      }
+    }
     // For You videos only play while Stories > For You is the tab showing.
     void forYouTab() => custom_widgets.ForYouVisibility.setTab(
         _model.tabBarController1?.index == 3 &&
