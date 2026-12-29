@@ -55,32 +55,34 @@ jobs:
           name: schatzapp-apk
           path: build/app/outputs/flutter-apk/app-release.apk
       # Android App Links: the file schatzapp.com serves at
-      # /.well-known/assetlinks.json, made from this build's signing key.
+      # /.well-known/assetlinks.json, made from the release signing key and
+      # saved in the repo (web-links/) through the GitHub API.
       - name: App Links file (assetlinks.json)
+        continue-on-error: true
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          FP=$(keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk | grep -m1 'SHA256:' | sed 's/.*SHA256: //')
-          echo "Signing SHA-256: $FP"
-          echo "::notice title=AppLinksSHA256::$FP"
-          mkdir -p web-links/.well-known
-          cat > web-links/.well-known/assetlinks.json <<JSON
-          [
-            {
-              "relation": ["delegate_permission/common.handle_all_urls"],
-              "target": {
-                "namespace": "android_app",
-                "package_name": "com.mycompany.schatzapp",
-                "sha256_cert_fingerprints": ["$FP"]
-              }
-            }
-          ]
-          JSON
-          sed -i 's/^          //' web-links/.well-known/assetlinks.json
-          if [ -n "$(git status --porcelain web-links)" ]; then
-            git config user.name "github-actions"
-            git config user.email "github-actions@users.noreply.github.com"
-            git add web-links/.well-known/assetlinks.json
-            git commit -m "App Links file from the release signing key [skip ci]"
-            git fetch --depth=20 origin "${GITHUB_REF_NAME}"
-            git rebase "origin/${GITHUB_REF_NAME}" || { git rebase --abort; echo "rebase skipped"; }
-            git push origin "HEAD:${GITHUB_REF_NAME}" || echo "::warning::assetlinks push skipped"
+          set +e
+          FP=""
+          if [ -f android/app/release.jks ]; then
+            FP=$(keytool -list -v -keystore android/app/release.jks -alias "$KEY_ALIAS" -storepass "$KEYSTORE_PASSWORD" 2>/dev/null | grep -m1 'SHA256:' | sed 's/.*SHA256: *//')
+          fi
+          if [ -z "$FP" ]; then
+            AS=$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | tail -1)
+            [ -n "$AS" ] && FP=$("$AS" verify --print-certs build/app/outputs/flutter-apk/app-release.apk 2>/dev/null | grep -m1 'SHA-256 digest' | sed 's/.*: *//' | sed 's/../&:/g; s/:$//' | tr a-f A-F)
+          fi
+          echo "::notice title=AppLinksSHA256::${FP:-none}"
+          [ -z "$FP" ] && exit 0
+          printf '[\n  {\n    "relation": ["delegate_permission/common.handle_all_urls"],\n    "target": {\n      "namespace": "android_app",\n      "package_name": "com.mycompany.schatzapp",\n      "sha256_cert_fingerprints": ["%s"]\n    }\n  }\n]\n' "$FP" > assetlinks.json
+          PATH_IN_REPO=web-links/.well-known/assetlinks.json
+          SHA=$(gh api "repos/${GITHUB_REPOSITORY}/contents/${PATH_IN_REPO}?ref=${GITHUB_REF_NAME}" -q .sha 2>/dev/null)
+          OLD=$(gh api "repos/${GITHUB_REPOSITORY}/contents/${PATH_IN_REPO}?ref=${GITHUB_REF_NAME}" -q .content 2>/dev/null | base64 -d 2>/dev/null)
+          if [ "$OLD" != "$(cat assetlinks.json)" ]; then
+            gh api -X PUT "repos/${GITHUB_REPOSITORY}/contents/${PATH_IN_REPO}" \
+              -f message="App Links file from the release signing key [skip ci]" \
+              -f content="$(base64 -w0 assetlinks.json)" \
+              -f branch="${GITHUB_REF_NAME}" \
+              ${SHA:+-f sha="$SHA"} > /dev/null && echo "saved" || echo "::warning::could not save assetlinks.json"
           fi
