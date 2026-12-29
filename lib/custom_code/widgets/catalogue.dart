@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '/app_state.dart';
@@ -57,7 +58,15 @@ class _Product {
   String get currency => '${m['currency'] ?? 'NGN'}';
   String get category => '${m['category'] ?? ''}'.trim();
   String get description => '${m['description'] ?? ''}';
-  String get photo => '${m['photo_url'] ?? ''}';
+  String get photo => photos.isNotEmpty ? photos.first : '';
+  List<String> get photos {
+    final l = [
+      for (final x in (m['photos'] as List?) ?? const []) '$x'
+    ].where((u) => u.startsWith('http')).toList();
+    final one = '${m['photo_url'] ?? ''}';
+    if (l.isEmpty && one.startsWith('http')) l.add(one);
+    return l.take(4).toList();
+  }
   bool get active => m['active'] != false;
 }
 
@@ -161,8 +170,11 @@ class _BusinessCatalogueEntryState extends State<BusinessCatalogueEntry> {
 // CATALOGUE (customer view)
 // ===================================================================
 class CataloguePage extends StatefulWidget {
-  const CataloguePage({super.key, required this.ownerId});
+  const CataloguePage({super.key, required this.ownerId, this.initialCart});
   final String ownerId;
+
+  /// Cart from a shared store link (product id -> quantity).
+  final Map<String, int>? initialCart;
 
   @override
   State<CataloguePage> createState() => _CataloguePageState();
@@ -191,6 +203,7 @@ class _CataloguePageState extends State<CataloguePage> {
     try {
       final b = await SupaFlow.client
           .rpc('business_public', params: {'p_owner': widget.ownerId});
+      final start = widget.initialCart;
       if (b is Map) _biz = Map<String, dynamic>.from(b);
       final p = await SupaFlow.client
           .from('profiles')
@@ -206,6 +219,13 @@ class _CataloguePageState extends State<CataloguePage> {
           .eq('active', true)
           .order('created_at', ascending: false);
       _items = [for (final r in rows as List) _Product(Map<String, dynamic>.from(r))];
+      if (start != null) {
+        for (final e in start.entries) {
+          if (_items.any((p) => p.id == e.key) && e.value > 0) {
+            _cart[e.key] = e.value.clamp(1, 99);
+          }
+        }
+      }
       await _loadRating();
     } catch (_) {}
     if (mounted) setState(() => _loading = false);
@@ -318,11 +338,24 @@ class _CataloguePageState extends State<CataloguePage> {
                       color: theme.alternate,
                       borderRadius: BorderRadius.circular(2))),
               const SizedBox(height: 12),
-              Text('Your cart',
-                  style: GoogleFonts.plusJakartaSans(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: theme.primaryText)),
+              Row(children: [
+                const SizedBox(width: 40),
+                Expanded(
+                  child: Text('Your cart',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.plusJakartaSans(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: theme.primaryText)),
+                ),
+                // Purchase history: receipts of past orders.
+                IconButton(
+                  tooltip: 'Purchase history',
+                  icon: Icon(Icons.history_rounded, color: theme.primaryText),
+                  onPressed: () => Navigator.of(c).push(MaterialPageRoute(
+                      builder: (_) => const PurchaseHistoryPage())),
+                ),
+              ]),
               const SizedBox(height: 8),
               if (lines.isEmpty)
                 Padding(
@@ -736,7 +769,24 @@ class _CataloguePageState extends State<CataloguePage> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Expanded(
           child: Stack(fit: StackFit.expand, children: [
-            _photo(p.photo),
+            GestureDetector(
+              onTap: () => openPhotoViewer(context, p.photos, title: p.name),
+              child: _photo(p.photo),
+            ),
+            if (p.photos.length > 1)
+              Positioned(
+                left: 6,
+                bottom: 6,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: Colors.black54,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text('1/${p.photos.length}',
+                      style: const TextStyle(color: Colors.white, fontSize: 11)),
+                ),
+              ),
             Positioned(
               right: 6,
               top: 6,
@@ -932,6 +982,24 @@ class _CatalogueMoreSheetState extends State<_CatalogueMoreSheet> {
             ),
             const SizedBox(height: 14),
             if (!_writing) ...[
+              if ('${widget.biz['store_slug'] ?? ''}'.isNotEmpty)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.ios_share_rounded, color: _brand),
+                  title: Text('Share catalogue',
+                      style: TextStyle(
+                          color: theme.primaryText, fontWeight: FontWeight.w600)),
+                  subtitle: Text('$kStoreBase/${widget.biz['store_slug']}',
+                      style: TextStyle(color: theme.secondaryText, fontSize: 12.5)),
+                  onTap: () {
+                    final box = context.findRenderObject() as RenderBox?;
+                    Share.share(
+                        '${widget.biz['business_name'] ?? 'Catalogue'}: $kStoreBase/${widget.biz['store_slug']}',
+                        sharePositionOrigin: box == null
+                            ? null
+                            : box.localToGlobal(Offset.zero) & box.size);
+                  },
+                ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(Icons.rate_review_outlined,
@@ -1101,6 +1169,13 @@ class _CatalogueManagePageState extends State<CatalogueManagePage> {
                 fontWeight: FontWeight.w700,
                 fontSize: 18,
                 color: theme.primaryText)),
+        actions: [
+          IconButton(
+            tooltip: 'Share catalogue',
+            icon: Icon(Icons.ios_share_rounded, color: theme.primaryText),
+            onPressed: () => shareMyStore(context),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: _purple,
@@ -1190,7 +1265,7 @@ class _ProductEditorState extends State<_ProductEditor> {
       TextEditingController(text: widget.product?.category ?? '');
   late final _desc =
       TextEditingController(text: widget.product?.description ?? '');
-  late String _photo = widget.product?.photo ?? '';
+  late final List<String> _photos = [...?widget.product?.photos];
   late bool _active = widget.product?.active ?? true;
   bool _busy = false;
 
@@ -1203,6 +1278,10 @@ class _ProductEditorState extends State<_ProductEditor> {
   }
 
   Future<void> _pick() async {
+    if (_photos.length >= 4) {
+      _say(context, 'You can add up to 4 photos');
+      return;
+    }
     final f = await ImagePicker()
         .pickImage(source: ImageSource.gallery, maxWidth: 1200, imageQuality: 85);
     if (f == null) return;
@@ -1214,8 +1293,8 @@ class _ProductEditorState extends State<_ProductEditor> {
       await SupaFlow.client.storage.from('business-media').uploadBinary(
           path, bytes,
           fileOptions: const FileOptions(upsert: false, contentType: 'image/jpeg'));
-      setState(() => _photo =
-          SupaFlow.client.storage.from('business-media').getPublicUrl(path));
+      setState(() => _photos
+          .add(SupaFlow.client.storage.from('business-media').getPublicUrl(path)));
     } catch (_) {
       if (mounted) _say(context, 'Could not upload the photo');
     }
@@ -1240,7 +1319,8 @@ class _ProductEditorState extends State<_ProductEditor> {
       'currency': widget.product?.currency ?? widget.currency,
       'category': _category.text.trim(),
       'description': _desc.text.trim(),
-      'photo_url': _photo,
+      'photo_url': _photos.isNotEmpty ? _photos.first : '',
+      'photos': _photos,
       'active': _active,
     };
     try {
@@ -1300,21 +1380,50 @@ class _ProductEditorState extends State<_ProductEditor> {
                     fontWeight: FontWeight.w800,
                     fontSize: 18)),
             const SizedBox(height: 12),
-            Center(
-              child: InkWell(
-                onTap: _busy ? null : _pick,
-                child: SizedBox(
-                    width: 120, height: 120, child: _photo.isEmpty
-                        ? Container(
-                            decoration: BoxDecoration(
-                              color: theme.primaryBackground,
-                              borderRadius: BorderRadius.circular(16),
+            // Up to 4 photos; the first one is the cover.
+            Row(children: [
+              for (var i = 0; i < 4; i++) ...[
+                Expanded(
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: i < _photos.length
+                        ? Stack(fit: StackFit.expand, children: [
+                            _photo_(_photos[i]),
+                            Positioned(
+                              right: 2,
+                              top: 2,
+                              child: GestureDetector(
+                                onTap: () => setState(() => _photos.removeAt(i)),
+                                child: const CircleAvatar(
+                                  radius: 11,
+                                  backgroundColor: Colors.black54,
+                                  child: Icon(Icons.close, size: 14, color: Colors.white),
+                                ),
+                              ),
                             ),
-                            child: const Icon(Icons.add_a_photo_outlined,
-                                color: _brand, size: 34))
-                        : _photo_(_photo)),
-              ),
-            ),
+                          ])
+                        : InkWell(
+                            onTap: _busy || i != _photos.length ? null : _pick,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: theme.primaryBackground,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Icon(Icons.add_a_photo_outlined,
+                                  color: i == _photos.length
+                                      ? _brand
+                                      : theme.alternate,
+                                  size: 26),
+                            ),
+                          ),
+                  ),
+                ),
+                if (i < 3) const SizedBox(width: 8),
+              ],
+            ]),
+            const SizedBox(height: 6),
+            Text('Up to 4 photos. The first one is shown in the catalogue.',
+                style: TextStyle(color: theme.secondaryText, fontSize: 12)),
             const SizedBox(height: 12),
             TextField(
                 controller: _name,
@@ -2016,4 +2125,358 @@ class CallInviteBubble extends StatelessWidget {
       ]),
     );
   }
+}
+
+
+// ===================================================================
+// Full-screen photos: swipe between a product's photos.
+// ===================================================================
+void openPhotoViewer(BuildContext context, List<String> photos,
+    {int initial = 0, String title = ''}) {
+  if (photos.isEmpty) return;
+  Navigator.of(context).push(MaterialPageRoute(
+    fullscreenDialog: true,
+    builder: (_) => _PhotoViewer(photos: photos, initial: initial, title: title),
+  ));
+}
+
+class _PhotoViewer extends StatefulWidget {
+  const _PhotoViewer({required this.photos, required this.initial, required this.title});
+  final List<String> photos;
+  final int initial;
+  final String title;
+  @override
+  State<_PhotoViewer> createState() => _PhotoViewerState();
+}
+
+class _PhotoViewerState extends State<_PhotoViewer> {
+  late final _pc = PageController(initialPage: widget.initial);
+  late int _i = widget.initial;
+
+  @override
+  void dispose() {
+    _pc.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        title: Text(widget.title, style: const TextStyle(fontSize: 16)),
+      ),
+      body: Stack(children: [
+        PageView.builder(
+          controller: _pc,
+          itemCount: widget.photos.length,
+          onPageChanged: (i) => setState(() => _i = i),
+          itemBuilder: (_, i) => InteractiveViewer(
+            maxScale: 4,
+            child: Center(
+              child: cachedNetworkImage(widget.photos[i], fit: BoxFit.contain),
+            ),
+          ),
+        ),
+        if (widget.photos.length > 1)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 24 + MediaQuery.paddingOf(context).bottom,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < widget.photos.length; i++)
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    width: i == _i ? 18 : 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: i == _i ? Colors.white : Colors.white38,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+// ===================================================================
+// Share my store link (checkout.schatzpay.com/store/<slug>)
+// ===================================================================
+const kStoreBase = 'https://checkout.schatzpay.com/store';
+
+Future<void> shareMyStore(BuildContext context) async {
+  String slug = '';
+  String name = '';
+  try {
+    final r = await SupaFlow.client
+        .from('business_profiles')
+        .select('store_slug, business_name')
+        .eq('user_id', currentUserUid)
+        .maybeSingle();
+    slug = '${r?['store_slug'] ?? ''}';
+    name = '${r?['business_name'] ?? ''}';
+  } catch (_) {}
+  if (!context.mounted) return;
+  if (slug.isEmpty) {
+    _say(context, 'Save your Business Centre first to get your store link');
+    return;
+  }
+  final link = '$kStoreBase/$slug';
+  final box = context.findRenderObject() as RenderBox?;
+  try {
+    await Share.share(
+      '${name.isEmpty ? 'My' : name} catalogue on SchatzApp: $link',
+      subject: name.isEmpty ? 'My catalogue' : name,
+      sharePositionOrigin:
+          box == null ? null : box.localToGlobal(Offset.zero) & box.size,
+    );
+  } catch (_) {
+    await Clipboard.setData(ClipboardData(text: link));
+    if (context.mounted) _say(context, 'Store link copied');
+  }
+}
+
+// ===================================================================
+// Purchase history (my catalogue receipts)
+// ===================================================================
+class PurchaseHistoryPage extends StatefulWidget {
+  const PurchaseHistoryPage({super.key});
+  @override
+  State<PurchaseHistoryPage> createState() => _PurchaseHistoryPageState();
+}
+
+class _PurchaseHistoryPageState extends State<PurchaseHistoryPage> {
+  List<Map<String, dynamic>> _orders = [];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    SupaFlow.client.rpc('my_catalogue_orders').then((r) {
+      if (!mounted) return;
+      setState(() {
+        _orders = [for (final x in (r as List)) Map<String, dynamic>.from(x)];
+        _loading = false;
+      });
+    }).catchError((_) {
+      if (mounted) setState(() => _loading = false);
+    });
+  }
+
+  String _receiptText(Map<String, dynamic> o) {
+    final at = DateTime.tryParse('${o['created_at']}')?.toLocal();
+    final items = (o['items'] as List?) ?? const [];
+    final b = StringBuffer()
+      ..writeln('SchatzApp purchase receipt')
+      ..writeln('Business: ${o['business_name']}')
+      ..writeln('Order ref: ${o['reference']}');
+    if (at != null) {
+      b.writeln('Date: ${DateFormat('d MMM yyyy, h:mm a').format(at)}');
+    }
+    for (final it in items) {
+      final m = it as Map;
+      b.writeln('${m['qty']} x ${m['name']}  '
+          '${catalogueMoney('${o['currency']}', ((m['price'] as num?) ?? 0) * ((m['qty'] as num?) ?? 1))}');
+    }
+    b.writeln('Total: ${catalogueMoney('${o['currency']}', (o['total'] as num?) ?? 0)}');
+    b.write('Paid with Schatz');
+    return b.toString();
+  }
+
+  Future<void> _open(Map<String, dynamic> o) async {
+    final theme = FlutterFlowTheme.of(context);
+    final at = DateTime.tryParse('${o['created_at']}')?.toLocal();
+    final items = (o['items'] as List?) ?? const [];
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (c) => Container(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * 0.85),
+        decoration: BoxDecoration(
+          color: theme.secondaryBackground,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Center(
+                child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                        color: theme.alternate,
+                        borderRadius: BorderRadius.circular(2))),
+              ),
+              const SizedBox(height: 14),
+              Row(children: [
+                const Icon(Icons.receipt_long_rounded, color: _brand),
+                const SizedBox(width: 8),
+                Text('Purchase receipt',
+                    style: TextStyle(
+                        color: theme.primaryText,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 18)),
+              ]),
+              const SizedBox(height: 14),
+              Center(
+                child: Text(catalogueMoney('${o['currency']}', (o['total'] as num?) ?? 0),
+                    style: TextStyle(
+                        color: theme.primaryText,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 26)),
+              ),
+              Center(
+                child: Text('Paid with Schatz',
+                    style: TextStyle(color: theme.secondaryText, fontSize: 12.5)),
+              ),
+              Divider(height: 26, color: theme.alternate),
+              _kv('Business', '${o['business_name']}'),
+              _kv('Order ref', '${o['reference']}'),
+              if (at != null) _kv('Date', DateFormat('d MMM yyyy').format(at)),
+              if (at != null) _kv('Time', DateFormat('h:mm a').format(at)),
+              Divider(height: 26, color: theme.alternate),
+              for (final it in items)
+                _kv('${(it as Map)['qty']} × ${it['name']}',
+                    catalogueMoney('${o['currency']}',
+                        ((it['price'] as num?) ?? 0) * ((it['qty'] as num?) ?? 1))),
+              const SizedBox(height: 18),
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    final box = c.findRenderObject() as RenderBox?;
+                    Share.share(_receiptText(o),
+                        subject: 'Receipt ${o['reference']}',
+                        sharePositionOrigin: box == null
+                            ? null
+                            : box.localToGlobal(Offset.zero) & box.size);
+                  },
+                  icon: const Icon(Icons.ios_share_rounded),
+                  label: const Text('Share receipt'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _purple,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+                  ),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _kv(String k, String v) {
+    final theme = FlutterFlowTheme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(child: Text(k, style: TextStyle(color: theme.secondaryText, fontSize: 14))),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Text(v,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                  color: theme.primaryText, fontSize: 14, fontWeight: FontWeight.w600)),
+        ),
+      ]),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = FlutterFlowTheme.of(context);
+    return Scaffold(
+      backgroundColor: theme.primaryBackground,
+      appBar: AppBar(
+        backgroundColor: theme.primaryBackground,
+        elevation: 0,
+        leading: IconButton(
+            icon: Icon(Icons.arrow_back_rounded, color: theme.primaryText),
+            onPressed: () => Navigator.pop(context)),
+        centerTitle: true,
+        title: Text('Purchase history',
+            style: GoogleFonts.plusJakartaSans(
+                fontWeight: FontWeight.w700, fontSize: 18, color: theme.primaryText)),
+      ),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator(color: _brand))
+          : _orders.isEmpty
+              ? Center(
+                  child: Text('No purchases yet',
+                      style: TextStyle(color: theme.secondaryText)))
+              : ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                  itemCount: _orders.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  itemBuilder: (_, i) {
+                    final o = _orders[i];
+                    final at = DateTime.tryParse('${o['created_at']}')?.toLocal();
+                    return InkWell(
+                      onTap: () => _open(o),
+                      borderRadius: BorderRadius.circular(16),
+                      child: Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: theme.secondaryBackground,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: theme.alternate),
+                        ),
+                        child: Row(children: [
+                          const Icon(Icons.receipt_long_rounded, color: _brand),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('${o['business_name']}',
+                                      style: TextStyle(
+                                          color: theme.primaryText,
+                                          fontWeight: FontWeight.w700)),
+                                  Text(
+                                      '${o['reference']}${at == null ? '' : ' · ${DateFormat('d MMM yyyy, h:mm a').format(at)}'}',
+                                      style: TextStyle(
+                                          color: theme.secondaryText, fontSize: 12.5)),
+                                ]),
+                          ),
+                          Text(catalogueMoney('${o['currency']}', (o['total'] as num?) ?? 0),
+                              style: TextStyle(
+                                  color: theme.primaryText, fontWeight: FontWeight.w800)),
+                        ]),
+                      ),
+                    );
+                  },
+                ),
+    );
+  }
+}
+
+/// Opens a store from a shared link (?store=<slug>&cart=id:qty,id:qty).
+Future<void> openStoreFromLink(BuildContext context, String slug, String cart) async {
+  try {
+    final r = await SupaFlow.client.rpc('store_public', params: {'p_slug': slug});
+    if (r is! Map || !context.mounted) return;
+    final owner = '${r['owner_id'] ?? ''}';
+    if (owner.isEmpty) return;
+    final start = <String, int>{};
+    for (final part in cart.split(',')) {
+      final kv = part.split(':');
+      if (kv.length == 2) start[kv[0]] = int.tryParse(kv[1]) ?? 0;
+    }
+    Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => CataloguePage(ownerId: owner, initialCart: start)));
+  } catch (_) {}
 }

@@ -37,6 +37,7 @@ import 'home_page_model.dart';
 export 'home_page_model.dart';
 
 bool _callLinkHandled = false;
+bool _storeLinkHandled = false;
 
 class HomePageWidget extends StatefulWidget {
   const HomePageWidget({super.key});
@@ -198,6 +199,17 @@ class _HomePageWidgetState extends State<HomePageWidget>
         _callLinkHandled = true;
         WidgetsBinding.instance.addPostFrameCallback(
             (_) => actions.showCallLinkSheet(joinCode: code));
+      }
+    }
+    // Opened from a store link (…/?store=slug&cart=id:qty): open it.
+    if (kIsWeb && !_storeLinkHandled) {
+      final slug = Uri.base.queryParameters['store'] ?? '';
+      if (RegExp(r'^[a-z0-9]{1,40}$').hasMatch(slug)) {
+        _storeLinkHandled = true;
+        final cart = Uri.base.queryParameters['cart'] ?? '';
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) custom_widgets.openStoreFromLink(context, slug, cart);
+        });
       }
     }
     // For You videos only play while Stories > For You is the tab showing.
