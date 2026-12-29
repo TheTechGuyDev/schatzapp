@@ -1,10 +1,27 @@
 -- 098: call links point to checkout.schatzpay.com/call/<code>, which opens
--- SchatzApp and joins the call.
+-- SchatzApp and joins the call. Works whether app_config.value is text or
+-- jsonb.
 
-update public.app_config
-   set value = 'https://checkout.schatzpay.com/call'
- where key = 'call_link_base';
+do $$
+declare
+  v_type text;
+  v_val text := 'https://checkout.schatzpay.com/call';
+begin
+  select data_type into v_type
+    from information_schema.columns
+   where table_schema = 'public' and table_name = 'app_config' and column_name = 'value';
 
-insert into public.app_config (key, value)
-select 'call_link_base', 'https://checkout.schatzpay.com/call'
- where not exists (select 1 from public.app_config where key = 'call_link_base');
+  if v_type in ('json', 'jsonb') then
+    execute format('update public.app_config set value = to_jsonb(%L::text) where key = %L',
+                   v_val, 'call_link_base');
+    if not found then
+      execute format('insert into public.app_config (key, value) values (%L, to_jsonb(%L::text))',
+                     'call_link_base', v_val);
+    end if;
+  else
+    update public.app_config set value = v_val where key = 'call_link_base';
+    if not found then
+      insert into public.app_config (key, value) values ('call_link_base', v_val);
+    end if;
+  end if;
+end $$;
