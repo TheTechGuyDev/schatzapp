@@ -1,0 +1,11 @@
+# SchatzApp links on schatzapp.com
+# /call/<code> shows the call page (the app opens it when installed).
+RewriteEngine On
+RewriteRule ^call/[A-Za-z0-9]{12}/?$ /call/index.html [L]
+
+<Files "assetlinks.json">
+  Header set Content-Type "application/json"
+</Files>
+<Files "apple-app-site-association">
+  Header set Content-Type "application/json"
+</Files>

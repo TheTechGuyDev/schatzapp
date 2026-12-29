@@ -432,11 +432,27 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
             FocusScope.of(context).unfocus();
             FocusManager.instance.primaryFocus?.unfocus();
           },
-          child: Scaffold(
+          // Business cover photo from the very top (behind the top bar)
+          // down behind the profile picture.
+          child: Stack(children: [
+            Positioned.fill(
+              child: ColoredBox(color: FlutterFlowTheme.of(context).alternate),
+            ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: MediaQuery.paddingOf(context).top + kToolbarHeight + 140,
+              child: custom_widgets.BusinessCoverBanner(
+                  userId: widget.otherUserId ?? ''),
+            ),
+            Scaffold(
             key: scaffoldKey,
-            backgroundColor: FlutterFlowTheme.of(context).alternate,
+            backgroundColor: Colors.transparent,
             appBar: AppBar(
-              backgroundColor: FlutterFlowTheme.of(context).alternate,
+              backgroundColor: Colors.transparent,
+              surfaceTintColor: Colors.transparent,
+              scrolledUnderElevation: 0,
               automaticallyImplyLeading: false,
               leading: Align(
                 alignment: AlignmentDirectional(0.0, 0.0),
@@ -635,15 +651,6 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
 
                 return Stack(
                   children: [
-                    // Business cover photo behind the profile picture.
-                    Positioned(
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      height: 140,
-                      child: custom_widgets.BusinessCoverBanner(
-                          userId: widget.otherUserId ?? ''),
-                    ),
                     Column(
                       mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.end,
@@ -3137,6 +3144,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
               },
             ),
           ),
+          ]),
         ));
   }
 }

@@ -467,6 +467,80 @@ async function webConfirm(code: string, b: any) {
   return { success: true, status: paid.status, redirect_url: redirectUrl(paid) };
 }
 
+// ---------------------------------------------------------------------
+// Web store: cart -> account + PIN -> code in SchatzApp -> paid (SQL 099)
+// ---------------------------------------------------------------------
+async function storeOrder(slug: string, b: any) {
+  if (!/^[a-z0-9]{1,40}$/.test(String(slug ?? ""))) throw new Fail("Store not found", 404);
+  const items = Array.isArray(b?.items) ? b.items.slice(0, 50).map((x: any) => ({
+    product_id: String(x?.product_id ?? ""),
+    qty: Math.max(1, Math.min(99, Math.floor(Number(x?.qty ?? 0)))),
+  })).filter((x: any) => /^[0-9a-f-]{36}$/.test(x.product_id)) : [];
+  if (items.length === 0) throw new Fail("Your cart is empty");
+  const { data, error } = await admin.rpc("catalogue_web_create", { p_slug: slug, p_items: items });
+  if (error) throw new Fail(error.message);
+  return { success: true, ...data };
+}
+
+async function storeWebOrder(code: string) {
+  if (!/^co_[0-9a-f]{32}$/.test(String(code ?? ""))) throw new Fail("Order not found", 404);
+  const { data } = await admin.from("catalogue_web_orders").select("*").eq("code", code).maybeSingle();
+  if (!data) throw new Fail("Order not found", 404);
+  return data;
+}
+
+async function storeWebStart(code: string, b: any) {
+  const o = await storeWebOrder(code);
+  if (o.status === "paid") return { success: true, paid: true, receipt: o.receipt };
+  if (o.status !== "pending" || new Date(o.expires_at).getTime() < Date.now()) {
+    throw new Fail("This order has expired. Go back to the store and try again.");
+  }
+  const { count } = await admin.from("catalogue_web_approvals").select("id", { count: "exact", head: true })
+    .eq("web_order_id", o.id);
+  if ((count ?? 0) >= MAX_REQUESTS_PER_PAYMENT) {
+    throw new Fail("Too many attempts for this order. Go back to the store and start again.", 429);
+  }
+  const userId = await walletOwnerByAccount(b.account);
+  if (userId === o.owner_id) throw new Fail("You cannot buy from your own store");
+  await checkPin(userId, b.pin);
+  const otp = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
+  await admin.from("catalogue_web_approvals").update({ status: "expired" })
+    .eq("web_order_id", o.id).eq("user_id", userId).eq("status", "pending");
+  const { data: a, error } = await admin.from("catalogue_web_approvals").insert({
+    web_order_id: o.id, user_id: userId, code: otp,
+    expires_at: new Date(Date.now() + CODE_TTL_MIN * 60000).toISOString(),
+  }).select("id").single();
+  if (error) throw new Fail("Could not send the code. Try again.");
+  return { success: true, approval_id: a.id, name: await shortName(userId), expires_in: CODE_TTL_MIN * 60 };
+}
+
+async function storeWebConfirm(code: string, b: any) {
+  const o = await storeWebOrder(code);
+  if (o.status === "paid") return { success: true, receipt: o.receipt };
+  const { data: a } = await admin.from("catalogue_web_approvals").select("*")
+    .eq("id", String(b.approval_id ?? "")).eq("web_order_id", o.id).maybeSingle();
+  if (!a) throw new Fail("Start again: enter your account and PIN");
+  if (a.status !== "pending" || new Date(a.expires_at).getTime() < Date.now()) {
+    throw new Fail("This code has expired. Tap Resend Code.");
+  }
+  if (a.attempts >= MAX_CODE_TRIES) throw new Fail("Too many wrong codes. Tap Resend Code.");
+  if (String(b.code ?? "").trim() !== a.code) {
+    await admin.from("catalogue_web_approvals").update({ attempts: a.attempts + 1 }).eq("id", a.id);
+    const left = MAX_CODE_TRIES - a.attempts - 1;
+    throw new Fail(left > 0 ? `Wrong code. ${left} ${left === 1 ? "try" : "tries"} left.` : "Too many wrong codes. Tap Resend Code.");
+  }
+  await admin.from("catalogue_web_approvals").update({ status: "approved" }).eq("id", a.id);
+  // The PIN was checked in storeWebStart; mark the wallet verified for this charge.
+  await admin.from("wallets").update({
+    pin_verified_until: new Date(Date.now() + 2 * 60000).toISOString(),
+  }).eq("user_id", a.user_id);
+  const { data: receipt, error } = await admin.rpc("catalogue_web_pay", {
+    p_web_order: o.id, p_customer: a.user_id,
+  });
+  if (error) throw new Fail(error.message);
+  return { success: true, receipt };
+}
+
 async function appRequest(code: string, b: any) {
   const p = await paymentByCode(code);
   if (p.status !== "pending") throw new Fail(`This payment is ${p.status}`);
@@ -1274,6 +1348,18 @@ Deno.serve(async (req) => {
       if (req.method === "POST" && rest === "web/start") return json(await webStart(code, b));
       if (req.method === "POST" && rest === "web/confirm") return json(await webConfirm(code, b));
       if (req.method === "POST" && rest === "app/request") return json(await appRequest(code, b));
+    }
+
+    // Web store (checkout.schatzpay.com/store/<slug>)
+    if (parts[0] === "store") {
+      if (req.method === "POST" && parts[2] === "order" && parts.length === 3) {
+        return json(await storeOrder(parts[1], b));
+      }
+      if (parts[1] === "order" && parts[2]) {
+        const rest = parts.slice(3).join("/");
+        if (req.method === "POST" && rest === "web/start") return json(await storeWebStart(parts[2], b));
+        if (req.method === "POST" && rest === "web/confirm") return json(await storeWebConfirm(parts[2], b));
+      }
     }
 
     // SchatzApp

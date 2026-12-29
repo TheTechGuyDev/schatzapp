@@ -88,6 +88,15 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
               ? HomePageWidget()
               : SplashScreenWidget(),
         ),
+        // Call link: schatzapp.com/call/<code> opens the app and joins.
+        FFRoute(
+          name: 'callLink',
+          path: '/call/:code',
+          requireAuth: true,
+          builder: (context, params) => custom_widgets.CallLinkLanding(
+            code: params.state.pathParameters['code'] ?? '',
+          ),
+        ),
         // SchatzPay merchant support link: /support/<username>
         FFRoute(
           name: 'merchantSupport',

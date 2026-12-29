@@ -38,6 +38,7 @@ class SchatzPayRequests extends StatefulWidget {
 class _SchatzPayRequestsState extends State<SchatzPayRequests> {
   StreamSubscription? _authSub;
   StreamSubscription? _sub;
+  StreamSubscription? _sub2;
   String? _uid;
   final Set<String> _shown = {};
   bool _open = false;
@@ -61,6 +62,7 @@ class _SchatzPayRequestsState extends State<SchatzPayRequests> {
   void dispose() {
     _authSub?.cancel();
     _sub?.cancel();
+    _sub2?.cancel();
     _debounce?.cancel();
     _poll?.cancel();
     super.dispose();
@@ -71,11 +73,20 @@ class _SchatzPayRequestsState extends State<SchatzPayRequests> {
     _uid = uid;
     _sub?.cancel();
     _sub = null;
+    _sub2?.cancel();
+    _sub2 = null;
     _shown.clear();
     if (uid == null) return;
     try {
       _sub = SupaFlow.client
           .from('sp_approvals')
+          .stream(primaryKey: ['id'])
+          .eq('user_id', uid)
+          .listen((_) => _check(), onError: (_) {});
+      // Web store payments (SQL 099) use the same code sheet.
+      _sub2?.cancel();
+      _sub2 = SupaFlow.client
+          .from('catalogue_web_approvals')
           .stream(primaryKey: ['id'])
           .eq('user_id', uid)
           .listen((_) => _check(), onError: (_) {});
@@ -90,6 +101,10 @@ class _SchatzPayRequestsState extends State<SchatzPayRequests> {
       try {
         final rows = await SupaFlow.client.rpc('sp_my_approvals');
         final list = (rows as List).map((e) => Map<String, dynamic>.from(e)).toList();
+        try {
+          final web = await SupaFlow.client.rpc('catalogue_my_codes');
+          list.addAll((web as List).map((e) => Map<String, dynamic>.from(e)));
+        } catch (_) {}
         final next = list.where((r) => !_shown.contains('${r['id']}')).toList();
         if (next.isEmpty) return;
         final r = next.first;

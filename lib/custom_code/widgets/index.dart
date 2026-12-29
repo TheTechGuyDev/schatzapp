@@ -175,5 +175,5 @@ export 'amount_comma_formatter.dart' show AmountCommaFormatter;
 export 'call_names.dart' show callShortName, callKnownNames, callNamesLine;
 export 'admin_only_gate.dart' show AdminOnlyGate;
 export 'business_centre.dart' show BusinessCentrePage, BusinessProfileCard, BusinessAiCustomerSwitch, BusinessPlan;
-export 'catalogue.dart' show CataloguePage, CatalogueManagePage, BusinessCatalogueEntry, CatalogueOrderBubble, CatalogueReceiptBubble, ProfileBusinessSection, BusinessDetailsList, showBusinessInfoSheet, BusinessCoverBanner, BusinessPublicCache, CallInviteBubble, PurchaseHistoryPage, openStoreFromLink, shareMyStore, openPhotoViewer;
+export 'catalogue.dart' show CataloguePage, CatalogueManagePage, BusinessCatalogueEntry, CatalogueOrderBubble, CatalogueReceiptBubble, ProfileBusinessSection, BusinessDetailsList, showBusinessInfoSheet, BusinessCoverBanner, BusinessPublicCache, CallInviteBubble, PurchaseHistoryPage, openStoreFromLink, shareMyStore, openPhotoViewer, CallLinkLanding;
 export 'business_badges.dart' show BusinessBadges, VerifiedBadge;

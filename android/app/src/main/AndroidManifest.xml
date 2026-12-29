@@ -61,6 +61,14 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="schatzapp" android:host="schatzapp.com" />
             </intent-filter>
+            <!-- Call links: https://schatzapp.com/call/<code> open the app (App Links). -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="schatzapp.com" android:pathPrefix="/call/" />
+                <data android:scheme="https" android:host="www.schatzapp.com" android:pathPrefix="/call/" />
+            </intent-filter>
 
         </activity>
 

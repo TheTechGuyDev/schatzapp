@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join a SchatzApp call</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --brand:#6D28D9; --ink:#16112B; --soft:#6B6680; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+         font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+         background:linear-gradient(160deg,#2A0B5E,#5B1FC1); padding:24px; }
+  .card { background:#fff; border-radius:28px; padding:28px 24px; max-width:400px; width:100%; text-align:center; }
+  .icon { width:64px; height:64px; border-radius:50%; background:#F1ECFC; display:flex; align-items:center;
+          justify-content:center; margin:0 auto 14px; font-size:30px; }
+  h1 { color:var(--ink); font-size:21px; margin:0 0 6px; }
+  p { color:var(--soft); font-size:14.5px; margin:0 0 20px; line-height:1.45; }
+  a.btn { display:block; text-decoration:none; border-radius:30px; padding:15px; font-weight:700; font-size:16px; margin-top:10px; }
+  .primary { background:var(--brand); color:#fff; }
+  .ghost { border:2px solid var(--brand); color:var(--brand); }
+  .code { font-family:monospace; letter-spacing:2px; color:var(--ink); font-weight:700; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="icon">📞</div>
+  <h1>Join a SchatzApp call</h1>
+  <p>This link opens in the SchatzApp app.<br>Call code: <span class="code" id="code"></span></p>
+  <a class="btn primary" id="open" href="#">Open in SchatzApp</a>
+  <a class="btn ghost" id="android" href="https://play.google.com/store/apps/details?id=com.mycompany.schatzapp">Get SchatzApp on Google Play</a>
+  <a class="btn ghost" id="ios" href="https://apps.apple.com/" style="display:none">Get SchatzApp on the App Store</a>
+</div>
+<script>
+  // /call/<CODE> -> open the app with the same path (schatzapp:// link).
+  var m = location.pathname.match(/\/call\/([A-Za-z0-9]{12})/);
+  var code = m ? m[1].toUpperCase() : '';
+  document.getElementById('code').textContent = code || 'not valid';
+  var appLink = 'schatzapp://schatzapp.com/call/' + code;
+  var ua = navigator.userAgent || '';
+  var isAndroid = /Android/i.test(ua), isIOS = /iPhone|iPad|iPod/i.test(ua);
+  if (isAndroid) {
+    appLink = 'intent://schatzapp.com/call/' + code +
+      '#Intent;scheme=schatzapp;package=com.mycompany.schatzapp;' +
+      'S.browser_fallback_url=' + encodeURIComponent('https://play.google.com/store/apps/details?id=com.mycompany.schatzapp') + ';end';
+  }
+  if (isIOS) {
+    document.getElementById('android').style.display = 'none';
+    document.getElementById('ios').style.display = 'block';
+  }
+  document.getElementById('open').href = code ? appLink : '#';
+  if (code && (isAndroid || isIOS)) { setTimeout(function () { location.href = appLink; }, 300); }
+</script>
+</body>
+</html>

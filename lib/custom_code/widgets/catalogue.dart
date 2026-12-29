@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -2479,4 +2480,35 @@ Future<void> openStoreFromLink(BuildContext context, String slug, String cart) a
     Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => CataloguePage(ownerId: owner, initialCart: start)));
   } catch (_) {}
+}
+
+/// schatzapp.com/call/<code> opened on the phone: go home and join.
+class CallLinkLanding extends StatefulWidget {
+  const CallLinkLanding({super.key, required this.code});
+  final String code;
+
+  @override
+  State<CallLinkLanding> createState() => _CallLinkLandingState();
+}
+
+class _CallLinkLandingState extends State<CallLinkLanding> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final code = widget.code.toUpperCase();
+      if (!mounted) return;
+      Navigator.of(context).popUntil((r) => r.isFirst);
+      GoRouter.of(context).go('/homePage');
+      if (RegExp(r'^[A-Z0-9]{12}$').hasMatch(code)) {
+        await Future.delayed(const Duration(milliseconds: 400));
+        showCallLinkSheet(joinCode: code);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const Scaffold(
+        body: Center(child: CircularProgressIndicator(color: _brand)),
+      );
 }
