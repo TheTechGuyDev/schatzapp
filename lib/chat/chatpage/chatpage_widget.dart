@@ -424,7 +424,7 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.start,
                                               children: [
-                                                Text(
+                                                Row(mainAxisSize: MainAxisSize.min, children: [Flexible(child: Text(
                                                   widget.otherUserId ==
                                                           currentUserUid
                                                       ? custom_widgets
@@ -449,7 +449,7 @@ class _ChatpageWidgetState extends State<ChatpageWidget> {
                                                             context)
                                                         .primaryText,
                                                   ),
-                                                ),
+                                                )), custom_widgets.VerifiedBadge(userId: widget.otherUserId, size: 15)]),
                                                 if (!_presenceHidden &&
                                                     widget.otherUserId !=
                                                         currentUserUid) ...[

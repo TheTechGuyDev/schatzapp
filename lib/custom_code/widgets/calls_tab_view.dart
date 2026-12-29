@@ -564,13 +564,19 @@ class _CallsTabViewState extends State<CallsTabView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          color: missed ? _red : _ink,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 15)),
+                  Row(children: [
+                    Flexible(
+                      child: Text(name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              color: missed ? _red : _ink,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 15)),
+                    ),
+                    if (c['group'] != true)
+                      VerifiedBadge(userId: '${c['other_id'] ?? ''}', size: 15),
+                  ]),
                   const SizedBox(height: 3),
                   Row(
                     children: [

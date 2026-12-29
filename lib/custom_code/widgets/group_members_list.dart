@@ -116,6 +116,10 @@ class _GroupMembersListState extends State<GroupMembersList> {
       if (!mounted) return;
       setState(() {
         _members = list;
+        BusinessBadges.load([for (final m in list) '${m['user_id'] ?? ''}'])
+            .then((_) {
+          if (mounted) setState(() {});
+        });
         _iAmAdmin = admin;
         _contactNames
           ..clear()
@@ -302,11 +306,21 @@ class _GroupMembersListState extends State<GroupMembersList> {
                 _avatar(avatar),
                 const SizedBox(width: 14),
                 Expanded(
-                  child: Text(name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 15, fontWeight: FontWeight.w600)),
+                  child: Row(children: [
+                    Flexible(
+                      child: Text(
+                          // Not saved: their business name if they have one.
+                          (!isMe && saved.isEmpty
+                                  ? BusinessBadges.name(uid)
+                                  : null) ??
+                              name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontSize: 15, fontWeight: FontWeight.w600)),
+                    ),
+                    if (!isMe) VerifiedBadge(userId: uid, size: 15),
+                  ]),
                 ),
                 if (tag.isNotEmpty)
                   Container(

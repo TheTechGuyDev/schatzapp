@@ -401,6 +401,12 @@ class _ChatListPanelState extends State<ChatListPanel> {
       _blockedPeers = blockedPeers;
       _rows = rows;
       _savedNameByUser = savedNameByUser;
+      BusinessBadges.load([
+        for (final r in rows)
+          if (r['type'] != 'group') '${r['other_user_id'] ?? ''}'
+      ]).then((_) {
+        if (mounted) setState(() {});
+      });
       _usernameByUser = usernameByUser;
       _otherReadAt = otherReadAt;
       _noReceiptUsers = noReceipt;
@@ -557,7 +563,9 @@ class _ChatListPanelState extends State<ChatListPanel> {
     }
     final otherUserId = (row['other_user_id'] as String?) ?? '';
     if (MySpace.isRow(row)) return MySpace.name;
+    // Not saved: an active business shows its business name.
     return _cleanName(_savedNameByUser[otherUserId] ??
+        BusinessBadges.name(otherUserId) ??
         _usernameByUser[otherUserId] ??
         prettyPhone(row['display_name'] as String?));
   }
@@ -1143,20 +1151,28 @@ class _ChatListPanelState extends State<ChatListPanel> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(displayName,
-                                        maxLines: 1,
-                                        softWrap: false,
-                                        overflow: TextOverflow.ellipsis,
-                                        // Unsaved: lighter and italic;
-                                        // saved contacts stay bold.
-                                        style: TextStyle(
-                                            fontWeight: _isUnsaved(row)
-                                                ? FontWeight.w400
-                                                : FontWeight.bold,
-                                            fontStyle: _isUnsaved(row)
-                                                ? FontStyle.italic
-                                                : FontStyle.normal,
-                                            fontSize: 15)),
+                                    Row(children: [
+                                      Flexible(
+                                        child: Text(displayName,
+                                            maxLines: 1,
+                                            softWrap: false,
+                                            overflow: TextOverflow.ellipsis,
+                                            // Unsaved: lighter and italic;
+                                            // saved contacts stay bold.
+                                            style: TextStyle(
+                                                fontWeight: _isUnsaved(row)
+                                                    ? FontWeight.w400
+                                                    : FontWeight.bold,
+                                                fontStyle: _isUnsaved(row)
+                                                    ? FontStyle.italic
+                                                    : FontStyle.normal,
+                                                fontSize: 15)),
+                                      ),
+                                      if (row['type'] != 'group')
+                                        VerifiedBadge(
+                                            userId: '${row['other_user_id'] ?? ''}',
+                                            size: 15),
+                                    ]),
                                     const SizedBox(height: 2),
                                     Row(
                                       children: [

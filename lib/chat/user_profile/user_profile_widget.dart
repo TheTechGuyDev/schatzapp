@@ -635,6 +635,15 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
 
                 return Stack(
                   children: [
+                    // Business cover photo behind the profile picture.
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      height: 140,
+                      child: custom_widgets.BusinessCoverBanner(
+                          userId: widget.otherUserId ?? ''),
+                    ),
                     Column(
                       mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.end,
@@ -674,7 +683,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                 padding: EdgeInsetsDirectional
                                                     .fromSTEB(
                                                         30.0, 0.0, 0.0, 0.0),
-                                                child: Text(
+                                                child: Row(mainAxisSize: MainAxisSize.min, children: [Flexible(child: Text(
                                                   valueOrDefault<String>(
                                                     _model.resolvedName,
                                                     'SchatzApp user',
@@ -694,7 +703,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                   ),
                                                   overflow:
                                                       TextOverflow.ellipsis,
-                                                ),
+                                                )), custom_widgets.VerifiedBadge(userId: widget.otherUserId, size: 20)]),
                                               ),
                                             ),
                                           ),
@@ -1606,6 +1615,11 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                             ),
                                           ),
                                         ),
+                                      // Business: card, Business info and
+                                      // (owner only) the AI Salesman switch.
+                                      custom_widgets.ProfileBusinessSection(
+                                        userId: widget.otherUserId ?? '',
+                                      ),
                                       Padding(
                                         padding: EdgeInsetsDirectional.fromSTEB(
                                             0.0, 15.0, 0.0, 0.0),
@@ -2434,24 +2448,6 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                                 .alternate,
                                                       ),
                                                     ],
-                                                  ),
-                                                ),
-                                                // Their business: catalogue (customers).
-                                                custom_widgets
-                                                    .BusinessCatalogueEntry(
-                                                  ownerId:
-                                                      widget.otherUserId ?? '',
-                                                ),
-                                                // My business: AI Salesman for this customer.
-                                                Padding(
-                                                  padding:
-                                                      const EdgeInsets.only(
-                                                          top: 8),
-                                                  child: custom_widgets
-                                                      .BusinessAiCustomerSwitch(
-                                                    customerId:
-                                                        widget.otherUserId ??
-                                                            '',
                                                   ),
                                                 ),
                                                 InkWell(

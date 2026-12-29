@@ -7,6 +7,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/custom_code/actions/index.dart'; // Imports other custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import '/custom_code/widgets/business_badges.dart';
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -43,6 +44,11 @@ Future<String> getResolvedDisplayName(
       }
     }
     ResolvedNames._saved[otherUserId] = false;
+
+    // Not saved: an active business shows its business name.
+    await BusinessBadges.load([otherUserId]);
+    final biz = BusinessBadges.name(otherUserId);
+    if (biz != null) return clean(biz);
 
     final profileRows = await SupaFlow.client
         .from('profiles')

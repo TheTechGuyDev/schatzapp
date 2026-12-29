@@ -1,4 +1,5 @@
 import '/backend/supabase/supabase.dart';
+import 'business_badges.dart';
 
 /// Short name for call screens, at most 8 letters.
 /// A first word over 3 letters stands alone ("Kesta", "Christop",
@@ -39,6 +40,12 @@ Future<Map<String, String>> callKnownNames(List<String> ids) async {
         final n = '${r['saved_name'] ?? ''}'.trim();
         if (n.isNotEmpty) out['${r['contact_user_id']}'] = n;
       }
+    }
+    // Not saved: an active business shows its business name.
+    await BusinessBadges.load(want.where((e) => !out.containsKey(e)));
+    for (final id in want) {
+      final b = BusinessBadges.name(id);
+      if (!out.containsKey(id) && b != null) out[id] = b;
     }
     final rest = want.where((e) => !out.containsKey(e)).toList();
     if (rest.isNotEmpty) {

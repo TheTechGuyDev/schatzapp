@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '/app_state.dart';
 import '/auth/supabase_auth/auth_util.dart';
@@ -951,27 +952,7 @@ class _CatalogueMoreSheetState extends State<_CatalogueMoreSheet> {
                 onTap: widget.canReview ? () => setState(() => _writing = true) : null,
               ),
               Divider(color: theme.alternate),
-              if (hours.isNotEmpty) _line(Icons.schedule_rounded, hours),
-              if (address.isNotEmpty) _line(Icons.location_on_outlined, address),
-              if (link.isNotEmpty)
-                InkWell(
-                  onTap: () {
-                    Clipboard.setData(ClipboardData(text: link));
-                    _say(context, 'Link copied');
-                  },
-                  child: _line(Icons.directions_outlined, '$link  (tap to copy)'),
-                ),
-              if (email.isNotEmpty) _line(Icons.email_outlined, email),
-              if (phone.isNotEmpty) _line(Icons.phone_outlined, phone),
-              if (b['payment_enabled'] == true && acct.isNotEmpty)
-                InkWell(
-                  onTap: () {
-                    Clipboard.setData(ClipboardData(text: acct));
-                    _say(context, 'Account number copied');
-                  },
-                  child: _line(Icons.account_balance_wallet_outlined,
-                      '${b['business_name'] ?? ''}\n$acct  (tap to copy)'),
-                ),
+              BusinessDetailsList(biz: b),
               if (_reviews.isNotEmpty) ...[
                 Divider(color: theme.alternate),
                 Text('Reviews',
@@ -1528,5 +1509,456 @@ class CatalogueReceiptBubble extends StatelessWidget {
         if (paid != null) row('Date', DateFormat('d MMM yyyy, h:mm a').format(paid)),
       ]),
     );
+  }
+}
+
+
+// ===================================================================
+// Business details: hours, location, link, contact, payment.
+// Copy icons show "Copied" right next to the item; links open the browser.
+// ===================================================================
+class BusinessDetailsList extends StatefulWidget {
+  const BusinessDetailsList({super.key, required this.biz});
+  final Map<String, dynamic> biz;
+
+  @override
+  State<BusinessDetailsList> createState() => _BusinessDetailsListState();
+}
+
+class _BusinessDetailsListState extends State<BusinessDetailsList> {
+  String? _copied;
+
+  Future<void> _copy(String key, String text) async {
+    await Clipboard.setData(ClipboardData(text: text));
+    if (!mounted) return;
+    setState(() => _copied = key);
+    Future.delayed(const Duration(milliseconds: 1600), () {
+      if (mounted && _copied == key) setState(() => _copied = null);
+    });
+  }
+
+  Future<void> _open(String link) async {
+    var url = link.trim();
+    if (!url.contains('://')) url = 'https://$url';
+    final uri = Uri.tryParse(url);
+    if (uri == null) return;
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {}
+  }
+
+  String _hoursText() {
+    final h = widget.biz['hours'];
+    if (h is! Map) return '';
+    const names = {
+      'mon': 'Mon', 'tue': 'Tue', 'wed': 'Wed', 'thu': 'Thu',
+      'fri': 'Fri', 'sat': 'Sat', 'sun': 'Sun'
+    };
+    final parts = <String>[];
+    for (final e in names.entries) {
+      final d = h[e.key];
+      if (d is Map && d['open'] == true) {
+        parts.add('${e.value} ${d['from']}-${d['to']}');
+      }
+    }
+    return parts.join('\n');
+  }
+
+  Widget _row(IconData icon, String text,
+      {String? copyKey, String? copyText, VoidCallback? onTap, bool link = false}) {
+    final theme = FlutterFlowTheme.of(context);
+    final copied = copyKey != null && _copied == copyKey;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(icon, size: 20, color: _brand),
+        const SizedBox(width: 10),
+        Expanded(
+          child: GestureDetector(
+            onTap: onTap,
+            child: Text(text,
+                style: TextStyle(
+                    color: link ? _brand : theme.primaryText,
+                    decoration: link ? TextDecoration.underline : null,
+                    decorationColor: _brand,
+                    fontSize: 14)),
+          ),
+        ),
+        if (copyKey != null)
+          GestureDetector(
+            onTap: () => _copy(copyKey, copyText ?? text),
+            child: Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: copied
+                  ? Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF16A34A).withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Text('Copied',
+                          style: TextStyle(
+                              color: Color(0xFF16A34A),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700)),
+                    )
+                  : Icon(Icons.copy_rounded, size: 18, color: theme.secondaryText),
+            ),
+          ),
+      ]),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final b = widget.biz;
+    final address = '${b['address'] ?? ''}'.trim();
+    final link = '${b['map_link'] ?? ''}'.trim();
+    final email = '${b['email'] ?? ''}'.trim();
+    final phone = '${b['phone'] ?? ''}'.trim();
+    final hours = _hoursText();
+    final acct = '${b['account_number'] ?? ''}'.trim();
+    final about = '${b['about'] ?? ''}'.trim();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (about.isNotEmpty) _row(Icons.info_outline_rounded, about),
+      if (hours.isNotEmpty) _row(Icons.schedule_rounded, hours),
+      if (address.isNotEmpty)
+        _row(Icons.location_on_outlined, address, copyKey: 'address'),
+      if (link.isNotEmpty)
+        _row(Icons.directions_outlined, link,
+            link: true, copyKey: 'link', onTap: () => _open(link)),
+      if (email.isNotEmpty)
+        _row(Icons.email_outlined, email,
+            link: true,
+            copyKey: 'email',
+            onTap: () => launchUrl(Uri(scheme: 'mailto', path: email))),
+      if (phone.isNotEmpty)
+        _row(Icons.phone_outlined, phone,
+            link: true,
+            copyKey: 'phone',
+            onTap: () => launchUrl(Uri(scheme: 'tel', path: phone.replaceAll(' ', '')))),
+      if (b['payment_enabled'] == true && acct.isNotEmpty)
+        _row(Icons.account_balance_wallet_outlined,
+            '${b['business_name'] ?? ''}\n$acct',
+            copyKey: 'acct', copyText: acct),
+    ]);
+  }
+}
+
+/// Bottom sheet with the business details ("Business info" row).
+Future<void> showBusinessInfoSheet(BuildContext context, Map<String, dynamic> biz) {
+  return showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (c) {
+      final theme = FlutterFlowTheme.of(c);
+      return Container(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * 0.8),
+        decoration: BoxDecoration(
+          color: theme.secondaryBackground,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Center(
+                child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                        color: theme.alternate,
+                        borderRadius: BorderRadius.circular(2))),
+              ),
+              const SizedBox(height: 14),
+              Row(children: [
+                Flexible(
+                  child: Text('${biz['business_name'] ?? 'Business'}',
+                      style: GoogleFonts.plusJakartaSans(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w800,
+                          color: theme.primaryText)),
+                ),
+                const SizedBox(width: 6),
+                const Icon(Icons.verified_rounded, color: _brand, size: 20),
+              ]),
+              if ('${biz['category'] ?? ''}'.isNotEmpty)
+                Text('${biz['category']}',
+                    style: TextStyle(color: theme.secondaryText, fontSize: 13)),
+              Divider(height: 24, color: theme.alternate),
+              BusinessDetailsList(biz: biz),
+            ]),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+// ===================================================================
+// Profile: business card, Business info, and (owner only) AI switch.
+// ===================================================================
+class ProfileBusinessSection extends StatefulWidget {
+  const ProfileBusinessSection({super.key, required this.userId});
+  final String userId;
+
+  @override
+  State<ProfileBusinessSection> createState() => _ProfileBusinessSectionState();
+}
+
+class _ProfileBusinessSectionState extends State<ProfileBusinessSection> {
+  Map<String, dynamic>? _b;
+  bool _ownerAi = false; // I run a business with the AI on
+  bool _aiOn = true; // for this customer
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final uid = widget.userId;
+    if (uid.isEmpty) return;
+    _b = await BusinessPublicCache.get(uid);
+    // AI switch: only my own active business with the AI turned on.
+    if (uid != currentUserUid) {
+      try {
+        final mine = await SupaFlow.client
+            .from('business_profiles')
+            .select('ai_enabled')
+            .eq('user_id', currentUserUid)
+            .maybeSingle();
+        if (mine != null && mine['ai_enabled'] == true && await BusinessPlanCheck.active()) {
+          final off = await SupaFlow.client
+              .from('business_ai_off')
+              .select('customer_id')
+              .eq('owner_id', currentUserUid)
+              .eq('customer_id', uid)
+              .maybeSingle();
+          _ownerAi = true;
+          _aiOn = off == null;
+        }
+      } catch (_) {}
+    }
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _setAi(bool v) async {
+    setState(() => _aiOn = v);
+    try {
+      if (v) {
+        await SupaFlow.client
+            .from('business_ai_off')
+            .delete()
+            .eq('owner_id', currentUserUid)
+            .eq('customer_id', widget.userId);
+      } else {
+        await SupaFlow.client
+            .from('business_ai_off')
+            .upsert({'owner_id': currentUserUid, 'customer_id': widget.userId});
+      }
+    } catch (_) {
+      if (mounted) setState(() => _aiOn = !v);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final b = _b;
+    if (b == null && !_ownerAi) return const SizedBox.shrink();
+    final theme = FlutterFlowTheme.of(context);
+    final name = '${b?['business_name'] ?? ''}'.trim();
+    return Padding(
+      padding: const EdgeInsets.only(top: 15),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+        decoration: BoxDecoration(
+          color: theme.secondaryBackground,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: theme.alternate),
+        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          if (b != null) ...[
+            Row(children: [
+              const Icon(Icons.storefront_rounded, color: _brand, size: 30),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Flexible(
+                      child: Text(name.isEmpty ? 'Business' : name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.plusJakartaSans(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                              color: theme.primaryText)),
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(Icons.verified_rounded, color: _brand, size: 17),
+                  ]),
+                  Text('${b['category'] ?? ''}',
+                      style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12.5, color: theme.secondaryText)),
+                ]),
+              ),
+              if (b['catalogue_enabled'] == true)
+                TextButton(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => CataloguePage(ownerId: widget.userId))),
+                  style: TextButton.styleFrom(
+                    backgroundColor: _brand,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  ),
+                  child: const Text('Catalog'),
+                ),
+            ]),
+            Divider(height: 22, color: theme.alternate),
+            InkWell(
+              onTap: () => showBusinessInfoSheet(context, b),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(children: [
+                  const Icon(Icons.info_outline_rounded, color: _brand, size: 24),
+                  const SizedBox(width: 18),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('Business info',
+                          style: GoogleFonts.plusJakartaSans(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                              color: theme.primaryText)),
+                      const SizedBox(height: 3),
+                      Text('View business details and contact information',
+                          style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12, color: theme.secondaryText)),
+                    ]),
+                  ),
+                  Icon(Icons.keyboard_arrow_right, color: theme.secondaryText),
+                ]),
+              ),
+            ),
+          ],
+          if (_ownerAi) ...[
+            if (b != null) Divider(height: 18, color: theme.alternate),
+            Row(children: [
+              const Icon(Icons.smart_toy_outlined, color: _brand, size: 24),
+              const SizedBox(width: 18),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('AI Salesman',
+                      style: GoogleFonts.plusJakartaSans(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                          color: theme.primaryText)),
+                  const SizedBox(height: 3),
+                  Text('Let your AI reply to this customer',
+                      style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12, color: theme.secondaryText)),
+                ]),
+              ),
+              Switch.adaptive(
+                value: _aiOn,
+                onChanged: _setAi,
+                activeColor: _brand,
+                activeTrackColor: _brand,
+                inactiveTrackColor: theme.alternate,
+                inactiveThumbColor: theme.secondaryBackground,
+              ),
+            ]),
+          ],
+        ]),
+      ),
+    );
+  }
+}
+
+/// Active Business plan check for the signed-in user.
+class BusinessPlanCheck {
+  static Future<bool> active() async {
+    try {
+      final r = await SupaFlow.client
+          .from('user_subscriptions')
+          .select('expires_at')
+          .eq('user_id', currentUserUid)
+          .eq('plan_id', 'business')
+          .maybeSingle();
+      final t = DateTime.tryParse('${r?['expires_at'] ?? ''}');
+      return t != null && t.isAfter(DateTime.now());
+    } catch (_) {
+      return false;
+    }
+  }
+}
+
+/// business_public, kept for a few minutes per user.
+class BusinessPublicCache {
+  static final Map<String, (DateTime, Map<String, dynamic>?)> _c = {};
+  static final Map<String, Future<Map<String, dynamic>?>> _inflight = {};
+
+  static Future<Map<String, dynamic>?> get(String uid) {
+    final hit = _c[uid];
+    if (hit != null && DateTime.now().difference(hit.$1).inMinutes < 3) {
+      return Future.value(hit.$2);
+    }
+    return _inflight[uid] ??= () async {
+      Map<String, dynamic>? out;
+      try {
+        final r = await SupaFlow.client.rpc('business_public', params: {'p_owner': uid});
+        if (r is Map) out = Map<String, dynamic>.from(r);
+      } catch (e) {
+        debugPrint('business_public failed: $e');
+      }
+      _c[uid] = (DateTime.now(), out);
+      _inflight.remove(uid);
+      return out;
+    }();
+  }
+}
+
+/// The business cover photo, shown behind a profile picture.
+class BusinessCoverBanner extends StatefulWidget {
+  const BusinessCoverBanner({super.key, required this.userId});
+  final String userId;
+
+  @override
+  State<BusinessCoverBanner> createState() => _BusinessCoverBannerState();
+}
+
+class _BusinessCoverBannerState extends State<BusinessCoverBanner> {
+  String _url = '';
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.userId.isEmpty) return;
+    BusinessPublicCache.get(widget.userId).then((b) {
+      final u = '${b?['cover_url'] ?? ''}';
+      if (mounted && u.startsWith('http')) setState(() => _url = u);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_url.isEmpty) return const SizedBox.shrink();
+    return Stack(fit: StackFit.expand, children: [
+      cachedNetworkImage(_url, fit: BoxFit.cover),
+      // Keeps the back and menu buttons readable.
+      const DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0x66000000), Color(0x00000000)],
+          ),
+        ),
+      ),
+    ]);
   }
 }
