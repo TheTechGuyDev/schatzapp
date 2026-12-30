@@ -4,6 +4,7 @@ import '/backend/supabase/supabase.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/custom_code/actions/index.dart'; // Imports custom actions
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart' hide RepeatMode;
 // Begin custom widget code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
@@ -546,6 +547,9 @@ class _PlansPageState extends State<PlansPage> {
     'merchant': [(12, '₦15,000'), (24, '₦30,000'), (48, '₦40,000')],
   };
   late final PageController _pc = PageController(viewportFraction: 0.86, initialPage: widget.initialPlan);
+
+  void _goTo(int i) => _pc.animateToPage(i,
+      duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
   bool _busy = false;
 
   static const _plans = [
@@ -808,23 +812,55 @@ class _PlansPageState extends State<PlansPage> {
               textAlign: TextAlign.center, style: TextStyle(color: _soft, fontSize: 13.5)),
           const SizedBox(height: 12),
           Expanded(
-            child: PageView.builder(
-              controller: _pc,
-              itemCount: _plans.length,
-              onPageChanged: (i) => setState(() => _plan = i),
-              itemBuilder: (_, i) => _card(i),
+            // Swipe works with a finger, mouse or trackpad (also in the
+            // installed web app).
+            child: ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context).copyWith(dragDevices: {
+                PointerDeviceKind.touch,
+                PointerDeviceKind.mouse,
+                PointerDeviceKind.trackpad,
+                PointerDeviceKind.stylus,
+              }),
+              child: PageView.builder(
+                controller: _pc,
+                physics: const PageScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+                itemCount: _plans.length,
+                onPageChanged: (i) => setState(() => _plan = i),
+                itemBuilder: (_, i) => _card(i),
+              ),
             ),
           ),
+          // Arrows and dots also change the plan.
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              onPressed: _plan > 0 ? () => _goTo(_plan - 1) : null,
+              icon: Icon(Icons.chevron_left_rounded,
+                  color: _plan > 0 ? _brand : _line, size: 28),
+            ),
             for (var i = 0; i < _plans.length; i++)
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                margin: const EdgeInsets.all(4),
-                width: i == _plan ? 18 : 7,
-                height: 7,
-                decoration: BoxDecoration(
-                    color: i == _plan ? _brand : _line, borderRadius: BorderRadius.circular(4)),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _goTo(i),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    margin: const EdgeInsets.all(4),
+                    width: i == _plan ? 18 : 7,
+                    height: 7,
+                    decoration: BoxDecoration(
+                        color: i == _plan ? _brand : _line,
+                        borderRadius: BorderRadius.circular(4)),
+                  ),
+                ),
               ),
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              onPressed: _plan < _plans.length - 1 ? () => _goTo(_plan + 1) : null,
+              icon: Icon(Icons.chevron_right_rounded,
+                  color: _plan < _plans.length - 1 ? _brand : _line, size: 28),
+            ),
           ]),
           Container(
             margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
