@@ -355,7 +355,7 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                                   CrossAxisAlignment.start,
                                               children: [
                                                 Expanded(
-                                                  child: Text(
+                                                  child: Row(children: [Flexible(child: Text(
                                                     valueOrDefault<String>(
                                                       FFAppState()
                                                           .friendsStoriesList
@@ -392,7 +392,7 @@ class _UsersStoryWidgetState extends State<UsersStoryWidget>
                                                               .fontStyle,
                                                       shadows: kOnMediaTextShadows,
                                                     ),
-                                                  ),
+                                                  )), custom_widgets.VerifiedBadge(userId: FFAppState().friendsStoriesList.elementAtOrNull(widget.groupIndex!)?.userId, size: 15)]),
                                                 ),
                                                 Text(
                                                   dateTimeFormat(

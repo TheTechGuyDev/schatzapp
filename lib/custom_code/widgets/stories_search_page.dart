@@ -202,11 +202,17 @@ class _StoriesSearchPageState extends State<StoriesSearchPage> {
                           : null,
                     ),
                   ),
-                  title: Text(
-                    g.fullName.isNotEmpty ? g.fullName : 'SchatzApp user',
-                    style: TextStyle(
-                        color: _ink, fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
+                  title: Row(children: [
+                    Flexible(
+                      child: Text(
+                        g.fullName.isNotEmpty ? g.fullName : 'SchatzApp user',
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            color: _ink, fontSize: 16, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    VerifiedBadge(userId: g.userId, size: 15),
+                  ]),
                   subtitle: Text(
                     '${user.isNotEmpty ? '@$user · ' : ''}$count ${count == 1 ? 'post' : 'posts'}',
                     style: TextStyle(color: _soft, fontSize: 13.5),

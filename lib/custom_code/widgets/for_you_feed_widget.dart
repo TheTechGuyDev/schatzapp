@@ -811,7 +811,8 @@ class _ForYouCardState extends State<_ForYouCard> {
                               Padding(
                                 padding: const EdgeInsetsDirectional.fromSTEB(
                                     0.0, 0.0, 0.0, 5.0),
-                                child: Text(
+                                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                  Flexible(child: Text(
                                   widget.group.userId ==
                                           SupaFlow.client.auth.currentUser?.id
                                       ? 'My Story'
@@ -837,7 +838,9 @@ class _ForYouCardState extends State<_ForYouCard> {
                                             .bodyMedium
                                             .fontStyle,
                                       ),
-                                ),
+                                )),
+                                  VerifiedBadge(userId: widget.group.userId, size: 15),
+                                ]),
                               ),
                               Text(
                                 widget.timeAgoLabel,
@@ -1262,18 +1265,23 @@ class _ForYouStoryViewerPageState extends State<_ForYouStoryViewerPage> {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
-                      widget.group.userId ==
-                              SupaFlow.client.auth.currentUser?.id
-                          ? 'My Story'
-                          : widget.group.fullName,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        shadows: kOnMediaTextShadows,
+                    child: Row(children: [
+                      Flexible(
+                        child: Text(
+                          widget.group.userId ==
+                                  SupaFlow.client.auth.currentUser?.id
+                              ? 'My Story'
+                              : widget.group.fullName,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            shadows: kOnMediaTextShadows,
+                          ),
+                        ),
                       ),
-                    ),
+                      VerifiedBadge(userId: widget.group.userId, size: 15),
+                    ]),
                   ),
                   IconButton(
                     icon: const Icon(Icons.close, color: Colors.white),

@@ -6108,7 +6108,10 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                       children: [
                                                                                         Padding(
                                                                                           padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 5.0),
-                                                                                          child: Text(
+                                                                                          child: Row(
+                                                                                            mainAxisSize: MainAxisSize.min,
+                                                                                            children: [
+                                                                                              Flexible(child: Text(
                                                                                             valueOrDefault<String>(
                                                                                               recentStoriesItem.fullName,
                                                                                               'SchatzApp user',
@@ -6122,6 +6125,9 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                                   fontWeight: FontWeight.bold,
                                                                                                   fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
                                                                                                 ),
+                                                                                          )),
+                                                                                              custom_widgets.VerifiedBadge(userId: recentStoriesItem.userId, size: 15),
+                                                                                            ],
                                                                                           ),
                                                                                         ),
                                                                                         Text(
@@ -6341,7 +6347,10 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                       children: [
                                                                                         Padding(
                                                                                           padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 5.0),
-                                                                                          child: Text(
+                                                                                          child: Row(
+                                                                                            mainAxisSize: MainAxisSize.min,
+                                                                                            children: [
+                                                                                              Flexible(child: Text(
                                                                                             valueOrDefault<String>(
                                                                                               viewedStoriesItem.fullName,
                                                                                               'SchatzApp user',
@@ -6355,6 +6364,9 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                                   fontWeight: FontWeight.bold,
                                                                                                   fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
                                                                                                 ),
+                                                                                          )),
+                                                                                              custom_widgets.VerifiedBadge(userId: viewedStoriesItem.userId, size: 15),
+                                                                                            ],
                                                                                           ),
                                                                                         ),
                                                                                         Text(

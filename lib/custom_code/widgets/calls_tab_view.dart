@@ -784,6 +784,8 @@ class _CallsTabViewState extends State<CallsTabView> {
                 padding: EdgeInsets.fromLTRB(
                     0, 0, 0, 24 + navBarClearance(context)),
                 children: [
+                  // Group calls you left that are still going: tap Join.
+                  const OngoingCallNotice(),
                   if (hasHistory) ...[
                     Padding(
                       padding: const EdgeInsets.only(bottom: 6),
