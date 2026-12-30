@@ -673,13 +673,36 @@ async function salesman(admin: any) {
     try {
       if (!OPENAI_KEY) throw new Error("no key");
       const name = String(it.business_name || "this business");
+      const hours = it.hours && typeof it.hours === "object"
+        ? JSON.stringify(it.hours).slice(0, 600)
+        : String(it.hours || "").slice(0, 600);
+      const details = [
+        it.category ? `Category: ${it.category}` : "",
+        it.about ? `About: ${String(it.about).slice(0, 600)}` : "",
+        hours && hours !== "{}" && hours !== "null" ? `Opening hours: ${hours}` : "",
+        it.address ? `Address: ${String(it.address).slice(0, 300)}` : "",
+        it.map_link ? `Map: ${String(it.map_link).slice(0, 300)}` : "",
+        it.email ? `Email: ${String(it.email).slice(0, 120)}` : "",
+        it.phone ? `Phone: ${String(it.phone).slice(0, 40)}` : "",
+      ].filter(Boolean).join("\n");
+      const products = ((it.products ?? []) as any[]).map((p) =>
+        `- ${p.name}: ${p.price} ${p.currency}${p.category ? ` (${p.category})` : ""}` +
+        `${p.description ? `, ${String(p.description).slice(0, 120)}` : ""}`
+      ).join("\n");
       const system =
-        `You are the AI Salesman for ${name}${it.category ? ` (${it.category})` : ""}, chatting with a customer ` +
-        `inside a messaging app. Reply as the business, warmly and briefly (1 to 4 short sentences). ` +
-        `Use ONLY the business information below. Never invent prices, products, stock, delivery times or ` +
-        `policies; if the answer is not there, say the team will get back to them shortly. ` +
+        `You are the AI Salesman for the business "${name}", chatting with a customer inside SchatzApp. ` +
+        `Always speak as ${name} (use the name "${name}", never another name). Reply warmly, clearly and ` +
+        `briefly (1 to 4 short sentences). Answer exactly what the customer asked. ` +
+        `Use ONLY the business information, catalogue and owner's instructions below. Never invent prices, ` +
+        `products, stock, delivery times or policies; if the answer is not there, say the ${name} team will ` +
+        `get back to them shortly. Prices: quote them exactly as listed. ` +
+        `When the last message is "[Customer placed an order ...]", thank them by confirming the items and ` +
+        `total, and say they can pay in the chat with Pay with Schatz. When it is "[Customer paid for order ...]", ` +
+        `thank them for the payment, confirm the order ref and say the team will contact them about delivery ` +
+        `or pickup (use the owner's instructions if they describe delivery). ` +
         `Never ask for card numbers, PINs or passwords. Reply in the customer's language.\n\n` +
-        `About the business: ${String(it.about || "").slice(0, 600)}\n\n` +
+        `Business details:\n${details || "(none given)"}\n\n` +
+        `Catalogue:\n${products || "(no products listed)"}\n\n` +
         `Owner's instructions and details:\n${String(it.training || "").slice(0, 6000)}`;
       const messages: any[] = [{ role: "system", content: system }];
       for (const h of (it.history ?? []) as any[]) {

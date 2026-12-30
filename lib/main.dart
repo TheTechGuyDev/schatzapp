@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:provider/provider.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import '/custom_code/actions/firebase_phone.dart';
 import '/custom_code/widgets/web_chrome.dart';
@@ -67,6 +67,53 @@ class MyAppScrollBehavior extends MaterialScrollBehavior {
         PointerDeviceKind.mouse,
         PointerDeviceKind.trackpad,
       };
+
+  // Android browsers (web preview, the installed web app): the browser sends
+  // fewer touch points, so a swipe looked slow and stopped right away.
+  // Use the iPhone-style speed reading and a stronger fling there.
+  bool get _mobileWeb =>
+      kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  @override
+  GestureVelocityTrackerBuilder velocityTrackerBuilder(BuildContext context) {
+    if (_mobileWeb) {
+      return (PointerEvent e) => IOSScrollViewFlingVelocityTracker(e.kind);
+    }
+    return super.velocityTrackerBuilder(context);
+  }
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) {
+    if (_mobileWeb) return const _WebTouchScrollPhysics();
+    return super.getScrollPhysics(context);
+  }
+}
+
+/// Scrolling for phone browsers: glides after a swipe like a native app.
+class _WebTouchScrollPhysics extends ClampingScrollPhysics {
+  const _WebTouchScrollPhysics({super.parent});
+
+  @override
+  _WebTouchScrollPhysics applyTo(ScrollPhysics? ancestor) =>
+      _WebTouchScrollPhysics(parent: buildParent(ancestor));
+
+  @override
+  double get minFlingVelocity => 30.0;
+
+  @override
+  double get maxFlingVelocity => 12000.0;
+
+  @override
+  double carriedMomentum(double existingVelocity) =>
+      existingVelocity.sign *
+      (existingVelocity.abs() * 0.6).clamp(0.0, 9000.0).toDouble();
+
+  @override
+  Simulation? createBallisticSimulation(
+      ScrollMetrics position, double velocity) {
+    // Keep the normal edge handling; give a swipe more push in the middle.
+    return super.createBallisticSimulation(position, velocity * 1.6);
+  }
 }
 
 class _MyAppState extends State<MyApp> {

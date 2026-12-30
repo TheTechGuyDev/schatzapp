@@ -124,7 +124,10 @@ class GlassNavBar extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(height / 2),
+        // Android browsers: blur is very slow there and made every page lag,
+        // so the bar is just see-through.
         child: BackdropFilter(
+          enabled: !(kIsWeb && defaultTargetPlatform == TargetPlatform.android),
           filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
           child: Container(
             decoration: BoxDecoration(

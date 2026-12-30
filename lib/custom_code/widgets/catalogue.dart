@@ -1578,6 +1578,14 @@ class CatalogueReceiptBubble extends StatefulWidget {
   State<CatalogueReceiptBubble> createState() => _CatalogueReceiptBubbleState();
 }
 
+/// Long references (like a UUID) as 5025FD0E…180572.
+String _shortRef(String r) {
+  final t = r.trim();
+  if (t.length <= 18) return t.toUpperCase();
+  final plain = t.replaceAll('-', '').toUpperCase();
+  return '${plain.substring(0, 8)}…${plain.substring(plain.length - 6)}';
+}
+
 class _CatalogueReceiptBubbleState extends State<CatalogueReceiptBubble> {
   static final Map<String, List<Map<String, dynamic>>> _itemsCache = {};
   late final Map<String, dynamic> d = _decode(widget.content);
@@ -1639,12 +1647,16 @@ class _CatalogueReceiptBubbleState extends State<CatalogueReceiptBubble> {
                   style: TextStyle(color: bold ? ink : soft, fontSize: 12.5)),
             ),
             const SizedBox(width: 8),
-            Text(b,
-                textAlign: TextAlign.right,
-                style: TextStyle(
-                    color: ink,
-                    fontSize: 12.5,
-                    fontWeight: bold ? FontWeight.w800 : FontWeight.w600)),
+            Flexible(
+              child: Text(b,
+                  textAlign: TextAlign.right,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      color: ink,
+                      fontSize: 12.5,
+                      fontWeight: bold ? FontWeight.w800 : FontWeight.w600)),
+            ),
           ]),
         );
 
@@ -1716,7 +1728,7 @@ class _CatalogueReceiptBubbleState extends State<CatalogueReceiptBubble> {
         label('Payment'),
         row('Order ref', '${d['reference'] ?? ''}'),
         if ('${d['payment_ref'] ?? ''}'.isNotEmpty && d['payment_ref'] != null)
-          row('Payment ref', '${d['payment_ref']}'),
+          row('Payment ref', _shortRef('${d['payment_ref']}')),
       ]),
     );
   }
