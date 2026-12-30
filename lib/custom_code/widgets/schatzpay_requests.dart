@@ -232,9 +232,12 @@ class _SchatzPayRequestsState extends State<SchatzPayRequests> {
       builder: (c) => _PaymentCard(data: r, naira: _naira),
     );
     if (ok == null) return;
+    // Web store orders paid from SchatzApp use their own approve/decline.
+    final store = r['kind'] == 'store_app';
     if (ok == false) {
       try {
-        await SupaFlow.client.functions.invoke('schatzpay/app/decline',
+        await SupaFlow.client.functions.invoke(
+            store ? 'schatzpay/store/app/decline' : 'schatzpay/app/decline',
             body: {'approval_id': r['id']});
       } catch (_) {}
       return;
@@ -256,7 +259,8 @@ class _SchatzPayRequestsState extends State<SchatzPayRequests> {
     if (FFAppState().walletPinResult != true) return;
     final messenger = ScaffoldMessenger.maybeOf(ctx);
     try {
-      final res = await SupaFlow.client.functions.invoke('schatzpay/app/approve',
+      final res = await SupaFlow.client.functions.invoke(
+          store ? 'schatzpay/store/app/approve' : 'schatzpay/app/approve',
           body: {'approval_id': r['id']});
       final d = res.data is Map ? res.data as Map : {};
       messenger?.showSnackBar(SnackBar(

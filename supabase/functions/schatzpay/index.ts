@@ -21,6 +21,9 @@
 //   POST /schatzpay/checkout/<code>/web/start       { account, pin }  -> code sent to app
 //   POST /schatzpay/checkout/<code>/web/confirm     { approval_id, code }
 //   POST /schatzpay/checkout/<code>/app/request     { account }  -> card shown in app
+//   POST /schatzpay/store/order/<code>/app/request  { account }  -> store card in app
+//   GET  /schatzpay/store/order/<code>/status       paid? + receipt
+//   POST /schatzpay/store/app/approve|decline       { approval_id } (app session)
 //
 // SCHATZAPP (header Authorization: Bearer <user session>)
 //   POST /schatzpay/app/approve  { approval_id }   (wallet PIN checked in the app first)
@@ -539,6 +542,67 @@ async function storeWebConfirm(code: string, b: any) {
   });
   if (error) throw new Fail(error.message);
   return { success: true, receipt };
+}
+
+// Store order, "Continue on SchatzApp": the pay card opens in the buyer's
+// app, where they approve with their wallet PIN (like merchant checkout).
+async function storeAppRequest(code: string, b: any) {
+  const o = await storeWebOrder(code);
+  if (o.status === "paid") return { success: true, paid: true, receipt: o.receipt };
+  if (o.status !== "pending" || new Date(o.expires_at).getTime() < Date.now()) {
+    throw new Fail("This order has expired. Go back to the store and try again.");
+  }
+  const { count } = await admin.from("catalogue_web_approvals").select("id", { count: "exact", head: true })
+    .eq("web_order_id", o.id);
+  if ((count ?? 0) >= MAX_REQUESTS_PER_PAYMENT) {
+    throw new Fail("Too many attempts for this order. Go back to the store and start again.", 429);
+  }
+  const userId = await walletOwnerByAccount(b.account);
+  if (userId === o.owner_id) throw new Fail("You cannot buy from your own store");
+  await admin.from("catalogue_web_approvals").update({ status: "expired" })
+    .eq("web_order_id", o.id).eq("user_id", userId).eq("status", "pending");
+  const { error } = await admin.from("catalogue_web_approvals").insert({
+    web_order_id: o.id, user_id: userId, kind: "app", code: null,
+    expires_at: new Date(Date.now() + 10 * 60000).toISOString(),
+  });
+  if (error) throw new Fail("Could not reach your SchatzApp. Try again.");
+  return { success: true, name: await shortName(userId) };
+}
+
+async function storeOrderStatus(code: string) {
+  const o = await storeWebOrder(code);
+  const { data: last } = await admin.from("catalogue_web_approvals").select("status")
+    .eq("web_order_id", o.id).eq("kind", "app").order("created_at", { ascending: false })
+    .limit(1).maybeSingle();
+  return {
+    success: true,
+    status: o.status,
+    declined: last?.status === "declined",
+    receipt: o.status === "paid" ? o.receipt : null,
+  };
+}
+
+// SchatzApp: approve or decline a store order's pay card (PIN checked first).
+async function storeAppDecide(req: Request, b: any, approve: boolean) {
+  const userId = await userFromSession(req);
+  const { data: a } = await admin.from("catalogue_web_approvals").select("*")
+    .eq("id", String(b.approval_id ?? "")).eq("user_id", userId).maybeSingle();
+  if (!a || a.kind !== "app") throw new Fail("Payment request not found", 404);
+  if (a.status !== "pending" || new Date(a.expires_at).getTime() < Date.now()) {
+    throw new Fail("This payment request has expired");
+  }
+  if (!approve) {
+    await admin.from("catalogue_web_approvals").update({ status: "declined" }).eq("id", a.id);
+    return { success: true, status: "declined" };
+  }
+  // verify_wallet_pin in the app has just marked the wallet verified;
+  // the checkout refuses if it was not.
+  const { data: receipt, error } = await admin.rpc("catalogue_web_pay", {
+    p_web_order: a.web_order_id, p_customer: userId,
+  });
+  if (error) throw new Fail(error.message);
+  await admin.from("catalogue_web_approvals").update({ status: "approved" }).eq("id", a.id);
+  return { success: true, status: "paid", receipt };
 }
 
 async function appRequest(code: string, b: any) {
@@ -1359,6 +1423,14 @@ Deno.serve(async (req) => {
         const rest = parts.slice(3).join("/");
         if (req.method === "POST" && rest === "web/start") return json(await storeWebStart(parts[2], b));
         if (req.method === "POST" && rest === "web/confirm") return json(await storeWebConfirm(parts[2], b));
+        if (req.method === "POST" && rest === "app/request") return json(await storeAppRequest(parts[2], b));
+        if (req.method === "GET" && rest === "status") return json(await storeOrderStatus(parts[2]));
+      }
+      if (req.method === "POST" && parts[1] === "app" && parts[2] === "approve") {
+        return json(await storeAppDecide(req, b, true));
+      }
+      if (req.method === "POST" && parts[1] === "app" && parts[2] === "decline") {
+        return json(await storeAppDecide(req, b, false));
       }
     }
 
