@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '/backend/supabase/supabase.dart';
+import 'catalogue.dart' show BusinessPublicCache;
 
 /// Who has an active Business plan (verified badge) and their business
 /// name. Loaded in batches and kept for the session.
@@ -47,8 +48,15 @@ class BusinessBadges {
     try {
       final rows = await SupaFlow.client
           .rpc('business_badges', params: {'p_ids': ids});
+      var warm = 0;
       for (final r in (rows as List)) {
-        _names['${r['user_id']}'] = '${r['business_name'] ?? ''}'.trim();
+        final uid = '${r['user_id']}';
+        _names[uid] = '${r['business_name'] ?? ''}'.trim();
+        // Fetch their business details now, so their profile shows the
+        // business section straight away when opened.
+        if (warm++ < 15 && BusinessPublicCache.peek(uid).$1 == false) {
+          BusinessPublicCache.get(uid);
+        }
       }
       _checked.addAll(ids);
       version.value++;

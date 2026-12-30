@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'dart:math';
 
@@ -1182,7 +1183,13 @@ class _CatalogueManagePageState extends State<CatalogueManagePage> {
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: _purple,
         foregroundColor: Colors.white,
-        onPressed: () => _edit(),
+        onPressed: () {
+          if (_items.length >= 100) {
+            _say(context, "You've reached 100 products. Delete one to add another.");
+            return;
+          }
+          _edit();
+        },
         icon: const Icon(Icons.add_rounded),
         label: const Text('Add product'),
       ),
@@ -1280,25 +1287,46 @@ class _ProductEditorState extends State<_ProductEditor> {
   }
 
   Future<void> _pick() async {
-    if (_photos.length >= 4) {
+    final room = 4 - _photos.length;
+    if (room <= 0) {
       _say(context, 'You can add up to 4 photos');
       return;
     }
-    final f = await ImagePicker()
-        .pickImage(source: ImageSource.gallery, maxWidth: 1200, imageQuality: 85);
-    if (f == null) return;
-    setState(() => _busy = true);
+    // Pick several at once (up to the photos still free).
+    List<XFile> files;
     try {
-      final bytes = await f.readAsBytes();
-      final path =
-          '$currentUserUid/products/${DateTime.now().millisecondsSinceEpoch}.jpg';
-      await SupaFlow.client.storage.from('business-media').uploadBinary(
-          path, bytes,
-          fileOptions: const FileOptions(upsert: false, contentType: 'image/jpeg'));
-      setState(() => _photos
-          .add(SupaFlow.client.storage.from('business-media').getPublicUrl(path)));
+      files = await ImagePicker().pickMultiImage(
+          maxWidth: 1200, imageQuality: 85, limit: room > 1 ? room : null);
     } catch (_) {
-      if (mounted) _say(context, 'Could not upload the photo');
+      final f = await ImagePicker()
+          .pickImage(source: ImageSource.gallery, maxWidth: 1200, imageQuality: 85);
+      files = [if (f != null) f];
+    }
+    if (files.isEmpty) return;
+    if (files.length > room) {
+      _say(context, 'Only $room more photo${room == 1 ? '' : 's'} can be added');
+      files = files.take(room).toList();
+    }
+    setState(() => _busy = true);
+    var failed = 0;
+    for (var i = 0; i < files.length; i++) {
+      try {
+        final bytes = await files[i].readAsBytes();
+        final path =
+            '$currentUserUid/products/${DateTime.now().millisecondsSinceEpoch}_$i.jpg';
+        await SupaFlow.client.storage.from('business-media').uploadBinary(
+            path, bytes,
+            fileOptions: const FileOptions(upsert: false, contentType: 'image/jpeg'));
+        if (mounted) {
+          setState(() => _photos
+              .add(SupaFlow.client.storage.from('business-media').getPublicUrl(path)));
+        }
+      } catch (_) {
+        failed++;
+      }
+    }
+    if (failed > 0 && mounted) {
+      _say(context, failed == 1 ? 'One photo could not be uploaded' : '$failed photos could not be uploaded');
     }
     if (mounted) setState(() => _busy = false);
   }
@@ -1311,6 +1339,10 @@ class _ProductEditorState extends State<_ProductEditor> {
     }
     if (price == null || price <= 0) {
       _say(context, 'Enter a valid price');
+      return;
+    }
+    if (price > 900000000) {
+      _say(context, 'The highest price is 900,000,000');
       return;
     }
     setState(() => _busy = true);
@@ -1430,7 +1462,8 @@ class _ProductEditorState extends State<_ProductEditor> {
             TextField(
                 controller: _name,
                 textCapitalization: TextCapitalization.sentences,
-                inputFormatters: [LengthLimitingTextInputFormatter(60)],
+                maxLength: 13,
+                inputFormatters: [LengthLimitingTextInputFormatter(13)],
                 decoration: _dec('Product name')),
             const SizedBox(height: 10),
             TextField(
@@ -1438,7 +1471,12 @@ class _ProductEditorState extends State<_ProductEditor> {
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [
                   FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-                  LengthLimitingTextInputFormatter(12),
+                  LengthLimitingTextInputFormatter(14),
+                  // Price up to 900,000,000.
+                  TextInputFormatter.withFunction((oldV, newV) {
+                    final v = double.tryParse(newV.text.replaceAll(',', ''));
+                    return (v != null && v > 900000000) ? oldV : newV;
+                  }),
                 ],
                 decoration: _dec(
                     'Price (${widget.product?.currency ?? widget.currency})')),
@@ -1446,7 +1484,8 @@ class _ProductEditorState extends State<_ProductEditor> {
             TextField(
                 controller: _category,
                 textCapitalization: TextCapitalization.words,
-                inputFormatters: [LengthLimitingTextInputFormatter(30)],
+                maxLength: 23,
+                inputFormatters: [LengthLimitingTextInputFormatter(23)],
                 decoration: _dec('Category (e.g. Dresses)')),
             const SizedBox(height: 10),
             TextField(
@@ -1454,7 +1493,8 @@ class _ProductEditorState extends State<_ProductEditor> {
                 minLines: 2,
                 maxLines: 4,
                 textCapitalization: TextCapitalization.sentences,
-                inputFormatters: [LengthLimitingTextInputFormatter(400)],
+                maxLength: 50,
+                inputFormatters: [LengthLimitingTextInputFormatter(50)],
                 decoration: _dec('Description (optional)')),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
@@ -1935,9 +1975,18 @@ class _ProfileBusinessSectionState extends State<ProfileBusinessSection> {
   bool _ownerAi = false; // I run a business with the AI on
   bool _aiOn = true; // for this customer
 
+  String get _aiKey => 'bp_aisw_${currentUserUid}_${widget.userId}';
+
   @override
   void initState() {
     super.initState();
+    // Draw straight away from what's saved, then refresh.
+    _b = BusinessPublicCache.peek(widget.userId).$2;
+    final ai = BizDisk.read(_aiKey);
+    if (ai != null && ai.length == 2) {
+      _ownerAi = ai[0] == '1';
+      _aiOn = ai[1] == '1';
+    }
     _load();
   }
 
@@ -1962,7 +2011,10 @@ class _ProfileBusinessSectionState extends State<ProfileBusinessSection> {
               .maybeSingle();
           _ownerAi = true;
           _aiOn = off == null;
+        } else {
+          _ownerAi = false;
         }
+        BizDisk.write(_aiKey, '${_ownerAi ? 1 : 0}${_aiOn ? 1 : 0}');
       } catch (_) {}
     }
     if (mounted) setState(() {});
@@ -1970,6 +2022,7 @@ class _ProfileBusinessSectionState extends State<ProfileBusinessSection> {
 
   Future<void> _setAi(bool v) async {
     setState(() => _aiOn = v);
+    BizDisk.write(_aiKey, '${_ownerAi ? 1 : 0}${v ? 1 : 0}');
     try {
       if (v) {
         await SupaFlow.client
@@ -2119,10 +2172,45 @@ class BusinessPlanCheck {
   }
 }
 
-/// business_public, kept for a few minutes per user.
+/// Small saved copy on the phone so business sections draw instantly
+/// (loaded once at app start, see main.dart).
+class BizDisk {
+  static SharedPreferences? _p;
+  static Future<void> init() async {
+    try {
+      _p = await SharedPreferences.getInstance();
+    } catch (_) {}
+  }
+
+  static String? read(String k) => _p?.getString(k);
+  static void write(String k, String v) {
+    try {
+      _p?.setString(k, v);
+    } catch (_) {}
+  }
+}
+
+/// business_public, kept for a few minutes per user (and saved on the
+/// phone, so it shows straight away next time).
 class BusinessPublicCache {
   static final Map<String, (DateTime, Map<String, dynamic>?)> _c = {};
   static final Map<String, Future<Map<String, dynamic>?>> _inflight = {};
+
+  /// What we already know about this user's business, without waiting.
+  /// Null when nothing is saved yet.
+  static (bool, Map<String, dynamic>?) peek(String uid) {
+    final hit = _c[uid];
+    if (hit != null) return (true, hit.$2);
+    final raw = BizDisk.read('bp_pub_$uid');
+    if (raw == null) return (false, null);
+    if (raw == 'none') return (true, null);
+    try {
+      final m = Map<String, dynamic>.from(jsonDecode(raw) as Map);
+      return (true, m);
+    } catch (_) {
+      return (false, null);
+    }
+  }
 
   static Future<Map<String, dynamic>?> get(String uid) {
     final hit = _c[uid];
@@ -2131,13 +2219,17 @@ class BusinessPublicCache {
     }
     return _inflight[uid] ??= () async {
       Map<String, dynamic>? out;
+      var ok = false;
       try {
         final r = await SupaFlow.client.rpc('business_public', params: {'p_owner': uid});
         if (r is Map) out = Map<String, dynamic>.from(r);
+        ok = true;
       } catch (e) {
         debugPrint('business_public failed: $e');
+        out = peek(uid).$2;
       }
       _c[uid] = (DateTime.now(), out);
+      if (ok) BizDisk.write('bp_pub_$uid', out == null ? 'none' : jsonEncode(out));
       _inflight.remove(uid);
       return out;
     }();
@@ -2160,6 +2252,8 @@ class _BusinessCoverBannerState extends State<BusinessCoverBanner> {
   void initState() {
     super.initState();
     if (widget.userId.isEmpty) return;
+    final known = '${BusinessPublicCache.peek(widget.userId).$2?['cover_url'] ?? ''}';
+    if (known.startsWith('http')) _url = known;
     BusinessPublicCache.get(widget.userId).then((b) {
       final u = '${b?['cover_url'] ?? ''}';
       if (mounted && u.startsWith('http')) setState(() => _url = u);

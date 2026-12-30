@@ -20,6 +20,7 @@ import '/custom_code/actions/init_offline_store.dart' show initOfflineStore;
 import '/custom_code/widgets/app_lock.dart' show AppLock, AppLockOverlay;
 import '/custom_code/widgets/app_palette.dart' show AppPaletteScope;
 import '/custom_code/widgets/schatzpay_requests.dart' show SchatzPayRequests;
+import '/custom_code/widgets/catalogue.dart' show BizDisk;
 import '/custom_code/actions/call_tone.dart'
     show unlockCallTones, preloadCallTones;
 
@@ -39,6 +40,8 @@ void main() async {
 
   final appState = FFAppState(); // Initialize FFAppState
   await appState.initializePersistedState();
+  // Saved business details, so business sections draw instantly.
+  await BizDisk.init();
   // Lock before the first frame when this user has an App Password.
   await AppLock.preload();
   await FlutterFlowTheme.initialize();

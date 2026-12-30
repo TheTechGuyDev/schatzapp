@@ -9,7 +9,7 @@ import '/auth/supabase_auth/auth_util.dart';
 import '/backend/supabase/supabase.dart';
 import '/flutter_flow/cached_image.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
-import 'catalogue.dart' show CatalogueManagePage;
+import 'catalogue.dart' show CatalogueManagePage, BizDisk;
 
 // ===================================================================
 // Business plan check (cached per session)
@@ -31,13 +31,21 @@ class BusinessPlan {
       final t = DateTime.tryParse('${r?['expires_at'] ?? ''}');
       final on = t != null && t.isAfter(DateTime.now());
       _cache[uid] = on;
+      BizDisk.write('bp_plan_$uid', t?.toIso8601String() ?? '');
       return on;
     } catch (_) {
       return _cache[uid] ?? false;
     }
   }
 
-  static bool cached([String? userId]) => _cache[userId ?? currentUserUid] ?? false;
+  /// Known without waiting: from this session, or saved on the phone.
+  static bool cached([String? userId]) {
+    final uid = userId ?? currentUserUid;
+    final c = _cache[uid];
+    if (c != null) return c;
+    final t = DateTime.tryParse(BizDisk.read('bp_plan_$uid') ?? '');
+    return t != null && t.isAfter(DateTime.now());
+  }
 }
 
 const kBusinessCategories = [
