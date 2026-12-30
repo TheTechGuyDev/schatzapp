@@ -616,6 +616,8 @@ class _ModernCallViewState extends State<ModernCallView>
     return host.isEmpty ? '' : 'Started by ${callShortName(host)}';
   }
   List<Map<String, dynamic>> _members = [];
+  // Each person's Agora ID, to show who is talking.
+  final Map<String, int> _agoraOf = {};
   String _hostId = '';
   bool _viaLink = false;
   List<Map<String, dynamic>> _joinRequests = [];
@@ -813,11 +815,15 @@ class _ModernCallViewState extends State<ModernCallView>
       }
       final parts = await SupaFlow.client
           .from('call_participants')
-          .select('user_id')
+          .select('user_id, agora_uid')
           .eq('call_id', widget.callId)
           .not('joined_at', 'is', null)
           .filter('left_at', 'is', null);
       final ids = (parts as List).map((r) => r['user_id'] as String).toList();
+      for (final r in parts) {
+        final a = int.tryParse('${r['agora_uid'] ?? ''}');
+        if (a != null && a != 0) _agoraOf['${r['user_id']}'] = a;
+      }
       if (!_gLoaded) {
         _gLoaded = true;
         final cv = '${call['conversation_id'] ?? ''}';
@@ -1278,9 +1284,12 @@ class _ModernCallViewState extends State<ModernCallView>
     final url = _photo;
     final initial = _title.isNotEmpty ? _title[0].toUpperCase() : '?';
     return AnimatedBuilder(
-      animation: _pulse,
+      animation: Listenable.merge([_pulse, AgoraCallManager.speaking]),
       builder: (context, child) {
-        final p = widget.connected ? 0.0 : _pulse.value;
+        // Ringing: pulses. 1:1 call: pulses while the other person talks.
+        final otherTalking = !_isGroup &&
+            AgoraCallManager.speaking.value.any((u) => u != 0);
+        final p = (!widget.connected || otherTalking) ? _pulse.value : 0.0;
         return SizedBox(
           width: 170,
           height: 170,
@@ -1390,13 +1399,13 @@ class _ModernCallViewState extends State<ModernCallView>
           ),
           const SizedBox(height: 10),
           SizedBox(
-            height: 64,
+            height: 84,
             child: ListView.separated(
               shrinkWrap: true,
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 24),
               itemCount: _members.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 12),
+              separatorBuilder: (_, __) => const SizedBox(width: 4),
               itemBuilder: (_, i) {
                 final m = _members[i];
                 final uid = (m['id'] ?? '').toString();
@@ -1407,18 +1416,29 @@ class _ModernCallViewState extends State<ModernCallView>
                 final name = isMe ? 'You' : callShortName(full);
                 final url = (m['avatar_url'] ?? '').toString();
                 final initial = name.isNotEmpty ? name[0].toUpperCase() : '?';
+                final agora = _agoraOf[uid];
                 return Column(
                   children: [
-                    ClipOval(
-                      child: SizedBox(
-                        width: 44,
-                        height: 44,
-                        child: url.startsWith('http')
-                            ? cachedNetworkImage(url,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) =>
-                                    _initialBox(initial))
-                            : _initialBox(initial),
+                    ValueListenableBuilder<Set<int>>(
+                      valueListenable: AgoraCallManager.speaking,
+                      builder: (_, talking, child) => SpeakingRing(
+                        active: isMe
+                            ? talking.contains(0)
+                            : (agora != null && talking.contains(agora)),
+                        size: 44,
+                        child: child!,
+                      ),
+                      child: ClipOval(
+                        child: SizedBox(
+                          width: 44,
+                          height: 44,
+                          child: url.startsWith('http')
+                              ? cachedNetworkImage(url,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) =>
+                                      _initialBox(initial))
+                              : _initialBox(initial),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -1771,3 +1791,85 @@ class _ModernCallViewState extends State<ModernCallView>
 // boilerplate code using the `</>` button on the right!
 // Set your widget name, define your parameter, and then add the
 // boilerplate code using the `</>` button on the right!
+
+
+/// Purple ring that zooms in and out around the photo of someone talking.
+class SpeakingRing extends StatefulWidget {
+  const SpeakingRing(
+      {super.key, required this.active, required this.size, required this.child});
+  final bool active;
+  final double size;
+  final Widget child;
+
+  @override
+  State<SpeakingRing> createState() => _SpeakingRingState();
+}
+
+class _SpeakingRingState extends State<SpeakingRing>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 650));
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.active) _c.repeat(reverse: true);
+  }
+
+  @override
+  void didUpdateWidget(covariant SpeakingRing old) {
+    super.didUpdateWidget(old);
+    if (widget.active && !_c.isAnimating) {
+      _c.repeat(reverse: true);
+    } else if (!widget.active && _c.isAnimating) {
+      _c.stop();
+      _c.value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const purple = Color(0xFF935CCC);
+    final box = widget.size + 16;
+    return SizedBox(
+      width: box,
+      height: box,
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (_, child) {
+          final t = Curves.easeInOut.transform(_c.value);
+          return Stack(alignment: Alignment.center, children: [
+            if (widget.active) ...[
+              // Soft glow that grows and shrinks.
+              Container(
+                width: widget.size + 6 + 10 * t,
+                height: widget.size + 6 + 10 * t,
+                decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: purple.withOpacity(0.22 - 0.1 * t)),
+              ),
+              // Purple ring right around the photo.
+              Container(
+                width: widget.size + 6,
+                height: widget.size + 6,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: purple, width: 2.5),
+                ),
+              ),
+            ],
+            Transform.scale(
+                scale: widget.active ? 1 + 0.04 * t : 1, child: child),
+          ]);
+        },
+        child: widget.child,
+      ),
+    );
+  }
+}

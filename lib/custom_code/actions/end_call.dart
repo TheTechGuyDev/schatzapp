@@ -128,6 +128,7 @@ Future<void> _leaveAgoraOnly() async {
   AgoraCallManager.engine = null;
   AgoraCallManager.remoteUid = null;
   AgoraCallManager.remoteUids.value = const [];
+  AgoraCallManager.speaking.value = const {};
 }
 
 Future<void> _cleanupCall(String callId) async {

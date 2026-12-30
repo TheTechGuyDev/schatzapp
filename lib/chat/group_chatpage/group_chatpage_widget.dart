@@ -415,7 +415,11 @@ class _GroupChatpageWidgetState extends State<GroupChatpageWidget> {
                           Padding(
                             padding: EdgeInsetsDirectional.fromSTEB(
                                 0.0, 0.0, 0.0, 10.0),
-                            child: Row(
+                            child: custom_widgets.AdminOnlyGate(
+ conversationId: widget.groupConversationId ?? '',
+ fade: true,
+ fadeMessage: 'Only admins can start calls in this group',
+ child: Row(
                               mainAxisSize: MainAxisSize.max,
                               children: [
                                 if (_model.isPrivateLocked == false)
@@ -623,7 +627,7 @@ class _GroupChatpageWidgetState extends State<GroupChatpageWidget> {
                                     ),
                                   ),
                               ].divide(SizedBox(width: 20.0)),
-                            ),
+                            )),
                           ),
                         ],
                       ),

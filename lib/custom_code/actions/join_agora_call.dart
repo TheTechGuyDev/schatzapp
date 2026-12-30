@@ -89,6 +89,34 @@ class AgoraCallManager {
 
   static void removeRemote(int uid) {
     remoteUids.value = remoteUids.value.where((u) => u != uid).toList();
+    speaking.value = {...speaking.value}..remove(uid);
+  }
+
+  /// Agora IDs of the people talking right now (0 = me). Updated a few
+  /// times a second from the call's volume reports.
+  static final ValueNotifier<Set<int>> speaking =
+      ValueNotifier<Set<int>>(const {});
+
+  static bool _meTalking = false;
+  static Set<int> _othersTalking = const {};
+
+  // Agora sends my volume (ID 0) and everyone else's in separate reports.
+  static void setSpeakers(List<AudioVolumeInfo> list) {
+    final local = list.isNotEmpty && list.every((v) => (v.uid ?? 0) == 0);
+    if (local) {
+      final v = list.first;
+      _meTalking = !isMuted && (v.vad ?? 0) == 1 && (v.volume ?? 0) > 12;
+    } else {
+      _othersTalking = {
+        for (final v in list)
+          if ((v.uid ?? 0) != 0 && (v.volume ?? 0) > 12) v.uid!
+      };
+    }
+    final now = {..._othersTalking, if (_meTalking) 0};
+    final old = speaking.value;
+    if (old.length != now.length || !old.containsAll(now)) {
+      speaking.value = now;
+    }
   }
 
   static final Map<int, RemoteAudioState> lastRemoteAudioState = {};
@@ -230,6 +258,7 @@ Future<String> joinAgoraCall(
       AgoraCallManager.isTogglingMute = false;
       AgoraCallManager.remoteUid = null;
       AgoraCallManager.remoteUids.value = const [];
+      AgoraCallManager.speaking.value = const {};
       AgoraCallManager.lastRemoteAudioState.clear();
       AgoraCallManager.forcingAudioReplayFor.clear();
       AgoraCallManager.lastLocalVideoState = 'engine initialized';
@@ -254,6 +283,10 @@ Future<String> joinAgoraCall(
                 'local video state=$state error=$error';
             debugPrint(
                 'AgoraCallManager: local video state=$state error=$error');
+          },
+          onAudioVolumeIndication:
+              (connection, speakers, speakerNumber, totalVolume) {
+            AgoraCallManager.setSpeakers(speakers);
           },
           onUserJoined: (connection, remoteUid, elapsed) {
             AgoraCallManager.remoteUid = remoteUid;
@@ -341,6 +374,14 @@ Future<String> joinAgoraCall(
           channelProfile: ChannelProfileType.channelProfileCommunication,
         ),
       );
+
+      // Volume reports every 250 ms, for the "who's talking" ring.
+      try {
+        await engine.enableAudioVolumeIndication(
+            interval: 250, smooth: 3, reportVad: true);
+      } catch (e) {
+        debugPrint('Volume indication setup failed: $e');
+      }
 
       if (!kIsWeb) {
         try {
