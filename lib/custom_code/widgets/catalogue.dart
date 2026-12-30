@@ -18,6 +18,7 @@ import '/custom_code/actions/server_error_text.dart';
 import '/custom_code/actions/show_call_link_sheet.dart';
 import '/flutter_flow/cached_image.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
+import 'app_palette.dart';
 import '/wallet/wallet_p_i_n/wallet_p_i_n_widget.dart';
 
 const _purple = Color(0xFF6D28D9);
@@ -1567,57 +1568,155 @@ class CatalogueOrderBubble extends StatelessWidget {
   }
 }
 
-class CatalogueReceiptBubble extends StatelessWidget {
+/// Purchase receipt card in the chat: same compact style as the web receipt.
+class CatalogueReceiptBubble extends StatefulWidget {
   const CatalogueReceiptBubble({super.key, required this.content, required this.isOwn});
   final String content;
   final bool isOwn;
 
   @override
+  State<CatalogueReceiptBubble> createState() => _CatalogueReceiptBubbleState();
+}
+
+class _CatalogueReceiptBubbleState extends State<CatalogueReceiptBubble> {
+  static final Map<String, List<Map<String, dynamic>>> _itemsCache = {};
+  late final Map<String, dynamic> d = _decode(widget.content);
+  List<Map<String, dynamic>> _items = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadItems();
+  }
+
+  // The order's items (the buyer and the business can read their orders).
+  Future<void> _loadItems() async {
+    final id = '${d['order_id'] ?? ''}';
+    if (id.isEmpty) return;
+    if (_itemsCache[id] != null) {
+      setState(() => _items = _itemsCache[id]!);
+      return;
+    }
+    try {
+      final r = await SupaFlow.client
+          .from('catalogue_orders')
+          .select('items')
+          .eq('id', id)
+          .maybeSingle();
+      final list = [
+        for (final x in (r?['items'] as List? ?? const []))
+          if (x is Map) Map<String, dynamic>.from(x)
+      ];
+      _itemsCache[id] = list;
+      if (mounted) setState(() => _items = list);
+    } catch (_) {}
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final d = _decode(content);
     final cur = '${d['currency'] ?? 'NGN'}';
-    final fg = isOwn ? Colors.white : FlutterFlowTheme.of(context).primaryText;
-    final soft = isOwn ? Colors.white70 : FlutterFlowTheme.of(context).secondaryText;
+    final ink = AppPalette.ink;
+    final soft = AppPalette.soft;
+    final line = AppPalette.black12;
     final paid = DateTime.tryParse('${d['paid_at'] ?? ''}')?.toLocal();
-    Widget row(String a, String b) => Padding(
+
+    Widget label(String t) => Padding(
+          padding: const EdgeInsets.only(top: 10, bottom: 4),
+          child: Text(t.toUpperCase(),
+              style: TextStyle(
+                  color: soft,
+                  fontSize: 10,
+                  letterSpacing: 0.8,
+                  fontWeight: FontWeight.w700)),
+        );
+    Widget row(String a, String b, {bool bold = false}) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 2),
-          child: Row(children: [
-            Text(a, style: TextStyle(color: soft, fontSize: 12.5)),
-            const Spacer(),
-            Flexible(
-              child: Text(b,
-                  textAlign: TextAlign.right,
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: Text(a,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: fg, fontSize: 12.5, fontWeight: FontWeight.w600)),
+                  style: TextStyle(color: bold ? ink : soft, fontSize: 12.5)),
             ),
+            const SizedBox(width: 8),
+            Text(b,
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                    color: ink,
+                    fontSize: 12.5,
+                    fontWeight: bold ? FontWeight.w800 : FontWeight.w600)),
           ]),
         );
-    return SizedBox(
-      width: 250,
+
+    return Container(
+      width: 260,
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: AppPalette.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: line),
+      ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Icon(Icons.receipt_long_rounded, color: fg, size: 20),
-          const SizedBox(width: 6),
-          Text('Purchase receipt',
-              style: TextStyle(color: fg, fontWeight: FontWeight.w800)),
+          Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+                color: _brand.withOpacity(0.14),
+                borderRadius: BorderRadius.circular(9)),
+            child: const Icon(Icons.receipt_long_rounded, color: _brand, size: 18),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Purchase receipt',
+                  style: TextStyle(
+                      color: ink, fontWeight: FontWeight.w800, fontSize: 14)),
+              if (paid != null)
+                Text(DateFormat('d MMM yyyy, h:mm a').format(paid),
+                    style: TextStyle(color: soft, fontSize: 11)),
+            ]),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+                color: const Color(0xFF2FBF71).withOpacity(0.15),
+                borderRadius: BorderRadius.circular(20)),
+            child: const Text('PAID',
+                style: TextStyle(
+                    color: Color(0xFF2FBF71),
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w800)),
+          ),
         ]),
-        const SizedBox(height: 2),
-        Text('Purchase from Catalogue', style: TextStyle(color: soft, fontSize: 12)),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         Center(
           child: Text(catalogueMoney(cur, (d['total'] as num?) ?? 0),
-              style: TextStyle(color: fg, fontWeight: FontWeight.w900, fontSize: 22)),
+              style: TextStyle(
+                  color: ink, fontWeight: FontWeight.w900, fontSize: 24)),
         ),
-        const SizedBox(height: 4),
         Center(
           child: Text('Paid with Schatz',
-              style: TextStyle(color: soft, fontSize: 12)),
+              style: TextStyle(color: soft, fontSize: 11.5)),
         ),
-        Divider(color: soft.withOpacity(0.4)),
-        row('Business', '${d['business'] ?? ''}'),
-        row('Items', '${d['count'] ?? ''}'),
+        const SizedBox(height: 4),
+        Divider(color: line, height: 16),
+        label('Business'),
+        Text('${d['business'] ?? ''}',
+            style: TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w700)),
+        label('Items (${d['count'] ?? _items.length})'),
+        if (_items.isEmpty)
+          row('${d['count'] ?? ''} item(s)', '')
+        else
+          for (final it in _items)
+            row('${it['name'] ?? ''} × ${it['qty'] ?? 1}',
+                catalogueMoney(cur, ((it['price'] as num?) ?? 0) * ((it['qty'] as num?) ?? 1))),
+        Divider(color: line, height: 14),
+        row('Total', catalogueMoney(cur, (d['total'] as num?) ?? 0), bold: true),
+        label('Payment'),
         row('Order ref', '${d['reference'] ?? ''}'),
-        if (paid != null) row('Date', DateFormat('d MMM yyyy, h:mm a').format(paid)),
+        if ('${d['payment_ref'] ?? ''}'.isNotEmpty && d['payment_ref'] != null)
+          row('Payment ref', '${d['payment_ref']}'),
       ]),
     );
   }

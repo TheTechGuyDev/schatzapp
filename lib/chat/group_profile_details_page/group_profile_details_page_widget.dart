@@ -151,16 +151,16 @@ class _GroupProfileDetailsPageWidgetState
             body: SafeArea(
               bottom: false,
               child: Center(
-              child: SizedBox(
-                width: 50.0,
-                height: 50.0,
-                child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    FlutterFlowTheme.of(context).primary,
+                child: SizedBox(
+                  width: 50.0,
+                  height: 50.0,
+                  child: CircularProgressIndicator(
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      FlutterFlowTheme.of(context).primary,
+                    ),
                   ),
                 ),
               ),
-            ),
             ),
           );
         }
@@ -239,60 +239,59 @@ class _GroupProfileDetailsPageWidgetState
                                           true) ...[
                                         if (_model.isAdmin == true)
                                           Container(
-                                          width: 40.0,
-                                          height: 40.0,
-                                          decoration: BoxDecoration(
-                                            color: AppPalette.c(0xFFE4DAEF),
-                                            shape: BoxShape.circle,
-                                          ),
-                                          child: Tooltip(
-                                            message: 'Add members',
-                                            child: InkWell(
-                                              customBorder: const CircleBorder(),
-                                              onTap: () async {
-                                                      await showModalBottomSheet(
-                                                        isScrollControlled:
-                                                            true,
-                                                        backgroundColor:
-                                                            Colors.transparent,
-                                                        enableDrag: false,
-                                                        context: context,
-                                                        builder: (context) {
-                                                          return GestureDetector(
-                                                            onTap: () {
-                                                              FocusScope.of(
-                                                                      context)
-                                                                  .unfocus();
-                                                              FocusManager
-                                                                  .instance
-                                                                  .primaryFocus
-                                                                  ?.unfocus();
-                                                            },
-                                                            child: Padding(
-                                                              padding: MediaQuery
-                                                                  .viewInsetsOf(
-                                                                      context),
-                                                              child:
-                                                                  AddMembersToGroupWidget(
-                                                                groupConversationId:
-                                                                    widget
-                                                                        .groupConversationId,
-                                                              ),
-                                                            ),
-                                                          );
+                                            width: 40.0,
+                                            height: 40.0,
+                                            decoration: BoxDecoration(
+                                              color: AppPalette.c(0xFFE4DAEF),
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: Tooltip(
+                                              message: 'Add members',
+                                              child: InkWell(
+                                                customBorder:
+                                                    const CircleBorder(),
+                                                onTap: () async {
+                                                  await showModalBottomSheet(
+                                                    isScrollControlled: true,
+                                                    backgroundColor:
+                                                        Colors.transparent,
+                                                    enableDrag: false,
+                                                    context: context,
+                                                    builder: (context) {
+                                                      return GestureDetector(
+                                                        onTap: () {
+                                                          FocusScope.of(context)
+                                                              .unfocus();
+                                                          FocusManager.instance
+                                                              .primaryFocus
+                                                              ?.unfocus();
                                                         },
-                                                      ).then((value) =>
-                                                          safeSetState(() {}));
+                                                        child: Padding(
+                                                          padding: MediaQuery
+                                                              .viewInsetsOf(
+                                                                  context),
+                                                          child:
+                                                              AddMembersToGroupWidget(
+                                                            groupConversationId:
+                                                                widget
+                                                                    .groupConversationId,
+                                                          ),
+                                                        ),
+                                                      );
                                                     },
-                                              child: Icon(
-                                                Icons.person_add_alt_outlined,
-                                                color: FlutterFlowTheme.of(context)
-                                                    .primary,
-                                                size: 24.0,
+                                                  ).then((value) =>
+                                                      safeSetState(() {}));
+                                                },
+                                                child: Icon(
+                                                  Icons.person_add_alt_outlined,
+                                                  color: FlutterFlowTheme.of(
+                                                          context)
+                                                      .primary,
+                                                  size: 24.0,
+                                                ),
                                               ),
                                             ),
                                           ),
-                                        ),
                                         Container(
                                           width: 40.0,
                                           height: 40.0,
@@ -303,60 +302,61 @@ class _GroupProfileDetailsPageWidgetState
                                           child: Tooltip(
                                             message: 'Search chat',
                                             child: InkWell(
-                                              customBorder: const CircleBorder(),
+                                              customBorder:
+                                                  const CircleBorder(),
                                               onTap: () async {
-                                                  context.pushNamed(
-                                                    GroupChatpageWidget
-                                                        .routeName,
-                                                    queryParameters: {
-                                                      'groupConversationId':
-                                                          serializeParam(
-                                                        widget
-                                                            .groupConversationId,
-                                                        ParamType.String,
-                                                      ),
-                                                      'groupNameParam':
-                                                          serializeParam(
-                                                        groupProfileDetailsPageConversationsRow
-                                                            ?.name,
-                                                        ParamType.String,
-                                                      ),
-                                                      'groupAvatarParam':
-                                                          serializeParam(
-                                                        groupProfileDetailsPageConversationsRow
-                                                            ?.avatarUrl,
-                                                        ParamType.String,
-                                                      ),
-                                                      'displayName':
-                                                          serializeParam(
-                                                        groupProfileDetailsPageConversationsRow
-                                                            ?.name,
-                                                        ParamType.String,
-                                                      ),
-                                                      'conversationId':
-                                                          serializeParam(
-                                                        widget
-                                                            .groupConversationId,
-                                                        ParamType.String,
-                                                      ),
-                                                      'displayAvatar':
-                                                          serializeParam(
-                                                        groupProfileDetailsPageConversationsRow
-                                                            ?.avatarUrl,
-                                                        ParamType.String,
-                                                      ),
-                                                      'startSearch':
-                                                          serializeParam(
-                                                        true,
-                                                        ParamType.bool,
-                                                      ),
-                                                    }.withoutNulls,
-                                                  );
-                                                },
+                                                context.pushNamed(
+                                                  GroupChatpageWidget.routeName,
+                                                  queryParameters: {
+                                                    'groupConversationId':
+                                                        serializeParam(
+                                                      widget
+                                                          .groupConversationId,
+                                                      ParamType.String,
+                                                    ),
+                                                    'groupNameParam':
+                                                        serializeParam(
+                                                      groupProfileDetailsPageConversationsRow
+                                                          ?.name,
+                                                      ParamType.String,
+                                                    ),
+                                                    'groupAvatarParam':
+                                                        serializeParam(
+                                                      groupProfileDetailsPageConversationsRow
+                                                          ?.avatarUrl,
+                                                      ParamType.String,
+                                                    ),
+                                                    'displayName':
+                                                        serializeParam(
+                                                      groupProfileDetailsPageConversationsRow
+                                                          ?.name,
+                                                      ParamType.String,
+                                                    ),
+                                                    'conversationId':
+                                                        serializeParam(
+                                                      widget
+                                                          .groupConversationId,
+                                                      ParamType.String,
+                                                    ),
+                                                    'displayAvatar':
+                                                        serializeParam(
+                                                      groupProfileDetailsPageConversationsRow
+                                                          ?.avatarUrl,
+                                                      ParamType.String,
+                                                    ),
+                                                    'startSearch':
+                                                        serializeParam(
+                                                      true,
+                                                      ParamType.bool,
+                                                    ),
+                                                  }.withoutNulls,
+                                                );
+                                              },
                                               child: Icon(
                                                 Icons.search,
-                                                color: FlutterFlowTheme.of(context)
-                                                    .primary,
+                                                color:
+                                                    FlutterFlowTheme.of(context)
+                                                        .primary,
                                                 size: 24.0,
                                               ),
                                             ),
@@ -368,36 +368,38 @@ class _GroupProfileDetailsPageWidgetState
                                       if (groupProfileDetailsPageConversationsRow
                                               ?.isPrivateGroup !=
                                           true)
-                                      Container(
-                                    width: 40.0,
-                                    height: 40.0,
-                                    decoration: BoxDecoration(
-                                      color: AppPalette.c(0xFFE4DAEF),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Padding(
-                                      padding: EdgeInsets.all(5.0),
-                                      child: InkWell(
-                                        onTap: () => custom_widgets
-                                            .showGroupMoreSheet(
-                                          context,
-                                          conversationId:
-                                              widget.groupConversationId ?? '',
-                                          groupName:
-                                              groupProfileDetailsPageConversationsRow
-                                                      ?.name ??
-                                                  'Group',
-                                          isAdmin: _model.isAdmin == true,
+                                        Container(
+                                          width: 40.0,
+                                          height: 40.0,
+                                          decoration: BoxDecoration(
+                                            color: AppPalette.c(0xFFE4DAEF),
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: Padding(
+                                            padding: EdgeInsets.all(5.0),
+                                            child: InkWell(
+                                              onTap: () => custom_widgets
+                                                  .showGroupMoreSheet(
+                                                context,
+                                                conversationId: widget
+                                                        .groupConversationId ??
+                                                    '',
+                                                groupName:
+                                                    groupProfileDetailsPageConversationsRow
+                                                            ?.name ??
+                                                        'Group',
+                                                isAdmin: _model.isAdmin == true,
+                                              ),
+                                              child: Icon(
+                                                Icons.keyboard_control,
+                                                color:
+                                                    FlutterFlowTheme.of(context)
+                                                        .primary,
+                                                size: 30.0,
+                                              ),
+                                            ),
+                                          ),
                                         ),
-                                        child: Icon(
-                                          Icons.keyboard_control,
-                                          color: FlutterFlowTheme.of(context)
-                                              .primary,
-                                          size: 30.0,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
                                     ].divide(SizedBox(width: 10.0)),
                                   ),
                                 ],
@@ -561,9 +563,9 @@ class _GroupProfileDetailsPageWidgetState
                                                       backgroundColor:
                                                           Colors.transparent,
                                                       builder: (ctx) => Padding(
-                                                        padding: MediaQuery
-                                                                .of(ctx)
-                                                            .viewInsets,
+                                                        padding:
+                                                            MediaQuery.of(ctx)
+                                                                .viewInsets,
                                                         child: custom_widgets
                                                             .EditGroupSheet(
                                                           conversationId: widget
@@ -595,9 +597,10 @@ class _GroupProfileDetailsPageWidgetState
                                                               'FontAwesomeSolid',
                                                           fontPackage:
                                                               'font_awesome_flutter')),
-                                                      color: FlutterFlowTheme
-                                                              .of(context)
-                                                          .primaryText,
+                                                      color:
+                                                          FlutterFlowTheme.of(
+                                                                  context)
+                                                              .primaryText,
                                                       size: 15.0,
                                                     ),
                                                   ),
@@ -796,258 +799,371 @@ class _GroupProfileDetailsPageWidgetState
                                               ?.isPrivateGroup !=
                                           true)
                                         Padding(
-                                        padding: EdgeInsetsDirectional.fromSTEB(
-                                            0.0, 30.0, 0.0, 0.0),
-                                        child: Container(
-                                          height: 95.0,
-                                          decoration: BoxDecoration(),
-                                          child: custom_widgets.AdminOnlyGate(
-                                            // "Add a member" permission on: faded for non-admins.
-                                            conversationId:
-                                                widget.groupConversationId ?? '',
-                                            column: 'only_admins_add',
-                                            fade: true,
+                                          padding:
+                                              EdgeInsetsDirectional.fromSTEB(
+                                                  0.0, 30.0, 0.0, 0.0),
+                                          child: Container(
+                                            height: 95.0,
+                                            decoration: BoxDecoration(),
                                             child: Row(
-                                            mainAxisSize: MainAxisSize.max,
-                                            mainAxisAlignment:
-                                                (FFMainAxisAlignment.center)
-                                                    .flutterValue,
-                                            children: [
-                                              if ((groupProfileDetailsPageConversationsRow
-                                                          ?.isPrivateGroup !=
-                                                      true) ||
-                                                  (_model.isAdmin == true))
-                                                Padding(
-                                                  padding: EdgeInsetsDirectional
-                                                      .fromSTEB(
-                                                          2.0, 0.0, 0.0, 0.0),
-                                                  child: InkWell(
-                                                    splashColor:
-                                                        Colors.transparent,
-                                                    focusColor:
-                                                        Colors.transparent,
-                                                    hoverColor:
-                                                        Colors.transparent,
-                                                    highlightColor:
-                                                        Colors.transparent,
-                                                    onTap: () async {
-                                                      await showModalBottomSheet(
-                                                        isScrollControlled:
-                                                            true,
-                                                        backgroundColor:
-                                                            Colors.transparent,
-                                                        enableDrag: false,
-                                                        context: context,
-                                                        builder: (context) {
-                                                          return GestureDetector(
-                                                            onTap: () {
-                                                              FocusScope.of(
-                                                                      context)
-                                                                  .unfocus();
-                                                              FocusManager
-                                                                  .instance
-                                                                  .primaryFocus
-                                                                  ?.unfocus();
-                                                            },
-                                                            child: Padding(
-                                                              padding: MediaQuery
-                                                                  .viewInsetsOf(
-                                                                      context),
-                                                              child:
-                                                                  AddMembersToGroupWidget(
-                                                                groupConversationId:
-                                                                    widget
-                                                                        .groupConversationId,
-                                                              ),
-                                                            ),
-                                                          );
-                                                        },
-                                                      ).then((value) =>
-                                                          safeSetState(() {}));
-                                                    },
-                                                    child: Container(
-                                                      width: 80.0,
-                                                      height: 80.0,
-                                                      decoration: BoxDecoration(
-                                                        color: FlutterFlowTheme
-                                                                .of(context)
-                                                            .secondaryBackground,
-                                                        borderRadius:
-                                                            BorderRadius
-                                                                .circular(20.0),
-                                                        border: Border.all(
-                                                          color: FlutterFlowTheme
-                                                                  .of(context)
-                                                              .alternate,
-                                                        ),
-                                                      ),
-                                                      child: Padding(
-                                                        padding:
-                                                            EdgeInsets.all(3.0),
-                                                        child: Column(
-                                                          mainAxisSize:
-                                                              MainAxisSize.max,
-                                                          mainAxisAlignment:
-                                                              MainAxisAlignment
-                                                                  .spaceEvenly,
-                                                          children: [
-                                                            Icon(
-                                                              Icons
-                                                                  .person_add_alt_outlined,
-                                                              color: Color(
-                                                                  0xFF935CCC),
-                                                              size: 30.0,
-                                                            ),
-                                                            Text(
-                                                              FFLocalizations.of(
-                                                                      context)
-                                                                  .getText(
-                                                                'fs3eobld' /* Add Members */,
-                                                              ),
-                                                              maxLines: 1,
-                                                              style: FlutterFlowTheme
-                                                                      .of(context)
-                                                                  .bodyMedium
-                                                                  .override(
-                                                                    font: GoogleFonts
-                                                                        .plusJakartaSans(
-                                                                      fontWeight:
-                                                                          FontWeight
-                                                                              .bold,
-                                                                      fontStyle: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .bodyMedium
-                                                                          .fontStyle,
-                                                                    ),
-                                                                    color: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .secondaryText,
-                                                                    fontSize:
-                                                                        8.0,
-                                                                    letterSpacing:
+                                              mainAxisSize: MainAxisSize.max,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                custom_widgets.AdminOnlyGate(
+                                                    // "Add a member" permission on: faded for non-admins.
+                                                    conversationId: widget
+                                                            .groupConversationId ??
+                                                        '',
+                                                    column: 'only_admins_add',
+                                                    fade: true,
+                                                    child: Row(
+                                                      mainAxisSize:
+                                                          MainAxisSize.max,
+                                                      mainAxisAlignment:
+                                                          (FFMainAxisAlignment
+                                                                  .center)
+                                                              .flutterValue,
+                                                      children: [
+                                                        if ((groupProfileDetailsPageConversationsRow
+                                                                    ?.isPrivateGroup !=
+                                                                true) ||
+                                                            (_model.isAdmin ==
+                                                                true))
+                                                          Padding(
+                                                            padding:
+                                                                EdgeInsetsDirectional
+                                                                    .fromSTEB(
+                                                                        2.0,
                                                                         0.0,
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .bold,
-                                                                    fontStyle: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .bodyMedium
-                                                                        .fontStyle,
-                                                                  ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              if (groupProfileDetailsPageConversationsRow
-                                                      ?.isPrivateGroup !=
-                                                  true)
-                                                InkWell(
-                                                  splashColor:
-                                                      Colors.transparent,
-                                                  focusColor:
-                                                      Colors.transparent,
-                                                  hoverColor:
-                                                      Colors.transparent,
-                                                  highlightColor:
-                                                      Colors.transparent,
-                                                  onTap: () async {
-                                                    await actions
-                                                        .showGroupInviteSheet(
-                                                      widget
-                                                          .groupConversationId!,
-                                                      valueOrDefault<String>(
-                                                        groupProfileDetailsPageConversationsRow
-                                                            ?.name,
-                                                        'Group',
-                                                      ),
-                                                      false,
-                                                    );
-                                                  },
-                                                  child: Container(
-                                                    width: 80.0,
-                                                    height: 80.0,
-                                                    decoration: BoxDecoration(
-                                                      color: FlutterFlowTheme
-                                                              .of(context)
-                                                          .secondaryBackground,
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              20.0),
-                                                      border: Border.all(
-                                                        color:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .alternate,
-                                                      ),
-                                                    ),
-                                                    child: Padding(
-                                                      padding:
-                                                          EdgeInsets.all(3.0),
-                                                      child: Column(
-                                                        mainAxisSize:
-                                                            MainAxisSize.max,
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .spaceEvenly,
-                                                        children: [
-                                                          FaIcon(
-                                                            FaIconData(const IconData(
-                                                                /* link */ 0xf0c1,
-                                                                fontFamily:
-                                                                    'FontAwesomeSolid',
-                                                                fontPackage:
-                                                                    'font_awesome_flutter')),
-                                                            color: Color(
-                                                                0xFF935CCC),
-                                                            size: 25.0,
-                                                          ),
-                                                          Text(
-                                                            FFLocalizations.of(
-                                                                    context)
-                                                                .getText(
-                                                              'hx372l07' /* Invite Via Link */,
-                                                            ),
-                                                            maxLines: 1,
-                                                            style: FlutterFlowTheme
-                                                                    .of(context)
-                                                                .bodyMedium
-                                                                .override(
-                                                                  font: GoogleFonts
-                                                                      .plusJakartaSans(
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .bold,
-                                                                    fontStyle: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .bodyMedium
-                                                                        .fontStyle,
-                                                                  ),
+                                                                        0.0,
+                                                                        0.0),
+                                                            child: InkWell(
+                                                              splashColor: Colors
+                                                                  .transparent,
+                                                              focusColor: Colors
+                                                                  .transparent,
+                                                              hoverColor: Colors
+                                                                  .transparent,
+                                                              highlightColor:
+                                                                  Colors
+                                                                      .transparent,
+                                                              onTap: () async {
+                                                                await showModalBottomSheet(
+                                                                  isScrollControlled:
+                                                                      true,
+                                                                  backgroundColor:
+                                                                      Colors
+                                                                          .transparent,
+                                                                  enableDrag:
+                                                                      false,
+                                                                  context:
+                                                                      context,
+                                                                  builder:
+                                                                      (context) {
+                                                                    return GestureDetector(
+                                                                      onTap:
+                                                                          () {
+                                                                        FocusScope.of(context)
+                                                                            .unfocus();
+                                                                        FocusManager
+                                                                            .instance
+                                                                            .primaryFocus
+                                                                            ?.unfocus();
+                                                                      },
+                                                                      child:
+                                                                          Padding(
+                                                                        padding:
+                                                                            MediaQuery.viewInsetsOf(context),
+                                                                        child:
+                                                                            AddMembersToGroupWidget(
+                                                                          groupConversationId:
+                                                                              widget.groupConversationId,
+                                                                        ),
+                                                                      ),
+                                                                    );
+                                                                  },
+                                                                ).then((value) =>
+                                                                    safeSetState(
+                                                                        () {}));
+                                                              },
+                                                              child: Container(
+                                                                width: 80.0,
+                                                                height: 80.0,
+                                                                decoration:
+                                                                    BoxDecoration(
                                                                   color: FlutterFlowTheme.of(
                                                                           context)
-                                                                      .secondaryText,
-                                                                  fontSize: 8.0,
-                                                                  letterSpacing:
-                                                                      0.0,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .bold,
-                                                                  fontStyle: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .bodyMedium
-                                                                      .fontStyle,
+                                                                      .secondaryBackground,
+                                                                  borderRadius:
+                                                                      BorderRadius
+                                                                          .circular(
+                                                                              20.0),
+                                                                  border: Border
+                                                                      .all(
+                                                                    color: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .alternate,
+                                                                  ),
                                                                 ),
+                                                                child: Padding(
+                                                                  padding:
+                                                                      EdgeInsets
+                                                                          .all(
+                                                                              3.0),
+                                                                  child: Column(
+                                                                    mainAxisSize:
+                                                                        MainAxisSize
+                                                                            .max,
+                                                                    mainAxisAlignment:
+                                                                        MainAxisAlignment
+                                                                            .spaceEvenly,
+                                                                    children: [
+                                                                      Icon(
+                                                                        Icons
+                                                                            .person_add_alt_outlined,
+                                                                        color: Color(
+                                                                            0xFF935CCC),
+                                                                        size:
+                                                                            30.0,
+                                                                      ),
+                                                                      Text(
+                                                                        FFLocalizations.of(context)
+                                                                            .getText(
+                                                                          'fs3eobld' /* Add Members */,
+                                                                        ),
+                                                                        maxLines:
+                                                                            1,
+                                                                        style: FlutterFlowTheme.of(context)
+                                                                            .bodyMedium
+                                                                            .override(
+                                                                              font: GoogleFonts.plusJakartaSans(
+                                                                                fontWeight: FontWeight.bold,
+                                                                                fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                              ),
+                                                                              color: FlutterFlowTheme.of(context).secondaryText,
+                                                                              fontSize: 8.0,
+                                                                              letterSpacing: 0.0,
+                                                                              fontWeight: FontWeight.bold,
+                                                                              fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                            ),
+                                                                      ),
+                                                                    ],
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            ),
                                                           ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              if (groupProfileDetailsPageConversationsRow
-                                                      ?.isPrivateGroup !=
-                                                  true)
+                                                        if (groupProfileDetailsPageConversationsRow
+                                                                ?.isPrivateGroup !=
+                                                            true)
+                                                          InkWell(
+                                                            splashColor: Colors
+                                                                .transparent,
+                                                            focusColor: Colors
+                                                                .transparent,
+                                                            hoverColor: Colors
+                                                                .transparent,
+                                                            highlightColor:
+                                                                Colors
+                                                                    .transparent,
+                                                            onTap: () async {
+                                                              await actions
+                                                                  .showGroupInviteSheet(
+                                                                widget
+                                                                    .groupConversationId!,
+                                                                valueOrDefault<
+                                                                    String>(
+                                                                  groupProfileDetailsPageConversationsRow
+                                                                      ?.name,
+                                                                  'Group',
+                                                                ),
+                                                                false,
+                                                              );
+                                                            },
+                                                            child: Container(
+                                                              width: 80.0,
+                                                              height: 80.0,
+                                                              decoration:
+                                                                  BoxDecoration(
+                                                                color: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .secondaryBackground,
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                            20.0),
+                                                                border:
+                                                                    Border.all(
+                                                                  color: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .alternate,
+                                                                ),
+                                                              ),
+                                                              child: Padding(
+                                                                padding:
+                                                                    EdgeInsets
+                                                                        .all(
+                                                                            3.0),
+                                                                child: Column(
+                                                                  mainAxisSize:
+                                                                      MainAxisSize
+                                                                          .max,
+                                                                  mainAxisAlignment:
+                                                                      MainAxisAlignment
+                                                                          .spaceEvenly,
+                                                                  children: [
+                                                                    FaIcon(
+                                                                      FaIconData(const IconData(
+                                                                          /* link */ 0xf0c1,
+                                                                          fontFamily:
+                                                                              'FontAwesomeSolid',
+                                                                          fontPackage:
+                                                                              'font_awesome_flutter')),
+                                                                      color: Color(
+                                                                          0xFF935CCC),
+                                                                      size:
+                                                                          25.0,
+                                                                    ),
+                                                                    Text(
+                                                                      FFLocalizations.of(
+                                                                              context)
+                                                                          .getText(
+                                                                        'hx372l07' /* Invite Via Link */,
+                                                                      ),
+                                                                      maxLines:
+                                                                          1,
+                                                                      style: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .bodyMedium
+                                                                          .override(
+                                                                            font:
+                                                                                GoogleFonts.plusJakartaSans(
+                                                                              fontWeight: FontWeight.bold,
+                                                                              fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                            ),
+                                                                            color:
+                                                                                FlutterFlowTheme.of(context).secondaryText,
+                                                                            fontSize:
+                                                                                8.0,
+                                                                            letterSpacing:
+                                                                                0.0,
+                                                                            fontWeight:
+                                                                                FontWeight.bold,
+                                                                            fontStyle:
+                                                                                FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                          ),
+                                                                    ),
+                                                                  ],
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        if (groupProfileDetailsPageConversationsRow
+                                                                ?.isPrivateGroup !=
+                                                            true)
+                                                          InkWell(
+                                                            splashColor: Colors
+                                                                .transparent,
+                                                            focusColor: Colors
+                                                                .transparent,
+                                                            hoverColor: Colors
+                                                                .transparent,
+                                                            highlightColor:
+                                                                Colors
+                                                                    .transparent,
+                                                            onTap: () async {
+                                                              await actions
+                                                                  .showGroupInviteSheet(
+                                                                widget
+                                                                    .groupConversationId!,
+                                                                valueOrDefault<
+                                                                    String>(
+                                                                  groupProfileDetailsPageConversationsRow
+                                                                      ?.name,
+                                                                  'Group',
+                                                                ),
+                                                                true,
+                                                              );
+                                                            },
+                                                            child: Container(
+                                                              width: 80.0,
+                                                              height: 80.0,
+                                                              decoration:
+                                                                  BoxDecoration(
+                                                                color: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .secondaryBackground,
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                            20.0),
+                                                                border:
+                                                                    Border.all(
+                                                                  color: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .alternate,
+                                                                ),
+                                                              ),
+                                                              child: Padding(
+                                                                padding:
+                                                                    EdgeInsets
+                                                                        .all(
+                                                                            3.0),
+                                                                child: Column(
+                                                                  mainAxisSize:
+                                                                      MainAxisSize
+                                                                          .max,
+                                                                  mainAxisAlignment:
+                                                                      MainAxisAlignment
+                                                                          .spaceEvenly,
+                                                                  children: [
+                                                                    Icon(
+                                                                      Icons
+                                                                          .qr_code_2_sharp,
+                                                                      color: Color(
+                                                                          0xFF935CCC),
+                                                                      size:
+                                                                          30.0,
+                                                                    ),
+                                                                    Text(
+                                                                      FFLocalizations.of(
+                                                                              context)
+                                                                          .getText(
+                                                                        'lv1r3oye' /* QR Code */,
+                                                                      ),
+                                                                      maxLines:
+                                                                          1,
+                                                                      style: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .bodyMedium
+                                                                          .override(
+                                                                            font:
+                                                                                GoogleFonts.plusJakartaSans(
+                                                                              fontWeight: FontWeight.bold,
+                                                                              fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                            ),
+                                                                            color:
+                                                                                FlutterFlowTheme.of(context).secondaryText,
+                                                                            fontSize:
+                                                                                8.0,
+                                                                            letterSpacing:
+                                                                                0.0,
+                                                                            fontWeight:
+                                                                                FontWeight.bold,
+                                                                            fontStyle:
+                                                                                FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                          ),
+                                                                    ),
+                                                                  ],
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                      ].divide(SizedBox(
+                                                          width: 10.0)),
+                                                    )),
+                                                // Search Chat is for everyone: never faded.
                                                 InkWell(
                                                   splashColor:
                                                       Colors.transparent,
@@ -1058,16 +1174,52 @@ class _GroupProfileDetailsPageWidgetState
                                                   highlightColor:
                                                       Colors.transparent,
                                                   onTap: () async {
-                                                    await actions
-                                                        .showGroupInviteSheet(
-                                                      widget
-                                                          .groupConversationId!,
-                                                      valueOrDefault<String>(
-                                                        groupProfileDetailsPageConversationsRow
-                                                            ?.name,
-                                                        'Group',
-                                                      ),
-                                                      true,
+                                                    context.pushNamed(
+                                                      GroupChatpageWidget
+                                                          .routeName,
+                                                      queryParameters: {
+                                                        'groupConversationId':
+                                                            serializeParam(
+                                                          widget
+                                                              .groupConversationId,
+                                                          ParamType.String,
+                                                        ),
+                                                        'groupNameParam':
+                                                            serializeParam(
+                                                          groupProfileDetailsPageConversationsRow
+                                                              ?.name,
+                                                          ParamType.String,
+                                                        ),
+                                                        'groupAvatarParam':
+                                                            serializeParam(
+                                                          groupProfileDetailsPageConversationsRow
+                                                              ?.avatarUrl,
+                                                          ParamType.String,
+                                                        ),
+                                                        'displayName':
+                                                            serializeParam(
+                                                          groupProfileDetailsPageConversationsRow
+                                                              ?.name,
+                                                          ParamType.String,
+                                                        ),
+                                                        'conversationId':
+                                                            serializeParam(
+                                                          widget
+                                                              .groupConversationId,
+                                                          ParamType.String,
+                                                        ),
+                                                        'displayAvatar':
+                                                            serializeParam(
+                                                          groupProfileDetailsPageConversationsRow
+                                                              ?.avatarUrl,
+                                                          ParamType.String,
+                                                        ),
+                                                        'startSearch':
+                                                            serializeParam(
+                                                          true,
+                                                          ParamType.bool,
+                                                        ),
+                                                      }.withoutNulls,
                                                     );
                                                   },
                                                   child: Container(
@@ -1098,8 +1250,7 @@ class _GroupProfileDetailsPageWidgetState
                                                                 .spaceEvenly,
                                                         children: [
                                                           Icon(
-                                                            Icons
-                                                                .qr_code_2_sharp,
+                                                            Icons.search,
                                                             color: Color(
                                                                 0xFF935CCC),
                                                             size: 30.0,
@@ -1108,7 +1259,7 @@ class _GroupProfileDetailsPageWidgetState
                                                             FFLocalizations.of(
                                                                     context)
                                                                 .getText(
-                                                              'lv1r3oye' /* QR Code */,
+                                                              '6zp6yoow' /* Search Chat */,
                                                             ),
                                                             maxLines: 1,
                                                             style: FlutterFlowTheme
@@ -1145,139 +1296,10 @@ class _GroupProfileDetailsPageWidgetState
                                                     ),
                                                   ),
                                                 ),
-                                              InkWell(
-                                                splashColor: Colors.transparent,
-                                                focusColor: Colors.transparent,
-                                                hoverColor: Colors.transparent,
-                                                highlightColor:
-                                                    Colors.transparent,
-                                                onTap: () async {
-                                                  context.pushNamed(
-                                                    GroupChatpageWidget
-                                                        .routeName,
-                                                    queryParameters: {
-                                                      'groupConversationId':
-                                                          serializeParam(
-                                                        widget
-                                                            .groupConversationId,
-                                                        ParamType.String,
-                                                      ),
-                                                      'groupNameParam':
-                                                          serializeParam(
-                                                        groupProfileDetailsPageConversationsRow
-                                                            ?.name,
-                                                        ParamType.String,
-                                                      ),
-                                                      'groupAvatarParam':
-                                                          serializeParam(
-                                                        groupProfileDetailsPageConversationsRow
-                                                            ?.avatarUrl,
-                                                        ParamType.String,
-                                                      ),
-                                                      'displayName':
-                                                          serializeParam(
-                                                        groupProfileDetailsPageConversationsRow
-                                                            ?.name,
-                                                        ParamType.String,
-                                                      ),
-                                                      'conversationId':
-                                                          serializeParam(
-                                                        widget
-                                                            .groupConversationId,
-                                                        ParamType.String,
-                                                      ),
-                                                      'displayAvatar':
-                                                          serializeParam(
-                                                        groupProfileDetailsPageConversationsRow
-                                                            ?.avatarUrl,
-                                                        ParamType.String,
-                                                      ),
-                                                      'startSearch':
-                                                          serializeParam(
-                                                        true,
-                                                        ParamType.bool,
-                                                      ),
-                                                    }.withoutNulls,
-                                                  );
-                                                },
-                                                child: Container(
-                                                  width: 80.0,
-                                                  height: 80.0,
-                                                  decoration: BoxDecoration(
-                                                    color: FlutterFlowTheme.of(
-                                                            context)
-                                                        .secondaryBackground,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            20.0),
-                                                    border: Border.all(
-                                                      color:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .alternate,
-                                                    ),
-                                                  ),
-                                                  child: Padding(
-                                                    padding:
-                                                        EdgeInsets.all(3.0),
-                                                    child: Column(
-                                                      mainAxisSize:
-                                                          MainAxisSize.max,
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .spaceEvenly,
-                                                      children: [
-                                                        Icon(
-                                                          Icons.search,
-                                                          color:
-                                                              Color(0xFF935CCC),
-                                                          size: 30.0,
-                                                        ),
-                                                        Text(
-                                                          FFLocalizations.of(
-                                                                  context)
-                                                              .getText(
-                                                            '6zp6yoow' /* Search Chat */,
-                                                          ),
-                                                          maxLines: 1,
-                                                          style: FlutterFlowTheme
-                                                                  .of(context)
-                                                              .bodyMedium
-                                                              .override(
-                                                                font: GoogleFonts
-                                                                    .plusJakartaSans(
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .bold,
-                                                                  fontStyle: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .bodyMedium
-                                                                      .fontStyle,
-                                                                ),
-                                                                color: FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .secondaryText,
-                                                                fontSize: 8.0,
-                                                                letterSpacing:
-                                                                    0.0,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .bold,
-                                                                fontStyle: FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .bodyMedium
-                                                                    .fontStyle,
-                                                              ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ].divide(SizedBox(width: 10.0)),
-                                          )),
+                                              ].divide(SizedBox(width: 10.0)),
+                                            ),
+                                          ),
                                         ),
-                                      ),
                                       Padding(
                                         padding: EdgeInsetsDirectional.fromSTEB(
                                             0.0, 30.0, 0.0, 0.0),
@@ -1309,7 +1331,7 @@ class _GroupProfileDetailsPageWidgetState
                                                   custom_widgets
                                                       .LockPrivacyGate(
                                                     // Always offered to admins, like Lock chat in 1:1 chats.
-                                                    
+
                                                     alwaysShow: true,
                                                     child: Column(
                                                       mainAxisSize:
@@ -1352,7 +1374,10 @@ class _GroupProfileDetailsPageWidgetState
                                                                             .start,
                                                                     children: [
                                                                       Text(
-                                                                        (_model.groupIsPrivate == true ? 'Unlock chat' : 'Lock chat'),
+                                                                        (_model.groupIsPrivate ==
+                                                                                true
+                                                                            ? 'Unlock chat'
+                                                                            : 'Lock chat'),
                                                                         style: FlutterFlowTheme.of(context)
                                                                             .bodyMedium
                                                                             .override(
@@ -1366,7 +1391,10 @@ class _GroupProfileDetailsPageWidgetState
                                                                             ),
                                                                       ),
                                                                       Text(
-                                                                        (_model.groupIsPrivate == true ? 'Remove this group from Private Chat Lock' : 'Move this group to Private Chat Lock'),
+                                                                        (_model.groupIsPrivate ==
+                                                                                true
+                                                                            ? 'Remove this group from Private Chat Lock'
+                                                                            : 'Move this group to Private Chat Lock'),
                                                                         style: FlutterFlowTheme.of(context)
                                                                             .bodyMedium
                                                                             .override(
@@ -2037,131 +2065,124 @@ class _GroupProfileDetailsPageWidgetState
                                                   children: [
                                                     // The whole Clear Chat row is tappable.
                                                     InkWell(
-                                                      splashColor:
-                                                          Colors.transparent,
-                                                      highlightColor:
-                                                          Colors.transparent,
-                                                      onTap: () async {
-                                                        await actions
-                                                            .clearChatHistory(
-                                                                context,
-                                                                widget.groupConversationId ??
-                                                                    '',
-                                                                currentUserUid);
-                                                      },
-                                                      child: Padding(
-                                                      padding:
-                                                          EdgeInsetsDirectional
-                                                              .fromSTEB(
-                                                                  0.0,
-                                                                  5.0,
-                                                                  0.0,
-                                                                  5.0),
-                                                      child: Row(
-                                                        mainAxisSize:
-                                                            MainAxisSize.max,
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .spaceBetween,
-                                                        children: [
-                                                          InkWell(
-                                                              borderRadius:
-                                                                  BorderRadius
-                                                                      .circular(
-                                                                          12),
-                                                              onTap: () async {
-                                                                await actions
-                                                                    .clearChatHistory(
+                                                        splashColor:
+                                                            Colors.transparent,
+                                                        highlightColor:
+                                                            Colors.transparent,
+                                                        onTap: () async {
+                                                          await actions
+                                                              .clearChatHistory(
+                                                                  context,
+                                                                  widget.groupConversationId ??
+                                                                      '',
+                                                                  currentUserUid);
+                                                        },
+                                                        child: Padding(
+                                                          padding:
+                                                              EdgeInsetsDirectional
+                                                                  .fromSTEB(
+                                                                      0.0,
+                                                                      5.0,
+                                                                      0.0,
+                                                                      5.0),
+                                                          child: Row(
+                                                            mainAxisSize:
+                                                                MainAxisSize
+                                                                    .max,
+                                                            mainAxisAlignment:
+                                                                MainAxisAlignment
+                                                                    .spaceBetween,
+                                                            children: [
+                                                              InkWell(
+                                                                  borderRadius:
+                                                                      BorderRadius
+                                                                          .circular(
+                                                                              12),
+                                                                  onTap:
+                                                                      () async {
+                                                                    await actions.clearChatHistory(
                                                                         context,
                                                                         widget.groupConversationId ??
                                                                             '',
                                                                         currentUserUid);
-                                                              },
-                                                              child: Row(
+                                                                  },
+                                                                  child: Row(
+                                                                    mainAxisSize:
+                                                                        MainAxisSize
+                                                                            .max,
+                                                                    children: [
+                                                                      FaIcon(
+                                                                        FaIconData(const IconData(
+                                                                            /* broom */ 0xf51a,
+                                                                            fontFamily:
+                                                                                'FontAwesomeSolid',
+                                                                            fontPackage:
+                                                                                'font_awesome_flutter')),
+                                                                        color: Color(
+                                                                            0xFF935CCC),
+                                                                        size:
+                                                                            22.0,
+                                                                      ),
+                                                                      Column(
+                                                                        mainAxisSize:
+                                                                            MainAxisSize.max,
+                                                                        crossAxisAlignment:
+                                                                            CrossAxisAlignment.start,
+                                                                        children:
+                                                                            [
+                                                                          Text(
+                                                                            FFLocalizations.of(context).getText(
+                                                                              'g1ifmeg4' /* Clear Chat */,
+                                                                            ),
+                                                                            style: FlutterFlowTheme.of(context).bodyMedium.override(
+                                                                                  font: GoogleFonts.plusJakartaSans(
+                                                                                    fontWeight: FontWeight.w600,
+                                                                                    fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                                  ),
+                                                                                  letterSpacing: 0.0,
+                                                                                  fontWeight: FontWeight.w600,
+                                                                                  fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                                ),
+                                                                          ),
+                                                                          Text(
+                                                                            FFLocalizations.of(context).getText(
+                                                                              'o00wlzh1' /* Delete all messages in this ch... */,
+                                                                            ),
+                                                                            style: FlutterFlowTheme.of(context).bodyMedium.override(
+                                                                                  font: GoogleFonts.plusJakartaSans(
+                                                                                    fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
+                                                                                    fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                                  ),
+                                                                                  fontSize: 12.0,
+                                                                                  letterSpacing: 0.0,
+                                                                                  fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
+                                                                                  fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                                ),
+                                                                          ),
+                                                                        ].divide(SizedBox(height: 5.0)),
+                                                                      ),
+                                                                    ].divide(SizedBox(
+                                                                        width:
+                                                                            20.0)),
+                                                                  )),
+                                                              Row(
                                                                 mainAxisSize:
                                                                     MainAxisSize
                                                                         .max,
                                                                 children: [
-                                                                  FaIcon(
-                                                                    FaIconData(const IconData(
-                                                                        /* broom */ 0xf51a,
-                                                                        fontFamily:
-                                                                            'FontAwesomeSolid',
-                                                                        fontPackage:
-                                                                            'font_awesome_flutter')),
-                                                                    color: Color(
-                                                                        0xFF935CCC),
-                                                                    size: 22.0,
+                                                                  Icon(
+                                                                    Icons
+                                                                        .keyboard_arrow_right,
+                                                                    color: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .secondaryText,
+                                                                    size: 24.0,
                                                                   ),
-                                                                  Column(
-                                                                    mainAxisSize:
-                                                                        MainAxisSize
-                                                                            .max,
-                                                                    crossAxisAlignment:
-                                                                        CrossAxisAlignment
-                                                                            .start,
-                                                                    children: [
-                                                                      Text(
-                                                                        FFLocalizations.of(context)
-                                                                            .getText(
-                                                                          'g1ifmeg4' /* Clear Chat */,
-                                                                        ),
-                                                                        style: FlutterFlowTheme.of(context)
-                                                                            .bodyMedium
-                                                                            .override(
-                                                                              font: GoogleFonts.plusJakartaSans(
-                                                                                fontWeight: FontWeight.w600,
-                                                                                fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                              ),
-                                                                              letterSpacing: 0.0,
-                                                                              fontWeight: FontWeight.w600,
-                                                                              fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                            ),
-                                                                      ),
-                                                                      Text(
-                                                                        FFLocalizations.of(context)
-                                                                            .getText(
-                                                                          'o00wlzh1' /* Delete all messages in this ch... */,
-                                                                        ),
-                                                                        style: FlutterFlowTheme.of(context)
-                                                                            .bodyMedium
-                                                                            .override(
-                                                                              font: GoogleFonts.plusJakartaSans(
-                                                                                fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
-                                                                                fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                              ),
-                                                                              fontSize: 12.0,
-                                                                              letterSpacing: 0.0,
-                                                                              fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
-                                                                              fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                            ),
-                                                                      ),
-                                                                    ].divide(SizedBox(
-                                                                        height:
-                                                                            5.0)),
-                                                                  ),
-                                                                ].divide(SizedBox(
-                                                                    width:
-                                                                        20.0)),
-                                                              )),
-                                                          Row(
-                                                            mainAxisSize:
-                                                                MainAxisSize
-                                                                    .max,
-                                                            children: [
-                                                              Icon(
-                                                                Icons
-                                                                    .keyboard_arrow_right,
-                                                                color: FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .secondaryText,
-                                                                size: 24.0,
+                                                                ],
                                                               ),
                                                             ],
                                                           ),
-                                                        ],
-                                                      ),
-                                                    )),
+                                                        )),
                                                     Divider(
                                                       thickness: 1.0,
                                                       indent: 20.0,
@@ -2178,137 +2199,142 @@ class _GroupProfileDetailsPageWidgetState
                                                       MainAxisSize.max,
                                                   children: [
                                                     Padding(
-                                                      padding:
-                                                          EdgeInsetsDirectional
-                                                              .fromSTEB(
-                                                                  0.0,
-                                                                  5.0,
-                                                                  0.0,
-                                                                  5.0),
-                                                      child: InkWell(onTap: () => context.pushNamed(MediaLinksFileWidget.routeName, queryParameters: {'conversationId': serializeParam(widget.groupConversationId, ParamType.String)}.withoutNulls), child: Row(
-                                                        mainAxisSize:
-                                                            MainAxisSize.max,
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .spaceBetween,
-                                                        children: [
-                                                          InkWell(
-                                                              borderRadius:
-                                                                  BorderRadius
-                                                                      .circular(
-                                                                          12),
-                                                              onTap: () async {
-                                                                context.pushNamed(
-                                                                    MediaLinksFileWidget
-                                                                        .routeName,
-                                                                    queryParameters:
-                                                                        {
-                                                                      'conversationId': serializeParam(
-                                                                          widget
-                                                                              .groupConversationId,
-                                                                          ParamType
-                                                                              .String)
-                                                                    }.withoutNulls);
-                                                              },
-                                                              child: Row(
+                                                        padding:
+                                                            EdgeInsetsDirectional
+                                                                .fromSTEB(
+                                                                    0.0,
+                                                                    5.0,
+                                                                    0.0,
+                                                                    5.0),
+                                                        child: InkWell(
+                                                          onTap: () => context.pushNamed(
+                                                              MediaLinksFileWidget
+                                                                  .routeName,
+                                                              queryParameters: {
+                                                                'conversationId':
+                                                                    serializeParam(
+                                                                        widget
+                                                                            .groupConversationId,
+                                                                        ParamType
+                                                                            .String)
+                                                              }.withoutNulls),
+                                                          child: Row(
+                                                            mainAxisSize:
+                                                                MainAxisSize
+                                                                    .max,
+                                                            mainAxisAlignment:
+                                                                MainAxisAlignment
+                                                                    .spaceBetween,
+                                                            children: [
+                                                              InkWell(
+                                                                  borderRadius:
+                                                                      BorderRadius
+                                                                          .circular(
+                                                                              12),
+                                                                  onTap:
+                                                                      () async {
+                                                                    context.pushNamed(
+                                                                        MediaLinksFileWidget
+                                                                            .routeName,
+                                                                        queryParameters:
+                                                                            {
+                                                                          'conversationId': serializeParam(
+                                                                              widget.groupConversationId,
+                                                                              ParamType.String)
+                                                                        }.withoutNulls);
+                                                                  },
+                                                                  child: Row(
+                                                                    mainAxisSize:
+                                                                        MainAxisSize
+                                                                            .max,
+                                                                    children: [
+                                                                      FaIcon(
+                                                                        FaIconData(const IconData(
+                                                                            /* fileAlt */ 0xf15c,
+                                                                            fontFamily:
+                                                                                'FontAwesomeRegular',
+                                                                            fontPackage:
+                                                                                'font_awesome_flutter')),
+                                                                        color: Color(
+                                                                            0xFF935CCC),
+                                                                        size:
+                                                                            24.0,
+                                                                      ),
+                                                                      Column(
+                                                                        mainAxisSize:
+                                                                            MainAxisSize.max,
+                                                                        crossAxisAlignment:
+                                                                            CrossAxisAlignment.start,
+                                                                        children:
+                                                                            [
+                                                                          Text(
+                                                                            FFLocalizations.of(context).getText(
+                                                                              'ot1futgw' /* Media, Links and Files  */,
+                                                                            ),
+                                                                            style: FlutterFlowTheme.of(context).bodyMedium.override(
+                                                                                  font: GoogleFonts.plusJakartaSans(
+                                                                                    fontWeight: FontWeight.w600,
+                                                                                    fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                                  ),
+                                                                                  letterSpacing: 0.0,
+                                                                                  fontWeight: FontWeight.w600,
+                                                                                  fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                                ),
+                                                                          ),
+                                                                        ].divide(SizedBox(height: 5.0)),
+                                                                      ),
+                                                                    ].divide(SizedBox(
+                                                                        width:
+                                                                            20.0)),
+                                                                  )),
+                                                              Row(
                                                                 mainAxisSize:
                                                                     MainAxisSize
                                                                         .max,
                                                                 children: [
-                                                                  FaIcon(
-                                                                    FaIconData(const IconData(
-                                                                        /* fileAlt */ 0xf15c,
-                                                                        fontFamily:
-                                                                            'FontAwesomeRegular',
-                                                                        fontPackage:
-                                                                            'font_awesome_flutter')),
-                                                                    color: Color(
-                                                                        0xFF935CCC),
+                                                                  custom_widgets
+                                                                      .MediaLinksFilesCountText(
+                                                                    conversationId:
+                                                                        widget.groupConversationId ??
+                                                                            '',
+                                                                    style: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .bodyMedium
+                                                                        .override(
+                                                                          font:
+                                                                              GoogleFonts.plusJakartaSans(
+                                                                            fontWeight:
+                                                                                FlutterFlowTheme.of(context).bodyMedium.fontWeight,
+                                                                            fontStyle:
+                                                                                FlutterFlowTheme.of(context).bodyMedium.fontStyle,
+                                                                          ),
+                                                                          color:
+                                                                              FlutterFlowTheme.of(context).secondaryText,
+                                                                          fontSize:
+                                                                              11.0,
+                                                                          letterSpacing:
+                                                                              0.0,
+                                                                          fontWeight: FlutterFlowTheme.of(context)
+                                                                              .bodyMedium
+                                                                              .fontWeight,
+                                                                          fontStyle: FlutterFlowTheme.of(context)
+                                                                              .bodyMedium
+                                                                              .fontStyle,
+                                                                        ),
+                                                                  ),
+                                                                  Icon(
+                                                                    Icons
+                                                                        .keyboard_arrow_right,
+                                                                    color: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .secondaryText,
                                                                     size: 24.0,
                                                                   ),
-                                                                  Column(
-                                                                    mainAxisSize:
-                                                                        MainAxisSize
-                                                                            .max,
-                                                                    crossAxisAlignment:
-                                                                        CrossAxisAlignment
-                                                                            .start,
-                                                                    children: [
-                                                                      Text(
-                                                                        FFLocalizations.of(context)
-                                                                            .getText(
-                                                                          'ot1futgw' /* Media, Links and Files  */,
-                                                                        ),
-                                                                        style: FlutterFlowTheme.of(context)
-                                                                            .bodyMedium
-                                                                            .override(
-                                                                              font: GoogleFonts.plusJakartaSans(
-                                                                                fontWeight: FontWeight.w600,
-                                                                                fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                              ),
-                                                                              letterSpacing: 0.0,
-                                                                              fontWeight: FontWeight.w600,
-                                                                              fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-                                                                            ),
-                                                                      ),
-                                                                    ].divide(SizedBox(
-                                                                        height:
-                                                                            5.0)),
-                                                                  ),
-                                                                ].divide(SizedBox(
-                                                                    width:
-                                                                        20.0)),
-                                                              )),
-                                                          Row(
-                                                            mainAxisSize:
-                                                                MainAxisSize
-                                                                    .max,
-                                                            children: [
-                                                              custom_widgets.MediaLinksFilesCountText(
-                                                                conversationId: widget.groupConversationId ?? '',
-                                                                style: FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .bodyMedium
-                                                                    .override(
-                                                                      font: GoogleFonts
-                                                                          .plusJakartaSans(
-                                                                        fontWeight: FlutterFlowTheme.of(context)
-                                                                            .bodyMedium
-                                                                            .fontWeight,
-                                                                        fontStyle: FlutterFlowTheme.of(context)
-                                                                            .bodyMedium
-                                                                            .fontStyle,
-                                                                      ),
-                                                                      color: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .secondaryText,
-                                                                      fontSize:
-                                                                          11.0,
-                                                                      letterSpacing:
-                                                                          0.0,
-                                                                      fontWeight: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .bodyMedium
-                                                                          .fontWeight,
-                                                                      fontStyle: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .bodyMedium
-                                                                          .fontStyle,
-                                                                    ),
-                                                              ),
-                                                              Icon(
-                                                                Icons
-                                                                    .keyboard_arrow_right,
-                                                                color: FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .secondaryText,
-                                                                size: 24.0,
+                                                                ],
                                                               ),
                                                             ],
                                                           ),
-                                                        ],
-                                                      ),)
-                                                    ),
+                                                        )),
                                                   ],
                                                 ),
                                               ].divide(SizedBox(height: 5.0)),
@@ -2558,8 +2584,7 @@ class _GroupProfileDetailsPageWidgetState
                                                                       .circle,
                                                                 ),
                                                                 // No photo: person icon.
-                                                                child: (rowConversationParticipantsDirectoryRow
-                                                                                .avatarUrl ??
+                                                                child: (rowConversationParticipantsDirectoryRow.avatarUrl ??
                                                                             '')
                                                                         .startsWith(
                                                                             'http')
@@ -2568,20 +2593,20 @@ class _GroupProfileDetailsPageWidgetState
                                                                             .avatarUrl!,
                                                                         fit: BoxFit
                                                                             .cover,
-                                                                        errorBuilder: (_,
-                                                                                __,
-                                                                                ___) =>
-                                                                            const Icon(
-                                                                                Icons.person_outline,
-                                                                                color: Color(0xFF935CCC),
-                                                                                size: 30),
+                                                                        errorBuilder: (_, __, ___) => const Icon(
+                                                                            Icons
+                                                                                .person_outline,
+                                                                            color:
+                                                                                Color(0xFF935CCC),
+                                                                            size: 30),
                                                                       )
                                                                     : const Icon(
                                                                         Icons
                                                                             .person_outline,
                                                                         color: Color(
                                                                             0xFF935CCC),
-                                                                        size: 30),
+                                                                        size:
+                                                                            30),
                                                               );
                                                             }).divide(SizedBox(
                                                                 width: 10.0)),

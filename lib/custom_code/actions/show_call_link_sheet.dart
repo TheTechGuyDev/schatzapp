@@ -19,6 +19,7 @@ import 'package:go_router/go_router.dart';
 /// Call code inside an invite ("…/call/ABC123DEF456" or "Code: ABC…").
 String? callInviteCode(String text) {
   final m = RegExp(r'/call/([A-Za-z0-9]{12})\b').firstMatch(text) ??
+      RegExp(r'/call/?\?c=([A-Za-z0-9]{12})\b').firstMatch(text) ??
       RegExp(r'https?://\S+/([A-Za-z0-9]{12})\b').firstMatch(text) ??
       RegExp(r'code\s*[:\-]?\s*([A-Za-z0-9]{12})\b', caseSensitive: false)
           .firstMatch(text);
@@ -147,7 +148,12 @@ class _CallLinkSheetState extends State<_CallLinkSheet> {
         base = base.substring(0, base.length - 1);
       }
       // One tap on this link joins the call.
-      final text = 'Join my SchatzApp $type call:\n$base/$code';
+      // On schatzapp.com the code goes in the query (schatzapp.com/call/?c=),
+      // so the page also works for people without the app.
+      final link = base.contains('schatzapp.com/call')
+          ? '$base/?c=$code'
+          : '$base/$code';
+      final text = 'Join my SchatzApp $type call:\n$link';
       // iPhone browsers block copying after a network wait, which used to
       // stop the whole call. Now the call starts anyway and the copy is
       // offered as a button (a tap is always allowed to copy).

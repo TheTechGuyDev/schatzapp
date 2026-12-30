@@ -581,6 +581,40 @@ class _ModernCallViewState extends State<ModernCallView>
   Timer? _dialTimer;
   bool _isGroup = false;
   final Map<String, String> _knownNames = {};
+  // Group calls: the group chat's name and photo (empty when the call has
+  // no group chat), loaded once.
+  bool _gLoaded = false;
+  String _gConvName = '';
+  String _gConvAvatar = '';
+
+  /// Title of the call screen. Group calls: the group's name, or the people
+  /// in the call ("My Airte, My Rib +2 others"); otherwise the other person.
+  String get _title {
+    if (!_isGroup) return widget.otherUserName;
+    if (_gConvName.isNotEmpty) return _gConvName;
+    final me = SupaFlow.client.auth.currentUser?.id;
+    final others = [
+      for (final m in _members)
+        if ('${m['id']}' != me)
+          (_knownNames['${m['id']}'] ?? '${m['full_name'] ?? ''}').trim()
+    ].where((n) => n.isNotEmpty).toList();
+    return others.isEmpty ? widget.otherUserName : callNamesLine(others);
+  }
+
+  /// Photo of the call screen: the group's photo (or the group icon).
+  String get _photo =>
+      _isGroup ? _gConvAvatar : widget.otherUserAvatar.trim();
+
+  /// "Started by TEMI" for people who did not start the group call.
+  String get _startedBy {
+    if (!_isGroup || _hostId.isEmpty || _iAmHost) return '';
+    final n = (_knownNames[_hostId] ?? '').trim();
+    final host = n.isNotEmpty
+        ? n
+        : '${_members.firstWhere((m) => '${m['id']}' == _hostId, orElse: () => const {})['full_name'] ?? ''}'
+            .trim();
+    return host.isEmpty ? '' : 'Started by ${callShortName(host)}';
+  }
   List<Map<String, dynamic>> _members = [];
   String _hostId = '';
   bool _viaLink = false;
@@ -712,7 +746,8 @@ class _ModernCallViewState extends State<ModernCallView>
       final me = SupaFlow.client.auth.currentUser?.id;
       final call = await SupaFlow.client
           .from('calls')
-          .select('is_group, call_type, video_request_by, caller_id, via_link')
+          .select(
+              'is_group, call_type, video_request_by, caller_id, via_link, conversation_id')
           .eq('id', widget.callId)
           .maybeSingle();
       if (call == null || !mounted) return;
@@ -783,6 +818,27 @@ class _ModernCallViewState extends State<ModernCallView>
           .not('joined_at', 'is', null)
           .filter('left_at', 'is', null);
       final ids = (parts as List).map((r) => r['user_id'] as String).toList();
+      if (!_gLoaded) {
+        _gLoaded = true;
+        final cv = '${call['conversation_id'] ?? ''}';
+        if (cv.isNotEmpty) {
+          try {
+            final conv = await SupaFlow.client
+                .from('conversations')
+                .select('name, avatar_url, type')
+                .eq('id', cv)
+                .maybeSingle();
+            if (conv != null && '${conv['type']}' == 'group') {
+              _gConvName = '${conv['name'] ?? ''}'.trim();
+              _gConvAvatar = '${conv['avatar_url'] ?? ''}'.trim();
+            }
+          } catch (_) {}
+        }
+      }
+      if (hostId.isNotEmpty && !ids.contains(hostId) &&
+          !_knownNames.containsKey(hostId)) {
+        _knownNames.addAll(await callKnownNames([hostId]));
+      }
       List<Map<String, dynamic>> profs = [];
       if (ids.isNotEmpty) {
         final rows = await SupaFlow.client
@@ -1029,8 +1085,8 @@ class _ModernCallViewState extends State<ModernCallView>
       router: router,
       callId: widget.callId,
       conversationId: widget.conversationId,
-      name: widget.otherUserName,
-      avatar: widget.otherUserAvatar,
+      name: _title,
+      avatar: _photo,
       callType: _isVideo ? 'video' : widget.callType,
       channel: widget.agoraChannelName,
     );
@@ -1219,10 +1275,8 @@ class _ModernCallViewState extends State<ModernCallView>
       );
 
   Widget _avatar() {
-    final url = widget.otherUserAvatar.trim();
-    final initial = widget.otherUserName.isNotEmpty
-        ? widget.otherUserName[0].toUpperCase()
-        : '?';
+    final url = _photo;
+    final initial = _title.isNotEmpty ? _title[0].toUpperCase() : '?';
     return AnimatedBuilder(
       animation: _pulse,
       builder: (context, child) {
@@ -1288,7 +1342,7 @@ class _ModernCallViewState extends State<ModernCallView>
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 28),
-          child: Text(widget.otherUserName,
+          child: Text(_title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
@@ -1312,6 +1366,12 @@ class _ModernCallViewState extends State<ModernCallView>
                     fontSize: 15, fontWeight: FontWeight.w600, color: _soft)),
           ],
         ),
+        if (_startedBy.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(_startedBy,
+              style: GoogleFonts.plusJakartaSans(
+                  fontSize: 13, fontWeight: FontWeight.w600, color: _soft)),
+        ],
       ],
     );
   }

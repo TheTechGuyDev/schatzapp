@@ -3088,6 +3088,12 @@ class _MessageBubble extends StatelessWidget {
           return CallInviteBubble(
               text: message.content ?? '', code: callCode, isOwn: isOwn);
         }
+        // A shared contact: card with Message / Invite friend.
+        final shared = sharedContactOf(message.content ?? '');
+        if (shared != null) {
+          return SharedContactCard(
+              name: shared['name']!, phone: shared['phone']!, isOwn: isOwn);
+        }
         return _richMessageContent(context, message.content ?? '');
     }
   }

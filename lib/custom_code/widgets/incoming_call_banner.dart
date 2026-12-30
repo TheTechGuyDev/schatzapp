@@ -46,55 +46,79 @@ class _IncomingCallBannerState extends State<IncomingCallBanner> {
   // added call ("Kesta, Mr John +2 others").
   Map<String, String>? _group;
 
+  /// Only this user's saved contact names (no profile names), for the
+  /// "Kesta, Mr John +2 others" line.
+  Future<Map<String, String>> _savedNames(List<String> ids) async {
+    final out = <String, String>{};
+    if (ids.isEmpty) return out;
+    try {
+      final rows = await SupaFlow.client
+          .from('contacts')
+          .select('contact_user_id, saved_name')
+          .eq('owner_id', widget.currentUserId)
+          .inFilter('contact_user_id', ids);
+      for (final r in rows as List) {
+        final n = '${r['saved_name'] ?? ''}'.trim();
+        if (n.isNotEmpty) out['${r['contact_user_id']}'] = n;
+      }
+    } catch (_) {}
+    return out;
+  }
+
   Future<void> _loadGroup(String callId, String? callerId) async {
     _group = null;
     try {
-      final call = await SupaFlow.client
-          .from('calls')
-          .select('is_group, conversation_id')
-          .eq('id', callId)
-          .maybeSingle();
-      if (call == null || call['is_group'] != true) return;
-      String title = '';
-      String avatar = '';
-      final convId = '${call['conversation_id'] ?? ''}';
-      if (convId.isNotEmpty) {
-        final conv = await SupaFlow.client
-            .from('conversations')
-            .select('name, avatar_url, type')
-            .eq('id', convId)
-            .maybeSingle();
-        if (conv != null && '${conv['type']}' == 'group') {
-          title = '${conv['name'] ?? ''}'.trim();
-          avatar = '${conv['avatar_url'] ?? ''}'.trim();
-        }
+      // Added people can't read the call itself, so the details come from
+      // a function that only answers people in (or called to) this call.
+      final r = await SupaFlow.client
+          .rpc('incoming_call_info', params: {'p_call_id': callId});
+      if (r is! Map || r['is_group'] != true) return;
+      final host = '${r['caller_id'] ?? callerId ?? ''}';
+      final groupName = '${r['group_name'] ?? ''}'.trim();
+      final groupAvatar = '${r['group_avatar'] ?? ''}'.trim();
+      final joined = [for (final x in (r['joined'] as List? ?? const [])) '$x'];
+      final invited = [for (final x in (r['invited'] as List? ?? const [])) '$x'];
+      // Everyone else in the call: people already in it first, then those
+      // being called. Not me and not the person calling.
+      final others = <String>[];
+      for (final id in [...joined, ...invited]) {
+        if (id.isEmpty || id == widget.currentUserId || id == host) continue;
+        if (!others.contains(id)) others.add(id);
       }
-      // Who started it, and who is already in the call.
-      final parts = await SupaFlow.client
-          .from('call_participants')
-          .select('user_id')
-          .eq('call_id', callId)
-          .not('joined_at', 'is', null)
-          .filter('left_at', 'is', null);
-      final ids = <String>[
-        if ((callerId ?? '').isNotEmpty) callerId!,
-        for (final r in parts as List)
-          if ('${r['user_id']}' != widget.currentUserId &&
-              '${r['user_id']}' != callerId)
-            '${r['user_id']}',
-      ];
-      final names = await callKnownNames(ids);
-      final ordered = [for (final i in ids) if ((names[i] ?? '').isNotEmpty) names[i]!];
-      final initiator =
-          callShortName(names[callerId ?? ''] ?? (_savedName ?? ''));
-      if (title.isEmpty) title = callNamesLine(ordered);
-      if (_ringingFor == callId && mounted) {
-        setState(() => _group = {
-              'title': title,
-              'avatar': avatar,
-              'initiator': initiator,
-            });
+
+      final hostName = await callKnownNames([if (host.isNotEmpty) host]);
+      final starter = callShortName(
+          (_savedName ?? '').isNotEmpty ? _savedName! : (hostName[host] ?? ''));
+
+      final Map<String, String> g;
+      if (groupName.isNotEmpty) {
+        // A group chat's call: group name and photo, and who started it.
+        g = {
+          'title': groupName,
+          'avatar': groupAvatar,
+          'square': '1',
+          'line1': '',
+          'line2': starter.isEmpty ? '' : 'Started by $starter',
+        };
+      } else {
+        // Added to a call: the person adding you, then the saved contacts
+        // already in it ("Kesta, Mr John, Temidayo +2 others").
+        final saved = await _savedNames(others);
+        final known = [for (final id in others) if (saved[id] != null) saved[id]!];
+        final shown = known.take(3).map(callShortName).toList();
+        final more = others.length - shown.length;
+        final plus = more > 0 ? '+$more ${more == 1 ? 'other' : 'others'}' : '';
+        g = {
+          'title': '',
+          'avatar': '',
+          'square': '',
+          'line1': shown.isEmpty && plus.isNotEmpty ? plus : '',
+          'line2': shown.isEmpty
+              ? ''
+              : [shown.join(', '), if (plus.isNotEmpty) plus].join(' '),
+        };
       }
+      if (_ringingFor == callId && mounted) setState(() => _group = g);
     } catch (_) {}
   }
 
@@ -247,15 +271,16 @@ class _IncomingCallBannerState extends State<IncomingCallBanner> {
       final result = await acceptCall(callId, channel, widget.currentUserId);
       if (result != null) {
         final g = _group;
+        final gTitle = g?['title'] ?? '';
         await goToConnectedCallScreen(
           callId,
           c['conversation_id']?.toString(),
-          g != null
-              ? g['title']!
+          gTitle.isNotEmpty
+              ? gTitle
               : ((_savedName ?? '').isNotEmpty
                   ? _savedName!
                   : (c['caller_name'] ?? '').toString()),
-          g != null ? g['avatar'] : c['caller_avatar']?.toString(),
+          gTitle.isNotEmpty ? g!['avatar'] : c['caller_avatar']?.toString(),
           c['call_type']?.toString(),
           channel,
         );
@@ -304,19 +329,23 @@ class _IncomingCallBannerState extends State<IncomingCallBanner> {
             ? _savedName!
             : (c['caller_name'] ?? 'Unknown').toString());
     final g = bimp ? null : _group;
-    final title = g != null && g['title']!.isNotEmpty ? g['title']! : name;
+    final gTitle = g?['title'] ?? '';
+    final square = g?['square'] == '1';
+    final title = gTitle.isNotEmpty ? gTitle : name;
     final avatar = bimp
         ? (_camAvatar ?? '')
-        : (g != null ? g['avatar']! : (c['caller_avatar'] ?? '').toString());
+        : (square ? g!['avatar']! : (c['caller_avatar'] ?? '').toString());
     final video = c['call_type'] == 'video';
     final hasPhoto = avatar.toLowerCase().startsWith('http') &&
         !avatar.toLowerCase().contains('unsplash.com');
+    final groupLabel = video ? 'Incoming group video call' : 'Incoming group call';
+    final line1 = g?['line1'] ?? '';
     final subtitle = bimp
         ? 'calling'
         : g != null
-            ? '${video ? 'Incoming group video call' : 'Incoming group call'}'
-                '${g['initiator']!.isNotEmpty ? ' · ${g['initiator']}' : ''}'
+            ? (line1.isNotEmpty ? '$groupLabel $line1' : groupLabel)
             : (video ? 'Incoming video call' : 'Incoming Call');
+    final line2 = g?['line2'] ?? '';
     return Container(
       width: widget.width ?? double.infinity,
       margin: const EdgeInsets.fromLTRB(10, 20, 10, 0),
@@ -339,17 +368,17 @@ class _IncomingCallBannerState extends State<IncomingCallBanner> {
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: AppPalette.c(0xFFEFEBF2),
-              shape: g != null ? BoxShape.rectangle : BoxShape.circle,
-              borderRadius: g != null ? BorderRadius.circular(12) : null,
+              shape: square ? BoxShape.rectangle : BoxShape.circle,
+              borderRadius: square ? BorderRadius.circular(12) : null,
             ),
             child: hasPhoto
                 ? cachedNetworkImage(avatar,
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Icon(
-                        g != null ? Icons.groups_outlined : Icons.person_outline,
+                        square ? Icons.groups_outlined : Icons.person_outline,
                         color: _purple,
                         size: 28))
-                : Icon(g != null ? Icons.groups_outlined : Icons.person_outline,
+                : Icon(square ? Icons.groups_outlined : Icons.person_outline,
                     color: _purple, size: 28),
           ),
           const SizedBox(width: 14),
@@ -370,6 +399,16 @@ class _IncomingCallBannerState extends State<IncomingCallBanner> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: theme.secondaryText, fontSize: 13)),
+                if (line2.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(line2,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          color: theme.secondaryText,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600)),
+                ],
               ],
             ),
           ),

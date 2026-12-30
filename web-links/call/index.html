@@ -33,7 +33,8 @@
 </div>
 <script>
   // /call/<CODE> -> open the app with the same path (schatzapp:// link).
-  var m = location.pathname.match(/\/call\/([A-Za-z0-9]{12})/);
+  var m = location.pathname.match(/\/call\/([A-Za-z0-9]{12})/) ||
+          location.search.match(/[?&]c=([A-Za-z0-9]{12})/);
   var code = m ? m[1].toUpperCase() : '';
   document.getElementById('code').textContent = code || 'not valid';
   var appLink = 'schatzapp://schatzapp.com/call/' + code;
