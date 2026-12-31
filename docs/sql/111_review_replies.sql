@@ -4,6 +4,39 @@
 -- * Seller's reply: the buyer gets a notification.
 -- Tapping either notification opens that item's reviews.
 
+-- Product reviews table and buyer check (also in SQL 109; safe to run again).
+create table if not exists public.catalogue_product_reviews (
+  product_id  uuid not null references public.catalogue_products(id) on delete cascade,
+  customer_id uuid not null,
+  stars       int not null check (stars between 1 and 5),
+  body        text not null default '' check (char_length(body) <= 500),
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  primary key (product_id, customer_id)
+);
+alter table public.catalogue_product_reviews enable row level security;
+-- Read and write only through the functions below.
+revoke all on public.catalogue_product_reviews from anon, authenticated;
+grant all on public.catalogue_product_reviews to service_role;
+
+-- Did this person buy this product in the last 2 months?
+create or replace function public._bought_product_recently(p_product uuid, p_user uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select p_user is not null and exists (
+    select 1 from public.catalogue_orders o
+     where o.customer_id = p_user
+       and o.created_at > now() - interval '2 months'
+       and exists (select 1 from jsonb_array_elements(o.items) it
+                    where it->>'product_id' = p_product::text));
+$$;
+revoke all on function public._bought_product_recently(uuid, uuid) from public, anon, authenticated;
+
+
 alter table public.catalogue_product_reviews add column if not exists reply text;
 alter table public.catalogue_product_reviews add column if not exists reply_at timestamptz;
 alter table public.notifications add column if not exists data jsonb;
@@ -151,5 +184,44 @@ end;
 $$;
 revoke all on function public.catalogue_product_reply(uuid, uuid, text) from public, anon;
 grant execute on function public.catalogue_product_reply(uuid, uuid, text) to authenticated, service_role;
+
+-- Business reviews: open for 2 months after the latest order.
+create or replace function public.catalogue_can_review(p_owner uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, extensions
+as $$
+  select exists (
+    select 1 from public.catalogue_orders
+     where owner_id = p_owner and customer_id = auth.uid()
+       and created_at > now() - interval '2 months');
+$$;
+revoke all on function public.catalogue_can_review(uuid) from public, anon;
+grant execute on function public.catalogue_can_review(uuid) to authenticated, service_role;
+
+create or replace function public.catalogue_review(p_owner uuid, p_stars int, p_body text)
+returns void
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+begin
+  if auth.uid() is null then raise exception 'Not signed in'; end if;
+  if not public.catalogue_can_review(p_owner) then
+    raise exception 'Only customers who bought from this catalogue in the last 2 months can review';
+  end if;
+  if p_stars is null or p_stars < 1 or p_stars > 5 then
+    raise exception 'Choose 1 to 5 stars';
+  end if;
+  insert into public.catalogue_reviews (owner_id, customer_id, stars, body)
+  values (p_owner, auth.uid(), p_stars, left(coalesce(trim(p_body), ''), 500))
+  on conflict (owner_id, customer_id) do update
+    set stars = excluded.stars, body = excluded.body, updated_at = now();
+end;
+$$;
+revoke all on function public.catalogue_review(uuid, int, text) from public, anon;
+grant execute on function public.catalogue_review(uuid, int, text) to authenticated, service_role;
 
 notify pgrst, 'reload schema';
