@@ -2840,6 +2840,7 @@ class _ProductDetailsSheetState extends State<_ProductDetailsSheet> {
       context: context,
       builder: (d) => AlertDialog(
         title: const Text('Reply to review'),
+        // A reply can't be changed after it's sent.
         content: TextField(
           controller: c,
           autofocus: true,
@@ -2849,11 +2850,6 @@ class _ProductDetailsSheetState extends State<_ProductDetailsSheet> {
           decoration: const InputDecoration(hintText: 'Write your reply'),
         ),
         actions: [
-          if (current.trim().isNotEmpty)
-            TextButton(
-              onPressed: () => Navigator.pop(d, ''),
-              child: const Text('Delete', style: TextStyle(color: Colors.redAccent)),
-            ),
           TextButton(onPressed: () => Navigator.pop(d), child: const Text('Cancel')),
           TextButton(
             onPressed: () => Navigator.pop(d, c.text.trim()),
@@ -2862,15 +2858,14 @@ class _ProductDetailsSheetState extends State<_ProductDetailsSheet> {
         ],
       ),
     );
-    if (out == null) return;
-    if (out.isEmpty && current.trim().isEmpty) return;
+    if (out == null || out.isEmpty) return;
     try {
       await SupaFlow.client.rpc('catalogue_product_reply', params: {
         'p_product': p.id,
         'p_customer': customer,
         'p_reply': out,
       });
-      if (mounted) _say(context, out.isEmpty ? 'Reply deleted' : 'Reply sent');
+      if (mounted) _say(context, 'Reply sent');
       await _load();
     } catch (e) {
       if (mounted) _say(context, serverErrorText(e));
@@ -2893,7 +2888,7 @@ class _ProductDetailsSheetState extends State<_ProductDetailsSheet> {
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const SizedBox(height: 14),
-            Text(info?['my_review'] != null ? 'Update your review' : 'Rate this item',
+            Text('Rate this item (you can only post once)',
                 style: GoogleFonts.plusJakartaSans(
                     fontSize: 15, fontWeight: FontWeight.w800, color: theme.primaryText)),
             const SizedBox(height: 6),
@@ -3009,11 +3004,15 @@ class _ProductDetailsSheetState extends State<_ProductDetailsSheet> {
             ),
             // Pencil: write (or edit) a review, for buyers of this item.
             IconButton(
-              tooltip: info?['my_review'] != null ? 'Edit your review' : 'Write a review',
+              tooltip: 'Write a review',
               visualDensity: VisualDensity.compact,
               onPressed: _loading
                   ? null
                   : () {
+                      if (info?['my_review'] != null) {
+                        _say(context, "You've already reviewed this item");
+                        return;
+                      }
                       if (!canReview) {
                         _say(context,
                             'Only customers who bought this item in the last 2 months can review it');
@@ -3025,7 +3024,7 @@ class _ProductDetailsSheetState extends State<_ProductDetailsSheet> {
                   size: 20, color: canReview ? _purple : theme.secondaryText),
             ),
           ]),
-          if (canReview && _writing) _reviewBox(theme, info),
+          if (canReview && _writing && info?['my_review'] == null) _reviewBox(theme, info),
           const SizedBox(height: 8),
           if (_loading)
             const Padding(
@@ -3078,7 +3077,10 @@ class _ProductDetailsSheetState extends State<_ProductDetailsSheet> {
                       ]),
                     ),
                   // The seller can reply to (or edit the reply on) each review.
-                  if (info?['is_owner'] == true && '${r['key'] ?? ''}'.isNotEmpty)
+                  // One reply per review (it can't be changed later).
+                  if (info?['is_owner'] == true &&
+                      '${r['key'] ?? ''}'.isNotEmpty &&
+                      '${r['reply'] ?? ''}'.trim().isEmpty)
                     Align(
                       alignment: Alignment.centerRight,
                       child: TextButton.icon(
@@ -3086,8 +3088,8 @@ class _ProductDetailsSheetState extends State<_ProductDetailsSheet> {
                             foregroundColor: _purple, visualDensity: VisualDensity.compact),
                         onPressed: () => _reply('${r['key']}', '${r['reply'] ?? ''}'),
                         icon: const Icon(Icons.reply_rounded, size: 16),
-                        label: Text('${r['reply'] ?? ''}'.trim().isEmpty ? 'Reply' : 'Edit reply',
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
+                        label: const Text('Reply',
+                            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
                       ),
                     ),
                 ]),
