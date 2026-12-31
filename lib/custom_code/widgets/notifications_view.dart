@@ -165,6 +165,8 @@ class _NotificationsViewState extends State<NotificationsView> {
     if (type == 'admin_message') icon = Icons.campaign_outlined;
     if (type == 'ad') icon = Icons.local_offer_outlined;
     if (type == 'schatzauth') icon = Icons.lock_outline_rounded;
+    if (type == 'product_review') icon = Icons.star_rounded;
+    if (type == 'review_reply') icon = Icons.reply_rounded;
     return Container(
       width: 46,
       height: 46,
@@ -233,6 +235,24 @@ class _NotificationsViewState extends State<NotificationsView> {
     );
   }
 
+  Future<void> _openProduct(String id) async {
+    try {
+      final row = await SupaFlow.client
+          .from('catalogue_products')
+          .select()
+          .eq('id', id)
+          .maybeSingle();
+      if (row == null || !mounted) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('This item is no longer available')));
+        }
+        return;
+      }
+      await showProductDetails(context, Map<String, dynamic>.from(row));
+    } catch (_) {}
+  }
+
   Widget _tile(Map<String, dynamic> n) {
     final unread = n['is_read'] != true;
     final type = n['type'];
@@ -251,6 +271,13 @@ class _NotificationsViewState extends State<NotificationsView> {
       onTap: () {
         _markRead(n);
         if (type == 'new_story') _openStory(n['from_user_id']?.toString());
+        // Review on my item, or a seller's reply to my review: open the
+        // item's reviews.
+        if (type == 'product_review' || type == 'review_reply') {
+          final data = n['data'];
+          final pid = data is Map ? '${data['product_id'] ?? ''}' : '';
+          if (pid.isNotEmpty) _openProduct(pid);
+        }
         if (type == 'schatzauth') {
           final code = RegExp(r'\b\d{6}\b').firstMatch(body)?.group(0);
           if (code != null) {

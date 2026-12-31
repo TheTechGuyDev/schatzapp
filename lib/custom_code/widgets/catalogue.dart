@@ -2815,6 +2815,49 @@ class _ProductDetailsSheetState extends State<_ProductDetailsSheet> {
     if (mounted) setState(() => _busy = false);
   }
 
+  Future<void> _reply(String customer, String current) async {
+    final c = TextEditingController(text: current);
+    final out = await showDialog<String>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: const Text('Reply to review'),
+        content: TextField(
+          controller: c,
+          autofocus: true,
+          maxLines: 4,
+          maxLength: 500,
+          inputFormatters: [LengthLimitingTextInputFormatter(500)],
+          decoration: const InputDecoration(hintText: 'Write your reply'),
+        ),
+        actions: [
+          if (current.trim().isNotEmpty)
+            TextButton(
+              onPressed: () => Navigator.pop(d, ''),
+              child: const Text('Delete', style: TextStyle(color: Colors.redAccent)),
+            ),
+          TextButton(onPressed: () => Navigator.pop(d), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(d, c.text.trim()),
+            child: const Text('Send', style: TextStyle(color: _purple, fontWeight: FontWeight.w700)),
+          ),
+        ],
+      ),
+    );
+    if (out == null) return;
+    if (out.isEmpty && current.trim().isEmpty) return;
+    try {
+      await SupaFlow.client.rpc('catalogue_product_reply', params: {
+        'p_product': p.id,
+        'p_customer': customer,
+        'p_reply': out,
+      });
+      if (mounted) _say(context, out.isEmpty ? 'Reply deleted' : 'Reply sent');
+      await _load();
+    } catch (e) {
+      if (mounted) _say(context, serverErrorText(e));
+    }
+  }
+
   Widget _starsRow(num v, {double size = 16}) => Row(mainAxisSize: MainAxisSize.min, children: [
         for (var i = 1; i <= 5; i++)
           Icon(v >= i - 0.25 ? Icons.star_rounded : Icons.star_outline_rounded,
@@ -2996,6 +3039,38 @@ class _ProductDetailsSheetState extends State<_ProductDetailsSheet> {
                     Text('${r['body']}',
                         style: TextStyle(color: theme.primaryText, fontSize: 13.5, height: 1.35)),
                   ],
+                  // Seller's reply.
+                  if ('${r['reply'] ?? ''}'.trim().isNotEmpty)
+                    Container(
+                      margin: const EdgeInsets.only(top: 8),
+                      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                      decoration: BoxDecoration(
+                        color: _purple.withOpacity(0.08),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border(left: BorderSide(color: _purple, width: 3)),
+                      ),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('Reply from ${info?['business'] ?? 'the seller'}',
+                            style: const TextStyle(
+                                color: _purple, fontSize: 12, fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 2),
+                        Text('${r['reply']}',
+                            style: TextStyle(color: theme.primaryText, fontSize: 13, height: 1.35)),
+                      ]),
+                    ),
+                  // The seller can reply to (or edit the reply on) each review.
+                  if (info?['is_owner'] == true && '${r['key'] ?? ''}'.isNotEmpty)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        style: TextButton.styleFrom(
+                            foregroundColor: _purple, visualDensity: VisualDensity.compact),
+                        onPressed: () => _reply('${r['key']}', '${r['reply'] ?? ''}'),
+                        icon: const Icon(Icons.reply_rounded, size: 16),
+                        label: Text('${r['reply'] ?? ''}'.trim().isEmpty ? 'Reply' : 'Edit reply',
+                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
+                      ),
+                    ),
                 ]),
               ),
         ]),
