@@ -2762,6 +2762,7 @@ class _ProductDetailsSheetState extends State<_ProductDetailsSheet> {
   int _stars = 0;
   final _body = TextEditingController();
   bool _busy = false;
+  bool _writing = false; // review box open (pencil tapped)
 
   _Product get p => _Product(widget.product);
 
@@ -2806,6 +2807,7 @@ class _ProductDetailsSheetState extends State<_ProductDetailsSheet> {
         'p_body': _body.text.trim(),
       });
       if (mounted) _say(context, 'Thanks for your review');
+      _writing = false;
       await _load();
     } catch (e) {
       if (mounted) _say(context, serverErrorText(e));
@@ -2818,6 +2820,60 @@ class _ProductDetailsSheetState extends State<_ProductDetailsSheet> {
           Icon(v >= i - 0.25 ? Icons.star_rounded : Icons.star_outline_rounded,
               color: const Color(0xFFF5B301), size: size),
       ]);
+
+
+  Widget _reviewBox(FlutterFlowTheme theme, Map<String, dynamic>? info) => Container(
+        margin: const EdgeInsets.only(top: 4, bottom: 6),
+        padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+        decoration: BoxDecoration(
+          color: theme.primaryBackground,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const SizedBox(height: 14),
+            Text(info?['my_review'] != null ? 'Update your review' : 'Rate this item',
+                style: GoogleFonts.plusJakartaSans(
+                    fontSize: 15, fontWeight: FontWeight.w800, color: theme.primaryText)),
+            const SizedBox(height: 6),
+            Row(children: [
+              for (var i = 1; i <= 5; i++)
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => setState(() => _stars = i),
+                  icon: Icon(_stars >= i ? Icons.star_rounded : Icons.star_outline_rounded,
+                      color: const Color(0xFFF5B301), size: 30),
+                ),
+            ]),
+            TextField(
+              controller: _body,
+              maxLines: 3,
+              maxLength: 500,
+              inputFormatters: [LengthLimitingTextInputFormatter(500)],
+              decoration: InputDecoration(
+                hintText: 'Tell others about this item (optional)',
+                filled: true,
+                fillColor: theme.primaryBackground,
+                border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+              ),
+            ),
+            SizedBox(
+              height: 48,
+              child: ElevatedButton(
+                onPressed: _busy ? null : _send,
+                style: ElevatedButton.styleFrom(
+                    backgroundColor: _purple,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))),
+                child: _busy
+                    ? const SizedBox(
+                        width: 20, height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                    : const Text('Submit review', style: TextStyle(fontWeight: FontWeight.w700)),
+              ),
+            ),
+        ]),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -2880,9 +2936,34 @@ class _ProductDetailsSheetState extends State<_ProductDetailsSheet> {
           Text(p.description.trim().isEmpty ? 'No description' : p.description.trim(),
               style: TextStyle(color: theme.primaryText, fontSize: 14.5, height: 1.45)),
           const SizedBox(height: 22),
-          Text('REVIEWS',
-              style: TextStyle(
-                  color: theme.secondaryText, fontSize: 11, letterSpacing: 0.8, fontWeight: FontWeight.w700)),
+          Row(children: [
+            Expanded(
+              child: Text('REVIEWS',
+                  style: TextStyle(
+                      color: theme.secondaryText,
+                      fontSize: 11,
+                      letterSpacing: 0.8,
+                      fontWeight: FontWeight.w700)),
+            ),
+            // Pencil: write (or edit) a review, for buyers of this item.
+            IconButton(
+              tooltip: info?['my_review'] != null ? 'Edit your review' : 'Write a review',
+              visualDensity: VisualDensity.compact,
+              onPressed: _loading
+                  ? null
+                  : () {
+                      if (!canReview) {
+                        _say(context,
+                            'Only customers who bought this item in the last 2 months can review it');
+                        return;
+                      }
+                      setState(() => _writing = !_writing);
+                    },
+              icon: Icon(Icons.edit_outlined,
+                  size: 20, color: canReview ? _purple : theme.secondaryText),
+            ),
+          ]),
+          if (canReview && _writing) _reviewBox(theme, info),
           const SizedBox(height: 8),
           if (_loading)
             const Padding(
@@ -2917,50 +2998,6 @@ class _ProductDetailsSheetState extends State<_ProductDetailsSheet> {
                   ],
                 ]),
               ),
-          if (canReview) ...[
-            const SizedBox(height: 14),
-            Text(info?['my_review'] != null ? 'Update your review' : 'Rate this item',
-                style: GoogleFonts.plusJakartaSans(
-                    fontSize: 15, fontWeight: FontWeight.w800, color: theme.primaryText)),
-            const SizedBox(height: 6),
-            Row(children: [
-              for (var i = 1; i <= 5; i++)
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  onPressed: () => setState(() => _stars = i),
-                  icon: Icon(_stars >= i ? Icons.star_rounded : Icons.star_outline_rounded,
-                      color: const Color(0xFFF5B301), size: 30),
-                ),
-            ]),
-            TextField(
-              controller: _body,
-              maxLines: 3,
-              maxLength: 500,
-              inputFormatters: [LengthLimitingTextInputFormatter(500)],
-              decoration: InputDecoration(
-                hintText: 'Tell others about this item (optional)',
-                filled: true,
-                fillColor: theme.primaryBackground,
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-              ),
-            ),
-            SizedBox(
-              height: 48,
-              child: ElevatedButton(
-                onPressed: _busy ? null : _send,
-                style: ElevatedButton.styleFrom(
-                    backgroundColor: _purple,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))),
-                child: _busy
-                    ? const SizedBox(
-                        width: 20, height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Text('Submit review', style: TextStyle(fontWeight: FontWeight.w700)),
-              ),
-            ),
-          ],
         ]),
       ),
     );
