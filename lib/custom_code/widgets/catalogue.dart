@@ -1509,8 +1509,8 @@ class _ProductEditorState extends State<_ProductEditor> {
                 minLines: 2,
                 maxLines: 4,
                 textCapitalization: TextCapitalization.sentences,
-                maxLength: 50,
-                inputFormatters: [LengthLimitingTextInputFormatter(50)],
+                maxLength: 250,
+                inputFormatters: [LengthLimitingTextInputFormatter(250)],
                 decoration: _dec('Description (optional)')),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
