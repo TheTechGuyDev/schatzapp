@@ -401,56 +401,7 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                             FlutterFlowTheme.of(context).bodyMedium.fontStyle,
                       ),
                 ),
-                Column(
-                  mainAxisSize: MainAxisSize.max,
-                  children: [
-                    Switch.adaptive(
-                      value: _model.privateChatLockgroupSwitchValue!,
-                      onChanged: (newValue) async {
-                        safeSetState(() =>
-                            _model.privateChatLockgroupSwitchValue = newValue);
-                        if (newValue) {
-                          _model.isPrivateGroup = true;
-                          safeSetState(() {});
-                        } else {
-                          _model.isPrivateGroup = false;
-                          safeSetState(() {});
-                        }
-                      },
-                      activeColor: FlutterFlowTheme.of(context).primary,
-                      activeTrackColor: FlutterFlowTheme.of(context).primary,
-                      inactiveTrackColor:
-                          FlutterFlowTheme.of(context).alternate,
-                      inactiveThumbColor:
-                          FlutterFlowTheme.of(context).secondaryBackground,
-                    ),
-                    Text(
-                      FFLocalizations.of(context).getText(
-                        'oz7nbeml' /* Calls, files and location are ... */,
-                      ),
-                      textAlign: TextAlign.center,
-                      style: FlutterFlowTheme.of(context).bodyMedium.override(
-                            font: GoogleFonts.plusJakartaSans(
-                              fontWeight: FlutterFlowTheme.of(context)
-                                  .bodyMedium
-                                  .fontWeight,
-                              fontStyle: FlutterFlowTheme.of(context)
-                                  .bodyMedium
-                                  .fontStyle,
-                            ),
-                            color: FlutterFlowTheme.of(context).secondaryText,
-                            fontSize: 12.0,
-                            letterSpacing: 0.0,
-                            fontWeight: FlutterFlowTheme.of(context)
-                                .bodyMedium
-                                .fontWeight,
-                            fontStyle: FlutterFlowTheme.of(context)
-                                .bodyMedium
-                                .fontStyle,
-                          ),
-                    ),
-                  ],
-                ),
+                // Private-group switch removed from Create group.
                 Align(
                   alignment: AlignmentDirectional(-1.0, -1.0),
                   child: Padding(
@@ -858,9 +809,9 @@ class _CreateagroupWidgetState extends State<CreateagroupWidget> {
                                           return Padding(
                                             padding:
                                                 EdgeInsetsDirectional.fromSTEB(
-                                                    10.0, 0.0, 0.0, 0.0),
+                                                    6.0, 0.0, 0.0, 0.0),
                                             child: Container(
-                                              width: 90.0,
+                                              width: 68.0,
                                               decoration: BoxDecoration(),
                                               child: Column(
                                                 mainAxisSize: MainAxisSize.max,

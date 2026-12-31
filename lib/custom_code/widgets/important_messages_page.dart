@@ -95,7 +95,12 @@ class _ImportantMessagesPageState extends State<ImportantMessagesPage> {
         return '🎥 Video';
       case 'voice_note':
         return '🎤 Voice message';
+      case 'catalogue_order':
+        return '🛍️ Order';
+      case 'catalogue_receipt':
+        return '🧾 Purchase receipt';
       default:
+        if ((content ?? '').startsWith('👤 Contact\n')) return '👤 Contact';
         return content ?? '';
     }
   }

@@ -421,7 +421,21 @@ class _ChatImportantViewState extends State<ChatImportantView> {
         return Text(tr('🎁 Schatz Gift Card'), style: TextStyle(color: textColor));
       case 'call':
         return Text(tr('📞 Call'), style: TextStyle(color: textColor));
+      // Order and receipt cards, same as in the chat.
+      case 'catalogue_order':
+        return CatalogueOrderBubble(content: m.content, isOwn: own);
+      case 'catalogue_receipt':
+        return CatalogueReceiptBubble(content: m.content, isOwn: own);
       default:
+        final code = callInviteCode(m.content);
+        if (code != null) {
+          return CallInviteBubble(text: m.content, code: code, isOwn: own);
+        }
+        final shared = sharedContactOf(m.content);
+        if (shared != null) {
+          return SharedContactCard(
+              name: shared['name']!, phone: shared['phone']!, isOwn: own);
+        }
         return _LinkText(
           text: m.content,
           color: textColor,

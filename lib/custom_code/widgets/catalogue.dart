@@ -844,6 +844,22 @@ class _CataloguePageState extends State<CataloguePage> {
                 ),
               ),
             ),
+            if (p.description.trim().isNotEmpty)
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => showProductDetails(context, p.m),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Center(
+                    child: Text('View description',
+                        style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: _purple,
+                            decoration: TextDecoration.underline)),
+                  ),
+                ),
+              ),
           ]),
         ),
       ]),
@@ -2716,4 +2732,237 @@ class _CallLinkLandingState extends State<CallLinkLanding> {
   Widget build(BuildContext context) => const Scaffold(
         body: Center(child: CircularProgressIndicator(color: _brand)),
       );
+}
+
+
+// ===================================================================
+// Product details: full description, ratings and reviews of that item.
+// Buyers of the item (last 2 months) can rate and review it here.
+// ===================================================================
+Future<void> showProductDetails(BuildContext context, Map<String, dynamic> product) {
+  return showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (_) => _ProductDetailsSheet(product: product),
+  );
+}
+
+class _ProductDetailsSheet extends StatefulWidget {
+  const _ProductDetailsSheet({required this.product});
+  final Map<String, dynamic> product;
+
+  @override
+  State<_ProductDetailsSheet> createState() => _ProductDetailsSheetState();
+}
+
+class _ProductDetailsSheetState extends State<_ProductDetailsSheet> {
+  Map<String, dynamic>? _info;
+  bool _loading = true;
+  int _stars = 0;
+  final _body = TextEditingController();
+  bool _busy = false;
+
+  _Product get p => _Product(widget.product);
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _body.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final r = await SupaFlow.client
+          .rpc('catalogue_product_info', params: {'p_product': p.id});
+      if (r is Map) {
+        _info = Map<String, dynamic>.from(r);
+        final mine = _info!['my_review'];
+        if (mine is Map && _stars == 0) {
+          _stars = (mine['stars'] as num?)?.toInt() ?? 0;
+          _body.text = '${mine['body'] ?? ''}';
+        }
+      }
+    } catch (_) {}
+    if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _send() async {
+    if (_stars == 0) {
+      _say(context, 'Choose 1 to 5 stars');
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      await SupaFlow.client.rpc('catalogue_product_review', params: {
+        'p_product': p.id,
+        'p_stars': _stars,
+        'p_body': _body.text.trim(),
+      });
+      if (mounted) _say(context, 'Thanks for your review');
+      await _load();
+    } catch (e) {
+      if (mounted) _say(context, serverErrorText(e));
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Widget _starsRow(num v, {double size = 16}) => Row(mainAxisSize: MainAxisSize.min, children: [
+        for (var i = 1; i <= 5; i++)
+          Icon(v >= i - 0.25 ? Icons.star_rounded : Icons.star_outline_rounded,
+              color: const Color(0xFFF5B301), size: size),
+      ]);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = FlutterFlowTheme.of(context);
+    final info = _info;
+    final rating = (info?['rating'] as Map?) ?? const {};
+    final avg = (rating['average'] as num?) ?? 0;
+    final count = (rating['count'] as num?)?.toInt() ?? 0;
+    final reviews = [for (final r in (info?['reviews'] as List?) ?? const []) Map<String, dynamic>.from(r as Map)];
+    final canReview = info?['can_review'] == true;
+    return DraggableScrollableSheet(
+      initialChildSize: 0.75,
+      minChildSize: 0.4,
+      maxChildSize: 0.95,
+      expand: false,
+      builder: (_, sc) => Container(
+        decoration: BoxDecoration(
+          color: theme.secondaryBackground,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: ListView(controller: sc, padding: const EdgeInsets.fromLTRB(20, 10, 20, 28), children: [
+          Center(
+            child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                    color: theme.alternate, borderRadius: BorderRadius.circular(2))),
+          ),
+          const SizedBox(height: 14),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            GestureDetector(
+              onTap: () => openPhotoViewer(context, p.photos, title: p.name),
+              child: SizedBox(width: 72, height: 72, child: _photo(p.photo, radius: 12)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(p.name,
+                    style: GoogleFonts.plusJakartaSans(
+                        fontSize: 17, fontWeight: FontWeight.w800, color: theme.primaryText)),
+                const SizedBox(height: 2),
+                Text(catalogueMoney(p.currency, p.price),
+                    style: GoogleFonts.plusJakartaSans(
+                        fontSize: 15, fontWeight: FontWeight.w800, color: _purple)),
+                const SizedBox(height: 4),
+                Row(children: [
+                  _starsRow(avg),
+                  const SizedBox(width: 6),
+                  Text(count == 0 ? 'No reviews yet' : '$avg ($count)',
+                      style: TextStyle(color: theme.secondaryText, fontSize: 12.5)),
+                ]),
+              ]),
+            ),
+          ]),
+          const SizedBox(height: 18),
+          Text('DESCRIPTION',
+              style: TextStyle(
+                  color: theme.secondaryText, fontSize: 11, letterSpacing: 0.8, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          Text(p.description.trim().isEmpty ? 'No description' : p.description.trim(),
+              style: TextStyle(color: theme.primaryText, fontSize: 14.5, height: 1.45)),
+          const SizedBox(height: 22),
+          Text('REVIEWS',
+              style: TextStyle(
+                  color: theme.secondaryText, fontSize: 11, letterSpacing: 0.8, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          if (_loading)
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Center(child: CircularProgressIndicator(color: _brand)),
+            )
+          else if (reviews.isEmpty)
+            Text('No reviews for this item yet.',
+                style: TextStyle(color: theme.secondaryText, fontSize: 13.5))
+          else
+            for (final r in reviews)
+              Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: theme.primaryBackground,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Expanded(
+                      child: Text('${r['name'] ?? 'Customer'}',
+                          style: TextStyle(
+                              color: theme.primaryText, fontWeight: FontWeight.w700, fontSize: 13.5)),
+                    ),
+                    _starsRow((r['stars'] as num?) ?? 0, size: 14),
+                  ]),
+                  if ('${r['body'] ?? ''}'.trim().isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text('${r['body']}',
+                        style: TextStyle(color: theme.primaryText, fontSize: 13.5, height: 1.35)),
+                  ],
+                ]),
+              ),
+          if (canReview) ...[
+            const SizedBox(height: 14),
+            Text(info?['my_review'] != null ? 'Update your review' : 'Rate this item',
+                style: GoogleFonts.plusJakartaSans(
+                    fontSize: 15, fontWeight: FontWeight.w800, color: theme.primaryText)),
+            const SizedBox(height: 6),
+            Row(children: [
+              for (var i = 1; i <= 5; i++)
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => setState(() => _stars = i),
+                  icon: Icon(_stars >= i ? Icons.star_rounded : Icons.star_outline_rounded,
+                      color: const Color(0xFFF5B301), size: 30),
+                ),
+            ]),
+            TextField(
+              controller: _body,
+              maxLines: 3,
+              maxLength: 500,
+              inputFormatters: [LengthLimitingTextInputFormatter(500)],
+              decoration: InputDecoration(
+                hintText: 'Tell others about this item (optional)',
+                filled: true,
+                fillColor: theme.primaryBackground,
+                border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+              ),
+            ),
+            SizedBox(
+              height: 48,
+              child: ElevatedButton(
+                onPressed: _busy ? null : _send,
+                style: ElevatedButton.styleFrom(
+                    backgroundColor: _purple,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))),
+                child: _busy
+                    ? const SizedBox(
+                        width: 20, height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                    : const Text('Submit review', style: TextStyle(fontWeight: FontWeight.w700)),
+              ),
+            ),
+          ],
+        ]),
+      ),
+    );
+  }
 }

@@ -279,7 +279,12 @@ class _ResetPIN2WidgetState extends State<ResetPIN2Widget> {
                                 .fontStyle,
                           ),
                     ),
-                    Text(
+                    InkWell(
+                      // Back to the wallet PIN screen.
+                      onTap: () => context.safePop(),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        child: Text(
                       FFLocalizations.of(context).getText(
                         '9n28tqx1' /* Back to Login */,
                       ),
@@ -297,6 +302,8 @@ class _ResetPIN2WidgetState extends State<ResetPIN2Widget> {
                                 .bodyMedium
                                 .fontStyle,
                           ),
+                    ),
+                      ),
                     ),
                   ].divide(SizedBox(height: 5.0)),
                 ),

@@ -10842,7 +10842,7 @@ final kTranslationsMap = <Map<String, Map<String, String>>>[
       'zh_Hant': '請輸入您的電子郵件地址',
     },
     '884isxcr': {
-      'en': 'Phone Numbeer',
+      'en': 'Phone Number',
       'de': 'Telefonnummer',
       'fr': 'Numéro de téléphone',
       'it': 'Numero di telefono',
@@ -14105,7 +14105,7 @@ final kTranslationsMap = <Map<String, Map<String, String>>>[
       'zh_Hant': '請輸入您的電子郵件地址',
     },
     'udm6r0w0': {
-      'en': 'Phone Numbeer',
+      'en': 'Phone Number',
       'de': 'Telefonnummer',
       'fr': 'Numéro de téléphone',
       'it': 'Numero di telefono',
