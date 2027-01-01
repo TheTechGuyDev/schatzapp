@@ -7,6 +7,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/custom_code/actions/index.dart'; // Imports other custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import '/custom_code/widgets/call_names.dart';
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -110,12 +111,15 @@ class _PeopleSheetState extends State<_PeopleSheet> {
           profiles[p['id'] as String] = Map<String, dynamic>.from(p);
         }
       }
+      // Saved name first, then business name, then their own name.
+      final known = await callKnownNames(ids);
       final host = (call?['caller_id'] ?? '').toString();
       final list = <Map<String, dynamic>>[];
       for (final p in parts) {
         final id = p['user_id'].toString();
         final pf = profiles[id];
-        var name = (pf?['full_name'] ?? '').toString().trim();
+        var name = (known[id] ?? '').trim();
+        if (name.isEmpty) name = (pf?['full_name'] ?? '').toString().trim();
         if (name.isEmpty) name = (pf?['username'] ?? '').toString();
         if (name.isEmpty) name = 'Unknown';
         list.add({

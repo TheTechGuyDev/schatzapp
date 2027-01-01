@@ -133,6 +133,9 @@ class _CallsTabViewState extends State<CallsTabView> {
       Map<String, Map<String, dynamic>> profiles) {
     final s = saved[id];
     if (s != null && _clean(s).isNotEmpty) return _clean(s);
+    // Not saved: an active business shows its business name.
+    final biz = BusinessBadges.name(id);
+    if (biz != null) return biz;
     final p = profiles[id];
     final u = (p?['username'] ?? '').toString();
     if (u.isNotEmpty) return u;
@@ -219,6 +222,7 @@ class _CallsTabViewState extends State<CallsTabView> {
         for (final p in pr as List) {
           profiles[p['id'] as String] = Map<String, dynamic>.from(p);
         }
+        await BusinessBadges.load(otherIds);
       }
 
       // Group calls: how many joined, and the group chat name when there is one.

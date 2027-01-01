@@ -188,9 +188,10 @@ class _ChatImportantViewState extends State<ChatImportantView> {
             .from('profiles')
             .select('id, full_name, username, avatar_url')
             .inFilter('id', ids.toList());
+        await BusinessBadges.load(ids);
         for (final p in profs) {
           final id = p['id'] as String;
-          final s = savedBy[id] ?? '';
+          final s = savedBy[id] ?? BusinessBadges.name(id) ?? '';
           final u = _clean((p['username'] ?? '').toString());
           final f = _clean((p['full_name'] ?? '').toString());
           _names[id] = s.isNotEmpty

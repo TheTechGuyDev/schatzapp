@@ -1,4 +1,5 @@
 import '/backend/supabase/supabase.dart';
+import '/custom_code/actions/get_resolved_display_name.dart' show businessOrName;
 
 /// Name to show for another user: the name I saved them under in my
 /// contacts, otherwise the name on their profile. Cached for the session.
@@ -20,6 +21,9 @@ Future<String> contactDisplayName(String userId) async {
         return contactDisplayNameCache[userId] = clean(c.first['saved_name']);
       }
     }
+    // Not saved: an active business shows its business name.
+    final biz = (await businessOrName(userId, '')).trim();
+    if (biz.isNotEmpty) return contactDisplayNameCache[userId] = biz;
     final p = await SupaFlow.client
         .from('profiles')
         .select('full_name, username')

@@ -145,6 +145,8 @@ class _PrivateChatHubState extends State<PrivateChatHub> {
             .from('private_story_ring_view')
             .select('user_id, full_name, avatar_url, has_unviewed');
         stories = List<Map<String, dynamic>>.from(sr);
+        await BusinessBadges.load(
+            [for (final s in stories) '${s['user_id'] ?? ''}']);
       } catch (_) {}
 
       if (!mounted) return;
@@ -265,10 +267,12 @@ class _PrivateChatHubState extends State<PrivateChatHub> {
         .from('profiles')
         .select('id, full_name, username, avatar_url')
         .inFilter('id', saved.keys.toList());
+    await BusinessBadges.load(saved.keys);
     final list = <Map<String, dynamic>>[];
     for (final p in pr) {
       final id = p['id'] as String;
       var name = saved[id] ?? '';
+      if (name.isEmpty) name = BusinessBadges.name(id) ?? '';
       if (name.isEmpty) name = ((p['full_name'] ?? '') as String).trim();
       if (name.isEmpty) name = ((p['username'] ?? '') as String).trim();
       if (name.isEmpty) name = 'Unknown';
@@ -509,7 +513,9 @@ class _PrivateChatHubState extends State<PrivateChatHub> {
           final s = _stories[i];
           final uid = (s['user_id'] ?? '').toString();
           final unviewed = s['has_unviewed'] == true;
-          final name = _saved[uid] ?? (s['full_name'] ?? '').toString();
+          final name = _saved[uid] ??
+              BusinessBadges.name(uid) ??
+              (s['full_name'] ?? '').toString();
           return InkWell(
             onTap: () => _openStory(uid),
             child: SizedBox(

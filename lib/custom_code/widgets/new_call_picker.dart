@@ -90,6 +90,8 @@ class _NewCallPickerState extends State<NewCallPicker> {
     final full = (p?['full_name'] ?? '').toString();
     final phone = (p?['phone_number'] ?? '').toString();
     String name = _clean(saved ?? '');
+    // Not saved: an active business shows its business name.
+    if (name.isEmpty) name = BusinessBadges.name(id) ?? '';
     if (name.isEmpty) name = username;
     if (name.isEmpty) name = _clean(full);
     if (name.isEmpty) name = phone.isNotEmpty ? phone : 'Unknown';
@@ -130,6 +132,7 @@ class _NewCallPickerState extends State<NewCallPicker> {
         final lockedRaw = await SupaFlow.client.rpc('pcl_locked_peers');
         _locked = {for (final x in (lockedRaw as List)) x.toString()};
       } catch (_) {}
+      await BusinessBadges.load(saved.keys);
       final list = [
         for (final e in saved.entries) _person(e.key, e.value, profiles[e.key])
       ];
@@ -178,6 +181,8 @@ class _NewCallPickerState extends State<NewCallPicker> {
           .or('username.ilike.%$safe%,full_name.ilike.%$safe%')
           .neq('id', widget.currentUserId)
           .limit(30);
+      await BusinessBadges.load(
+          [for (final p in rows as List) '${p['id']}']);
       if (!mounted || q != _query.trim().replaceFirst(RegExp(r'^@+'), '')) {
         return;
       }
@@ -275,6 +280,9 @@ class _NewCallPickerState extends State<NewCallPicker> {
           .select('full_name, avatar_url')
           .eq('id', me)
           .single();
+      // Active business plan: calls show the business name.
+      final callerShown = await businessOrName(
+          me, (mine['full_name'] ?? '').toString());
 
       final callRow = await SupaFlow.client
           .from('calls')
@@ -284,7 +292,7 @@ class _NewCallPickerState extends State<NewCallPicker> {
             'callee_id': null,
             'is_group': true,
             'invited_user_ids': [for (final p in people) p['id'] as String],
-            'caller_name': mine['full_name'],
+            'caller_name': callerShown,
             'caller_avatar': mine['avatar_url'],
             'call_type': type,
             'status': 'ringing',
@@ -309,7 +317,7 @@ class _NewCallPickerState extends State<NewCallPicker> {
             'call_id': callId,
             'conversation_id': null,
             'caller_id': me,
-            'caller_name': mine['full_name'],
+            'caller_name': callerShown,
             'caller_avatar': mine['avatar_url'],
             'call_type': type,
             'status': 'ringing',

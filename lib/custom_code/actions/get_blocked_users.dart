@@ -7,6 +7,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/custom_code/actions/index.dart'; // Imports other custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import '/custom_code/widgets/business_badges.dart';
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -28,6 +29,7 @@ Future<List<BlockedUserStructStruct>> getBlockedUsers(
       .select('id, full_name, username, phone_number, avatar_url')
       .inFilter('id', blockedIds);
 
+  await BusinessBadges.load(blockedIds.map((e) => '$e'));
   final profileById = {
     for (final p in profileRows) p['id'] as String: p,
   };
@@ -59,6 +61,7 @@ Future<List<BlockedUserStructStruct>> getBlockedUsers(
     final fullName = clean((profile?['full_name'] as String?) ?? '');
     final phone = (profile?['phone_number'] as String?) ?? '';
     String name = clean(savedNameById[id] ?? '');
+    if (name.isEmpty) name = BusinessBadges.name(id) ?? '';
     if (name.isEmpty) name = username;
     if (name.isEmpty) name = fullName;
     if (name.isEmpty) name = phone.isNotEmpty ? phone : 'Unknown';

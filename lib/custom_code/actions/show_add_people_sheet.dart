@@ -8,6 +8,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/custom_code/actions/index.dart'; // Imports other custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import '/custom_code/widgets/business_badges.dart';
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -144,10 +145,12 @@ class _AddPeopleSheetState extends State<_AddPeopleSheet> {
           profiles[p['id'] as String] = Map<String, dynamic>.from(p);
         }
       }
+      await BusinessBadges.load(saved.keys);
       final list = <Map<String, dynamic>>[];
       for (final e in saved.entries) {
         final pf = profiles[e.key];
         var name = e.value.replaceAll(RegExp(r'\s+'), ' ').trim();
+        if (name.isEmpty) name = BusinessBadges.name(e.key) ?? '';
         if (name.isEmpty) name = (pf?['username'] ?? '').toString();
         if (name.isEmpty) name = (pf?['full_name'] ?? '').toString().trim();
         if (name.isEmpty) name = 'Unknown';

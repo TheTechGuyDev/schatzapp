@@ -78,6 +78,9 @@ Future<CallStartResultStruct?> _startCallInner(
       .select('full_name, avatar_url')
       .eq('id', callerId)
       .single();
+  // Active business plan: calls show the business name.
+  final callerShown = await businessOrName(
+      callerId, (callerProfile['full_name'] ?? '').toString());
 
   final callResponse = await SupaFlow.client
       .from('calls')
@@ -87,7 +90,7 @@ Future<CallStartResultStruct?> _startCallInner(
         'callee_id': isGroup ? null : calleeIds.first,
         'is_group': isGroup,
         'invited_user_ids': isGroup ? calleeIds : <String>[],
-        'caller_name': callerProfile['full_name'],
+        'caller_name': callerShown,
         'caller_avatar': callerProfile['avatar_url'],
         'call_type': callType,
         'status': 'ringing',
@@ -113,7 +116,7 @@ Future<CallStartResultStruct?> _startCallInner(
             'call_id': callId,
             'conversation_id': conversationId,
             'caller_id': callerId,
-            'caller_name': callerProfile['full_name'],
+            'caller_name': callerShown,
             'caller_avatar': callerProfile['avatar_url'],
             'call_type': callType,
             'status': 'ringing',

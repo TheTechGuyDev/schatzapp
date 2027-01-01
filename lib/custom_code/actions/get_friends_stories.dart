@@ -7,6 +7,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/custom_code/actions/index.dart'; // Imports other custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import '/custom_code/widgets/business_badges.dart';
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -261,9 +262,13 @@ Future<List<StoryGroupStruct>> _friendsStoriesImpl(
     final id = r['contact_user_id'] as String?;
     if (id != null && n.isNotEmpty) savedNameById[id] = n;
   }
+  // Not saved: an active business shows its business name.
+  await BusinessBadges.load(profilesById.keys);
   String nameFor(String id, Map<String, dynamic>? profile) {
     final saved = savedNameById[id];
     if (saved != null && saved.isNotEmpty) return saved;
+    final biz = BusinessBadges.name(id);
+    if (biz != null) return biz;
     final uname = ((profile?['username'] as String?) ?? '').trim();
     if (uname.isNotEmpty) return uname;
     return ((profile?['full_name'] as String?) ?? '').trim();

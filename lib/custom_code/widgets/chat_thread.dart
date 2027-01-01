@@ -3434,7 +3434,8 @@ class _MessageBubble extends StatelessWidget {
     if (targetUserId == currentUserId) return;
 
     final targetAvatar = (profile['avatar_url'] as String?) ?? '';
-    final targetFullName = (profile['full_name'] as String?) ?? '';
+    // Saved name first, then business name, then their own name.
+    final targetFullName = await getResolvedDisplayName(currentUserId, targetUserId);
 
     if (!context.mounted) return;
     showModalBottomSheet(
@@ -3798,15 +3799,18 @@ class _MultiForwardSheetState extends State<_MultiForwardSheet> {
     final rows = await SupaFlow.client
         .from('contacts')
         .select(
-            'contact_user_id, profiles!contacts_contact_user_id_fkey(full_name, avatar_url)')
+            'contact_user_id, saved_name, profiles!contacts_contact_user_id_fkey(full_name, avatar_url)')
         .eq('owner_id', widget.currentUserId)
         .not('contact_user_id', 'is', null);
 
+    await BusinessBadges.load(
+        [for (final r in rows) '${r['contact_user_id'] ?? ''}']);
     final friends = rows
         .where((row) => row['profiles'] != null)
         .map((row) => {
               'id': row['contact_user_id'] as String,
-              'fullName': (row['profiles']['full_name'] as String?) ?? '',
+              // Saved name first, then business name, then their own name.
+              'fullName': _pickName(row),
               'avatarUrl': (row['profiles']['avatar_url'] as String?) ?? '',
             })
         .toList();
@@ -4008,15 +4012,18 @@ class _ShareSheetState extends State<_ShareSheet> {
     final rows = await SupaFlow.client
         .from('contacts')
         .select(
-            'contact_user_id, profiles!contacts_contact_user_id_fkey(full_name, avatar_url)')
+            'contact_user_id, saved_name, profiles!contacts_contact_user_id_fkey(full_name, avatar_url)')
         .eq('owner_id', widget.currentUserId)
         .not('contact_user_id', 'is', null);
 
+    await BusinessBadges.load(
+        [for (final r in rows) '${r['contact_user_id'] ?? ''}']);
     final friends = rows
         .where((row) => row['profiles'] != null)
         .map((row) => {
               'id': row['contact_user_id'] as String,
-              'fullName': (row['profiles']['full_name'] as String?) ?? '',
+              // Saved name first, then business name, then their own name.
+              'fullName': _pickName(row),
               'avatarUrl': (row['profiles']['avatar_url'] as String?) ?? '',
             })
         .toList();
@@ -5076,4 +5083,15 @@ class ReactionLock {
       return false;
     }
   }
+}
+
+/// Picker name: saved name, then business name (active plan), then their
+/// own name.
+String _pickName(Map row) {
+  final saved = '${row['saved_name'] ?? ''}'.trim();
+  if (saved.isNotEmpty) return saved;
+  final biz = BusinessBadges.name('${row['contact_user_id'] ?? ''}');
+  if (biz != null) return biz;
+  final p = row['profiles'];
+  return p is Map ? '${p['full_name'] ?? ''}'.trim() : '';
 }

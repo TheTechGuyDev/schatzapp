@@ -7,17 +7,25 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/custom_code/actions/index.dart'; // Imports other custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import '/custom_code/widgets/call_names.dart';
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
 Future<String> getGroupMemberSummary(String conversationId) async {
   final rows = await SupaFlow.client
       .from('conversation_participants_directory')
-      .select('full_name')
+      .select('user_id, full_name')
       .eq('conversation_id', conversationId);
 
-  final names =
-      rows.map((r) => (r['full_name'] as String?) ?? 'Unknown').toList();
+  // Saved name first, then business name, then their own name.
+  final known = await callKnownNames(
+      [for (final r in rows) '${r['user_id'] ?? ''}']);
+  final names = rows
+      .map((r) =>
+          known['${r['user_id'] ?? ''}'] ??
+          (r['full_name'] as String?) ??
+          'Unknown')
+      .toList();
 
   if (names.isEmpty) return '';
 

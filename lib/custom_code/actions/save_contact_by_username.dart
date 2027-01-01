@@ -51,7 +51,8 @@ Future<SavedContactResultStructStruct> saveContactByUsername(
       return fail("You can't add yourself as a contact", cleanUsername);
     }
 
-    final matchedFullName = (match['full_name'] as String?) ?? '';
+    final matchedFullName = await businessOrName(
+        matchedUserId, (match['full_name'] as String?) ?? '');
     final matchedAvatarUrl = (match['avatar_url'] as String?) ?? '';
 
     // Already a contact? Keep the name the user saved before.
@@ -62,7 +63,19 @@ Future<SavedContactResultStructStruct> saveContactByUsername(
         .eq('contact_user_id', matchedUserId)
         .limit(1);
 
-    String finalName = savedName;
+    // A business with an active plan is saved under its business name.
+    var nameToSave = savedName;
+    final biz = matchedFullName != ((match['full_name'] as String?) ?? '')
+        ? matchedFullName
+        : '';
+    if (biz.isNotEmpty &&
+        (savedName.trim().isEmpty ||
+            savedName.trim().replaceAll('@', '').toLowerCase() ==
+                cleanUsername.toLowerCase())) {
+      nameToSave = biz.length > 25 ? biz.substring(0, 25) : biz;
+    }
+
+    String finalName = nameToSave;
     if (existing.isNotEmpty) {
       final old = ((existing.first['saved_name'] as String?) ?? '').trim();
       if (old.isNotEmpty) finalName = old;
@@ -71,7 +84,7 @@ Future<SavedContactResultStructStruct> saveContactByUsername(
       await SupaFlow.client.from('contacts').insert({
         'owner_id': ownerId,
         'contact_user_id': matchedUserId,
-        'saved_name': savedName,
+        'saved_name': nameToSave,
         'phone_number': null,
       });
       // Tell them about it so they can accept and add you back.

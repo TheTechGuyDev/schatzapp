@@ -7,6 +7,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/custom_code/actions/index.dart'; // Imports other custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import '/custom_code/widgets/business_badges.dart';
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -71,6 +72,7 @@ Future<List<CallHistoryEntryStruct>> getCallHistory(
     for (final profile in profileRows) {
       profilesById[profile['id'] as String] = profile;
     }
+    await BusinessBadges.load(outgoingCalleeIds);
   }
 
   // Names the user saved their contacts as win over profile names.
@@ -107,7 +109,9 @@ Future<List<CallHistoryEntryStruct>> getCallHistory(
     String otherPartyAvatar;
     if (isOutgoing) {
       final profile = profilesById[otherPartyId];
-      otherPartyName = (profile?['full_name'] as String?) ?? '';
+      otherPartyName = BusinessBadges.name(otherPartyId) ??
+          (profile?['full_name'] as String?) ??
+          '';
       otherPartyAvatar = (profile?['avatar_url'] as String?) ?? '';
     } else {
       otherPartyName = (row['caller_name'] as String?) ?? '';

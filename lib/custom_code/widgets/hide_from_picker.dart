@@ -57,6 +57,8 @@ class _HideFromPickerState extends State<HideFromPicker> {
 
     // One row per person (the same person can be saved twice, e.g. as
     // 090... and 23490...). Prefer the name I saved them under.
+    await BusinessBadges.load(
+        [for (final r in rows) '${r['contact_user_id'] ?? ''}']);
     final seen = <String>{};
     final friends = <Map<String, dynamic>>[];
     for (final row in rows) {
@@ -68,7 +70,9 @@ class _HideFromPickerState extends State<HideFromPicker> {
         'id': id,
         'fullName': saved.isNotEmpty
             ? saved
-            : (row['profiles']['full_name'] as String?) ?? '',
+            : BusinessBadges.name(id) ??
+                (row['profiles']['full_name'] as String?) ??
+                '',
         'avatarUrl': (row['profiles']['avatar_url'] as String?) ?? '',
       });
     }

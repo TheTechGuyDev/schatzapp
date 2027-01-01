@@ -7,6 +7,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/custom_code/actions/index.dart'; // Imports other custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
+import '/custom_code/widgets/business_badges.dart';
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -18,11 +19,14 @@ Future<List<StatusViewerStruct>> getStatusViewers(String statusId) async {
       .eq('hidden', false) // Ghost Mode viewers stay invisible
       .order('viewed_at', ascending: false);
 
+  await BusinessBadges.load([for (final r in rows) '${r['viewer_id']}']);
   return rows.map((row) {
     final profile = row['profiles'] as Map<String, dynamic>?;
     return StatusViewerStruct(
       viewerId: row['viewer_id'] as String,
-      fullName: (profile?['full_name'] as String?) ?? '',
+      fullName: BusinessBadges.name('${row['viewer_id']}') ??
+          (profile?['full_name'] as String?) ??
+          '',
       avatarUrl: (profile?['avatar_url'] as String?) ?? '',
       viewedAt: row['viewed_at'] != null
           ? DateTime.parse(row['viewed_at'] as String)

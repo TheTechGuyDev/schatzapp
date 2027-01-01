@@ -89,7 +89,8 @@ Future<SavedContactResultStructStruct> lookupContactPreview(
       phoneOrUsername: query,
       contactUserId: id,
       matchedAvatarUrl: (found['avatar_url'] as String?) ?? '',
-      matchedFullName: (found['full_name'] as String?) ?? '',
+      matchedFullName:
+          await businessOrName(id, (found['full_name'] as String?) ?? ''),
     );
   } catch (e) {
     return none();

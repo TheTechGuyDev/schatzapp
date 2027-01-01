@@ -166,7 +166,8 @@ class _MediaLinksFilesViewState extends State<MediaLinksFilesView>
         _otherAvatar = (prof.first['avatar_url'] as String?) ?? '';
         final uname = _clean((prof.first['username'] as String?) ?? '');
         final full = _clean((prof.first['full_name'] as String?) ?? '');
-        _title = uname.isNotEmpty ? uname : full;
+        final biz = await businessOrName(otherId, '');
+        _title = biz.isNotEmpty ? biz : (uname.isNotEmpty ? uname : full);
       }
     } catch (e) {
       debugPrint('media title failed: $e');

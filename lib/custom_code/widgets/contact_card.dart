@@ -72,7 +72,9 @@ class _SharedContactCardState extends State<SharedContactCard> {
         if (p.endsWith(tail)) {
           found = {
             'id': '${r['id']}',
-            'name': '${r['full_name'] ?? ''}'.trim(),
+            'name': (await businessOrName(
+                    '${r['id']}', '${r['full_name'] ?? ''}'))
+                .trim(),
             'avatar': '${r['avatar_url'] ?? ''}'.trim(),
           };
           break;

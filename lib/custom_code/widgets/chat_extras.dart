@@ -178,6 +178,8 @@ class ChatExtras {
           names['${p['id']}'] =
               n.isNotEmpty ? n : '${p['username'] ?? 'Member'}';
         }
+        // Saved name first, then business name, then their own name.
+        names.addAll(await callKnownNames(ids.toList()));
       }
       names[currentUserUid] = 'You';
       final df = DateFormat('dd/MM/yyyy, HH:mm');
@@ -212,7 +214,8 @@ class ChatExtras {
         .select('full_name, username')
         .eq('id', userId)
         .maybeSingle();
-    final name = '${p?['full_name'] ?? 'A SchatzApp user'}';
+    final name = await businessOrName(
+        userId, '${p?['full_name'] ?? 'A SchatzApp user'}');
     final user = '${p?['username'] ?? ''}'.trim();
     final link = user.isNotEmpty
         ? 'https://schatzapp.com/?u=${Uri.encodeComponent(user)}'

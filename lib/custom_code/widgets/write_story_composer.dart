@@ -202,6 +202,8 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
             .eq('owner_id', widget.currentUserId)
             .not('contact_user_id', 'is', null);
 
+        await BusinessBadges.load(
+            [for (final r in rows) '${r['contact_user_id'] ?? ''}']);
         final seen = <String>{};
         _friends = [
           for (final row in rows)
@@ -211,7 +213,9 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
                 'id': row['contact_user_id'] as String,
                 'fullName': ((row['saved_name'] as String?) ?? '').trim().isNotEmpty
                     ? (row['saved_name'] as String).trim()
-                    : (row['profiles']['full_name'] as String?) ?? '',
+                    : BusinessBadges.name(row['contact_user_id'] as String) ??
+                        (row['profiles']['full_name'] as String?) ??
+                        '',
                 'avatarUrl': (row['profiles']['avatar_url'] as String?) ?? '',
               }
         ];

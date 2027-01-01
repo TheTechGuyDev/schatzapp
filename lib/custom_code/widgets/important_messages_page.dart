@@ -183,6 +183,7 @@ class _ImportantMessagesPageState extends State<ImportantMessagesPage> {
             .from('profiles')
             .select('id, full_name, avatar_url, username')
             .inFilter('id', otherUserIds.toList());
+        await BusinessBadges.load(otherUserIds);
         profileById = {
           for (final p in profileRows) p['id'] as String: p,
         };
@@ -231,9 +232,12 @@ class _ImportantMessagesPageState extends State<ImportantMessagesPage> {
           final saved = savedNameByUser[otherUserId] ?? '';
           final uname = (profile?['username'] as String?) ?? '';
           final full = (profile?['full_name'] as String?) ?? '';
+          final biz = BusinessBadges.name(otherUserId) ?? '';
           displayName = cleanName(saved).isNotEmpty
               ? cleanName(saved)
-              : cleanName(uname).isNotEmpty
+              : cleanName(biz).isNotEmpty
+                  ? cleanName(biz)
+                  : cleanName(uname).isNotEmpty
                   ? cleanName(uname)
                   : cleanName(full).isNotEmpty
                       ? cleanName(full)

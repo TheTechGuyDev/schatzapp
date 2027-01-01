@@ -20,6 +20,19 @@ class ResolvedNames {
   static bool known(String? userId) => _saved.containsKey(userId ?? '');
 }
 
+/// The name to show for someone: their business name when they have an
+/// active business plan, otherwise [fallback] (their own name).
+Future<String> businessOrName(String? userId, String fallback) async {
+  final id = (userId ?? '').trim();
+  if (id.isEmpty) return fallback;
+  try {
+    await BusinessBadges.load([id]);
+    final biz = (BusinessBadges.name(id) ?? '').trim();
+    if (biz.isNotEmpty) return biz;
+  } catch (_) {}
+  return fallback;
+}
+
 Future<String> getResolvedDisplayName(
   String currentUserId,
   String otherUserId,

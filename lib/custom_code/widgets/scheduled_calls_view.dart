@@ -264,6 +264,7 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
         if (n.isNotEmpty) savedMap[c['contact_user_id'] as String] = n;
       }
     }
+    await BusinessBadges.load(profMap.keys);
     final out = <Map<String, dynamic>>[];
     for (final c in convos as List) {
       final id = c['id'] as String;
@@ -278,9 +279,10 @@ class _ScheduledCallsViewState extends State<ScheduledCallsView> {
         final saved = otherId == null ? null : savedMap[otherId];
         final username = (p?['username'] ?? '').toString();
         final full = (p?['full_name'] ?? '').toString();
+        final biz = BusinessBadges.name(otherId);
         name = (saved != null && saved.isNotEmpty)
             ? saved
-            : (username.isNotEmpty
+            : biz ?? (username.isNotEmpty
                 ? username
                 : (full.isNotEmpty ? full : 'Chat'));
         avatar = (p?['avatar_url'] ?? '').toString();

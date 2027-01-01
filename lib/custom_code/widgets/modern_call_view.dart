@@ -773,12 +773,9 @@ class _ModernCallViewState extends State<ModernCallView>
           String name = widget.otherUserName;
           if (group) {
             try {
-              final p = await SupaFlow.client
-                  .from('profiles')
-                  .select('full_name')
-                  .eq('id', reqBy)
-                  .maybeSingle();
-              final n = (p?['full_name'] ?? '').toString();
+              // Saved name first, then business name, then their own name.
+              final known = await callKnownNames([reqBy]);
+              final n = (known[reqBy] ?? '').toString();
               if (n.isNotEmpty) name = n;
             } catch (_) {
               name = 'Someone';
@@ -927,6 +924,8 @@ class _ModernCallViewState extends State<ModernCallView>
           if (n.isEmpty) n = (p['username'] ?? '').toString();
           names[p['id'] as String] = n.isEmpty ? 'Someone' : n;
         }
+        // Saved name first, then business name, then their own name.
+        names.addAll(await callKnownNames(ids));
       }
       if (!mounted) return;
       setState(() {

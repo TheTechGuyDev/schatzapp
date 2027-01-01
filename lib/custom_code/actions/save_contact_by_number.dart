@@ -73,6 +73,8 @@ Future<SavedContactResultStructStruct> saveContactByNumber(
         break;
       }
     }
+    // Active business plan: show the business name instead.
+    matchedFullName = await businessOrName(matchedUserId, matchedFullName);
     if (matchedUserId != null && matchedUserId == ownerId) {
       return fail("You can't add yourself as a contact");
     }

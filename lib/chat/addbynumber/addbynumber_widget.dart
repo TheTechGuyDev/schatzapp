@@ -620,6 +620,24 @@ class _AddbynumberWidgetState extends State<AddbynumberWidget> {
                                               .previewResult2!.matchedFullName;
                                           _model.previewFound =
                                               _model.previewResult2!.success;
+                                          // Business with an active plan:
+                                          // suggest its business name.
+                                          final bizName = custom_widgets
+                                                  .BusinessBadges.name(_model
+                                                      .previewResult2!
+                                                      .contactUserId) ??
+                                              '';
+                                          if (_model.previewFound == true &&
+                                              bizName.trim().isNotEmpty &&
+                                              _model.textController1.text
+                                                  .trim()
+                                                  .isEmpty) {
+                                            final n = bizName.trim();
+                                            _model.textController1.text =
+                                                n.length > 25
+                                                    ? n.substring(0, 25)
+                                                    : n;
+                                          }
                                           safeSetState(() {});
 
                                           safeSetState(() {});

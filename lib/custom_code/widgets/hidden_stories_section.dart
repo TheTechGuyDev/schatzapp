@@ -106,11 +106,13 @@ class _HiddenStoriesSectionState extends State<HiddenStoriesSection> {
         final n = '${c['saved_name'] ?? ''}'.trim();
         if (n.isNotEmpty) savedBy['${c['contact_user_id']}'] = n;
       }
+      await BusinessBadges.load([for (final p in profiles) '${p['id']}']);
       final people = [
         for (final p in profiles)
           {
             'id': '${p['id']}',
             'name': savedBy['${p['id']}'] ??
+                BusinessBadges.name('${p['id']}') ??
                 ('${p['full_name'] ?? ''}'.trim().isEmpty
                     ? 'SchatzApp user'
                     : '${p['full_name']}'),

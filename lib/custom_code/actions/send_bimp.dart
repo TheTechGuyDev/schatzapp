@@ -49,6 +49,9 @@ Future<bool> sendBimp(
         .select('full_name, avatar_url')
         .eq('id', callerId)
         .single();
+    // Active business plan: calls show the business name.
+    final callerShown = await businessOrName(
+        callerId, (caller['full_name'] ?? '').toString());
 
     final call = await SupaFlow.client
         .from('calls')
@@ -57,7 +60,7 @@ Future<bool> sendBimp(
           'caller_id': callerId,
           'callee_id': isGroup ? null : calleeIds.first,
           'is_group': isGroup,
-          'caller_name': caller['full_name'],
+          'caller_name': callerShown,
           'caller_avatar': caller['avatar_url'],
           'call_type': 'bimp',
           'status': 'ringing',
@@ -74,7 +77,7 @@ Future<bool> sendBimp(
               'call_id': callId,
               'conversation_id': conversationId,
               'caller_id': callerId,
-              'caller_name': caller['full_name'],
+              'caller_name': callerShown,
               'caller_avatar': caller['avatar_url'],
               'call_type': 'bimp',
               'status': 'ringing',

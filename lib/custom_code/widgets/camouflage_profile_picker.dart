@@ -101,6 +101,7 @@ class _CamouflageProfilePickerState extends State<CamouflageProfilePicker> {
         }
       }
 
+      await BusinessBadges.load(ids);
       final list = <Map<String, dynamic>>[];
       for (final id in ids) {
         final p = profiles[id];
@@ -108,6 +109,7 @@ class _CamouflageProfilePickerState extends State<CamouflageProfilePicker> {
         final full = (p?['full_name'] ?? '').toString();
         final phone = (p?['phone_number'] ?? '').toString();
         String name = _clean(saved[id] ?? '');
+        if (name.isEmpty) name = BusinessBadges.name(id) ?? '';
         if (name.isEmpty) name = username;
         if (name.isEmpty) name = _clean(full);
         if (name.isEmpty) name = phone.isNotEmpty ? phone : 'Unknown';

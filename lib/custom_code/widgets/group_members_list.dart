@@ -287,7 +287,10 @@ class _GroupMembersListState extends State<GroupMembersList> {
           final isMe = uid == _me;
           final isContact = _contactNames.containsKey(uid);
           final saved = (_contactNames[uid] ?? '').trim();
-          final full = (m['full_name'] ?? '').toString().trim();
+          // Not saved: an active business shows its business name.
+          final full = (BusinessBadges.name(uid) ??
+                  (m['full_name'] ?? '').toString())
+              .trim();
           final name = isMe
               ? 'You'
               : (saved.isNotEmpty
