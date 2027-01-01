@@ -58,7 +58,7 @@ class _ListOfCountriesWidgetState extends State<ListOfCountriesWidget> {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(12.0),
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(25.0)),
       child: Container(
         width: 400.0,
         constraints: BoxConstraints(
@@ -66,7 +66,7 @@ class _ListOfCountriesWidgetState extends State<ListOfCountriesWidget> {
         ),
         decoration: BoxDecoration(
           color: FlutterFlowTheme.of(context).secondaryBackground,
-          borderRadius: BorderRadius.circular(12.0),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(25.0)),
           shape: BoxShape.rectangle,
         ),
         child: Column(
@@ -138,7 +138,7 @@ class _ListOfCountriesWidgetState extends State<ListOfCountriesWidget> {
                             decoration: BoxDecoration(
                               color: FlutterFlowTheme.of(context)
                                   .secondaryBackground,
-                              borderRadius: BorderRadius.circular(10.0),
+                              borderRadius: BorderRadius.circular(20.0),
                               border: Border.all(
                                 color: FlutterFlowTheme.of(context).alternate,
                               ),
@@ -330,13 +330,18 @@ class _ListOfCountriesWidgetState extends State<ListOfCountriesWidget> {
                                 shape: BoxShape.rectangle,
                               ),
                               child: Padding(
-                                padding: EdgeInsets.all(16.0),
+                                padding: EdgeInsets.symmetric(horizontal: 16.0),
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
                                   children: [
-                                    Row(
+                                    // Same space above and below every
+                                    // country, so flag and name sit in the
+                                    // middle of the row.
+                                    SizedBox(
+                                     height: 74.0,
+                                     child: Row(
                                       mainAxisSize: MainAxisSize.max,
                                       mainAxisAlignment:
                                           MainAxisAlignment.start,
@@ -402,6 +407,7 @@ class _ListOfCountriesWidgetState extends State<ListOfCountriesWidget> {
                                           ),
                                         ),
                                       ].divide(SizedBox(width: 16.0)),
+                                    ),
                                     ),
                                     Container(
                                       height: 1.0,

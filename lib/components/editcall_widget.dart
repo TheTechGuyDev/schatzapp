@@ -117,14 +117,18 @@ class _EditcallWidgetState extends State<EditcallWidget>
                               child: Row(
                                 mainAxisSize: MainAxisSize.max,
                                 children: [
-                                  FaIcon(
-                                    FaIconData(const IconData(
-                                        /* checkSquare */ 0xf14a,
-                                        fontFamily: 'FontAwesomeRegular',
-                                        fontPackage: 'font_awesome_flutter')),
-                                    color: FlutterFlowTheme.of(context)
-                                        .primaryText,
-                                    size: 18.0,
+                                  // Same icon box as the row below, so
+                                  // both labels start at the same place.
+                                  SizedBox(
+                                    width: 22.0,
+                                    child: Center(
+                                      child: Icon(
+                                        Icons.check_box_outlined,
+                                        color: FlutterFlowTheme.of(context)
+                                            .primaryText,
+                                        size: 20.0,
+                                      ),
+                                    ),
                                   ),
                                   Text(
                                     FFLocalizations.of(context).getText(
@@ -168,11 +172,16 @@ class _EditcallWidgetState extends State<EditcallWidget>
                             child: Row(
                               mainAxisSize: MainAxisSize.max,
                               children: [
-                                Icon(
-                                  Icons.visibility_outlined,
-                                  color:
-                                      FlutterFlowTheme.of(context).primaryText,
-                                  size: 20.0,
+                                SizedBox(
+                                  width: 22.0,
+                                  child: Center(
+                                    child: Icon(
+                                      Icons.visibility_outlined,
+                                      color: FlutterFlowTheme.of(context)
+                                          .primaryText,
+                                      size: 20.0,
+                                    ),
+                                  ),
                                 ),
                                 Text(
                                   FFLocalizations.of(context).getText(
