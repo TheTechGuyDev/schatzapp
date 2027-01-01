@@ -7,6 +7,7 @@ import '/backend/supabase/supabase.dart';
 import '/custom_code/actions/find_or_create_conversation.dart';
 import '/flutter_flow/cached_image.dart';
 import 'app_palette.dart';
+import '/custom_code/actions/get_resolved_display_name.dart' show businessOrName;
 
 /// A shared contact is sent as "👤 Contact\n<name>\n<phone>".
 /// Returns {name, phone} for such a message, otherwise null.

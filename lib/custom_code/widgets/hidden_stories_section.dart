@@ -1,4 +1,5 @@
 import '/custom_code/widgets/app_palette.dart';
+import '/custom_code/widgets/business_badges.dart';
 // Automatic FlutterFlow imports
 import '/backend/schema/structs/index.dart';
 import '/backend/supabase/supabase.dart';
