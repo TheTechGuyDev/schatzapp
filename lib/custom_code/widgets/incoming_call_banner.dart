@@ -387,13 +387,13 @@ class _IncomingCallBannerState extends State<IncomingCallBanner> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(title,
+                nameWithBadge(Text(title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         color: theme.primaryText,
                         fontWeight: FontWeight.w700,
-                        fontSize: 16)),
+                        fontSize: 16)), (bimp || g != null) ? '' : '${c['caller_id'] ?? ''}', size: 15),
                 const SizedBox(height: 3),
                 Text(subtitle,
                     maxLines: 1,

@@ -8,6 +8,7 @@
 // and no more digits once the country's longest number is reached.
 // Read the typed number with phoneDigits(controller.text).
 import 'dart:math' as math;
+import '/app_state.dart';
 
 import 'package:flutter/services.dart';
 import 'package:phone_numbers_parser/phone_numbers_parser.dart';
@@ -72,9 +73,17 @@ String prettyPhone(String? raw, {String? iso}) {
   if (RegExp(r'[^0-9+\-() ]').hasMatch(s)) return s;
   try {
     if (s.startsWith('0') && !s.startsWith('00')) {
-      final code = _iso(iso);
+      // Local number (0903...): show it with the country code, using the
+      // given country or the user's own selected one.
+      var code = _iso(iso);
+      if (code == null) {
+        try {
+          code = _iso(FFAppState().selectedCountry.isoCode);
+        } catch (_) {}
+      }
       if (code == null) return _spaceNsn(d, null);
-      return '0${_spaceNsn(d.substring(1), code)}';
+      final p = PhoneNumber.parse(s, callerCountry: code);
+      return '+${p.countryCode} ${p.formatNsn()}';
     }
     final intl = s.startsWith('00') ? d.substring(2) : d;
     final p = PhoneNumber.parse('+$intl');

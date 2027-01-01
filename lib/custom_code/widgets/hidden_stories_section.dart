@@ -265,13 +265,13 @@ class _HiddenStoriesSectionState extends State<HiddenStoriesSection> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(p['name']!,
+                nameWithBadge(Text(p['name']!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.plusJakartaSans(
                         color: theme.primaryText,
                         fontSize: 16,
-                        fontWeight: FontWeight.w600)),
+                        fontWeight: FontWeight.w600)), p['id'], size: 15),
                 const SizedBox(height: 3),
                 Text(sub,
                     style: GoogleFonts.plusJakartaSans(

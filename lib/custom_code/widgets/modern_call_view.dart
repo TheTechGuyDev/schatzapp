@@ -619,6 +619,7 @@ class _ModernCallViewState extends State<ModernCallView>
   // Each person's Agora ID, to show who is talking.
   final Map<String, int> _agoraOf = {};
   String _hostId = '';
+  String _peerId = '';
   bool _viaLink = false;
   List<Map<String, dynamic>> _joinRequests = [];
 
@@ -749,7 +750,7 @@ class _ModernCallViewState extends State<ModernCallView>
       final call = await SupaFlow.client
           .from('calls')
           .select(
-              'is_group, call_type, video_request_by, caller_id, via_link, conversation_id')
+              'is_group, call_type, video_request_by, caller_id, callee_id, via_link, conversation_id')
           .eq('id', widget.callId)
           .maybeSingle();
       if (call == null || !mounted) return;
@@ -759,6 +760,11 @@ class _ModernCallViewState extends State<ModernCallView>
       final reqBy = call['video_request_by']?.toString();
       final hostId = (call['caller_id'] ?? '').toString();
       final via = call['via_link'] == true;
+      // 1:1 call: the other person (for the verified badge).
+      final peer = hostId == me
+          ? (call['callee_id'] ?? '').toString()
+          : hostId;
+      if (mounted && peer != _peerId) setState(() => _peerId = peer);
       if (mounted && (hostId != _hostId || via != _viaLink)) {
         setState(() {
           _hostId = hostId;
@@ -1350,12 +1356,15 @@ class _ModernCallViewState extends State<ModernCallView>
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 28),
-          child: Text(_title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.plusJakartaSans(
-                  fontSize: 22, fontWeight: FontWeight.w800, color: _ink)),
+          child: nameWithBadge(
+              Text(_title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.plusJakartaSans(
+                      fontSize: 22, fontWeight: FontWeight.w800, color: _ink)),
+              _isGroup ? '' : _peerId,
+              size: 20),
         ),
         const SizedBox(height: 6),
         Row(

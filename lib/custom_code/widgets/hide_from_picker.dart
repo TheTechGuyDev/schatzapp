@@ -208,7 +208,7 @@ class _HideFromPickerState extends State<HideFromPicker> {
                                         ? cachedNetworkImageProvider(friend['avatarUrl'])
                                         : null,
                               ),
-                              title: Text(friend['fullName']),
+                              title: nameWithBadge(Text(friend['fullName']), '${friend['id']}', size: 15),
                               trailing: Switch(
                                 value: hidden,
                                 activeColor: const Color(0xFF935CCC),

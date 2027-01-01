@@ -214,27 +214,36 @@ class _AddbyuserNameWidgetState extends State<AddbyuserNameWidget> {
                           mainAxisAlignment:
                               (FFMainAxisAlignment.center).flutterValue,
                           children: [
-                            Text(
-                              valueOrDefault<String>(
-                                _model.previewName,
-                                'Name',
-                              ),
+                           Column(mainAxisSize: MainAxisSize.min, children: [
+                            // Not a saved contact: "~Name" in italics
+                            // (business name when they have an active plan).
+                            custom_widgets.nameWithBadge(Text(
+                              '~${valueOrDefault<String>(_model.previewName, 'Name')}',
                               style: FlutterFlowTheme.of(context)
                                   .bodyMedium
                                   .override(
                                     font: GoogleFonts.plusJakartaSans(
                                       fontWeight: FontWeight.bold,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontStyle,
+                                      fontStyle: FontStyle.italic,
                                     ),
                                     letterSpacing: 0.0,
                                     fontWeight: FontWeight.bold,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .bodyMedium
-                                        .fontStyle,
+                                    fontStyle: FontStyle.italic,
+                                  ),
+                            ), _model.previewResult?.contactUserId, size: 15),
+                            const SizedBox(height: 2),
+                            Text(
+                              '@${_model.textController.text.trim().replaceAll('@', '')}',
+                              style: FlutterFlowTheme.of(context)
+                                  .bodySmall
+                                  .override(
+                                    font: GoogleFonts.plusJakartaSans(),
+                                    color: FlutterFlowTheme.of(context)
+                                        .secondaryText,
+                                    letterSpacing: 0.0,
                                   ),
                             ),
+                           ]),
                           ].divide(SizedBox(width: 10.0)),
                         ),
                       ),
@@ -445,65 +454,40 @@ class _AddbyuserNameWidgetState extends State<AddbyuserNameWidget> {
                           EdgeInsetsDirectional.fromSTEB(20.0, 50.0, 20.0, 0.0),
                       child: FFButtonWidget(
                         onPressed: () async {
-                          _model.saveContactByUsername =
-                              await actions.saveContactByUsername(
-                            currentUserUid,
-                            _model.textController.text,
-                            _model.textController.text,
-                          );
-                          if (_model.saveContactByUsername?.success == true) {
-                            context.pushNamed(
-                              SavedcontactWidget.routeName,
-                              queryParameters: {
-                                'savedName': serializeParam(
-                                  _model.saveContactByUsername?.savedName,
-                                  ParamType.String,
-                                ),
-                                'phoneOrUsername': serializeParam(
-                                  _model.saveContactByUsername?.phoneOrUsername,
-                                  ParamType.String,
-                                ),
-                                'contactUserId': serializeParam(
-                                  _model.saveContactByUsername?.contactUserId,
-                                  ParamType.String,
-                                ),
-                                'matchedAvatarUrl': serializeParam(
-                                  _model
-                                      .saveContactByUsername?.matchedAvatarUrl,
-                                  ParamType.String,
-                                ),
-                                'matchedFullName': serializeParam(
-                                  _model.saveContactByUsername?.matchedFullName,
-                                  ParamType.String,
-                                ),
-                              }.withoutNulls,
-                              extra: <String, dynamic>{
-                                '__transition_info__': TransitionInfo(
-                                  hasTransition: true,
-                                  transitionType: PageTransitionType.fade,
-                                  duration: Duration(milliseconds: 0),
-                                ),
-                              },
-                            );
-                          } else {
+                          // Adding by username never saves a contact: it
+                          // just opens the chat with that person.
+                          final typed = _model.textController.text.trim();
+                          if (typed.isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  _model.saveContactByUsername!.errorMessage,
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                duration: Duration(milliseconds: 4000),
-                              ),
-                            );
+                                const SnackBar(
+                                    content: Text('Enter a username.')));
+                            return;
                           }
-
-                          safeSetState(() {});
+                          final res = await actions.lookupContactPreview(
+                            currentUserUid,
+                            typed,
+                            'username',
+                            FFAppState().selectedCountry.dialCode,
+                          );
+                          if (!mounted) return;
+                          if (!res.success || res.contactUserId.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                    content: Text(
+                                        'No SchatzApp user has this username.')));
+                            return;
+                          }
+                          await actions.openSavedContactAction(
+                            'message',
+                            currentUserUid,
+                            res.contactUserId,
+                            res.matchedFullName,
+                            res.matchedAvatarUrl,
+                            '',
+                            typed,
+                          );
                         },
-                        text: FFLocalizations.of(context).getText(
-                          'zloiq62f' /* Save Contact */,
-                        ),
+                        text: 'Continue',
                         options: FFButtonOptions(
                           width: double.infinity,
                           height: 45.0,

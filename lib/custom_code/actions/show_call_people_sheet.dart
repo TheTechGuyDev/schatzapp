@@ -8,6 +8,7 @@ import '/custom_code/actions/index.dart'; // Imports other custom actions
 import '/flutter_flow/custom_functions.dart'; // Imports custom functions
 import 'package:flutter/material.dart' hide RepeatMode;
 import '/custom_code/widgets/call_names.dart';
+import '/custom_code/widgets/business_badges.dart';
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
@@ -259,13 +260,13 @@ class _PeopleSheetState extends State<_PeopleSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(p['name'] as String,
+                nameWithBadge(Text(p['name'] as String,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         color: _ink,
                         fontWeight: FontWeight.w600,
-                        fontSize: 15)),
+                        fontSize: 15)), '${p['id'] ?? ''}', size: 15),
                 if (isHost || p['muted'] == true)
                   Text(
                       [

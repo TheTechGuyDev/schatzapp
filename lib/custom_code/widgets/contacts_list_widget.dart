@@ -240,7 +240,7 @@ class _ContactsListWidgetState extends State<ContactsListWidget> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            nameWithBadge(Text(
                               (row.savedName?.isNotEmpty ?? false)
                                   ? row.savedName!
                                   : prettyPhone(row.phoneNumber),
@@ -249,7 +249,7 @@ class _ContactsListWidgetState extends State<ContactsListWidget> {
                                 fontSize: 15,
                                 color: theme.primaryText,
                               ),
-                            ),
+                            ), row.contactUserId, size: 15),
                             const SizedBox(height: 3),
                             if (isRegistered)
                               Text(

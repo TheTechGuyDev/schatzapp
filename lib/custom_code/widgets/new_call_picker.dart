@@ -450,13 +450,13 @@ class _NewCallPickerState extends State<NewCallPicker> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name,
+                nameWithBadge(Text(name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         color: _ink,
                         fontWeight: FontWeight.w600,
-                        fontSize: 15)),
+                        fontSize: 15)), '${c['id'] ?? ''}', size: 15),
                 if (sub.isNotEmpty)
                   Text(sub,
                       maxLines: 1,

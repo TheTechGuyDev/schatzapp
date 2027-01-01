@@ -650,7 +650,7 @@ class _ImportantMessagesPageState extends State<ImportantMessagesPage> {
                                                 TextBaseline.alphabetic,
                                             children: [
                                               Expanded(
-                                                child: Text(
+                                                child: nameWithBadge(Text(
                                                   item.displayName,
                                                   maxLines: 1,
                                                   overflow:
@@ -670,7 +670,7 @@ class _ImportantMessagesPageState extends State<ImportantMessagesPage> {
                                                     fontStyle: theme
                                                         .bodyMedium.fontStyle,
                                                   ),
-                                                ),
+                                                ), item.otherUserId, size: 15),
                                               ),
                                               Text(
                                                 item.timeLabel,

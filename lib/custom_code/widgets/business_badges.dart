@@ -96,3 +96,13 @@ class VerifiedBadge extends StatelessWidget {
     );
   }
 }
+
+/// A name followed by the verified badge (shown only with an active
+/// Business plan).
+Widget nameWithBadge(Widget name, String? userId, {double size = 15}) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(child: name),
+        VerifiedBadge(userId: userId, size: size),
+      ],
+    );

@@ -3981,14 +3981,17 @@ class _MessageBubble extends StatelessWidget {
                     Padding(
                       padding: EdgeInsets.fromLTRB(
                           isMedia ? 6 : 0, isMedia ? 4 : 0, 6, 3),
-                      child: Text(
-                        senderName!,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: senderColor,
-                        ),
-                      ),
+                      child: nameWithBadge(
+                          Text(
+                            senderName!,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: senderColor,
+                            ),
+                          ),
+                          message.senderId,
+                          size: 13),
                     ),
                   _forwardedTag(),
                   _replyPreview(),

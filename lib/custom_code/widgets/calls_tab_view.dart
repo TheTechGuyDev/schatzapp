@@ -331,6 +331,10 @@ class _CallsTabViewState extends State<CallsTabView> {
       final contacts = <Map<String, dynamic>>[];
       for (final id in contactIds) {
         final p = profiles[id];
+        // Only contacts saved with a real name (not just their username).
+        final sn = (saved[id] ?? '').trim().toLowerCase();
+        final un = (p?['username'] ?? '').toString().trim().toLowerCase();
+        if (sn.isEmpty || sn.replaceAll('@', '') == un) continue;
         contacts.add({
           'id': id,
           'name': _nameFor(id, saved, profiles),
@@ -631,13 +635,13 @@ class _CallsTabViewState extends State<CallsTabView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name,
+                nameWithBadge(Text(name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         color: _ink,
                         fontWeight: FontWeight.w600,
-                        fontSize: 15)),
+                        fontSize: 15)), '${c['id'] ?? ''}', size: 15),
                 if (sub.isNotEmpty)
                   Text(sub,
                       maxLines: 1,

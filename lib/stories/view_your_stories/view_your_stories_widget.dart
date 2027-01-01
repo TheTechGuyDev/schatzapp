@@ -1203,7 +1203,7 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget>
                                                                               children: [
                                                                                 Padding(
                                                                                   padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 5.0),
-                                                                                  child: Text(
+                                                                                  child: custom_widgets.nameWithBadge(Text(
                                                                                     valueOrDefault<String>(
                                                                                       viewedByItem.fullName,
                                                                                       'SchatzApp user',
@@ -1217,7 +1217,7 @@ class _ViewYourStoriesWidgetState extends State<ViewYourStoriesWidget>
                                                                                           fontWeight: FontWeight.w600,
                                                                                           fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
                                                                                         ),
-                                                                                  ),
+                                                                                  ), viewedByItem.viewerId, size: 15),
                                                                                 ),
                                                                                 Expanded(
                                                                                   child: Text(

@@ -808,7 +808,7 @@ class _PickerSheetState extends State<_PickerSheet> {
                         final on = _sel.contains(id);
                         return ListTile(
                           leading: _avatar(c['avatar'] as String),
-                          title: Text(c['name'] as String),
+                          title: nameWithBadge(Text(c['name'] as String), id, size: 15),
                           trailing: widget.multi
                               ? Icon(
                                   on

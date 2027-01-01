@@ -210,7 +210,7 @@ class _ShareToContactState extends State<ShareToContact> {
                                         ? cachedNetworkImageProvider(friend['avatarUrl'])
                                         : null,
                               ),
-                              title: Text(friend['fullName']),
+                              title: nameWithBadge(Text(friend['fullName']), '${friend['id']}', size: 15),
                               trailing: sending
                                   ? const SizedBox(
                                       width: 22,

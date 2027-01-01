@@ -187,11 +187,11 @@ class _PrivacyVisibilitySettingsState extends State<PrivacyVisibilitySettings> {
             const SizedBox(width: 42, height: 42),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(name,
+            child: nameWithBadge(Text(name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                    fontWeight: FontWeight.w600, fontSize: 14.5)),
+                    fontWeight: FontWeight.w600, fontSize: 14.5)), from, size: 15),
           ),
           SizedBox(
             height: 34,

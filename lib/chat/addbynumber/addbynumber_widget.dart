@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/services.dart';
 import '/custom_code/phone_format.dart';
 import '/custom_code/widgets/app_palette.dart';
@@ -52,6 +53,80 @@ class _AddbynumberWidgetState extends State<AddbynumberWidget> {
 
   late AddbynumberModel _model;
 
+  // Whether the typed number is on SchatzApp (null while unknown), and for
+  // which digits we last checked.
+  bool? _registered;
+  String _checkedFor = '';
+  Timer? _lookupTimer;
+
+  String get _digitsNow =>
+      '${FFAppState().selectedCountry.dialCode}|${phoneDigits(_model.textController2.text)}';
+
+  /// Look the number up (who it belongs to) and fill the preview.
+  Future<void> _preview() async {
+    final key = _digitsNow;
+    if (phoneDigits(_model.textController2.text).isEmpty ||
+        _numberError != null) {
+      _registered = null;
+      _checkedFor = '';
+      _model.previewFound = false;
+      safeSetState(() {});
+      return;
+    }
+    final res = await actions.lookupContactPreview(
+      currentUserUid,
+      phoneDigits(_model.textController2.text),
+      'number',
+      FFAppState().selectedCountry.dialCode,
+    );
+    if (key != _digitsNow) return; // number changed meanwhile
+    _model.previewResult2 = res;
+    _model.previewAvatar = res.matchedAvatarUrl;
+    _model.previewName = res.matchedFullName;
+    _model.previewFound = res.success;
+    _registered = res.success && res.contactUserId.isNotEmpty;
+    _checkedFor = key;
+    // Business with an active plan: suggest its business name.
+    final bizName =
+        custom_widgets.BusinessBadges.name(res.contactUserId) ?? '';
+    if (_registered == true &&
+        bizName.trim().isNotEmpty &&
+        _model.textController1.text.trim().isEmpty) {
+      final n = bizName.trim();
+      _model.textController1.text = n.length > 25 ? n.substring(0, 25) : n;
+    }
+    safeSetState(() {});
+  }
+
+  /// "Save Contact" only for a SchatzApp number with a name.
+  bool get _willSave =>
+      _registered == true &&
+      _checkedFor == _digitsNow &&
+      _model.textController1.text.trim().isNotEmpty;
+
+  Future<void> _showNotOnSchatz() => showDialog(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: const Text('Not on SchatzApp'),
+          content: const Text(
+              'This number is not on SchatzApp yet. Invite them to join so you can chat.'),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.of(c).pop(),
+                child: const Text('Close')),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF935CCC)),
+              onPressed: () {
+                Navigator.of(c).pop();
+                custom_widgets.InviteFriendsSheet.show(context);
+              },
+              child: const Text('Invite'),
+            ),
+          ],
+        ),
+      );
+
   final scaffoldKey = GlobalKey<ScaffoldState>();
 
   @override
@@ -70,6 +145,7 @@ class _AddbynumberWidgetState extends State<AddbynumberWidget> {
 
   @override
   void dispose() {
+    _lookupTimer?.cancel();
     _model.dispose();
 
     super.dispose();
@@ -239,7 +315,7 @@ class _AddbynumberWidgetState extends State<AddbynumberWidget> {
                           mainAxisAlignment:
                               (FFMainAxisAlignment.center).flutterValue,
                           children: [
-                            Text(
+                            custom_widgets.nameWithBadge(Text(
                               valueOrDefault<String>(
                                 _model.previewName,
                                 'Name',
@@ -259,7 +335,7 @@ class _AddbynumberWidgetState extends State<AddbynumberWidget> {
                                         .bodyMedium
                                         .fontStyle,
                                   ),
-                            ),
+                            ), _model.previewResult2?.contactUserId, size: 15),
                           ].divide(SizedBox(width: 10.0)),
                         ),
                       ),
@@ -315,6 +391,7 @@ class _AddbynumberWidgetState extends State<AddbynumberWidget> {
                                 width: 200.0,
                                 child: TextFormField(
   textCapitalization: TextCapitalization.sentences,
+                                  onChanged: (_) => safeSetState(() {}),
                                   controller: _model.textController1,
                                   focusNode: _model.textFieldFocusNode1,
                                   autofocus: false,
@@ -602,46 +679,14 @@ class _AddbynumberWidgetState extends State<AddbynumberWidget> {
                                               .selectedCountry
                                               .isoCode),
                                         ],
-                                        onChanged: (_) => safeSetState(() {}),
-                                        onFieldSubmitted: (_) async {
-                                          _model.previewResult2 = await actions
-                                              .lookupContactPreview(
-                                            currentUserUid,
-                                            phoneDigits(
-                                                _model.textController2.text),
-                                            'number',
-                                            FFAppState()
-                                                .selectedCountry
-                                                .dialCode,
-                                          );
-                                          _model.previewAvatar = _model
-                                              .previewResult2!.matchedAvatarUrl;
-                                          _model.previewName = _model
-                                              .previewResult2!.matchedFullName;
-                                          _model.previewFound =
-                                              _model.previewResult2!.success;
-                                          // Business with an active plan:
-                                          // suggest its business name.
-                                          final bizName = custom_widgets
-                                                  .BusinessBadges.name(_model
-                                                      .previewResult2!
-                                                      .contactUserId) ??
-                                              '';
-                                          if (_model.previewFound == true &&
-                                              bizName.trim().isNotEmpty &&
-                                              _model.textController1.text
-                                                  .trim()
-                                                  .isEmpty) {
-                                            final n = bizName.trim();
-                                            _model.textController1.text =
-                                                n.length > 25
-                                                    ? n.substring(0, 25)
-                                                    : n;
-                                          }
-                                          safeSetState(() {});
-
+                                        onChanged: (_) {
+                                          _lookupTimer?.cancel();
+                                          _lookupTimer = Timer(
+                                              const Duration(milliseconds: 600),
+                                              _preview);
                                           safeSetState(() {});
                                         },
+                                        onFieldSubmitted: (_) => _preview(),
                                         autofocus: false,
                                         enabled: true,
                                         obscureText: false,
@@ -804,8 +849,6 @@ class _AddbynumberWidgetState extends State<AddbynumberWidget> {
                           EdgeInsetsDirectional.fromSTEB(20.0, 35.0, 20.0, 0.0),
                       child: FFButtonWidget(
                         onPressed: () async {
-                          // The name is optional: not everyone wants to
-                          // name a contact.
                           final err = _numberError ??
                               (_model.textController2.text.isEmpty
                                   ? 'Enter a phone number.'
@@ -815,6 +858,28 @@ class _AddbynumberWidgetState extends State<AddbynumberWidget> {
                                 SnackBar(content: Text(err)));
                             return;
                           }
+                          if (_checkedFor != _digitsNow) await _preview();
+                          if (!mounted) return;
+                          // Not on SchatzApp: nothing is saved, offer invite.
+                          if (_registered != true) {
+                            await _showNotOnSchatz();
+                            return;
+                          }
+                          final res = _model.previewResult2!;
+                          // On SchatzApp, no name: open the chat, no save.
+                          if (_model.textController1.text.trim().isEmpty) {
+                            await actions.openSavedContactAction(
+                              'message',
+                              currentUserUid,
+                              res.contactUserId,
+                              res.matchedFullName,
+                              res.matchedAvatarUrl,
+                              '',
+                              phoneDigits(_model.textController2.text),
+                            );
+                            return;
+                          }
+                          // On SchatzApp with a name: save, then chat list.
                           _model.saveContactByNumber =
                               await actions.saveContactByNumber(
                             currentUserUid,
@@ -822,58 +887,25 @@ class _AddbynumberWidgetState extends State<AddbynumberWidget> {
                             phoneDigits(_model.textController2.text),
                             FFAppState().selectedCountry.dialCode,
                           );
+                          if (!mounted) return;
                           if (_model.saveContactByNumber?.success == true) {
-                            context.pushNamed(
-                              SavedcontactWidget.routeName,
-                              queryParameters: {
-                                'savedName': serializeParam(
-                                  _model.saveContactByNumber?.savedName,
-                                  ParamType.String,
-                                ),
-                                'phoneOrUsername': serializeParam(
-                                  _model.saveContactByNumber?.phoneOrUsername,
-                                  ParamType.String,
-                                ),
-                                'contactUserId': serializeParam(
-                                  _model.saveContactByNumber?.contactUserId,
-                                  ParamType.String,
-                                ),
-                                'matchedAvatarUrl': serializeParam(
-                                  _model.saveContactByNumber?.matchedAvatarUrl,
-                                  ParamType.String,
-                                ),
-                                'matchedFullName': serializeParam(
-                                  _model.saveContactByNumber?.matchedFullName,
-                                  ParamType.String,
-                                ),
-                              }.withoutNulls,
-                              extra: <String, dynamic>{
-                                '__transition_info__': TransitionInfo(
-                                  hasTransition: true,
-                                  transitionType: PageTransitionType.fade,
-                                  duration: Duration(milliseconds: 0),
-                                ),
-                              },
-                            );
+                            ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Contact saved')));
+                            await actions.goToHomeReplacing(context);
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
                                   _model.saveContactByNumber!.errorMessage,
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                  ),
+                                  style: const TextStyle(color: Colors.white),
                                 ),
-                                duration: Duration(milliseconds: 4000),
+                                duration: const Duration(milliseconds: 4000),
                               ),
                             );
                           }
-
                           safeSetState(() {});
                         },
-                        text: FFLocalizations.of(context).getText(
-                          'bftytrvp' /* Save Contact */,
-                        ),
+                        text: _willSave ? 'Save Contact' : 'Continue',
                         options: FFButtonOptions(
                           width: double.infinity,
                           height: 45.0,

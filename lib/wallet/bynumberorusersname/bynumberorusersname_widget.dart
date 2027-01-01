@@ -4,6 +4,9 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import '/index.dart';
+import '/auth/supabase_auth/auth_util.dart';
+import '/backend/supabase/supabase.dart';
+import '/custom_code/widgets/invite_friends_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -217,6 +220,27 @@ class _BynumberorusersnameWidgetState extends State<BynumberorusersnameWidget> {
                                 hoverColor: Colors.transparent,
                                 highlightColor: Colors.transparent,
                                 onTap: () async {
+                                  // A username is needed to add by username.
+                                  var mine = '';
+                                  try {
+                                    final r = await SupaFlow.client
+                                        .from('profiles')
+                                        .select('username')
+                                        .eq('id', currentUserUid)
+                                        .maybeSingle();
+                                    mine = '${r?['username'] ?? ''}'.trim();
+                                  } catch (_) {
+                                    mine = 'unknown';
+                                  }
+                                  if (!context.mounted) return;
+                                  if (mine.isEmpty) {
+                                    ScaffoldMessenger.of(context)
+                                      ..clearSnackBars()
+                                      ..showSnackBar(const SnackBar(
+                                          content: Text(
+                                              'Set up a username first before you can add someone using their username.')));
+                                    return;
+                                  }
                                   context.pushNamed(
                                     AddbyuserNameWidget.routeName,
                                     extra: <String, dynamic>{
@@ -410,9 +434,8 @@ class _BynumberorusersnameWidgetState extends State<BynumberorusersnameWidget> {
                                 padding: EdgeInsetsDirectional.fromSTEB(
                                     0.0, 20.0, 0.0, 0.0),
                                 child: FFButtonWidget(
-                                  onPressed: () {
-                                    print('Button pressed ...');
-                                  },
+                                  onPressed: () =>
+                                      InviteFriendsSheet.show(context),
                                   text: FFLocalizations.of(context).getText(
                                     'jbv1bbd5' /* invite */,
                                   ),

@@ -2645,7 +2645,7 @@ final kTranslationsMap = <Map<String, Map<String, String>>>[
     },
     'nde0eofi': {
       'en':
-          'We\'ll save this user name to your phone so you can message them easily.',
+          'We\'ll find them on SchatzApp so you can message them easily.',
       'de':
           'Wir speichern diesen Benutzernamen auf Ihrem Telefon, damit Sie ihnen problemlos Nachrichten senden können.',
       'fr':

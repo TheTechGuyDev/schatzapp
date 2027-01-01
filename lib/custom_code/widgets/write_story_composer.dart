@@ -307,10 +307,10 @@ class _WriteStoryComposerState extends State<WriteStoryComposer> {
                                           ? cachedNetworkImageProvider(friend['avatarUrl'])
                                           : null,
                                     ),
-                                    title: Text(friend['fullName'],
+                                    title: nameWithBadge(Text(friend['fullName'],
                                         style: TextStyle(
                                             color: AppPalette.ink,
-                                            fontWeight: FontWeight.w600)),
+                                            fontWeight: FontWeight.w600)), '${friend['id']}', size: 15),
                                     trailing: selected
                                         ? const Icon(Icons.check_circle,
                                             color: Color(0xFF935CCC))

@@ -185,7 +185,7 @@ class _TagFriendsPickerState extends State<TagFriendsPicker> {
                                         ? cachedNetworkImageProvider(friend['avatarUrl'])
                                         : null,
                               ),
-                              title: Text(friend['fullName']),
+                              title: nameWithBadge(Text(friend['fullName']), '${friend['id']}', size: 15),
                               trailing: Checkbox(
                                 value: selected,
                                 activeColor: const Color(0xFF935CCC),

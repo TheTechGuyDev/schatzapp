@@ -249,13 +249,13 @@ class _AddPeopleSheetState extends State<_AddPeopleSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(name,
+                  nameWithBadge(Text(name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                           color: _ink,
                           fontWeight: FontWeight.w600,
-                          fontSize: 15)),
+                          fontSize: 15)), id, size: 15),
                   if (user.isNotEmpty)
                     Text('@${user.replaceFirst(RegExp(r'^@+'), '')}',
                         style: TextStyle(color: _soft, fontSize: 12.5)),
