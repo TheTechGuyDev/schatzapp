@@ -559,6 +559,9 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
         (type == 'send_money_out' || type == 'send_money_in') && spMerchant.isEmpty;
     final amountStyle =
         TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: _ink);
+    final catFee = type == 'send_money_in'
+        ? (double.tryParse('${_meta['catalogueFee'] ?? ''}') ?? 0)
+        : 0.0;
     final ok = status == 'completed' || status == 'success';
     final statusColor = ok
         ? _ok
@@ -655,6 +658,18 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
                   ] else ...[
                     _row(nameLabel, _name, bold: true),
                     _row(accLabel, _account),
+                  ],
+                  // Catalogue payment: the seller's fee and what they keep.
+                  if (catFee > 0) ...[
+                    _row('Catalogue order',
+                        '${_meta['orderReference'] ?? ''}'),
+                    _row('Amount paid',
+                        '${NumberFormat('#,##0.00').format(amount)} SFZ'),
+                    _row('Catalogue fee',
+                        '-${NumberFormat('#,##0.00').format(catFee)} SFZ'),
+                    _row('Net received',
+                        '${NumberFormat('#,##0.00').format(amount - catFee)} SFZ',
+                        bold: true),
                   ],
                   _row('Date', dateStr),
                   _row('Time', timeStr),
