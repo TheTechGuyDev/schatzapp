@@ -151,7 +151,7 @@ class _DraftVideoPreviewState extends State<_DraftVideoPreview> {
           if (edit.text.trim().isNotEmpty)
             IgnorePointer(
               child: Align(
-                alignment: Alignment(0, edit.textY * 2 - 1),
+                alignment: Alignment(edit.textX * 2 - 1, edit.textY * 2 - 1),
                 child: FittedBox(
                   child: Transform.scale(
                     scale: edit.textScale,

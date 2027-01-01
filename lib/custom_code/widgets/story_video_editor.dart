@@ -320,18 +320,21 @@ class _StoryVideoEditorState extends State<StoryVideoEditor> {
             ),
             if (_edit.text.trim().isNotEmpty)
               Align(
-                alignment: Alignment(0, _edit.textY * 2 - 1),
+                alignment: Alignment(_edit.textX * 2 - 1, _edit.textY * 2 - 1),
                 child: GestureDetector(
                   onTap: _editText,
-                  // Drag to move up/down, pinch to make bigger or smaller.
+                  // Drag to move anywhere, pinch to make bigger or smaller.
                   onScaleStart: (_) => _baseScale = _edit.textScale,
                   onScaleUpdate: (d) => setState(() {
                     _edit.textY = (_edit.textY +
                             d.focalPointDelta.dy / box.maxHeight)
                         .clamp(0.05, 0.95);
+                    _edit.textX = (_edit.textX +
+                            d.focalPointDelta.dx / box.maxWidth)
+                        .clamp(0.0, 1.0);
                     if (d.pointerCount > 1) {
                       _edit.textScale =
-                          (_baseScale * d.scale).clamp(0.4, 4.0);
+                          (_baseScale * d.scale).clamp(0.3, 5.0);
                     }
                   }),
                   child: Transform.scale(
@@ -478,7 +481,27 @@ class _StoryVideoEditorState extends State<StoryVideoEditor> {
                   ],
                 ),
               )
-            else
+            else ...[
+            // Text size (also by pinching the text).
+            if (_edit.text.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                child: Row(children: [
+                  const Icon(Icons.text_decrease,
+                      color: Colors.white70, size: 18),
+                  Expanded(
+                    child: Slider(
+                      value: _edit.textScale.clamp(0.3, 5.0),
+                      min: 0.3,
+                      max: 5.0,
+                      activeColor: _kPurple,
+                      onChanged: (v) => setState(() => _edit.textScale = v),
+                    ),
+                  ),
+                  const Icon(Icons.text_increase,
+                      color: Colors.white70, size: 18),
+                ]),
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(8, 6, 8, 16),
               child: Row(
@@ -527,6 +550,7 @@ class _StoryVideoEditorState extends State<StoryVideoEditor> {
                 ],
               ),
             ),
+            ],
           ],
         ),
       ),

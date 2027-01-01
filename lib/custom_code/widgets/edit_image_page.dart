@@ -20,6 +20,7 @@ import 'package:flutter/foundation.dart' show compute, kIsWeb;
 import 'package:flutter/rendering.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:gal/gal.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:image/image.dart' as img;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -30,6 +31,8 @@ class _TextLayer {
     required this.position,
     this.color = Colors.white,
     this.fontSize = 28.0,
+    this.font = 0,
+    this.emoji = false,
   });
 
   final String id;
@@ -37,7 +40,51 @@ class _TextLayer {
   Offset position;
   Color color;
   double fontSize;
+  int font;
+
+  /// Emoji/sticker layer (no colour or font, only size and place).
+  final bool emoji;
 }
+
+/// Fonts for text on images.
+const List<String> kImageTextFonts = [
+  'Default',
+  'Serif',
+  'Script',
+  'Mono',
+  'Bold',
+];
+
+TextStyle imageTextStyle(int font, double size, Color color) {
+  final base = TextStyle(
+    color: color,
+    fontSize: size,
+    fontWeight: FontWeight.bold,
+    shadows: const [
+      Shadow(color: Colors.black54, blurRadius: 6, offset: Offset(0, 1)),
+    ],
+  );
+  switch (font) {
+    case 1:
+      return GoogleFonts.playfairDisplay(textStyle: base);
+    case 2:
+      return GoogleFonts.dancingScript(textStyle: base);
+    case 3:
+      return GoogleFonts.robotoMono(textStyle: base);
+    case 4:
+      return GoogleFonts.bebasNeue(
+          textStyle: base.copyWith(fontWeight: FontWeight.w400));
+    default:
+      return base;
+  }
+}
+
+/// Emojis to put on an image (arrows first, to point at things).
+const List<String> kImageEmojis = [
+  '⬆️', '⬇️', '⬅️', '➡️', '↗️', '↘️', '↙️', '↖️', '↔️', '↕️', '🔄', '👆',
+  '👇', '👈', '👉', '⭕', '❌', '✅', '⬛', '⬜', '🟥', '🟪', '⭐', '❤️',
+  '🔥', '😂', '😍', '👍', '🎉', '😢', '👏', '😎', '🙈', '💯', '⚠️', '📍',
+];
 
 class _Stroke {
   _Stroke(this.color, this.width) : points = [];
@@ -156,7 +203,91 @@ class _EditImagePageState extends State<EditImagePage> {
   final List<_Stroke> _strokes = [];
   _Stroke? _activeStroke;
 
+  /// Text or emoji being moved / resized / coloured.
+  _TextLayer? _selected;
+
+  /// Added text, emojis and drawings, newest last (for Undo).
+  final List<Object> _history = [];
+
+  static const List<Color> _textColors = [
+    Colors.white,
+    Colors.black,
+    Colors.redAccent,
+    Colors.orangeAccent,
+    Colors.yellowAccent,
+    Colors.greenAccent,
+    Colors.blueAccent,
+    Color(0xFF935CCC),
+    Colors.pinkAccent,
+  ];
+
+  void _undo() {
+    if (_history.isEmpty) return;
+    setState(() {
+      final last = _history.removeLast();
+      if (last is _TextLayer) {
+        _textLayers.remove(last);
+        if (identical(_selected, last)) _selected = null;
+      } else if (last is _Stroke) {
+        _strokes.remove(last);
+      } else if (last is Uint8List) {
+        // A crop or rotate: go back to the image before it.
+        _baseImage = last;
+        _decodeDimensions();
+      }
+    });
+  }
+
+  void _removeLayer(_TextLayer t) {
+    setState(() {
+      _textLayers.remove(t);
+      _history.remove(t);
+      if (identical(_selected, t)) _selected = null;
+    });
+  }
+
+  Future<void> _addEmoji() async {
+    final e = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: const Color(0xFF1E1E1E),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (c) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
+          child: GridView.count(
+            shrinkWrap: true,
+            crossAxisCount: 8,
+            children: [
+              for (final em in kImageEmojis)
+                InkWell(
+                  onTap: () => Navigator.pop(c, em),
+                  child: Center(
+                      child: Text(em, style: const TextStyle(fontSize: 28))),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (e == null) return;
+    final layer = _TextLayer(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      text: e,
+      position: const Offset(80, 160),
+      fontSize: 64,
+      emoji: true,
+    );
+    setState(() {
+      _drawMode = false;
+      _textLayers.add(layer);
+      _history.add(layer);
+      _selected = layer;
+    });
+  }
+
   bool get _hasEdits =>
+      _history.isNotEmpty ||
       _textLayers.isNotEmpty ||
       _strokes.isNotEmpty ||
       _voiceNotePath != null ||
@@ -192,6 +323,7 @@ class _EditImagePageState extends State<EditImagePage> {
     final rotated = await compute(_rotateBytes90, _baseImage);
     if (!mounted) return;
     setState(() {
+      _history.add(_baseImage);
       _baseImage = rotated;
       _rotating = false;
     });
@@ -231,14 +363,16 @@ class _EditImagePageState extends State<EditImagePage> {
       ),
     );
     if (text == null || text.isEmpty) return;
+    final layer = _TextLayer(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      text: text,
+      position: const Offset(60, 200),
+    );
     setState(() {
-      _textLayers.add(
-        _TextLayer(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
-          text: text,
-          position: const Offset(60, 200),
-        ),
-      );
+      _drawMode = false;
+      _textLayers.add(layer);
+      _history.add(layer);
+      _selected = layer;
     });
   }
 
@@ -291,6 +425,10 @@ class _EditImagePageState extends State<EditImagePage> {
   }
 
   Future<Uint8List> _composeFinalImage() async {
+    if (_selected != null) {
+      setState(() => _selected = null);
+      await WidgetsBinding.instance.endOfFrame;
+    }
     final boundary = _boundaryKey.currentContext!.findRenderObject()
         as RenderRepaintBoundary;
     final image = await boundary.toImage(pixelRatio: 2.0);
@@ -382,6 +520,78 @@ class _EditImagePageState extends State<EditImagePage> {
     }
   }
 
+  /// Colour, font and size for the chosen text (size only for emojis).
+  Widget _textTools(_TextLayer t) {
+    Widget dot(Color c) => GestureDetector(
+          onTap: () => setState(() => t.color = c),
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 4),
+            width: t.color == c ? 28 : 22,
+            height: t.color == c ? 28 : 22,
+            decoration: BoxDecoration(
+              color: c,
+              shape: BoxShape.circle,
+              border: Border.all(
+                  color: t.color == c ? Colors.white : Colors.white54,
+                  width: t.color == c ? 2.5 : 1),
+            ),
+          ),
+        );
+    return Container(
+      padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+      decoration: BoxDecoration(
+          color: Colors.black54, borderRadius: BorderRadius.circular(16)),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        if (!t.emoji) ...[
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(children: [for (final c in _textColors) dot(c)]),
+          ),
+          const SizedBox(height: 6),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(children: [
+              for (var i = 0; i < kImageTextFonts.length; i++)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: ChoiceChip(
+                    label: Text(kImageTextFonts[i],
+                        style: imageTextStyle(i, 13,
+                                t.font == i ? Colors.white : Colors.white70)
+                            .copyWith(shadows: const [])),
+                    selected: t.font == i,
+                    selectedColor: const Color(0xFF935CCC),
+                    backgroundColor: Colors.white12,
+                    showCheckmark: false,
+                    side: BorderSide.none,
+                    onSelected: (_) => setState(() => t.font = i),
+                  ),
+                ),
+            ]),
+          ),
+        ],
+        Row(children: [
+          const Icon(Icons.text_decrease, color: Colors.white70, size: 18),
+          Expanded(
+            child: Slider(
+              value: t.fontSize.clamp(10.0, 220.0),
+              min: 10,
+              max: 220,
+              activeColor: const Color(0xFF935CCC),
+              onChanged: (v) => setState(() => t.fontSize = v),
+            ),
+          ),
+          const Icon(Icons.text_increase, color: Colors.white70, size: 18),
+          IconButton(
+            tooltip: 'Remove',
+            icon: const Icon(Icons.delete_outline, color: Colors.white70),
+            onPressed: () => _removeLayer(t),
+          ),
+        ]),
+      ]),
+    );
+  }
+
   Widget _iconCircle({required Widget icon, required VoidCallback? onTap}) {
     return InkWell(
       onTap: onTap,
@@ -439,6 +649,7 @@ class _EditImagePageState extends State<EditImagePage> {
                                                 :final croppedImage
                                               ):
                                               setState(() {
+                                                _history.add(_baseImage);
                                                 _baseImage = croppedImage;
                                                 _cropping = false;
                                               });
@@ -490,9 +701,45 @@ class _EditImagePageState extends State<EditImagePage> {
                                                           null) {
                                                         _strokes.add(
                                                             _activeStroke!);
+                                                        _history.add(
+                                                            _activeStroke!);
                                                         _activeStroke = null;
                                                       }
                                                       setState(() {});
+                                                    },
+                                                  ),
+                                                ),
+                                              // Move / pinch the chosen text
+                                              // or emoji from anywhere on the
+                                              // picture; tap empty space to
+                                              // let go of it.
+                                              if (!_drawMode)
+                                                Positioned.fill(
+                                                  child: GestureDetector(
+                                                    behavior: HitTestBehavior
+                                                        .translucent,
+                                                    onTap: () => setState(
+                                                        () => _selected = null),
+                                                    onScaleStart: (_) {
+                                                      final t = _selected;
+                                                      if (t != null) {
+                                                        _scaleBase = t.fontSize;
+                                                      }
+                                                    },
+                                                    onScaleUpdate: (d) {
+                                                      final t = _selected;
+                                                      if (t == null) return;
+                                                      setState(() {
+                                                        t.position +=
+                                                            d.focalPointDelta;
+                                                        if (d.pointerCount > 1) {
+                                                          t.fontSize =
+                                                              (_scaleBase *
+                                                                      d.scale)
+                                                                  .clamp(10.0,
+                                                                      220.0);
+                                                        }
+                                                      });
                                                     },
                                                   ),
                                                 ),
@@ -501,12 +748,13 @@ class _EditImagePageState extends State<EditImagePage> {
                                                   left: t.position.dx,
                                                   top: t.position.dy,
                                                   child: GestureDetector(
-                                                    // One finger moves the
-                                                    // text; two fingers pinch
-                                                    // to zoom it in or out.
-                                                    onScaleStart: (_) =>
-                                                        _scaleBase =
-                                                            t.fontSize,
+                                                    onTap: () => setState(
+                                                        () => _selected = t),
+                                                    onScaleStart: (_) {
+                                                      _selected = t;
+                                                      _scaleBase = t.fontSize;
+                                                      setState(() {});
+                                                    },
                                                     onScaleUpdate: (details) {
                                                       setState(() {
                                                         t.position += details
@@ -518,32 +766,39 @@ class _EditImagePageState extends State<EditImagePage> {
                                                               (_scaleBase *
                                                                       details
                                                                           .scale)
-                                                                  .clamp(
-                                                                      12.0,
-                                                                      120.0);
+                                                                  .clamp(10.0,
+                                                                      220.0);
                                                         }
                                                       });
                                                     },
-                                                    onLongPress: () {
-                                                      setState(() => _textLayers
-                                                          .remove(t));
-                                                    },
-                                                    child: Text(
-                                                      t.text,
-                                                      style: TextStyle(
-                                                        color: t.color,
-                                                        fontSize: t.fontSize,
-                                                        fontWeight:
-                                                            FontWeight.bold,
-                                                        shadows: const [
-                                                          Shadow(
-                                                            color:
-                                                                Colors.black54,
-                                                            blurRadius: 6,
-                                                            offset:
-                                                                Offset(0, 1),
-                                                          ),
-                                                        ],
+                                                    onLongPress: () =>
+                                                        _removeLayer(t),
+                                                    child: Container(
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                              4),
+                                                      decoration: BoxDecoration(
+                                                        border: identical(
+                                                                _selected, t)
+                                                            ? Border.all(
+                                                                color: Colors
+                                                                    .white70,
+                                                                width: 1)
+                                                            : null,
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(6),
+                                                      ),
+                                                      child: Text(
+                                                        t.text,
+                                                        style: t.emoji
+                                                            ? TextStyle(
+                                                                fontSize:
+                                                                    t.fontSize)
+                                                            : imageTextStyle(
+                                                                t.font,
+                                                                t.fontSize,
+                                                                t.color),
                                                       ),
                                                     ),
                                                   ),
@@ -632,7 +887,7 @@ class _EditImagePageState extends State<EditImagePage> {
                                                   size: 24.0),
                                               onTap: _download,
                                             ),
-                                            const SizedBox(width: 15.0),
+                                            const SizedBox(width: 10.0),
                                             _iconCircle(
                                               icon: Icon(Icons.crop_rotate,
                                                   color: FlutterFlowTheme.of(
@@ -642,7 +897,7 @@ class _EditImagePageState extends State<EditImagePage> {
                                               onTap: () => setState(
                                                   () => _cropping = true),
                                             ),
-                                            const SizedBox(width: 15.0),
+                                            const SizedBox(width: 10.0),
                                             _iconCircle(
                                               icon: Icon(Icons.abc_rounded,
                                                   color: FlutterFlowTheme.of(
@@ -651,7 +906,17 @@ class _EditImagePageState extends State<EditImagePage> {
                                                   size: 26.0),
                                               onTap: _addTextLayer,
                                             ),
-                                            const SizedBox(width: 15.0),
+                                            const SizedBox(width: 10.0),
+                                            _iconCircle(
+                                              icon: Icon(
+                                                  Icons.emoji_emotions_outlined,
+                                                  color: FlutterFlowTheme.of(
+                                                          context)
+                                                      .primaryText,
+                                                  size: 24.0),
+                                              onTap: _addEmoji,
+                                            ),
+                                            const SizedBox(width: 10.0),
                                             _iconCircle(
                                               icon: Icon(Icons.edit,
                                                   color: _drawMode
@@ -660,14 +925,73 @@ class _EditImagePageState extends State<EditImagePage> {
                                                               context)
                                                           .primaryText,
                                                   size: 24.0),
-                                              onTap: () => setState(
-                                                  () => _drawMode = !_drawMode),
+                                              onTap: () => setState(() {
+                                                _drawMode = !_drawMode;
+                                                _selected = null;
+                                              }),
                                             ),
+                                            if (_history.isNotEmpty) ...[
+                                              const SizedBox(width: 10.0),
+                                              _iconCircle(
+                                                icon: Icon(Icons.undo_rounded,
+                                                    color: FlutterFlowTheme.of(
+                                                            context)
+                                                        .primaryText,
+                                                    size: 24.0),
+                                                onTap: _undo,
+                                              ),
+                                            ],
                                           ],
                                         ),
                                       ],
                                     ),
                             ),
+                            // Send (or done) when the box shows the mic.
+                            if (!_cropping &&
+                                !_recordingVoice &&
+                                _captionController.text.trim().isEmpty &&
+                                _voiceNotePath == null)
+                              Positioned(
+                                right: 16,
+                                bottom: 12,
+                                child: _saving
+                                    ? const SizedBox(
+                                        width: 48,
+                                        height: 48,
+                                        child: Padding(
+                                          padding: EdgeInsets.all(12),
+                                          child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: Colors.white),
+                                        ),
+                                      )
+                                    : Material(
+                                        color: const Color(0xFF935CCC),
+                                        shape: const CircleBorder(),
+                                        child: InkWell(
+                                          customBorder: const CircleBorder(),
+                                          onTap: _handleDone,
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(12),
+                                            child: Icon(
+                                                widget.mode == 'batchPreview'
+                                                    ? Icons.check
+                                                    : Icons.send_rounded,
+                                                color: Colors.white,
+                                                size: 24),
+                                          ),
+                                        ),
+                                      ),
+                              ),
+                            if (!_drawMode &&
+                                !_cropping &&
+                                _selected != null)
+                              Positioned(
+                                top: 60.0,
+                                left: 12.0,
+                                right: 12.0,
+                                child: _textTools(_selected!),
+                              ),
                             if (_drawMode && !_cropping)
                               Positioned(
                                 top: 60.0,
@@ -794,25 +1118,14 @@ class _EditImagePageState extends State<EditImagePage> {
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.end,
                                               children: [
-                                                Padding(
-                                                  padding:
-                                                      const EdgeInsetsDirectional
-                                                          .fromSTEB(
-                                                          0.0, 0.0, 0.0, 8.0),
-                                                  child: FaIcon(
-                                                    FontAwesomeIcons.images,
-                                                    color: FlutterFlowTheme.of(
-                                                            context)
-                                                        .primaryText,
-                                                    size: 20.0,
-                                                  ),
-                                                ),
                                                 Expanded(
                                                   child: TextFormField(
   textCapitalization: TextCapitalization.sentences,
                                                     controller:
                                                         _captionController,
                                                     autofocus: false,
+                                                    onChanged: (_) =>
+                                                        setState(() {}),
                                                     decoration: InputDecoration(
                                                       isDense: true,
                                                       border: InputBorder.none,
@@ -830,28 +1143,14 @@ class _EditImagePageState extends State<EditImagePage> {
                                                     minLines: 1,
                                                   ),
                                                 ),
+                                                // Like the chat box: mic
+                                                // until something is typed,
+                                                // then send.
                                                 Padding(
                                                   padding:
                                                       const EdgeInsetsDirectional
                                                           .fromSTEB(
-                                                          0.0, 0.0, 0.0, 8.0),
-                                                  child: InkWell(
-                                                    onTap: () => setState(() =>
-                                                        _recordingVoice = true),
-                                                    child: Icon(Icons.mic_none,
-                                                        color:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .primaryText,
-                                                        size: 26.0),
-                                                  ),
-                                                ),
-                                                const SizedBox(width: 5.0),
-                                                Padding(
-                                                  padding:
-                                                      const EdgeInsetsDirectional
-                                                          .fromSTEB(
-                                                          0.0, 0.0, 0.0, 8.0),
+                                                          6.0, 0.0, 0.0, 6.0),
                                                   child: _saving
                                                       ? const SizedBox(
                                                           width: 26,
@@ -861,20 +1160,39 @@ class _EditImagePageState extends State<EditImagePage> {
                                                                   strokeWidth:
                                                                       2),
                                                         )
-                                                      : InkWell(
-                                                          onTap: _handleDone,
-                                                          child: Icon(
-                                                            widget.mode ==
-                                                                    'batchPreview'
-                                                                ? Icons.check
-                                                                : Icons
-                                                                    .send_outlined,
-                                                            color: FlutterFlowTheme
-                                                                    .of(context)
-                                                                .primaryText,
-                                                            size: 26.0,
-                                                          ),
-                                                        ),
+                                                      : (_captionController.text
+                                                                  .trim()
+                                                                  .isEmpty &&
+                                                              _voiceNotePath ==
+                                                                  null)
+                                                          ? InkWell(
+                                                              onTap: () =>
+                                                                  setState(() =>
+                                                                      _recordingVoice =
+                                                                          true),
+                                                              child: Icon(
+                                                                  Icons
+                                                                      .mic_none,
+                                                                  color: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .primaryText,
+                                                                  size: 26.0),
+                                                            )
+                                                          : InkWell(
+                                                              onTap:
+                                                                  _handleDone,
+                                                              child: Icon(
+                                                                widget.mode ==
+                                                                        'batchPreview'
+                                                                    ? Icons
+                                                                        .check
+                                                                    : Icons
+                                                                        .send_rounded,
+                                                                color: const Color(
+                                                                    0xFF935CCC),
+                                                                size: 26.0,
+                                                              ),
+                                                            ),
                                                 ),
                                               ],
                                             ),

@@ -15,6 +15,7 @@ class StoryVideoEdit {
     this.quarterTurns = 0,
     this.text = '',
     this.textY = 0.75,
+    this.textX = 0.5,
     this.textColor = 0xFFFFFFFF,
     this.cropAspect = 0,
     this.cropL = 0,
@@ -34,6 +35,9 @@ class StoryVideoEdit {
 
   /// Vertical place of the text, 0 (top) to 1 (bottom).
   double textY;
+
+  /// Side-to-side place of the text, 0 (left) to 1 (right).
+  double textX;
   int textColor;
 
   /// Crop shape as width / height (1 = square, 0.8 = 4:5, 16/9 = wide).
@@ -66,6 +70,7 @@ class StoryVideoEdit {
         quarterTurns: quarterTurns,
         text: text,
         textY: textY,
+        textX: textX,
         textColor: textColor,
         cropAspect: cropAspect,
         cropL: cropL,
@@ -82,6 +87,7 @@ class StoryVideoEdit {
         'quarter_turns': quarterTurns % 4,
         'text': text.trim(),
         'text_y': textY,
+        'text_x': textX,
         'text_color': textColor,
         'crop_aspect': cropAspect,
         'crop_l': cropL,
@@ -103,13 +109,14 @@ class StoryVideoEdit {
       quarterTurns: i(j['quarter_turns']) % 4,
       text: (j['text'] ?? '').toString(),
       textY: d(j['text_y'], 0.75).clamp(0.05, 0.95),
+      textX: d(j['text_x'], 0.5).clamp(0.0, 1.0),
       textColor: j['text_color'] == null ? 0xFFFFFFFF : i(j['text_color']),
       cropAspect: d(j['crop_aspect'], 0).clamp(0.0, 4.0),
       cropL: d(j['crop_l'], 0).clamp(0.0, 1.0),
       cropT: d(j['crop_t'], 0).clamp(0.0, 1.0),
       cropR: d(j['crop_r'], 1).clamp(0.0, 1.0),
       cropB: d(j['crop_b'], 1).clamp(0.0, 1.0),
-      textScale: d(j['text_scale'], 1).clamp(0.4, 4.0),
+      textScale: d(j['text_scale'], 1).clamp(0.3, 5.0),
     );
   }
 }

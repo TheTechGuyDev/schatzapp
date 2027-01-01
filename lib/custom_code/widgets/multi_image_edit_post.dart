@@ -130,6 +130,9 @@ const List<_FilterOption> _filterOptions = [
 ];
 
 const List<String> _stickerEmojis = [
+  // Arrows first, to point at things.
+  '⬆️', '⬇️', '⬅️', '➡️', '↗️', '↘️', '↙️', '↖️', '↔️', '↕️', '👆', '👇',
+  '👈', '👉',
   '😂',
   '❤️',
   '🔥',
@@ -144,12 +147,32 @@ const List<String> _stickerEmojis = [
 
 class _StickerInstance {
   _StickerInstance(
-      {required this.emoji, required this.offset, this.scale = 1.0});
+      {required this.emoji,
+      required this.offset,
+      this.scale = 1.0,
+      this.isText = false});
   final String emoji;
   Offset offset;
   double scale;
   double gestureBaseScale = 1.0;
+
+  /// Written text (has a colour and font) instead of an emoji.
+  final bool isText;
+  Color color = Colors.white;
+  int font = 0;
 }
+
+const List<Color> _storyTextColors = [
+  Colors.white,
+  Colors.black,
+  Colors.redAccent,
+  Colors.orangeAccent,
+  Colors.yellowAccent,
+  Colors.greenAccent,
+  Colors.blueAccent,
+  Color(0xFF935CCC),
+  Colors.pinkAccent,
+];
 
 enum _BrushStyle { pen, marker, highlighter, neon }
 
@@ -307,6 +330,117 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
   int _filterIndex = 0;
   List<_StickerInstance> _stickers = [];
   bool _showStickerPicker = false;
+
+  /// Text being coloured / resized (shows the text tools).
+  _StickerInstance? _selectedText;
+
+  Future<void> _addText() async {
+    final controller = TextEditingController();
+    final text = await showDialog<String>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E1E),
+        title: Text(tr('Add text'), style: const TextStyle(color: Colors.white)),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.sentences,
+          style: const TextStyle(color: Colors.white),
+          decoration: InputDecoration(
+              hintText: tr('Type something...'),
+              hintStyle: const TextStyle(color: Colors.white54)),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(c),
+              child: Text(tr('Cancel'),
+                  style: const TextStyle(color: Colors.white70))),
+          TextButton(
+              onPressed: () => Navigator.pop(c, controller.text.trim()),
+              child: Text(tr('Add'))),
+        ],
+      ),
+    );
+    if (text == null || text.isEmpty) return;
+    final t = _StickerInstance(
+        emoji: text, offset: const Offset(40, 170), isText: true);
+    setState(() {
+      _stickers.add(t);
+      _selectedText = t;
+      _showStickerPicker = false;
+    });
+  }
+
+  Widget _textTools(_StickerInstance t) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.fromLTRB(8, 6, 8, 2),
+      decoration: BoxDecoration(
+          color: Colors.white10, borderRadius: BorderRadius.circular(16)),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(children: [
+            for (final c in _storyTextColors)
+              GestureDetector(
+                onTap: () => setState(() => t.color = c),
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                  width: t.color == c ? 28 : 22,
+                  height: t.color == c ? 28 : 22,
+                  decoration: BoxDecoration(
+                    color: c,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                        color: t.color == c ? Colors.white : Colors.white54,
+                        width: t.color == c ? 2.5 : 1),
+                  ),
+                ),
+              ),
+          ]),
+        ),
+        const SizedBox(height: 6),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(children: [
+            for (var i = 0; i < kImageTextFonts.length; i++)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: ChoiceChip(
+                  label: Text(kImageTextFonts[i],
+                      style: imageTextStyle(i, 13,
+                              t.font == i ? Colors.white : Colors.white70)
+                          .copyWith(shadows: const [])),
+                  selected: t.font == i,
+                  selectedColor: const Color(0xFF935CCC),
+                  backgroundColor: Colors.white12,
+                  showCheckmark: false,
+                  side: BorderSide.none,
+                  onSelected: (_) => setState(() => t.font = i),
+                ),
+              ),
+          ]),
+        ),
+        Row(children: [
+          const Icon(Icons.text_decrease, color: Colors.white70, size: 18),
+          Expanded(
+            child: Slider(
+              value: t.scale.clamp(0.3, 5.0),
+              min: 0.3,
+              max: 5.0,
+              activeColor: const Color(0xFF935CCC),
+              onChanged: (v) => setState(() => t.scale = v),
+            ),
+          ),
+          const Icon(Icons.text_increase, color: Colors.white70, size: 18),
+          IconButton(
+            icon: const Icon(Icons.check, color: Colors.white),
+            onPressed: () => setState(() => _selectedText = null),
+          ),
+        ]),
+      ]),
+    );
+  }
   bool _capturing = false;
 
   Uint8List? _beautyBytes;
@@ -674,6 +808,11 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
     // switching to the loading spinner. If we flip `_capturing` first,
     // the RepaintBoundary is removed from the tree and capture silently
     // falls back to the plain, unedited source bytes.
+    // Drop the text selection frame so it is not in the picture.
+    if (_selectedText != null) {
+      setState(() => _selectedText = null);
+      await WidgetsBinding.instance.endOfFrame;
+    }
     final captured = await _capturePreview();
 
     setState(() => _capturing = true);
@@ -845,6 +984,21 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
                               Row(
                                 children: [
                                   InkWell(
+                                    onTap: _addText,
+                                    child: Container(
+                                      width: 36,
+                                      height: 36,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white24,
+                                        borderRadius: BorderRadius.circular(18),
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: const Icon(Icons.text_fields,
+                                          color: Colors.white, size: 20),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  InkWell(
                                     onTap: _startCrop,
                                     child: Container(
                                       width: 36,
@@ -934,6 +1088,10 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
                                             child: GestureDetector(
                                               behavior:
                                                   HitTestBehavior.translucent,
+                                              onTap: s.isText
+                                                  ? () => setState(() =>
+                                                      _selectedText = s)
+                                                  : null,
                                               onScaleStart: (details) {
                                                 s.gestureBaseScale = s.scale;
                                               },
@@ -944,25 +1102,59 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
                                                   s.scale =
                                                       (s.gestureBaseScale *
                                                               details.scale)
-                                                          .clamp(0.4, 4.0);
+                                                          .clamp(0.3, 5.0);
                                                 });
                                               },
                                               onLongPress: () {
                                                 setState(() {
                                                   _stickers.remove(s);
+                                                  if (identical(
+                                                      _selectedText, s)) {
+                                                    _selectedText = null;
+                                                  }
                                                 });
                                               },
-                                              child: SizedBox(
-                                                width: 120,
-                                                height: 120,
-                                                child: Center(
-                                                  child: Text(
-                                                    s.emoji,
-                                                    style: TextStyle(
-                                                        fontSize: 40 * s.scale),
-                                                  ),
-                                                ),
-                                              ),
+                                              child: s.isText
+                                                  ? Container(
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                              6),
+                                                      decoration: BoxDecoration(
+                                                        border: identical(
+                                                                _selectedText,
+                                                                s)
+                                                            ? Border.all(
+                                                                color: Colors
+                                                                    .white70)
+                                                            : null,
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(6),
+                                                      ),
+                                                      child: Text(
+                                                        s.emoji,
+                                                        style: imageTextStyle(
+                                                            s.font,
+                                                            28 * s.scale,
+                                                            s.color),
+                                                      ),
+                                                    )
+                                                  : SizedBox(
+                                                      width: 120 *
+                                                          s.scale.clamp(
+                                                              1.0, 5.0),
+                                                      height: 120 *
+                                                          s.scale.clamp(
+                                                              1.0, 5.0),
+                                                      child: Center(
+                                                        child: Text(
+                                                          s.emoji,
+                                                          style: TextStyle(
+                                                              fontSize:
+                                                                  40 * s.scale),
+                                                        ),
+                                                      ),
+                                                    ),
                                             ),
                                           ),
                                         ),
@@ -1005,7 +1197,12 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
                             ),
                           ),
               ),
-              if (!_cropping && !_drawing && _showStickerPicker)
+              if (!_cropping && !_drawing && _selectedText != null)
+                _textTools(_selectedText!),
+              if (!_cropping &&
+                  !_drawing &&
+                  _showStickerPicker &&
+                  _selectedText == null)
                 SizedBox(
                   height: 56,
                   child: ListView.separated(

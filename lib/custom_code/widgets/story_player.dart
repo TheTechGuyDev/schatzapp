@@ -559,7 +559,7 @@ class _StoryPlayerState extends State<StoryPlayer>
             Positioned.fill(
               child: IgnorePointer(
                 child: Align(
-                  alignment: Alignment(0, _edit.textY * 2 - 1),
+                  alignment: Alignment(_edit.textX * 2 - 1, _edit.textY * 2 - 1),
                   child: Transform.scale(
                     scale: _edit.textScale,
                     child: StoryTextLabel(
