@@ -1096,7 +1096,12 @@ class _ChatThreadState extends State<ChatThread> {
   DecorationImage? _wallpaperImage(String? wallpaperUrl) {
     if (wallpaperUrl == null || wallpaperUrl.isEmpty) return null;
     return DecorationImage(
-        image: CachedNetworkImageProvider(wallpaperUrl), fit: BoxFit.cover);
+        image: CachedNetworkImageProvider(wallpaperUrl),
+        fit: BoxFit.cover,
+        // Dark mode: dim the wallpaper so the chat is dark too.
+        colorFilter: AppPalette.dark
+            ? const ColorFilter.mode(Color(0xC20B141A), BlendMode.srcATop)
+            : null);
   }
 
   void _maybeScrollToBottom(int newCount, double bottomInset) {
