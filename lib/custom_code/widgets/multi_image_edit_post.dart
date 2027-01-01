@@ -406,17 +406,23 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
             for (var i = 0; i < kImageTextFonts.length; i++)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 3),
-                child: ChoiceChip(
-                  label: Text(kImageTextFonts[i],
-                      style: imageTextStyle(i, 13,
-                              t.font == i ? Colors.white : Colors.white70)
-                          .copyWith(shadows: const [])),
-                  selected: t.font == i,
-                  selectedColor: const Color(0xFF935CCC),
-                  backgroundColor: Colors.white12,
-                  showCheckmark: false,
-                  side: BorderSide.none,
-                  onSelected: (_) => setState(() => t.font = i),
+                // Dark pill in both light and dark mode (the editor is dark).
+                child: GestureDetector(
+                  onTap: () => setState(() => t.font = i),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: t.font == i
+                          ? const Color(0xFF935CCC)
+                          : const Color(0xFF2C2C2E),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(kImageTextFonts[i],
+                        style: imageTextStyle(i, 13,
+                                t.font == i ? Colors.white : Colors.white70)
+                            .copyWith(shadows: const [])),
+                  ),
                 ),
               ),
           ]),
