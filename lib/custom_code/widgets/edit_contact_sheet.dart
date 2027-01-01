@@ -81,20 +81,30 @@ class _EditContactSheetState extends State<EditContactSheet> {
       if (prof.isNotEmpty) {
         _username = ((prof.first['username'] as String?) ?? '').trim();
       }
+      // New contact with an active business plan: start with the business
+      // name; everyone else: their own name.
+      var suggested = prof.isNotEmpty ? ((prof.first['full_name'] as String?) ?? '').trim() : '';
+      try {
+        final biz = await SupaFlow.client
+            .rpc('business_badges', params: {'p_ids': [widget.otherUserId]});
+        if (biz is List && biz.isNotEmpty) {
+          final n = '${(biz.first as Map)['business_name'] ?? ''}'.trim();
+          if (n.isNotEmpty) suggested = n;
+        }
+      } catch (_) {}
+      if (suggested.length > 25) suggested = suggested.substring(0, 25);
       if (rows.isNotEmpty) {
         _contactRowId = rows.first['id'] as String?;
         _nameCtrl.text = ((rows.first['saved_name'] as String?) ?? '').trim();
         // Saved without a name: start with their own chosen name.
-        if (_nameCtrl.text.isEmpty && prof.isNotEmpty) {
-          _nameCtrl.text = ((prof.first['full_name'] as String?) ?? '').trim();
-        }
+        if (_nameCtrl.text.isEmpty) _nameCtrl.text = suggested;
         _origPhone = ((rows.first['phone_number'] as String?) ?? '').trim();
         _phoneCtrl.text = _IntlPhoneFormatter()
             .formatEditUpdate(TextEditingValue.empty,
                 TextEditingValue(text: _origPhone))
             .text;
-      } else if (prof.isNotEmpty) {
-        _nameCtrl.text = ((prof.first['full_name'] as String?) ?? '').trim();
+      } else {
+        _nameCtrl.text = suggested;
       }
       // Saved by username only, but their number is visible to me (I have
       // it, or their privacy allows it): show the number.

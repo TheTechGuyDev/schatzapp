@@ -894,7 +894,7 @@ class _BusinessCentrePageState extends State<BusinessCentrePage> {
         _label('Business email address'),
         _field(_email, 'business@example.com',
             max: 120, type: TextInputType.emailAddress),
-        _label('Business phone / WhatsApp number'),
+        _label('Business phone number'),
         _field(_phone, '+234...',
             max: 20,
             type: TextInputType.phone,

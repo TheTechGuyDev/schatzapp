@@ -1169,7 +1169,22 @@ class _CatalogueManagePageState extends State<CatalogueManagePage> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => _ProductEditor(product: p, currency: _currency),
+      builder: (_) => _ProductEditor(
+        product: p,
+        currency: _currency,
+        // Categories already used (for the dropdown and the limit of 10).
+        categories: {
+          for (final i in _items)
+            if (i.category.trim().isNotEmpty) i.category.trim()
+        }.toList()
+          ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase())),
+        // Categories used by the other products (the limit counts these).
+        otherCategories: {
+          for (final i in _items)
+            if (i.id != p?.id && i.category.trim().isNotEmpty)
+              i.category.trim().toLowerCase()
+        },
+      ),
     );
     if (saved == true) _load();
   }
@@ -1275,9 +1290,16 @@ class _CatalogueManagePageState extends State<CatalogueManagePage> {
 }
 
 class _ProductEditor extends StatefulWidget {
-  const _ProductEditor({this.product, required this.currency});
+  const _ProductEditor({
+    this.product,
+    required this.currency,
+    this.categories = const [],
+    this.otherCategories = const {},
+  });
   final _Product? product;
   final String currency;
+  final List<String> categories;
+  final Set<String> otherCategories;
 
   @override
   State<_ProductEditor> createState() => _ProductEditorState();
@@ -1362,6 +1384,13 @@ class _ProductEditorState extends State<_ProductEditor> {
     }
     if (price > 900000000) {
       _say(context, 'The highest price is 900,000,000');
+      return;
+    }
+    // Up to 10 categories per business.
+    final cat = _category.text.trim();
+    final known = widget.otherCategories;
+    if (cat.isNotEmpty && !known.contains(cat.toLowerCase()) && known.length >= 10) {
+      _say(context, 'You can have up to 10 categories. Pick one from the list.');
       return;
     }
     setState(() => _busy = true);
@@ -1505,7 +1534,24 @@ class _ProductEditorState extends State<_ProductEditor> {
                 textCapitalization: TextCapitalization.words,
                 maxLength: 23,
                 inputFormatters: [LengthLimitingTextInputFormatter(23)],
-                decoration: _dec('Category (e.g. Dresses)')),
+                decoration: _dec('Category (e.g. Dresses)').copyWith(
+                  // Pick a category used before instead of typing it again.
+                  suffixIcon: widget.categories.isEmpty
+                      ? null
+                      : PopupMenuButton<String>(
+                          tooltip: 'Choose a category',
+                          icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                          onSelected: (c) => setState(() {
+                            _category.text = c;
+                            _category.selection =
+                                TextSelection.collapsed(offset: c.length);
+                          }),
+                          itemBuilder: (_) => [
+                            for (final c in widget.categories)
+                              PopupMenuItem(value: c, child: Text(c)),
+                          ],
+                        ),
+                )),
             const SizedBox(height: 10),
             TextField(
                 controller: _desc,
