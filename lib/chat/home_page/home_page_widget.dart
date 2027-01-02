@@ -3407,7 +3407,8 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                 ParamType.double,
                                                                               ),
                                                                               'operatorName': serializeParam(
-                                                                                functions.getTransactionTypeLabel(transactionItem.type),
+                                                                                functions.getTransactionTypeLabel(
+                                                                                    transactionItem.type, transactionItem.referenceField),
                                                                                 ParamType.String,
                                                                               ),
                                                                             }.withoutNulls,
@@ -3461,7 +3462,8 @@ class _HomePageWidgetState extends State<HomePageWidget>
                                                                                         children: [
                                                                                           Text(
                                                                                             valueOrDefault<String>(
-                                                                                              functions.getTransactionTypeLabel(transactionItem.type),
+                                                                                              functions.getTransactionTypeLabel(
+                                                                                    transactionItem.type, transactionItem.referenceField),
                                                                                               'Name',
                                                                                             ),
                                                                                             style: FlutterFlowTheme.of(context).bodyMedium.override(

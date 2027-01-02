@@ -130,9 +130,8 @@ const List<_FilterOption> _filterOptions = [
 ];
 
 const List<String> _stickerEmojis = [
-  // Arrows first, to point at things.
-  '⬆️', '⬇️', '⬅️', '➡️', '↗️', '↘️', '↙️', '↖️', '↔️', '↕️', '👆', '👇',
-  '👈', '👉',
+  // The neon arrow and hands first, to point at things.
+  kNeonArrow, '👆', '👇', '👈', '👉',
   '😂',
   '❤️',
   '🔥',
@@ -160,6 +159,12 @@ class _StickerInstance {
   final bool isText;
   Color color = Colors.white;
   int font = 0;
+
+  /// Turn, in radians (two-finger twist), and its value when a twist began.
+  double rotation = 0;
+  double gestureBaseRotation = 0;
+
+  bool get isArrow => emoji == kNeonArrow;
 }
 
 const List<Color> _storyTextColors = [
@@ -171,6 +176,7 @@ const List<Color> _storyTextColors = [
   Colors.greenAccent,
   Colors.blueAccent,
   Color(0xFF935CCC),
+  Color(0xFFD946EF),
   Colors.pinkAccent,
 ];
 
@@ -399,7 +405,8 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
               ),
           ]),
         ),
-        const SizedBox(height: 6),
+        if (!t.isArrow) const SizedBox(height: 6),
+        if (!t.isArrow)
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(children: [
@@ -507,11 +514,13 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
   }
 
   void _addSticker(String emoji) {
+    final s = _StickerInstance(emoji: emoji, offset: const Offset(90, 170));
+    if (s.isArrow) s.color = const Color(0xFFD946EF);
     setState(() {
-      _stickers.add(
-        _StickerInstance(emoji: emoji, offset: const Offset(90, 170)),
-      );
+      _stickers.add(s);
       _showStickerPicker = false;
+      // The arrow can be coloured: show its tools right away.
+      if (s.isArrow) _selectedText = s;
     });
   }
 
@@ -1094,21 +1103,30 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
                                             child: GestureDetector(
                                               behavior:
                                                   HitTestBehavior.translucent,
-                                              onTap: s.isText
+                                              onTap: (s.isText || s.isArrow)
                                                   ? () => setState(() =>
                                                       _selectedText = s)
                                                   : null,
                                               onScaleStart: (details) {
                                                 s.gestureBaseScale = s.scale;
+                                                s.gestureBaseRotation =
+                                                    s.rotation;
                                               },
                                               onScaleUpdate: (details) {
                                                 setState(() {
                                                   s.offset +=
                                                       details.focalPointDelta;
-                                                  s.scale =
-                                                      (s.gestureBaseScale *
-                                                              details.scale)
-                                                          .clamp(0.3, 5.0);
+                                                  if (details.pointerCount >
+                                                      1) {
+                                                    s.scale =
+                                                        (s.gestureBaseScale *
+                                                                details.scale)
+                                                            .clamp(0.3, 5.0);
+                                                    // Twist to turn (360°).
+                                                    s.rotation =
+                                                        s.gestureBaseRotation +
+                                                            details.rotation;
+                                                  }
                                                 });
                                               },
                                               onLongPress: () {
@@ -1120,7 +1138,18 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
                                                   }
                                                 });
                                               },
-                                              child: s.isText
+                                              child: Transform.rotate(
+                                                angle: s.rotation,
+                                                child: s.isArrow
+                                                    ? Padding(
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .all(10),
+                                                        child: neonArrow(
+                                                            s.color,
+                                                            120 * s.scale),
+                                                      )
+                                                    : s.isText
                                                   ? Container(
                                                       padding:
                                                           const EdgeInsets.all(
@@ -1160,7 +1189,7 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
                                                                   40 * s.scale),
                                                         ),
                                                       ),
-                                                    ),
+                                                    )),
                                             ),
                                           ),
                                         ),
@@ -1218,9 +1247,13 @@ class _MultiImageEditPostState extends State<MultiImageEditPost> {
                     separatorBuilder: (_, __) => const SizedBox(width: 12),
                     itemBuilder: (context, i) => InkWell(
                       onTap: () => _addSticker(_stickerEmojis[i]),
-                      child: Text(
-                        _stickerEmojis[i],
-                        style: const TextStyle(fontSize: 32),
+                      child: Center(
+                        child: _stickerEmojis[i] == kNeonArrow
+                            ? neonArrow(const Color(0xFFD946EF), 40)
+                            : Text(
+                                _stickerEmojis[i],
+                                style: const TextStyle(fontSize: 32),
+                              ),
                       ),
                     ),
                   ),

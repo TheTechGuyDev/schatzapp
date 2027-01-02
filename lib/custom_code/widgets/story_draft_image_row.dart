@@ -244,6 +244,53 @@ class _StoryDraftImageRowState extends State<StoryDraftImageRow> {
     }
   }
 
+  /// Remove one photo/video from the post (asks first).
+  Future<void> _deleteAt(int index) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(tr('Remove this from your post?')),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: Text(tr('Cancel'))),
+          TextButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: Text(tr('Remove'),
+                  style: const TextStyle(color: Colors.redAccent))),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    List<T> drop<T>(List<T> l) {
+      final out = List<T>.from(l);
+      if (index < out.length) out.removeAt(index);
+      return out;
+    }
+
+    final app = FFAppState();
+    final left = drop(app.storyDraftOriginalImages);
+    app.storyDraftEditedImages = drop(app.storyDraftEditedImages);
+    app.storyDraftMediaTypes = drop(app.storyDraftMediaTypes);
+    app.storyDraftCaptions = drop(app.storyDraftCaptions);
+    app.storyDraftCarousel = drop(app.storyDraftCarousel);
+    app.storyDraftOriginalImages = left;
+    // Caption boxes are keyed by position: rebuild them.
+    for (final c in _captionControllers.values) {
+      c.dispose();
+    }
+    _captionControllers.clear();
+    if (_currentPage >= left.length) {
+      _currentPage = left.isEmpty ? 0 : left.length - 1;
+    }
+    if (left.isEmpty) {
+      Navigator.of(context).maybePop();
+      return;
+    }
+    setState(() {});
+    if (_pageController.hasClients) _pageController.jumpToPage(_currentPage);
+  }
+
   void _toggleCarousel(int index) {
     final flags = List<bool>.from(FFAppState().storyDraftCarousel);
     while (flags.length <= index) {
@@ -401,9 +448,19 @@ class _StoryDraftImageRowState extends State<StoryDraftImageRow> {
                                     },
                                   ),
                                 ),
+                                // Delete this one from the post.
+                                Positioned(
+                                  right: 8,
+                                  bottom: 8,
+                                  child: _roundButton(
+                                    icon: Icons.delete_outline_rounded,
+                                    active: false,
+                                    onTap: () => _deleteAt(i),
+                                  ),
+                                ),
                                 if (isVideo)
                                   Positioned(
-                                    right: 8,
+                                    right: 50,
                                     bottom: 8,
                                     child: _roundButton(
                                       icon: StoryVideoEdits.draft(

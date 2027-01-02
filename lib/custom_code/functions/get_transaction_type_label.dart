@@ -14,7 +14,9 @@ import '/flutter_flow/ff_builtin_enums.dart';
 import '/backend/supabase/supabase.dart';
 import '/auth/supabase_auth/auth_util.dart';
 
-String getTransactionTypeLabel(String type) {
+String getTransactionTypeLabel(String type, [String? reference]) {
+  // Fee taken on a catalogue order (reference FEE-<order>).
+  if ((reference ?? '').startsWith('FEE-')) return 'Catalogue fee';
   switch (type) {
     case 'giftcard_purchase':
       return 'Gift Card Purchase';

@@ -316,7 +316,9 @@ class _WalletTransactionsListState extends State<WalletTransactionsList> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      _label(type),
+                                      (meta['kind'] ?? '') == 'catalogue_fee'
+                                          ? 'Catalogue fee'
+                                          : _label(type),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
@@ -378,7 +380,10 @@ class _SubtitleState extends State<_Subtitle> {
     final t = widget.type;
     final m = widget.meta;
     String text = '';
-    if (t == 'send_money_out' || t == 'send_money_in') {
+    if ((m['kind'] ?? '') == 'catalogue_fee') {
+      final ref = (m['order_reference'] ?? '').toString();
+      text = ref.isEmpty ? 'Catalogue order' : 'Order $ref';
+    } else if (t == 'send_money_out' || t == 'send_money_in') {
       final id =
           (m[t == 'send_money_out' ? 'recipientUserId' : 'senderUserId'] ?? '')
               .toString();

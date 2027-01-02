@@ -33,6 +33,7 @@ class _TextLayer {
     this.fontSize = 28.0,
     this.font = 0,
     this.emoji = false,
+    this.arrow = false,
   });
 
   final String id;
@@ -44,6 +45,12 @@ class _TextLayer {
 
   /// Emoji/sticker layer (no colour or font, only size and place).
   final bool emoji;
+
+  /// Neon arrow (colour, size, place and turn).
+  final bool arrow;
+
+  /// Turn, in radians (two-finger twist).
+  double rotation = 0;
 }
 
 /// Fonts for text on images.
@@ -79,12 +86,69 @@ TextStyle imageTextStyle(int font, double size, Color color) {
   }
 }
 
-/// Emojis to put on an image (arrows first, to point at things).
+/// Marker for the neon arrow in emoji lists.
+const String kNeonArrow = '__arrow__';
+
+/// Emojis to put on an image (the neon arrow and hands first, to point).
 const List<String> kImageEmojis = [
-  '⬆️', '⬇️', '⬅️', '➡️', '↗️', '↘️', '↙️', '↖️', '↔️', '↕️', '🔄', '👆',
-  '👇', '👈', '👉', '⭕', '❌', '✅', '⬛', '⬜', '🟥', '🟪', '⭐', '❤️',
+  kNeonArrow, '👆', '👇', '👈', '👉', '⭕', '❌', '✅', '⬛', '⬜', '🟥', '🟪', '⭐', '❤️',
   '🔥', '😂', '😍', '👍', '🎉', '😢', '👏', '😎', '🙈', '💯', '⚠️', '📍',
 ];
+
+/// A thin glowing arrow pointing up (turn it with two fingers).
+class NeonArrowPainter extends CustomPainter {
+  NeonArrowPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    final head = w * 0.9;
+    final path = Path()
+      ..moveTo(w / 2, h - 2)
+      ..lineTo(w / 2, 4)
+      ..moveTo(w / 2 - head / 2, head * 0.55)
+      ..lineTo(w / 2, 4)
+      ..lineTo(w / 2 + head / 2, head * 0.55);
+    final stroke = (w * 0.09).clamp(2.0, 14.0);
+    // Outer glow, coloured tube, bright core.
+    canvas.drawPath(
+        path,
+        Paint()
+          ..color = color.withOpacity(0.55)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = stroke * 2.6
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, stroke * 1.2));
+    canvas.drawPath(
+        path,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = stroke * 1.5
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round);
+    canvas.drawPath(
+        path,
+        Paint()
+          ..color = Colors.white.withOpacity(0.9)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = stroke * 0.45
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round);
+  }
+
+  @override
+  bool shouldRepaint(NeonArrowPainter old) => old.color != color;
+}
+
+/// The neon arrow at a given height.
+Widget neonArrow(Color color, double height) => SizedBox(
+      width: height * 0.38,
+      height: height,
+      child: CustomPaint(painter: NeonArrowPainter(color)),
+    );
 
 class _Stroke {
   _Stroke(this.color, this.width) : points = [];
@@ -205,6 +269,7 @@ class _EditImagePageState extends State<EditImagePage> {
 
   /// Text or emoji being moved / resized / coloured.
   _TextLayer? _selected;
+  double _rotBase = 0;
 
   /// Added text, emojis and drawings, newest last (for Undo).
   final List<Object> _history = [];
@@ -218,6 +283,7 @@ class _EditImagePageState extends State<EditImagePage> {
     Colors.greenAccent,
     Colors.blueAccent,
     Color(0xFF935CCC),
+    Color(0xFFD946EF),
     Colors.pinkAccent,
   ];
 
@@ -263,7 +329,9 @@ class _EditImagePageState extends State<EditImagePage> {
                 InkWell(
                   onTap: () => Navigator.pop(c, em),
                   child: Center(
-                      child: Text(em, style: const TextStyle(fontSize: 28))),
+                      child: em == kNeonArrow
+                          ? neonArrow(const Color(0xFFD946EF), 34)
+                          : Text(em, style: const TextStyle(fontSize: 28))),
                 ),
             ],
           ),
@@ -271,12 +339,15 @@ class _EditImagePageState extends State<EditImagePage> {
       ),
     );
     if (e == null) return;
+    final isArrow = e == kNeonArrow;
     final layer = _TextLayer(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
-      text: e,
+      text: isArrow ? '' : e,
       position: const Offset(80, 160),
-      fontSize: 64,
-      emoji: true,
+      fontSize: isArrow ? 140 : 64,
+      emoji: !isArrow,
+      arrow: isArrow,
+      color: isArrow ? const Color(0xFFD946EF) : Colors.white,
     );
     setState(() {
       _drawMode = false;
@@ -542,11 +613,12 @@ class _EditImagePageState extends State<EditImagePage> {
       decoration: BoxDecoration(
           color: Colors.black54, borderRadius: BorderRadius.circular(16)),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        if (!t.emoji) ...[
+        if (!t.emoji)
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(children: [for (final c in _textColors) dot(c)]),
           ),
+        if (!t.emoji && !t.arrow) ...[
           const SizedBox(height: 6),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -580,9 +652,9 @@ class _EditImagePageState extends State<EditImagePage> {
           const Icon(Icons.text_decrease, color: Colors.white70, size: 18),
           Expanded(
             child: Slider(
-              value: t.fontSize.clamp(10.0, 220.0),
+              value: t.fontSize.clamp(10.0, 400.0),
               min: 10,
-              max: 220,
+              max: 400,
               activeColor: const Color(0xFF935CCC),
               onChanged: (v) => setState(() => t.fontSize = v),
             ),
@@ -730,6 +802,7 @@ class _EditImagePageState extends State<EditImagePage> {
                                                       final t = _selected;
                                                       if (t != null) {
                                                         _scaleBase = t.fontSize;
+                                                        _rotBase = t.rotation;
                                                       }
                                                     },
                                                     onScaleUpdate: (d) {
@@ -743,7 +816,11 @@ class _EditImagePageState extends State<EditImagePage> {
                                                               (_scaleBase *
                                                                       d.scale)
                                                                   .clamp(10.0,
-                                                                      220.0);
+                                                                      400.0);
+                                                          // Twist to turn.
+                                                          t.rotation =
+                                                              _rotBase +
+                                                                  d.rotation;
                                                         }
                                                       });
                                                     },
@@ -759,6 +836,7 @@ class _EditImagePageState extends State<EditImagePage> {
                                                     onScaleStart: (_) {
                                                       _selected = t;
                                                       _scaleBase = t.fontSize;
+                                                      _rotBase = t.rotation;
                                                       setState(() {});
                                                     },
                                                     onScaleUpdate: (details) {
@@ -773,7 +851,11 @@ class _EditImagePageState extends State<EditImagePage> {
                                                                       details
                                                                           .scale)
                                                                   .clamp(10.0,
-                                                                      220.0);
+                                                                      400.0);
+                                                          t.rotation =
+                                                              _rotBase +
+                                                                  details
+                                                                      .rotation;
                                                         }
                                                       });
                                                     },
@@ -795,16 +877,23 @@ class _EditImagePageState extends State<EditImagePage> {
                                                             BorderRadius
                                                                 .circular(6),
                                                       ),
-                                                      child: Text(
-                                                        t.text,
-                                                        style: t.emoji
-                                                            ? TextStyle(
-                                                                fontSize:
-                                                                    t.fontSize)
-                                                            : imageTextStyle(
-                                                                t.font,
-                                                                t.fontSize,
-                                                                t.color),
+                                                      child: Transform.rotate(
+                                                        angle: t.rotation,
+                                                        child: t.arrow
+                                                            ? neonArrow(
+                                                                t.color,
+                                                                t.fontSize)
+                                                            : Text(
+                                                                t.text,
+                                                                style: t.emoji
+                                                                    ? TextStyle(
+                                                                        fontSize:
+                                                                            t.fontSize)
+                                                                    : imageTextStyle(
+                                                                        t.font,
+                                                                        t.fontSize,
+                                                                        t.color),
+                                                              ),
                                                       ),
                                                     ),
                                                   ),

@@ -41,7 +41,14 @@ export '/custom_code/widgets/important_messages_page.dart'
     show ImportantMessagesPage;
 export '/custom_code/widgets/story_settings_page.dart' show StorySettingsPage;
 export '/custom_code/widgets/edit_image_page.dart'
-    show EditImagePage, imageTextStyle, kImageTextFonts, kImageEmojis;
+    show
+        EditImagePage,
+        imageTextStyle,
+        kImageTextFonts,
+        kImageEmojis,
+        kNeonArrow,
+        neonArrow,
+        NeonArrowPainter;
 export '/custom_code/widgets/multi_image_preview_screen.dart'
     show MultiImagePreviewScreen;
 export '/custom_code/widgets/batch_edit_image_page.dart'

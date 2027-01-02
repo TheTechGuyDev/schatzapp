@@ -296,7 +296,9 @@ class _TransactionReceiptViewState extends State<TransactionReceiptView> {
       setState(() {
         _tx = tx;
         _meta = meta;
-        _title = _typeLabel(type);
+        _title = (meta['kind'] ?? '') == 'catalogue_fee'
+            ? 'Catalogue fee'
+            : _typeLabel(type);
         _name = name;
         _account = account;
         _senderName = senderName;

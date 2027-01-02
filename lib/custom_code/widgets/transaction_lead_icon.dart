@@ -39,7 +39,12 @@ class _TransactionLeadIconState extends State<TransactionLeadIcon> {
   bool _isLogo = false;
 
   /// SchatzPay payment, refund or payout: shows the merchant's logo.
-  bool get _isMerchant => (_meta['schatzpay'] ?? '').toString().isNotEmpty;
+  /// SchatzPay payments and catalogue fees: the store icon / logo.
+  bool get _isMerchant =>
+      (_meta['schatzpay'] ?? '').toString().isNotEmpty || _isCatalogueFee;
+
+  /// Fee taken on a catalogue order.
+  bool get _isCatalogueFee => (_meta['kind'] ?? '') == 'catalogue_fee';
 
   Map<String, dynamic> get _meta {
     final m = widget.metadata;
@@ -75,7 +80,9 @@ class _TransactionLeadIconState extends State<TransactionLeadIcon> {
     var logo = false;
 
     try {
-      if (_isMerchant) {
+      if (_isCatalogueFee) {
+        // Store icon, nothing to look up.
+      } else if (_isMerchant) {
         logo = true;
         final pid = (meta['payment_id'] ?? '').toString();
         final name = (meta['merchant'] ?? '').toString();
